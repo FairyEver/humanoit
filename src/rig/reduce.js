@@ -128,7 +128,7 @@ export async function reduceWeights(rig,b,m,settings,options={}){
     top.length=0
     for(let a=0;a<n;a++)if(w[a]>0)top.push([all[a][0],w[a]])
     top.sort((a,b)=>b[1]-a[1])
-    if(!top.length||top.length>4||!top.every(item=>Number.isFinite(item[1])))throw Error('Unstable skin reduction')
+    if(!top.length||top.length>4||!top.every(item=>Number.isFinite(item[1])))throw Error('蒙皮简化不稳定')
     if(all.length>limit)omitted++
     changed++
   }

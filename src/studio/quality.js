@@ -44,15 +44,15 @@ export function changeProfile(q,type,value){
   const p=profiles[selected]
   switch(type){
     case 'select':
-      if(!Number.isInteger(value)||!profiles[value])throw Error('Unknown rendering profile')
+      if(!Number.isInteger(value)||!profiles[value])throw Error('未知的渲染配置文件')
       q.selected=value
       break
     case 'reset':
-      if(!isBuiltIn(selected))throw Error('Choose a built-in profile to reset.')
+      if(!isBuiltIn(selected))throw Error('请选择内置配置文件进行重置。')
       profiles[selected]=factory(selected)
       break
     case 'remove':
-      if(isBuiltIn(selected))throw Error('Built-in profiles cannot be removed.')
+      if(isBuiltIn(selected))throw Error('无法删除内置配置文件。')
       profiles.splice(selected,1)
       q.selected=0
       break
@@ -64,30 +64,30 @@ export function changeProfile(q,type,value){
       break
     }
     case 'rename':{
-      if(isBuiltIn(selected))throw Error('Built-in profile names are reserved.')
+      if(isBuiltIn(selected))throw Error('内置配置文件名称已保留。')
       const name=typeof value==='string'?value.trim():''
-      if(!name||name.length>120)throw Error('Enter a profile name of 1 to 120 characters.')
-      if(profileNames.includes(name))throw Error('Epic, High and Medium are reserved profile names.')
+      if(!name||name.length>120)throw Error('请输入 1 至 120 个字符的配置文件名称。')
+      if(profileNames.includes(name))throw Error('Epic、High 和 Medium 是保留的配置文件名称。')
       p.name=name
       break
     }
-    default:throw Error('Unknown profile operation')
+    default:throw Error('未知的配置文件操作')
   }
   return currentQuality(q)
 }
 export function verifiedQuality(q){
-  if(!q||!Array.isArray(q.profiles)||q.profiles.length<3)throw Error('Invalid rendering profile list')
+  if(!q||!Array.isArray(q.profiles)||q.profiles.length<3)throw Error('无效的渲染配置文件列表')
   const result=qualitySet()
   for(let i=0;i<q.profiles.length;i++){
     const row=q.profiles[i],dst=factory(i)
     if(!row||typeof row!=='object'||typeof row.name!=='string'||!row.name.trim()||row.name.length>2048)
-      throw Error('Invalid profile name')
+      throw Error('无效的配置文件名称')
     if(!isBuiltIn(i)&&!profileNames.includes(row.name))dst.name=row.name
     for(const [set,limits] of [['flags',{PreviewScreenPercentage:[1,400]}],['post',postLimits],['optics',opticalLimits]]){
       for(const [key,base] of Object.entries(dst[set])){
         const raw=row[set]?.[key]
         if(raw===undefined)continue
-        if(typeof raw!==typeof base||typeof raw==='number'&&!Number.isFinite(raw))throw Error('Invalid rendering option '+key)
+        if(typeof raw!==typeof base||typeof raw==='number'&&!Number.isFinite(raw))throw Error('无效的渲染选项 '+key)
         if(limits[key]){
           const safe=clamp(raw,limits[key])
           dst[set][key]=['PreviewScreenPercentage','PathTracingMaxBounces'].includes(key)?Math.round(safe):safe

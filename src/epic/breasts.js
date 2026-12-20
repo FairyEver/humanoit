@@ -2,15 +2,15 @@ import {settleBreasts} from './breast-physics.js'
 import {clamp,smooth} from '../math/mesh.js'
 
 export const breastControls=[
-  ['size','Size',-30,45,'%','Grow around the existing centers. Spacing stays fixed.'],
-  ['projection','Projection',-12,20,'mm','Move the front surface forward or back.'],
-  ['width','Width',-25,25,'%','Widen or narrow the base around each center.'],
-  ['roundness','Roundness',-100,100,'%','Change the transition from a tapered profile to a rounded one.'],
-  ['upper','Upper fullness',-100,100,'%','Shape the upper curve toward the collarbone.'],
-  ['lower','Lower fullness',-100,100,'%','Adjust fullness above the lower fold.'],
-  ['lift','Lift',-15,20,'mm','Move the whole shape up or down.'],
-  ['spacing','Spacing',-22,22,'mm','Change the total span. Each side moves by half the setting.'],
-  ['gravity','Gravity',-100,100,'%','Shift fullness downward and lower the tip. Negative values give more support.']
+  ['size','大小',-30,45,'%','围绕现有中心增大或缩小，间距保持不变。'],
+  ['projection','突出度',-12,20,'mm','将前表面向前或向后移动。'],
+  ['width','宽度',-25,25,'%','围绕各中心加宽或收窄底部。'],
+  ['roundness','圆润度',-100,100,'%','调整从锥形轮廓到圆润轮廓的过渡。'],
+  ['upper','上部丰满度',-100,100,'%','塑造朝向锁骨的曲线。'],
+  ['lower','下部丰满度',-100,100,'%','调整下缘褶皱上方的丰满度。'],
+  ['lift','提升',-15,20,'mm','整体上移或下移。'],
+  ['spacing','间距',-22,22,'mm','调整总跨度，每侧移动量为设定值的一半。'],
+  ['gravity','重力',-100,100,'%','使丰满度下移并降低顶点。负值提供更多支撑。']
 ].map(([id,label,min,max,unit,tip])=>({id,label,min,max,unit,tip,step:unit==='mm'?.5:1}))
 
 // These Params edits stay independent of the optional Sculpt stack.
@@ -22,9 +22,9 @@ export function activeDetail(s){
 }
 
 export const physicsControls=[
-  {id:'firmness',label:'Firmness',default:50,tip:'Resistance to shape change. Softer tissue stretches further.'},
-  {id:'damping',label:'Damping',default:35,tip:'How quickly motion settles after a change of direction.'},
-  {id:'support',label:'Support',default:10,tip:'Additional restraint from a supportive layer.'}
+  {id:'firmness',label:'紧实度',default:50,tip:'抵抗形变的能力。较软的组织拉伸更明显。'},
+  {id:'damping',label:'阻尼',default:35,tip:'方向改变后运动平复的速度。'},
+  {id:'support',label:'支撑',default:10,tip:'支撑层提供的额外约束。'}
 ]
 export function physicsSettings(input){
   return Object.fromEntries(physicsControls.map(c=>[c.id,Number.isFinite(input?.[c.id])?clamp(input[c.id],0,100):c.default]))

@@ -18,7 +18,7 @@ const tiled=supportGLSL
 
 function vertex(source){
   if(!source.includes(supportGLSL)||/\b(supportA|supportB|sheet)\b/.test(tiled))
-    throw Error('Incompatible contact shader for the game player.')
+    throw Error('游戏播放器的接触着色器不兼容。')
   return portraitDirectGLSL+source.replace(supportGLSL,tiled)
 }
 

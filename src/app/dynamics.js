@@ -32,7 +32,7 @@ export function dynamics(ctx){
   function inspectContact(){
     const band=ctx.sub==='Ring',o=band?ring:probe
     ctx.inspector.select({
-      key:band?'ring':'probe',title:band?'Compression ring':'Pressure probe',icon:'Activity',
+      key:band?'ring':'probe',title:band?'压缩环':'压力探针',icon:'Activity',
       valid:()=>band?useRing:useProbe,
       render(watch){
         const field=(label,key,min,max)=>propertyNumber(watch,label,()=>o[key],value=>{
@@ -40,10 +40,10 @@ export function dynamics(ctx){
           if(active())render()
         },()=>({min,max}),1)
         return div('pad stack',
-          band?propertyReadout(watch,'Segment',()=>ring.key.replaceAll('_',' ')):
-            propertyReadout(watch,'Vertex',()=>String(probe.vertex)),
-          band?field('Width (mm)','width',6,80):field('Radius (mm)','radius',10,90),
-          band&&field('Tilt (°)','tilt',-35,35),field('Indentation (mm)','depth',0,18))
+          band?propertyReadout(watch,'分段',()=>ring.key.replaceAll('_',' ')):
+            propertyReadout(watch,'顶点',()=>String(probe.vertex)),
+          band?field('宽度 (mm)','width',6,80):field('半径 (mm)','radius',10,90),
+          band&&field('倾斜 (°)','tilt',-35,35),field('压入深度 (mm)','depth',0,18))
       }
     })
   }
@@ -189,7 +189,7 @@ export function dynamics(ctx){
     const element=div('dyn-state')
     const values=sideLabels.map(name=>{
       const meter=h('i'),label=span('','—')
-      element.append(div('dyn-foot',span('',name),div('dyn-meter',meter),label))
+      element.append(div('dyn-foot',span('',sideNames[name]),div('dyn-meter',meter),label))
       return {meter,label}
     })
     const sub=span('dyn-caption')
@@ -201,18 +201,19 @@ export function dynamics(ctx){
         label.textContent=d?Math.round(100*x)+'%':'—'
         meter.style.width=Math.min(100,x/3*100)+'%'
       })
-      sub.textContent=view?.baked?'Baked surface · live solve bypassed':!d?'Original surface':ctx.sub==='Ring'&&useRing?
-        'Peak indentation '+(1000*d.bands.at(-1).peak).toFixed(1)+' mm'+(view.refinement?' · 4× local detail':''):
-        'Sole samples '+d.feet.map(x=>x.contactSamples).join(' / ')+' · Finger contacts '+d.touch.count
+      sub.textContent=view?.baked?'已烘焙表面 · 跳过实时解算':!d?'原始表面':ctx.sub==='Ring'&&useRing?
+        '峰值压入 '+(1000*d.bands.at(-1).peak).toFixed(1)+' mm'+(view.refinement?' · 4× 局部细节':''):
+        '足底采样 '+d.feet.map(x=>x.contactSamples).join(' / ')+' · 手指接触 '+d.touch.count
     }
     refresh()
     return element
   }
   const sideLabels=['Left','Right']
+  const sideNames={Left:'左侧',Right:'右侧'}
   function compare(){
-    const on=toggle('Dynamics',enabled,value=>{enabled=value;render()})
-    return div('dyn-controls',div('split',on,select('Overlay',[['skin','Surface'],['pressure','Pressure'],['delta','Displacement']],display,x=>{display=x;render()},'slim')),
-      select('Response',[['full','Joints + tissue'],['bones','Joints only'],['tissue','Tissue only']],mode,x=>{mode=x;render()}),status())
+    const on=toggle('动力学',enabled,value=>{enabled=value;render()})
+    return div('dyn-controls',div('split',on,select('叠加显示',[['skin','表面'],['pressure','压力'],['delta','位移']],display,x=>{display=x;render()},'slim')),
+      select('响应',[['full','关节 + 软组织'],['bones','仅关节'],['tissue','仅软组织']],mode,x=>{mode=x;render()}),status())
   }
   function range(label,read,write,min,max,step=1,unit='%'){
     const value=span('dyn-number')
@@ -244,42 +245,42 @@ export function dynamics(ctx){
       }
       if(phase!=='drag'&&weightFrame)drawWeight()
     }
-    const apply=button('Apply weight',()=>{
+    const apply=button('应用负重',()=>{
       if(testWeight==null)return
       const weight=testWeight
       testWeight=undefined
       change('weight',weight,'commit')
-    },'Check','secondary','Use this weight for the project and future bakes')
-    const revert=button('Revert',()=>preview(projectWeight(),'commit'),'RotateCcw','secondary')
+    },'Check','secondary','将此负重用于项目及后续烘焙')
+    const revert=button('还原',()=>preview(projectWeight(),'commit'),'RotateCcw','secondary')
     ctx.watch(()=>{apply.disabled=revert.disabled=testWeight==null})
     return [
-      range('Weight',read,preview,0,300),
+      range('负重',read,preview,0,300),
       div('dyn-actions',...[0,100,200,300].map(x=>button(x+'%',()=>preview(x,'commit'),'','secondary'))),
       div('dyn-actions',apply,revert),
-      info('Leaving Load discards the preview. Apply weight to change the project and update the next bake.')
+      info('离开“加载”页面会丢弃预览。应用负重以更改项目并更新下一次烘焙。')
     ]
   }
   const param=(key,label,min=0,max=200)=>range(label,()=>profile(ctx.s.dynamics)[key],(x,p)=>change(key,x,p),min,max)
   function shot(){
     const box=div('stack')
     for(const [i,side] of sideLabels.entries()){
-      const control=range(side+' load',()=>100*(override[i]??1),x=>{override[i]=x*.01;render()},0,300)
+      const control=range(sideNames[side]+'负载',()=>100*(override[i]??1),x=>{override[i]=x*.01;render()},0,300)
       control.hidden=override[i]===null
-      box.append(toggle('Override '+side.toLowerCase()+' foot',override[i]!==null,x=>{override[i]=x?1:null;control.hidden=!x;render()}),control)
+      box.append(toggle('覆盖'+sideNames[side]+'足部',override[i]!==null,x=>{override[i]=x?1:null;control.hidden=!x;render()}),control)
     }
     if(ctx.tab==='Animation'){
-      const save=button('Key this load',()=>{
-        if(!ctx.motion.active||override.every(x=>x==null))return ctx.notify('Pause a clip and enable a foot override first.')
+      const save=button('记录此负载关键帧',()=>{
+        if(!ctx.motion.active||override.every(x=>x==null))return ctx.notify('请先暂停片段并启用足部覆盖。')
         ctx.motion.pause()
         const time=ctx.motion.time,frames=keys().filter(x=>Math.abs(time-x.time)>.016)
         frames.push({time,loads:override.slice()})
         keyframes.set(ctx.motion.id,frames.sort((a,b)=>a.time-b.time))
         override=[null,null];render();ctx.panel(true)
       },'Check','secondary')
-      const clear=button('Clear keys ('+keys().length+')',()=>{keyframes.delete(ctx.motion.id);render();ctx.panel(true)},'X','secondary')
-      box.append(div('dyn-actions',save,clear),info('Key a correction at the playhead. It fades within 0.18 seconds on each side. Keys stay in this session and are included in bakes.'))
+      const clear=button('清除关键帧 ('+keys().length+')',()=>{keyframes.delete(ctx.motion.id);render();ctx.panel(true)},'X','secondary')
+      box.append(div('dyn-actions',save,clear),info('在播放头处记录修正关键帧。每侧会在 0.18 秒内淡入淡出。关键帧仅保留于本次会话并包含在烘焙中。'))
     }
-    box.append(info('Overrides affect preview and bake. A raised foot stays unloaded.'))
+    box.append(info('覆盖会影响预览和烘焙。抬起的脚保持无负载。'))
     return box
   }
   function impulse(){
@@ -294,46 +295,46 @@ export function dynamics(ctx){
   }
   function focusRing(){
     const loop=view?.dynamics?.bands[0]?.loop
-    if(!loop)return ctx.notify('Enable Dynamics and show the ring first.')
+    if(!loop)return ctx.notify('请先启用动力学并显示环带。')
     ctx.view.detail(Array.from({length:loop.length/3},(_,i)=>loop.subarray(3*i,3*i+3)))
   }
   function panel(){
     const whole=div('param-body dynamics-panel'),top=div('pad stack',compare())
     const focus=(id,label)=>button(label,()=>{ctx.side='both';ctx.focus(id)},'','secondary')
-    top.append(div('dyn-actions',focus('full','Body'),focus('legs','Legs'),focus('feet','Both feet'),focus('handPair','Hands')))
-    if(ctx.motion.active)top.append(button(ctx.motion.playing?'Pause clip':'Resume clip',()=>{ctx.motion.play();ctx.panel(true)},ctx.motion.playing?'Pause':'Play','secondary fill'))
+    top.append(div('dyn-actions',focus('full','身体'),focus('legs','腿部'),focus('feet','双脚'),focus('handPair','手部')))
+    if(ctx.motion.active)top.append(button(ctx.motion.playing?'暂停片段':'继续片段',()=>{ctx.motion.play();ctx.panel(true)},ctx.motion.playing?'Pause':'Play','secondary fill'))
     whole.append(top)
     const area=div('pad stack dyn-tools')
     if(ctx.sub==='Load'){
-      area.append(h('h3','','Applied load'),...weightControls(),
-        param('lateral','Right ← balance → left',-100,100),param('forward','Heel ← lean → toes',-100,100),param('gravity','Gravity'),
-        button('Apply impulse',impulse,'Activity','secondary fill'),info('100% is resting load per foot in a balanced stance. The meters show estimated support.'))
-      whole.append(area,section(ctx,'Contact overrides',shot()))
+      area.append(h('h3','','施加的负载'),...weightControls(),
+        param('lateral','右侧 ← 平衡 → 左侧',-100,100),param('forward','脚跟 ← 前倾 → 脚趾',-100,100),param('gravity','重力'),
+        button('施加冲量',impulse,'Activity','secondary fill'),info('100% 表示平衡站姿下单脚的自然负重。仪表显示估算支撑。'))
+      whole.append(area,section(ctx,'接触覆盖',shot()))
     }else if(ctx.sub==='Ring'||ctx.sub==='Probe'){
       const band=ctx.sub==='Ring',o=band?ring:probe
       const tool=(label,key,min,max,unit)=>range(label,()=>o[key],x=>{o[key]=x;render()},min,max,band&&key==='depth'?.1:1,unit)
-      area.append(h('h3','',band?'Compression ring':'Pressure probe'),
-        toggle(band?'Show ring':'Show probe',band?useRing:useProbe,x=>{
+      area.append(h('h3','',band?'压缩环':'压力探针'),
+        toggle(band?'显示环带':'显示探针',band?useRing:useProbe,x=>{
           if(band)useRing=x
           else {useProbe=x;if(x&&probe.vertex==null)probe.vertex=engine.regions.legs[Math.floor(engine.regions.legs.length/2)]}
           render()
-        }),toggle('Drag on the body',interact,x=>interact=x),
-        info('Drag on the skin to place the '+(band?'ring. Shift locks the segment.':'probe.')+' Alt-drag to orbit.'))
+        }),toggle('在身体上拖动',interact,x=>interact=x),
+        info('在皮肤上拖动以放置'+(band?'环带。按住 Shift 锁定分段。':'探针。')+'按住 Alt 拖动可环绕视角。'))
       if(band){
-        const labels={torso:'Torso',neck:'Neck',thigh:'Thigh',calf:'Calf',foot:'Foot',upperarm:'Upper arm',forearm:'Forearm',palm:'Palm'}
-        const list=Object.keys(segments).map(k=>{const [part,side]=k.split('_');return [k,(side?side==='l'?'Left · ':'Right · ':'')+(labels[part]||part)]})
-        area.append(div('split',toggle('Show guide line',guide,x=>{guide=x;render()}),
-          button('Focus ring',focusRing,'Scan','secondary')),select('Ring segment',list,ring.key,k=>{ring.key=k;useRing=true;inspectContact();render();ctx.panel(true)}),
-          range('Along segment',()=>ring.t*100,x=>{ring.t=x*.01;render()},0,100,.1),tool('Width','width',6,80,'mm'),tool('Tilt','tilt',-35,35,'°'))
-      }else area.append(tool('Radius','radius',10,90,'mm'))
-      area.append(tool('Indentation','depth',0,18,'mm'),button('Clear tools',()=>{useRing=useProbe=false;render();ctx.panel(true)},'X','secondary fill'))
+        const labels={torso:'躯干',neck:'颈部',thigh:'大腿',calf:'小腿',foot:'足部',upperarm:'上臂',forearm:'前臂',palm:'手掌'}
+        const list=Object.keys(segments).map(k=>{const [part,side]=k.split('_');return [k,(side?side==='l'?'左 · ':'右 · ':'')+(labels[part]||part)]})
+        area.append(div('split',toggle('显示参考线',guide,x=>{guide=x;render()}),
+          button('聚焦环带',focusRing,'Scan','secondary')),select('环带分段',list,ring.key,k=>{ring.key=k;useRing=true;inspectContact();render();ctx.panel(true)}),
+          range('沿分段',()=>ring.t*100,x=>{ring.t=x*.01;render()},0,100,.1),tool('宽度','width',6,80,'mm'),tool('倾斜','tilt',-35,35,'°'))
+      }else area.append(tool('半径','radius',10,90,'mm'))
+      area.append(tool('压入深度','depth',0,18,'mm'),button('清除工具',()=>{useRing=useProbe=false;render();ctx.panel(true)},'X','secondary fill'))
       whole.append(area)
     }else{
-      area.append(h('h3','','Response'),param('softness','Tissue softness'),param('joints','Joint compliance'),param('spread','Toe spread'),
-        param('friction','Plant friction',0,100),param('inertia','Inertia'),param('elasticity','Elastic recovery'),param('damping','Damping'),
-        toggle('Finger contact',settings().self,x=>change('self',x,'commit')),
-        toggle('Stocking compression',settings().cuffs,x=>change('cuffs',x,'commit')))
-      whole.append(area,section(ctx,'Regional softness',['feet','legs','torso','arms','hands'].map(k=>param(k,k[0].toUpperCase()+k.slice(1))),true))
+      area.append(h('h3','','响应'),param('softness','软组织柔软度'),param('joints','关节顺应性'),param('spread','脚趾张合'),
+        param('friction','足底摩擦',0,100),param('inertia','惯性'),param('elasticity','弹性恢复'),param('damping','阻尼'),
+        toggle('手指接触',settings().self,x=>change('self',x,'commit')),
+        toggle('袜类压缩',settings().cuffs,x=>change('cuffs',x,'commit')))
+      whole.append(area,section(ctx,'区域柔软度',['feet','legs','torso','arms','hands'].map(k=>param(k,({feet:'足部',legs:'腿部',torso:'躯干',arms:'手臂',hands:'手部'})[k])),true))
     }
     return whole
   }

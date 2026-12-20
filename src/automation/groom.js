@@ -44,13 +44,13 @@ function current(ctx){
 
 function check(ctx,expected,guard){
   guard()
-  if(ctx.motion?.active||ctx.motion?.dynamic)throw new CommandError('Pause playback before editing hair.')
-  if(expected!==revision(ctx))throw new CommandError('Hair changed. List hairstyles again before editing.')
+  if(ctx.motion?.active||ctx.motion?.dynamic)throw new CommandError('编辑发型前请暂停播放。')
+  if(expected!==revision(ctx))throw new CommandError('发型已更改。编辑前请重新列出发型。')
 }
 
 // The client can select a current version but cannot supply a file path.
 async function catalog(signal){
-  const styles=[{id:'none',name:'Remove hair',source:'preset'},
+  const styles=[{id:'none',name:'移除发型',source:'preset'},
     ...Object.entries(cuts).map(([cut,name])=>({id:'preset:'+cut,name,source:'preset',cut}))]
   let packagesAvailable=true,workspaceAvailable=false
   for(const item of hairPackages){
@@ -90,16 +90,16 @@ async function loadStyle(choice,signal,color){
 }
 
 async function apply(ctx,choice,expected,{signal,guard,progress}){
-  if(!choice)throw new CommandError('Hairstyle unavailable or changed. List hairstyles again.')
+  if(!choice)throw new CommandError('发型不可用或已更改。请重新列出发型。')
   const remove=choice.id==='none'
   let style
   if(!remove){
-    progress('Reading the hairstyle…')
+    progress('正在读取发型…')
     try{style=await loadStyle(choice,signal,ctx.s.look.hairColor)}
-    catch{throw new CommandError('Could not read this hairstyle. Check the file or installed package and list hairstyles again.')}
-    if(!style||choice.row&&choice.row.folderId!==projectStore.id)throw new CommandError('The hairstyle source changed.')
+    catch{throw new CommandError('无法读取此发型。请检查文件或已安装扩展包，并重新列出发型。')}
+    if(!style||choice.row&&choice.row.folderId!==projectStore.id)throw new CommandError('发型来源已更改。')
     if(researchHair(style.groom,undefined,style.item?.id)&&preference('hideResearchHair'))
-      throw new CommandError('Research-only hair is hidden. Choose another style or review Settings → Export → Asset use.')
+      throw new CommandError('仅研究用发型已隐藏。请选择其他样式，或查看 设置 → 导出 → 素材用途。')
   }
   check(ctx,expected,guard)
   const next=ctx.snapshot()
@@ -113,15 +113,15 @@ async function apply(ctx,choice,expected,{signal,guard,progress}){
     // silently undo a choice made by the apparel branch.
     next.look.head=ctx.s.look.head
   }
-  const applied=await ctx.task('Applying hairstyle…',()=>ctx.replace(next,{fit:false,keep:true,id:ctx.saveId}))
-  if(!applied)throw new CommandError('The editor could not apply this hairstyle. Check editor warnings.')
+  const applied=await ctx.task('正在应用发型…',()=>ctx.replace(next,{fit:false,keep:true,id:ctx.saveId}))
+  if(!applied)throw new CommandError('编辑器无法应用此发型。请检查编辑器警告。')
 }
 
 // A broad stroke uses the same guide hits as the Hair Studio comb. Root
 // bindings, collision settling and follower generation stay in the renderer.
 function combStroke(studio,zone,{deltaMm,t,side}){
   const {styled,base}=studio
-  if(!studio.root.visible||!base||!styled)throw new CommandError('Show the applied hairstyle before combing.')
+  if(!studio.root.visible||!base||!styled)throw new CommandError('梳理前请显示已应用的发型。')
   const hits=[]
   for(const [i,region] of styled.zones.entries()){
     if(zone&&region!==zone)continue
@@ -129,41 +129,41 @@ function combStroke(studio,zone,{deltaMm,t,side}){
     if(side&&(side==='left'?x>=0:x<0))continue
     hits.push([i,1])
   }
-  if(!hits.length)throw new CommandError('No guides in this area. Try a different zone.')
+  if(!hits.length)throw new CommandError('此区域没有引导线。请尝试其他区域。')
   return {op:'Comb',hits,t,delta:deltaMm.map(v=>v/1000)}
 }
 
 function groom(ctx,{changes,comb,zone,trimMm}){
   const {look,attachments}=ctx.s
   if(look.hair!=='studio'||!look.groom||look.groom.pending)
-    throw new CommandError('Apply a finished Hair Studio style first.')
+    throw new CommandError('请先应用一个已完成的 Hair Studio 样式。')
   const next=structuredClone(look.groom)
   const index=zones.indexOf(zone)
   if(changes)Object.assign(index?(next.zones[index]??={}):next,changes)
   const studio=ctx.stage.figure.studio
   if(trimMm!==undefined){
-    if(!next.strandOnly||!studio.asset?.fibers)throw new CommandError('Trim requires a finished strand-only hairstyle.')
+    if(!next.strandOnly||!studio.asset?.fibers)throw new CommandError('修剪需要已完成的纯发丝发型。')
     const {min,max}=cutBounds(studio.asset)
-    if(trimMm>max-min)throw new CommandError('Trim exceeds the safe length. Check current.trim.maxMm.')
+    if(trimMm>max-min)throw new CommandError('修剪量超出安全长度。请检查 current.trim.maxMm。')
     if(trimMm)next.endHeight=min+trimMm
     else delete next.endHeight
   }
   if(comb)next.edits.push(combStroke(studio,index,comb))
   validateGroom(next,!!attachments.groom)
   ctx.edit(s=>{s.look.groom=next},'commit',{panel:true})
-  if(ctx.s.look.groom!==next)throw new CommandError('The editor rejected this groom edit.')
+  if(ctx.s.look.groom!==next)throw new CommandError('编辑器拒绝了此发型整理编辑。')
 }
 
 export async function run(ctx,name,args,options){
-  if(ctx.s.engine!=='epic')throw new CommandError('Hair Studio requires the MetaHuman body.')
+  if(ctx.s.engine!=='epic')throw new CommandError('Hair Studio 需要 MetaHuman 身体。')
   const {guard,signal}=options
   if(name==='humanoit_curl_hair'){
     check(ctx,args.expected,guard)
     const {look,attachments}=ctx.s,studio=ctx.stage.figure.studio
     if(look.hair!=='studio'||!look.groom||look.groom.pending||!studio.root.visible||!studio.styled||studio.source?.visible)
-      throw new CommandError('Show the applied hairstyle before curling.')
+      throw new CommandError('卷发前请显示已应用的发型。')
     if(researchHair(look.groom,studio.asset,attachments.groom?.id)&&preference('hideResearchHair'))
-      throw new CommandError('Research-only hair is hidden.')
+      throw new CommandError('仅研究用发型已隐藏。')
     const next=structuredClone(look.groom)
     let edit
     try{
@@ -172,7 +172,7 @@ export async function run(ctx,name,args,options){
       validateGroom(next,!!attachments.groom)
     }catch(error){throw new CommandError(error.message)}
     ctx.edit(s=>{s.look.groom=next},'commit',{panel:true})
-    if(ctx.s.look.groom!==next)throw new CommandError('The editor rejected the curl edit.')
+    if(ctx.s.look.groom!==next)throw new CommandError('编辑器拒绝了此卷发编辑。')
     return {current:current(ctx),changed:edit.changed,limited:edit.limited}
   }
   if(name==='humanoit_groom_hair'){
@@ -187,7 +187,7 @@ export async function run(ctx,name,args,options){
       return {current:current(ctx),...availability,nextOffset:end<styles.length?end:null,
         styles:styles.slice(start,end).map(({id,name,source})=>({id,name,source}))}
     }
-    if(name!=='humanoit_apply_hairstyle')throw new CommandError('Unknown hair operation.')
+    if(name!=='humanoit_apply_hairstyle')throw new CommandError('未知的发型操作。')
     check(ctx,args.expected,guard)
     await apply(ctx,styles.find(style=>style.id===args.id),args.expected,options)
   }

@@ -66,17 +66,17 @@ export function drawDraft(svg,{pattern,view,selection:sel,mode,drawn,pending,cur
         content.append(text(Math.max(31,Math.min(width-31,x)),y,Number(distance.toFixed(1))+' mm',specific?accent:'#c0cddd'))
       }
       const path=svgElement('path',{d,class:'draft-edge'})
-      target.append(hit(path,p,'edge',i,tag+' · '+distance.toFixed(1)+' mm'+(seam?' · Sewn':'')))
+      target.append(hit(path,p,'edge',i,tag+' · '+distance.toFixed(1)+' mm'+(seam?' · 已缝合':'')))
       if(mode!=='sew'&&mode!=='curve'&&mode!=='draw'){
         const chosen=active&&sel.point===i
         handles.append(dot(point,chosen?4.8:active?3.7:2.8,chosen?accent:'#1a2029',active?accent:muted))
-        handles.append(hit(dot(point,6.2,'transparent'),p,'point',i,'Point '+(i+1)+(point.pin?' · Pinned':'')))
+        handles.append(hit(dot(point,6.2,'transparent'),p,'point',i,'点 '+(i+1)+(point.pin?' · 已固定':'')))
       }
       if(point.pin)handles.append(line(point,{x:point.x,y:point.y-9/s},'#ffc879','',2),dot({x:point.x,y:point.y-9/s},2.9,'#ffc879'))
       if(specific&&point.cx!=null&&['curve','edit'].includes(mode)){
         const c={x:point.cx,y:point.cy}
         content.append(line(point,c,accent,'3 4'),line(c,next,accent,'3 4'))
-        handles.append(dot(c,4,accent,'#212533'),hit(dot(c,8,'transparent'),p,'handle',i,'Drag curve control'))
+        handles.append(dot(c,4,accent,'#212533'),hit(dot(c,8,'transparent'),p,'handle',i,'拖动曲线控制点'))
       }
     }
   }
@@ -106,7 +106,7 @@ export function drawDraft(svg,{pattern,view,selection:sel,mode,drawn,pending,cur
     const selected=sel.pin===i
     const marker=svgElement('g',{class:'draft-pin'})
     marker.append(dot(p,selected?5:4,'#ffd78d','#282737'),dot(p,1.1,'#3c3027'))
-    marker.append(hit(dot(p,8,'transparent'),lookup.get(p.panel),'pin',i,'Pin '+(i+1)))
+    marker.append(hit(dot(p,8,'transparent'),lookup.get(p.panel),'pin',i,'固定点 '+(i+1)))
     content.append(marker)
   })
   if(mode==='draw'&&drawn.length){

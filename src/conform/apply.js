@@ -41,8 +41,8 @@ export async function preparePart(b,mesh,slot,options={}){
   const matched=matchTemplate({...mesh,positions:p},t,options)
   const spans=dimensions(matched.positions)
   const body=slot==='body'||slot==='combined'
-  if(!spans.every(x=>x>.01&&Number.isFinite(x)))throw Error('This mesh is flat or has no size.')
-  if(body&&(spans[1]<30||spans[1]>380))throw Error('Check the OBJ units. The body should be upright along Y.')
+  if(!spans.every(x=>x>.01&&Number.isFinite(x)))throw Error('此网格是平的或没有尺寸。')
+  if(body&&(spans[1]<30||spans[1]>380))throw Error('请检查 OBJ 单位。身体应沿 Y 轴直立。')
   const rig=body&&rigFromFile(b,mesh)
   return {...matched,mesh,factor,spans,rig:!!rig,count:t.count}
 }
@@ -52,7 +52,7 @@ export async function inferSlot(mesh,name=''){
     if((await layout(slot)).triangleCount!==n)continue
     return slot==='eyeLeft'&&/right|_r\b/i.test(name+' '+mesh.name)?'eyeRight':slot
   }
-  throw Error('This mesh has '+n.toLocaleString('en-US')+' triangles. Select a Creator LOD 0 template or download the template set.')
+  throw Error('此网格有 '+n.toLocaleString('en-US')+' 个三角形。请选择 Creator LOD 0 模板或下载模板套装。')
 }
 function applyBodyState(s,source,metadata){
   for(const key of ['preset','scale','prior','targets','solved','sourceRaw','blend','layers','bodyDelta','custom','clean','detail','parametric'])s[key]=structuredClone(source[key])
@@ -66,13 +66,13 @@ function applyBodyState(s,source,metadata){
 export async function buildConform(ctx,parts,options={},progress=()=>{}){
   const b=ctx.runtime.root,s=ctx.snapshot(),now=neutralFrame(ctx)
   const bodyPart=!options.isolate&&(parts.combined||parts.body)
-  if(!bodyPart&&!['head','teeth','eyeLeft','eyeRight'].some(key=>parts[key]))throw Error('Choose a template to fit.')
-  if(parts.combined&&parts.body)throw Error('Use a full character or a separate body.')
+  if(!bodyPart&&!['head','teeth','eyeLeft','eyeRight'].some(key=>parts[key]))throw Error('请选择要贴合的模板。')
+  if(parts.combined&&parts.body)throw Error('请使用全身角色或单独的身体。')
   const {saveAsset}=await import('../app/storage.js')
   const report={name:s.name,source:Object.keys(parts)}
   let body,face
   if(bodyPart){
-    progress(options.fitPose?'Recovering the neutral pose…':'Fitting the body…')
+    progress(options.fitPose?'正在恢复中性姿势…':'正在贴合身体…')
     body=bodyPart.customFit??await conformBody(b,bodyPart,options)
     report.body=body.diagnostics
   }
@@ -84,19 +84,19 @@ export async function buildConform(ctx,parts,options={},progress=()=>{}){
     input.head=body.restPositionsCm.slice(0,24049*3)
   }
   if(body?.face||parts.head?.customFace||Object.keys(input).length){
-    progress(input.head?'Fitting 22 facial regions…':'Aligning face parts…')
+    progress(input.head?'正在贴合 22 个面部区域…':'正在对齐面部部件…')
     const fit=body?.face??parts.head?.customFace??await conformFace(b,now.s.head,input,options)
     report.face=fit.diagnostics;report.alignment=fit.transforms
-    progress('Checking face DNA…')
-    face=await bakeFace(b,fit,s.name+' · Face')
+    progress('正在检查面部 DNA…')
+    face=await bakeFace(b,fit,s.name+' · 面部')
     s.head={...faceSettings(),...face.head,expression:s.head.expression,rawExpression:s.head.rawExpression}
     s.attachments.face=await saveAsset(face.bytes,face.name+'.dna')
   }
   if(body){
-    progress('Checking body DNA…')
+    progress('正在检查身体 DNA…')
     const head=parts.combined&&!parts.head?{...s.head,expression:{},rawExpression:{}}:now.s.head
     const result=await bakeBody(b,body,s.name,now,{...options,head})
-    const meta=await saveAsset(result.bytes,s.name+' · Body.dna')
+    const meta=await saveAsset(result.bytes,s.name+' · 身体.dna')
     applyBodyState(s,result.state,meta)
     if(bodyPart.customFit)s.bodyDelta=options.bodyDelta??1
     report.scale=body.scale
@@ -112,13 +112,13 @@ export function commitCustomBody(ctx,fit,bodyDelta,progress,beforeCommit){
 }
 export async function commitConform(ctx,parts,options,progress,beforeCommit){
   const {state,report,body,face}=await buildConform(ctx,parts,options,progress)
-  progress?.('Restoring pose and wardrobe…')
+  progress?.('正在恢复姿势和服装…')
   beforeCommit?.()
   const committed=await ctx.replace(state,{id:ctx.saveId,keep:true,fit:body||face,tab:body?'Body':'Face',sub:body?'Params':'Shape'})
-  if(committed===false)throw Error('Fit cancelled. Your character is unchanged.')
+  if(committed===false)throw Error('贴合已取消。你的角色未发生更改。')
   ctx.marker=null;ctx.gauge=null;ctx.lastConform=report
   ctx.drawer(null)
-  const description=body&&face?'Body and face':body?'Body':'Face'
-  ctx.notify(description+' fitted · Undo to restore the previous shape.')
+  const description=body&&face?'身体与面部':body?'身体':'面部'
+  ctx.notify(description+'已完成贴合 · 撤销可恢复之前的形状。')
   return report
 }

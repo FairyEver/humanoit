@@ -185,7 +185,7 @@ export function Graph(props){
     e.preventDefault()
   }
   return <div className="hw-graph" onKeyDown={key}>
-    <nav className="hw-graph-nav" aria-label="Human workflow">
+    <nav className="hw-graph-nav" aria-label="Human 工作流程">
       <div className="hw-graph-steps">
         {plan.cards.filter(({id})=>!id.startsWith('apparel-')).map(({id})=><div key={id}>
           {['previews','body','assembly','result'].includes(id)&&<ChevronRight size={13}/>}
@@ -195,26 +195,26 @@ export function Graph(props){
             <span/>
             <b>{nodes[id].title}</b>
           </button>
-          {id==='clothing'&&plan.pieces.length>0&&<select aria-label="Jump to garment"
+          {id==='clothing'&&plan.pieces.length>0&&<select aria-label="跳转到服装"
             value={plan.pieces.includes(selected)?selected:''} onChange={e=>go(e.target.value)}>
-            <option disabled value="">{plan.pieces.length} {plan.pieces.length===1?'piece':'pieces'}</option>
+            <option disabled value="">{plan.pieces.length} {plan.pieces.length===1?'件服装':'件服装'}</option>
             {plan.pieces.map(key=><option value={key} key={key}>{nodes[key].title} · {phases[phase[key]].label}</option>)}
           </select>}
         </div>)}
       </div>
-      <select aria-label="Jump to node" value={selected} onChange={e=>go(e.target.value)}>
-        <option value="all">Workflow</option>
+      <select aria-label="跳转到节点" value={selected} onChange={e=>go(e.target.value)}>
+        <option value="all">工作流程</option>
         {plan.cards.map(({id})=><option key={id} value={id}>{nodes[id].title} · {phases[phase[id]].label}</option>)}
       </select>
       <div className="hw-graph-controls">
-        <button type="button" aria-label="Zoom out" title="Zoom out (−)" disabled={z<=minimum} onClick={()=>zoom(z-zoomStep)}><Minus size={14}/></button>
-        <button type="button" aria-label="Actual size" title="Reset zoom to 100%" onClick={()=>zoom(1)}>{z<.01?(z*100).toFixed(1):Math.round(z*100)}%</button>
-        <button type="button" aria-label="Zoom in" title="Zoom in (+)" disabled={z>=1.6} onClick={()=>zoom(z+zoomStep)}><Plus size={14}/></button>
-        <button type="button" title="Fit all nodes (0)" onClick={()=>go('all')}><Maximize size={14}/>Fit all</button>
+        <button type="button" aria-label="缩小" title="缩小（−）" disabled={z<=minimum} onClick={()=>zoom(z-zoomStep)}><Minus size={14}/></button>
+        <button type="button" aria-label="实际大小" title="重置缩放至 100%" onClick={()=>zoom(1)}>{z<.01?(z*100).toFixed(1):Math.round(z*100)}%</button>
+        <button type="button" aria-label="放大" title="放大（+）" disabled={z>=1.6} onClick={()=>zoom(z+zoomStep)}><Plus size={14}/></button>
+        <button type="button" title="适应全部节点（0）" onClick={()=>go('all')}><Maximize size={14}/>适应全部</button>
       </div>
     </nav>
     <div ref={viewport} className="hw-graph-viewport" tabIndex={0} role="region"
-      aria-label="Workflow canvas. Drag or use arrow keys to pan, scroll or use plus and minus to zoom, zero to fit."
+      aria-label="工作流程画布。拖动或使用方向键平移，滚动或使用加号和减号缩放，按 0 适应全部。"
       onPointerDown={start} onPointerMove={pointer} onPointerUp={release}
       onLostPointerCapture={()=>{drag.current=null}} onFocusCapture={reveal}
       style={{backgroundSize:dots+'px '+dots+'px',backgroundPosition:(tx-dots/2)+'px '+(ty-dots/2)+'px'}}>

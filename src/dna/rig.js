@@ -39,12 +39,12 @@ export function writeDefinition(body,m,prefix){
   const t=new Float32Array(boneCount*3),r=new Float32Array(t.length)
   const p=new Vector3(),parent=new Quaternion(),q=new Quaternion(),matrix=new Matrix4()
   const joints=m.restJoints,rotations=m.restRotations
-  requireDNA(joints?.length===t.length&&rotations?.length===4*boneCount,'Missing neutral skeleton.')
+  requireDNA(joints?.length===t.length&&rotations?.length===4*boneCount,'缺少中性骨骼。')
   for(let i=0;i<boneCount;i++){
     const j=body.parents[i]
     p.fromArray(joints,3*i)
     q.fromArray(rotations,4*i)
-    requireDNA(p.length()<=20&&Math.abs(q.lengthSq()-1)<.01,'Invalid bind transform for joint '+i+'.')
+    requireDNA(p.length()<=20&&Math.abs(q.lengthSq()-1)<.01,'关节 '+i+' 的绑定变换无效。')
     q.normalize()
     if(j>=0){
       const h=3*j
@@ -68,7 +68,7 @@ export function readDefinition(body,data,archive,fixed){
   const prefix=data.subarray(0,data.length-definitionSize)
   const matches=field=>equalBytes(prefix,field)||equalBytes(prefix,nativePrefix(field))
   const variant=fixed||matches(archive.combinedDef)?'combined':matches(archive.bodyDef)?'body':null
-  requireDNA(variant,'Expected the matching 342-joint MetaHuman body hierarchy and mesh definitions.')
+  requireDNA(variant,'需要匹配的 342 关节 MetaHuman 身体层级与网格定义。')
   const r=new Reader(data.subarray(prefix.length))
   const t=r.xyz(boneCount,1000),e=r.xyz(boneCount,1e4)
   r.done()
@@ -85,7 +85,7 @@ export function readDefinition(body,data,archive,fixed){
       p.x+=world[j*3];p.y+=world[j*3+1];p.z+=world[j*3+2]
       q.premultiply(parent).normalize()
     }
-    requireDNA(p.length()<=20,'Joint hierarchy outside supported body bounds.')
+    requireDNA(p.length()<=20,'关节层级超出支持的身体范围。')
     q.toArray(fullPrecision,i*4)
     p.toArray(world,i*3)
     // Keep quaternion signs close to the editor's neutral representation.
@@ -111,19 +111,19 @@ function buildMap(){
 }
 export function visitGroups(data,callback){
   const r=new Reader(data)
-  requireDNA(r.u16()===0,'Unexpected PSD controls.')
-  for(let i=0;i<9;i++)r.expect(0,'conditional control')
-  requireDNA(r.u16()===3078&&r.u16()===390,'Unrecognized joint matrix.')
-  r.expect(72,'joint group')
+  requireDNA(r.u16()===0,'意外的 PSD 控制项。')
+  for(let i=0;i<9;i++)r.expect(0,'条件控制项')
+  requireDNA(r.u16()===3078&&r.u16()===390,'无法识别的关节矩阵。')
+  r.expect(72,'关节组')
   function indices(max){
     const n=r.u32()
-    requireDNA(n<=max,'Invalid joint matrix size.')
+    requireDNA(n<=max,'关节矩阵大小无效。')
     return Array.from({length:n},()=>r.u16())
   }
   for(let i=0;i<72;i++){
     const lods=indices(4),cols=indices(215),rows=indices(3078)
-    requireDNA(lods.length===4&&lods[0]===rows.length&&cols.every(v=>v>=176&&v<=390)&&rows.every(v=>v<3078),'Invalid joint group.')
-    r.expect(cols.length*rows.length,'joint matrix element')
+    requireDNA(lods.length===4&&lods[0]===rows.length&&cols.every(v=>v>=176&&v<=390)&&rows.every(v=>v<3078),'无效的关节组。')
+    r.expect(cols.length*rows.length,'关节矩阵元素')
     for(const row of rows)for(const col of cols){
       const pos=r.p
       callback(row,col-176,pos,r.float())
@@ -132,7 +132,7 @@ export function visitGroups(data,callback){
   }
 }
 export function writeBehavior(source,globals,rig=null){
-  requireDNA(globals?.length===15&&globals.every(v=>Math.abs(v)<1000),'Expected 15 valid global body controls.')
+  requireDNA(globals?.length===15&&globals.every(v=>Math.abs(v)<1000),'需要 15 个有效的全局身体控制项。')
   map??=buildMap()
   const data=Uint8Array.from(source)
   const view=new DataView(data.buffer)
@@ -147,16 +147,16 @@ export function writeBehavior(source,globals,rig=null){
     const value=k<0?0:values[k/16]
     const dof=row%9
     const native=value*(dof<3?100:dof<6?1/radians:1)
-    requireDNA(Math.abs(native)<1e4,'Joint correction outside supported range.')
+    requireDNA(Math.abs(native)<1e4,'关节修正超出支持范围。')
     view.setFloat32(offset,native)
   })
   return data
 }
 export function checkBehavior(bytes,source){
-  requireDNA(bytes.length===source.length,'Unexpected body behavior table.')
+  requireDNA(bytes.length===source.length,'意外的身体行为表。')
   const template=Uint8Array.from(bytes)
   visitGroups(bytes,(_row,_col,k)=>{
     for(let j=0;j<4;j++)template[k+j]=source[k+j]
   })
-  requireDNA(equalBytes(template,source),'Incompatible control or joint layouts.')
+  requireDNA(equalBytes(template,source),'控制项或关节布局不兼容。')
 }

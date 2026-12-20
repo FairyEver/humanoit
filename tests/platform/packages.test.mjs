@@ -114,7 +114,7 @@ test('missing core, linked models and existing imports fail closed',async t=>{
   const root=await temp(t),old=join(root,'original')
   await writeFile(old,'unchanged')
   await symlink(old,join(root,models.pose.path),'file')
-  await assert.rejects(readModel('pose',root),/link/)
+  await assert.rejects(readModel('pose',root),/链接异常/)
   assert.deepEqual(await availableFiles(root),[])
   await assert.rejects(importPack(root,join(root,'new')),/Runtime or Tables/)
   await assert.rejects(importPack(root,old),/already exists/)
@@ -140,9 +140,9 @@ test('multiple legacy records with matching lengths verify only complete pinned 
   }))
   const record={...current,legacy,original,previous}
   for(const bytes of buffers)assert.equal(validate(bytes,record),bytes)
-  assert.throws(()=>validate(Buffer.from('fake'),record),/checksum/)
+  assert.throws(()=>validate(Buffer.from('fake'),record),/校验和/)
   previous[0].bytes++
-  assert.throws(()=>validate(buffers[3],record),/checksum/)
+  assert.throws(()=>validate(buffers[3],record),/校验和/)
 })
 
 test('current and legacy literal tables accept only their two pinned size and digest pairs',()=>{
@@ -152,7 +152,7 @@ test('current and legacy literal tables accept only their two pinned size and di
     assert.equal(expectedHash(record,record.legacy.bytes),record.legacy.sha256)
     assert.equal(expectedHash(record,record.bytes+1),undefined)
     for(const size of [record.bytes,record.legacy.bytes])
-      assert.throws(()=>validate(Buffer.alloc(size),record),/checksum/)
+      assert.throws(()=>validate(Buffer.alloc(size),record),/校验和/)
   }
 })
 

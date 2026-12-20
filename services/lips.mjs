@@ -12,8 +12,8 @@ Output only scalar relief in grayscale. Use 128 gray for level tissue, darker fo
 Retain the location, direction and branching of real folds. Fill uncertain patches with subtle irregular fine detail.
 Remove pigment, reflections, lighting, shading and large volume. Keep the center boundary neutral with no line or gap.
 No face, teeth, text, frame, regular stripes or color normal maps.`
-const missing='Add your Gemini key in Settings → Nano Banana.'
-const badChart='Expected a normalized lip chart from the editor.'
+const missing='请在设置 → Nano Banana 中添加你的 Gemini 密钥。'
+const badChart='预期从编辑器收到标准化的唇部图表。'
 const signature=Buffer.from('89504e470d0a1a0a0000000d49484452','hex')
 function chartPart(chart){
   const prefix='data:image/png;base64,'
@@ -29,7 +29,7 @@ export function createLipService(env,fetcher=fetch){
   const project=env.FORMA_GOOGLE_PROJECT?.trim()
   // Prevent a replay from creating another paid operation. Keep only IDs.
   const seen=new Map()
-  const disabled='Enable lip textures in Settings → Nano Banana.'
+  const disabled='请在设置 → Nano Banana 中启用唇部贴图。'
   function enabled(){
     const options=env.integrations
     return options?.geminiEnabled!==false&&options?.geminiLips!==false
@@ -39,11 +39,11 @@ export function createLipService(env,fetcher=fetch){
     const key=env.GEMINI_API_KEY?.trim()
     if(!key&&!project)throw Error(missing)
     const part=chartPart(chart)
-    if(typeof requestId!=='string'||!/^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(requestId))throw Error('Invalid operation ID.')
+    if(typeof requestId!=='string'||!/^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(requestId))throw Error('无效的操作 ID。')
     const signal=AbortSignal.any([AbortSignal.timeout(150000),...(disconnect?[disconnect]:[])])
     signal.throwIfAborted()
     const token=key?null:env.FORMA_GOOGLE_TOKEN||(await promisify(execFile)('gcloud',['auth','print-access-token'],{signal})
-      .catch(()=>{throw Error('Sign in to gcloud for the selected Gemini project.')})).stdout.trim()
+      .catch(()=>{throw Error('请为所选 Gemini 项目登录 gcloud。')})).stdout.trim()
     const url=key?'https://generativelanguage.googleapis.com/v1beta/models/':
       'https://aiplatform.googleapis.com/v1/projects/'+encodeURIComponent(project)+'/locations/global/publishers/google/models/'
     const headers=key?{'x-goog-api-key':key}:{Authorization:'Bearer '+token}
@@ -53,24 +53,24 @@ export function createLipService(env,fetcher=fetch){
     })
     const now=Date.now()
     for(const [id,ts] of seen)if(now-ts>3600000)seen.delete(id)
-    if(seen.has(requestId))throw Error('This request was already submitted. Check the previous result.')
+    if(seen.has(requestId))throw Error('此请求已提交。请检查之前的结果。')
     seen.set(requestId,now)
     let response,data
     try{
       response=await fetcher(url+model+':generateContent',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body,signal,redirect:'error'})
       if(response.ok)data=await response.json()
     }catch{
-      if(disconnect?.aborted)throw Error('Cancelled.')
-      throw Error('No usable reply from Google. Check the previous request before trying again.')
+      if(disconnect?.aborted)throw Error('已取消。')
+      throw Error('Google 未返回可用回复。重试前请先检查之前的请求。')
     }
     // Provider errors can echo credentials or image bytes. Never forward them.
-    if(response.status===429)throw Error('Nano Banana quota reached. Check Gemini billing and rate limits.')
-    if([401,403].includes(response.status))throw Error('Check your Gemini key and Google image generation access.')
-    if(!response.ok)throw Error('Nano Banana request failed (HTTP '+response.status+').')
+    if(response.status===429)throw Error('Nano Banana 配额已用尽。请检查 Gemini 的计费与速率限制。')
+    if([401,403].includes(response.status))throw Error('请检查你的 Gemini 密钥和 Google 图像生成访问权限。')
+    if(!response.ok)throw Error('Nano Banana 请求失败（HTTP '+response.status+'）。')
     const parts=data?.candidates?.[0]?.content?.parts
     const pic=Array.isArray(parts)&&parts.find(p=>p?.inlineData&&!p.thought)?.inlineData
     if(!pic||!['image/png','image/jpeg','image/webp'].includes(pic.mimeType)||typeof pic.data!=='string'||
-      !pic.data.length||pic.data.length>12e6||!/^[a-zA-Z0-9+/]+={0,2}$/.test(pic.data))throw Error('Google returned no usable height image.')
+      !pic.data.length||pic.data.length>12e6||!/^[a-zA-Z0-9+/]+={0,2}$/.test(pic.data))throw Error('Google 未返回可用的高度图。')
     return {image:'data:'+pic.mimeType+';base64,'+pic.data}
   }
   return {get status(){
@@ -88,9 +88,9 @@ export function lipMiddleware(service){
     try{
       const {host,origin}=req.headers
       if(!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host)||!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)||
-        req.headers['x-forma']!=='lips'||origin&&origin!=='http://'+host&&origin!=='https://'+host)throw Error('Local editor access only.')
+        req.headers['x-forma']!=='lips'||origin&&origin!=='http://'+host&&origin!=='https://'+host)throw Error('仅允许本地编辑器访问。')
       if(req.method==='GET'&&req.url==='/status')return res.end(JSON.stringify(service.status))
-      if(req.method!=='POST'||req.url!=='/height'||!/^application\/json(?:;|$)/i.test(req.headers['content-type']))throw Error('Unknown lip request.')
+      if(req.method!=='POST'||req.url!=='/height'||!/^application\/json(?:;|$)/i.test(req.headers['content-type']))throw Error('未知的唇部请求。')
       const chunks=[]
       let size=0
       for await(const c of req){

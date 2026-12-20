@@ -27,7 +27,7 @@ test('the worker resolves only listed pack files and never executes table code',
     assert.equal((await packResponse(root,path)).status,404)
   }
   assert.deepEqual(paths,[])
-  await assert.rejects(packResponse(root,'epic/form-v1.bin'),/size/)
+  await assert.rejects(packResponse(root,'epic/form-v1.bin'),/文件大小异常/)
   assert.deepEqual(paths,['Runtime','epic','form-v1.bin'])
   assert.match((await packResponse(root,'unknown')).headers.get('Cache-Control'),/no-store/)
   assert.deepEqual(parseTable('table.js','export const x=Object.freeze({test:[1,-2,false]})'),{x:{test:[1,-2,false]}})
@@ -61,7 +61,7 @@ function folder(){
 const project=name=>zipSync({'project.json':strToU8(JSON.stringify({name,preset:'asian'}))})
 test('browser store preserves existing files, verifies bundles and detects external edits',async()=>{
   const dir=folder(),store=browserProjects(dir,'workspace'),file='Design.humanoit'
-  await assert.rejects(store.authorize(),/Allow read/)
+  await assert.rejects(store.authorize(),/请允许对项目文件夹的读写访问/)
   const original=project('first'),next=project('second')
   for(const name of ['../bad.humanoit','foo.forma','bad/name.humanoit','.hidden.humanoit','x.txt']){
     await assert.rejects(store.save(name,next),{status:400})

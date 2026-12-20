@@ -6,9 +6,9 @@ import {createWrap} from './wrap.js'
 import {loadGarment,readLocalGLB} from './import.js'
 
 export const wardrobeItems={
-  outer:[{id:'none',name:'No outer layer'},{id:'warmup',name:'Warm-up jacket'}],
-  bottom:[{id:'none',name:'No bottoms'},{id:'trousers',name:'Track trousers'},{id:'longskirt',name:'Satin skirt'}],
-  head:[{id:'none',name:'No headwear'},{id:'scarf',name:'Draped headscarf'}]
+  outer:[{id:'none',name:'无外套'},{id:'warmup',name:'热身夹克'}],
+  bottom:[{id:'none',name:'无下装'},{id:'trousers',name:'运动长裤'},{id:'longskirt',name:'缎面半身裙'}],
+  head:[{id:'none',name:'无头饰'},{id:'scarf',name:'垂坠头巾'}]
 }
 const factories={
   scarf:createWrap,
@@ -18,7 +18,7 @@ const factories={
 }
 export function createWardrobe(body){
   const group=new Group(),stock=new Map(),imports=new Map()
-  group.name='Wardrobe'
+  group.name='衣橱'
   let safety
   const pending=new Map()
   let disposed=false
@@ -42,13 +42,13 @@ export function createWardrobe(body){
   }
   async function importGLB(bytes,options={}){
     const slot=options.slot||'outer'
-    if(disposed)throw Error('Wardrobe has been disposed.')
+    if(disposed)throw Error('衣橱已卸载。')
     const request=Symbol()
     pending.set(slot,request)
     const ready=await loadGarment(body,bytes,options)
     if(disposed||pending.get(slot)!==request){
       ready.dispose()
-      throw Error('A newer garment selection replaced this import.')
+      throw Error('更新选择的服装已取代本次导入。')
     }
     removeImport(slot)
     imports.set(slot,ready)

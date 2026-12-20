@@ -6,12 +6,12 @@ import {cutSource} from './trim.js'
 // strength for two intersecting groups with different positive weights.
 export function groupWeights(groom,weights){
   if(!weights||typeof weights!=='object'||Array.isArray(weights)||!Object.keys(weights).length)
-    throw Error('Provide a JSON object of base group names and weights.')
+    throw Error('请提供基础组名称与权重的 JSON 对象。')
   const selected=new Map(),protectedIds=new Set()
   for(const [name,weight] of Object.entries(weights)){
     const group=groom.lockGroups?.find(g=>g.name===name)
     if(!group||!Number.isFinite(weight)||weight<0||weight>1)
-      throw Error('Expected a saved base group and weight in [0,1] for '+name)
+      throw Error('需要一个已保存的基础组，权重需在 [0,1] 之间：'+name)
     for(const id of group.guides){
       if(!weight)protectedIds.add(id)
       else if(selected.has(id)&&selected.get(id)!==weight)selected.set(id,NaN)
@@ -19,7 +19,7 @@ export function groupWeights(groom,weights){
     }
   }
   for(const id of protectedIds)selected.delete(id)
-  for(const [id,w] of selected)if(!Number.isFinite(w))throw Error('Conflicting weights on guide '+id)
+  for(const [id,w] of selected)if(!Number.isFinite(w))throw Error('引导线 '+id+' 的权重冲突')
   return selected
 }
 
@@ -45,28 +45,28 @@ function mixFinish(groom,other,selected,changed){
 // both sets of paths. Never import the second file's trim or contact solve.
 export function planBlend(asset,base,other,selected,finish=false){
   if(!asset?.strandOnly||!base?.strandOnly||!other?.strandOnly)
-    throw Error('Choose two saves of the same strand-only hairstyle.')
+    throw Error('请选择同一纯发丝发型的两个保存。')
   const groom=structuredClone(base),changed=new Set()
   const {src}=cutSource(asset,base),roots=src.filter((_,i)=>i%stride<3)
   const paths=g=>style({src,strandOnly:true},g,roots).out
   const from=paths(base),to=paths(other),hits=[]
   for(const [id,amount] of selected){
     if(!Number.isInteger(id)||id<0||id>=guides||!Number.isFinite(amount)||amount<=0||amount>1)
-      throw Error('Invalid guide or blend weight.')
+      throw Error('无效的引导线或混合权重。')
     const offset=id*stride,shift=[1]
     for(let j=offset+3;j<offset+stride;j++)shift.push(Math.round((to[j]-from[j])*amount*1e5))
     if(shift.some((v,i)=>i&&v)){hits.push([id,shift]);changed.add(id)}
   }
   if(hits.length)commitShape(groom,{op:'Shape',hits})
   if(finish)mixFinish(groom,other,selected,changed)
-  if(!changed.size)throw Error('No guide changes in this selection at the requested weights.')
+  if(!changed.size)throw Error('按所选权重，此选择中没有引导线发生变化。')
   validateGroom(groom,true)
   const result=paths(groom)
   for(let j=0;j<result.length;j++){
     const weight=j%stride<3?0:selected.get(Math.floor(j/stride))??0
     const expected=from[j]+(to[j]-from[j])*weight
     if(!Number.isFinite(result[j])||(weight?Math.abs(result[j]-expected)>.000006:result[j]!==from[j]))
-      throw Error('Unexpected guide movement. Check the source edits.')
+      throw Error('引导线移动异常，请检查源编辑。')
   }
   return {groom,changed:changed.size}
 }

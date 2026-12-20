@@ -8,30 +8,30 @@ function frontScale(stage,studio,h){
   const {camera}=stage,{matrixWorld}=studio.root
   const eye=camera.position.clone().applyMatrix4(matrixWorld.clone().invert())
   const head=new Vector3(...scalpOrigin)
-  if(eye.sub(head).normalize().z<.94)throw Error('Face the camera straight on to match the front outline.')
+  if(eye.sub(head).normalize().z<.94)throw Error('请正对相机以匹配正面轮廓。')
   const y=head.clone().applyMatrix4(matrixWorld).project(camera).y
   head.y+=.01
   const scale=(head.applyMatrix4(matrixWorld).project(camera).y-y)*h/20
-  if(!(scale>0))throw Error('Use an upright front view.')
+  if(!(scale>0))throw Error('请使用直立的正面视图。')
   return scale
 }
 
 export function boxButton(ctx,signal,apply){
   const {stage}=ctx,studio=stage.figure.studio,canvas=stage.renderer.domElement
   let close
-  const buttonEl=button('Match front box',()=>{
+  const buttonEl=button('匹配正面选框',()=>{
     if(close)return close()
     try{
       if(!studio.root.visible||studio.source?.visible||!studio.view||studio.simulation||
-        stage.model?.preview||stage.model?.hairPlayback)throw Error('Show the resting hairstyle in front view first.')
+        stage.model?.preview||stage.model?.hairPlayback)throw Error('请先以正面视图显示静止发型。')
       const w=canvas.clientWidth,h=canvas.clientHeight
-      if(!w||!h||w*h>16e6)throw Error('Resize the viewport before fitting.')
+      if(!w||!h||w*h>16e6)throw Error('请调整视口尺寸后再贴合。')
       const scale=frontScale(stage,studio,h)
       const {bounds}=captureSilhouette(stage,studio,w,h)
       if(!bounds||!bounds.left||!bounds.top||bounds.right===w-1||bounds.bottom===h-1)
-        throw Error('Zoom out to leave space around the entire hairstyle.')
+        throw Error('请缩小视图，让整个发型周围留出空间。')
       const view=studio.view,camera=stage.camera.matrixWorld.clone(),projection=stage.camera.projectionMatrix.clone()
-      const prompt=span('hair-reference-prompt','Drag a box around the target hairstyle. Release to apply. Esc cancels.')
+      const prompt=span('hair-reference-prompt','拖动框选目标发型，松开即应用，按 Esc 取消。')
       const edge=div('hair-fit-edge')
       const layer=div('hair-reference-target',edge,prompt)
       const draw=({left,top,right,bottom})=>Object.assign(edge.style,{
@@ -48,7 +48,7 @@ export function boxButton(ctx,signal,apply){
         stage.onRender.delete(check)
         window.removeEventListener('keydown',cancel,true)
         window.removeEventListener('blur',close)
-        buttonEl.querySelector('span').textContent='Match front box'
+        buttonEl.querySelector('span').textContent='匹配正面选框'
         layer.remove()
         close=null
       }
@@ -76,7 +76,7 @@ export function boxButton(ctx,signal,apply){
         close()
         try{apply(boxFit(bounds,box,scale),'commit')}catch(error){ctx.error(error)}
       }
-      buttonEl.querySelector('span').textContent='Cancel box'
+      buttonEl.querySelector('span').textContent='取消选框'
       stage.onRender.add(check)
       window.addEventListener('keydown',cancel,true)
       window.addEventListener('blur',close)

@@ -4,10 +4,10 @@ import {smooth} from '../math/mesh.js'
 // measures the *deepest* point on each row. It cannot describe a hollow
 // between the scapulae or the spine behind an overlaid arm.
 export const backControls=[
-  ['bladeRelief','Shoulder blade relief',7],
-  ['spineRelief','Spinal groove',4],
-  ['ribSweep','Lower rib taper',6],
-  ['lumbarFill','Lumbar fullness',6]
+  ['bladeRelief','肩胛骨立体感',7],
+  ['spineRelief','脊柱沟',4],
+  ['ribSweep','下肋收窄',6],
+  ['lumbarFill','腰部丰满度',6]
 ]
 
 export function backFrame(data,joints){

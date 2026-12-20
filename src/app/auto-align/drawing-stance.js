@@ -72,6 +72,6 @@ export async function refineStance(ctx,state,views,progress){
     // derivative finite while the acceptance check rejects that trial.
     const residual=gap(m).map(v=>Number.isFinite(v)?v:60)
     return {model:m,residual:residual.concat(drift(m).map(d=>weight*d))}
-  },()=>progress('Checking leg overlap and planted feet'))
+  },()=>progress('正在检查腿部重叠与足部着地'))
   return best
 }

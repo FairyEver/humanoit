@@ -47,7 +47,7 @@ export async function capabilities(key){
     const port=await chooseBridgePort()
     services.mcp=port?{available:true,backend:'stdio',port,command:process.execPath,
       args:[fileURLToPath(new URL('../mcp/server.mjs',import.meta.url))]}:
-      {available:false,reason:'All MCP ports are busy. Close another assistant connection, then check again.'}
+      {available:false,reason:'所有 MCP 端口均被占用。请关闭另一个助手连接后重试。'}
   }
   // A prompt for keys or MCP should never start Python or warm up the GPU.
   if(key&&Object.hasOwn(services,key))return {[key]:services[key]}
@@ -82,10 +82,10 @@ export function companionServer({origins:allowed=origins(),port=5868,grants,upda
 export async function startCompanion(release){
   const server=release?await (await import('./update.mjs')).managedServer(release,companionServer):companionServer()
   server.on('error',error=>{
-    console.error(error.code==='EADDRINUSE'?'Port 5868 is in use. Check whether Humanoit Companion is already running.':'Could not start Humanoit Companion.')
+    console.error(error.code==='EADDRINUSE'?'端口 5868 已被占用。请检查 Humanoit 伴侣服务是否已在运行。':'无法启动 Humanoit 伴侣服务。')
     process.exitCode=1
   })
-  server.listen(5868,'127.0.0.1',()=>console.log('Humanoit Companion ready at http://127.0.0.1:5868'))
+  server.listen(5868,'127.0.0.1',()=>console.log('Humanoit 伴侣服务已就绪：http://127.0.0.1:5868'))
   function stop(){
     server.close()
     server.closeAllConnections()

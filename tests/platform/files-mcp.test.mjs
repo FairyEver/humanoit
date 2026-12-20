@@ -30,11 +30,11 @@ test('project commands route only through the active editor and suppress unrelat
   }}
   t.mock.method(projectStore,'list',async()=>Array.from({length:101},(_,i)=>({file:'P'+(100+i)+'.humanoit',version:'private'})))
   const call=(tool,args={})=>run(ctx,'humanoit_'+tool,args,options)
-  await assert.rejects(call('save_project'),/new name/)
-  await assert.rejects(call('export',{preset:'animation'}),/Build/)
+  await assert.rejects(call('save_project'),/请提供新名称/)
+  await assert.rejects(call('export',{preset:'animation'}),/构建动画绑定/)
   assert.deepEqual(await call('open_project',{name:'P100.humanoit'}),{file:'P100.humanoit'})
   const save=t.mock.method(ctx.files,'saveProject')
-  await assert.rejects(call('save_project',{expectedFile:'Other.humanoit'}),/Nothing was saved/)
+  await assert.rejects(call('save_project',{expectedFile:'Other.humanoit'}),/未保存任何内容/)
   assert.equal(save.mock.callCount(),0)
   assert.deepEqual(await call('save_project',{expectedFile:'P100.humanoit'}),{file:'P100.humanoit'})
   assert.equal(save.mock.callCount(),1)
@@ -45,7 +45,7 @@ test('project commands route only through the active editor and suppress unrelat
   assert.deepEqual(await call('list_projects',{offset:100}),{files:['P200.humanoit'],current:'P100.humanoit',nextOffset:null})
   assert.deepEqual(await call('save_project',{name:'New'}),{file:'New.humanoit'})
   ctx.origin.folderId='other'
-  await assert.rejects(call('save_project'),/new name/)
+  await assert.rejects(call('save_project'),/请提供新名称/)
   options.signal=AbortSignal.abort()
   await assert.rejects(call('open_project',{name:'P100.humanoit'}),{name:'AbortError'})
 })

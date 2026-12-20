@@ -116,10 +116,10 @@ function fitting(body){
 export function createWrap(body){
   const fit=fitting(body)
   const geometry=grid(width,high)
-  const mat=textile('Silk crepe',14,9,true)
+  const mat=textile('真丝绉纱',14,9,true)
   mat.roughness=.655
   mat.sheen=.29
-  const mesh=draw('Draped headscarf',geometry,mat)
+  const mesh=draw('垂坠头巾',geometry,mat)
   const {position,uv,color,skinIndex,skinWeight}=geometry.attributes
   const bones=['head','neck_02','neck_01','spine_05'].map(n=>body.jointNames.indexOf(n))
   const closed=new Uint8Array(high)

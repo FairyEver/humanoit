@@ -86,16 +86,16 @@ export function previewBake(ctx,swap,failed,live=liveRoutine){
   function progress(value,device,saving,coverage){
     if(!overlay){
       label=span();percent=span()
-      bar=attr(h('progress'),{max:100,'aria-label':'Dynamic bake'})
+      bar=attr(h('progress'),{max:100,'aria-label':'动态烘焙'})
       overlay=div('dynamic-progress',div('split',label,percent),bar)
       ctx.dom.host.parentElement.append(overlay)
     }
     if(value&&label.textContent&&bar.value===value&&!device&&!saving&&!coverage)return
     const solver=device==='both'||device==='garment'?garmentDevice():null
-    label.textContent=saving?'Saving motion':device==='hair'?'Settling hair':device==='sweater'?'Settling sweater · NeDO':
+    label.textContent=saving?'正在保存动作':device==='hair'?'正在稳定发型':device==='sweater'?'正在稳定毛衣 · NeDO':
       solver?'NeDO · '+solver+(device==='both'&&solver!=='CPU'?' + CPU':''):
-      !value?'Preparing motion':current?'Updating motion':'Baking motion'
-    if(coverage?.fullTake)label.textContent='Baking '+caption+' · '+coverage.done+' / '+coverage.total
+      !value?'正在准备动作':current?'正在更新动作':'正在烘焙动作'
+    if(coverage?.fullTake)label.textContent='正在烘焙 '+caption+' · '+coverage.done+' / '+coverage.total
     bar.value=value;percent.textContent=value?value+'%':''
   }
   function detach(cancel=false){
@@ -109,7 +109,7 @@ export function previewBake(ctx,swap,failed,live=liveRoutine){
   }
   function request(template,{immediate=false,rebuild=false,direction=1,bodyOnly=false,fullTake=false,take,automatic=false}={}){
     const timeline=template==='Sitting'||!!take
-    caption=take?.label??template
+    caption=take?.label??routines[template]?.label??template
     const {keys,override,ring,probe}=take?ctx.dynamics.tools():{}
     const controls=take?{keys,override,ring,probe}:undefined
     const settings=take?ctx.dynamics.settings():undefined
@@ -165,7 +165,7 @@ export function previewBake(ctx,swap,failed,live=liveRoutine){
           const preparing=studio.prepareMotion(ctx.model,groom)
           if(preparing){
             progress(0)
-            label.textContent='Preparing hair'
+            label.textContent='正在准备发型'
             // Freshly cut hair can still be assembling its locks. Begin
             // the routine on a confirmed generation miss too. A disk
             // restore can take its direct path to the final decoder.
@@ -208,14 +208,14 @@ export function previewBake(ctx,swap,failed,live=liveRoutine){
         },rebuild,{interactive:!automatic})
         if(client.queued){
           progress(0)
-          label.textContent='Motion queued'
+          label.textContent='动作已排队'
           startLive()
         }else if(immediate&&!client.ready)progress(0)
         client.onerror=fail
         client.onmessage=({data})=>{
           if(connection!==client)return
           try{
-            if(data.uncached){ctx.notify(timeline?'Not enough local cache space. Baking in sections.':'Local storage unavailable. Motion will play for this session only.');return}
+            if(data.uncached){ctx.notify(timeline?'本地缓存空间不足，将分段烘焙。':'本地存储不可用。动作仅在本会话中播放。');return}
             if(data.progress!=null){
               progress(data.progress,data.device,data.saving,data.coverage)
               startLive()

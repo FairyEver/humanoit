@@ -166,7 +166,7 @@ export async function profileArmPose(ctx,state,view,base,trace,progress){
   async function search(moves,steps){
     for(const scale of steps){
       for(const [name,axis,step] of moves){
-        await progress('Matching the side arm pose')
+        await progress('正在匹配侧面手臂姿势')
         const start=best
         for(const d of [-scale*step,scale*step]){
           const next=poseChange(start,name,axis,d)
@@ -193,7 +193,7 @@ export async function profileArmPose(ctx,state,view,base,trace,progress){
   // travel. Try this only when every local fit failed the whole outline.
   let recovered,merit=initial.merit
   for(const d of [-.2,.2,-.4,.4]){
-    await progress('Checking the side elbow against the outline')
+    await progress('正在对照轮廓检查侧面手肘')
     const shoulder=poseChange(peak,'upperarm',2,d)
     const next=shoulder&&poseChange(shoulder,'lowerarm',2,-1.5*d)
     if(!next)continue
@@ -249,7 +249,7 @@ async function indexSeed(ctx,source,seed,base,traces,profile,progress){
     return {model,residual:[(p.x-v.origin.x-x)*900,(p.y-v.origin.y-y)*500,(q.x-view.origin.x-z)*850]}
   }
   const {state}=await solve({params,change,probe:1,penalty:.4,iterations:3,quantum:.02},
-    evaluate,()=>progress('Locating the index fingertips'))
+    evaluate,()=>progress('正在定位食指指尖'))
   return state
 }
 
@@ -315,7 +315,7 @@ export async function polishHands(ctx,source,seed,traces,progress){
     for(const [key,step] of detailMoves){
       const control=limits.get(key)
       if(!control||source.digits[key]!=null||local(source,key))continue
-      await progress('Refining finger separation and wrist contours')
+      await progress('正在细化手指间距与手腕轮廓')
       const start=best
       for(const d of [-scale*step,scale*step]){
         const value=+((start.digits[key]??0)+d).toFixed(2)

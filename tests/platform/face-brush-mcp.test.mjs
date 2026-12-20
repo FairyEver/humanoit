@@ -44,36 +44,36 @@ function editor(t){
 
 test('the brush checks control, capture, editor locks and the original character before picking',async t=>{
   const {ctx}=editor(t),args={point,preview:true},options={capture:true}
-  assert.throws(()=>runEditorCommand(ctx,'inspect',tool,args,options),/Inspect only/)
-  assert.throws(()=>runEditorCommand(ctx,'inspect',tool,{vertex:0}),/Inspect only/)
-  assert.throws(()=>brush(ctx,args,{files:true}),/allow viewport captures/)
+  assert.throws(()=>runEditorCommand(ctx,'inspect',tool,args,options),/仅可检查/)
+  assert.throws(()=>runEditorCommand(ctx,'inspect',tool,{vertex:0}),/仅可检查/)
+  assert.throws(()=>brush(ctx,args,{files:true}),/允许视口拍摄/)
   ctx.pending={}
-  assert.throws(()=>brush(ctx,args,options),/active edit/)
+  assert.throws(()=>brush(ctx,args,options),/请先完成当前编辑/)
   ctx.pending=null
   ctx.s.engine='momentum'
-  await assert.rejects(brush(ctx,args,options),/fitted face/)
+  await assert.rejects(brush(ctx,args,options),/请选择已贴合面部的角色/)
   ctx.s.engine='epic'
   ctx.dom={references:{active:true}}
-  await assert.rejects(brush(ctx,args,options),/character view/)
+  await assert.rejects(brush(ctx,args,options),/角色视图/)
   ctx.dom.references.active=false
   ctx.s.rig={version:1,mode:'joints'}
-  await assert.rejects(brush(ctx,args,options),/rig/)
+  await assert.rejects(brush(ctx,args,options),/动画绑定/)
   delete ctx.s.rig
   ctx.motion={active:true}
-  await assert.rejects(brush(ctx,args,options),/motion/)
+  await assert.rejects(brush(ctx,args,options),/运动播放/)
   ctx.motion.active=false
   const pending=brush(ctx,{vertex:0})
   ctx.s=structuredClone(ctx.s)
-  await assert.rejects(pending,/character changed/)
+  await assert.rejects(pending,/角色已更改/)
   const abort=new AbortController()
   ctx.body.head.enablePicking=async()=>abort.abort()
   await assert.rejects(brush(ctx,{point},{...options,signal:abort.signal}),{name:'AbortError'})
   ctx.body.head.enablePicking=async()=>{ctx.s.head.scale=1.1}
-  await assert.rejects(brush(ctx,{point},options),/character changed/)
+  await assert.rejects(brush(ctx,{point},options),/角色已更改/)
   ctx.body.head.enablePicking=async()=>{ctx.s.camera={ortho:true}}
-  await assert.rejects(brush(ctx,{point},options),/character changed/)
+  await assert.rejects(brush(ctx,{point},options),/角色已更改/)
   ctx.body.head.enablePicking=async()=>{ctx.pending={}}
-  await assert.rejects(brush(ctx,{point},options),/active edit/)
+  await assert.rejects(brush(ctx,{point},options),/请先完成当前编辑/)
   assert.equal(ctx.undo.length,0)
 })
 
@@ -149,11 +149,11 @@ test('head points match front, angled, side and triptych captures and restore th
 test('misses, back faces, detached parts, stale picks and failed picks never write or leave the camera moved',async t=>{
   const {ctx,center}=editor(t),{restored}=viewport(ctx,center)
   const pick=args=>brush(ctx,{point,...args},{capture:true})
-  await assert.rejects(pick({expectedVertex:center+1}),/expected vertex/)
+  await assert.rejects(pick({expectedVertex:center+1}),/预期顶点/)
   const picker=ctx.body.head.picker
   for(const hit of [null,{face:false,id:0},{face:true,id:center,normal:new Vector3(0,0,-1)}]){
     picker.query=()=>hit
-    await assert.rejects(pick(),/visible point/)
+    await assert.rejects(pick(),/可见点/)
     restored()
   }
   picker.query=()=>{throw Error('Synthetic picker failure')}
@@ -182,15 +182,15 @@ test('multiple passes commit once, preview predicts the change, and restore only
   assert.equal(ctx.undo.length,2)
   assert.deepEqual(ctx.s,start)
   ctx.edit=()=>{}
-  await assert.rejects(brush(ctx,target),/editor rejected/)
+  await assert.rejects(brush(ctx,target),/编辑器拒绝了此笔刷编辑/)
   ctx.edit=write=>{const before=structuredClone(ctx.s);write(ctx.s);ctx.s=before}
-  await assert.rejects(brush(ctx,target),/editor rejected/)
+  await assert.rejects(brush(ctx,target),/编辑器拒绝了此笔刷编辑/)
 })
 
 test('pins block direct edits and a small mirrored restore respects strength and radius',async t=>{
   const {ctx,center}=editor(t),other=center+4
   ctx.s.head.precision={points:{[center]:[0,0,0,5]}}
-  await assert.rejects(brush(ctx,{vertex:center}),/protected/)
+  await assert.rejects(brush(ctx,{vertex:center}),/受保护区域/)
   delete ctx.s.head.precision
   ctx.body.head.mirrorVertex=i=>i===center?other:center
   ctx.s.head.localSmoothing={[center]:[0,0,.2],[other]:[0,0,.4]}

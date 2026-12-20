@@ -82,7 +82,7 @@ export function slider(ctx,c,read,write,extra={}){
   const id='parameter-'+(++serial)
   const accessible=extra.aria||label
   const name=h('label','param-label',label);name.htmlFor=id
-  const value=attr(h('input'),{type:'number','aria-label':accessible+' value',step:'any',inputmode:'decimal'})
+  const value=attr(h('input'),{type:'number','aria-label':accessible+' 数值',step:'any',inputmode:'decimal'})
   const track=attr(h('input','track'),{type:'range',id,'aria-label':accessible,step:'any'})
   const unitText=span('u',unit)
   const actual=span('actual')
@@ -90,7 +90,7 @@ export function slider(ctx,c,read,write,extra={}){
     d=>send(round(+track.value+d*step,6),'commit'),c.unitsPerPixel)
   // Read the checkpoint on demand so Save also updates mounted controls.
   // A paired field may have two different saved values behind one number.
-  const reset=!extra.readonly&&extra.saved&&ctx.origin?tool('RotateCcw','Reset '+accessible,()=>{
+  const reset=!extra.readonly&&extra.saved&&ctx.origin?tool('RotateCcw','重置 '+accessible,()=>{
     const base=ctx.origin.state
     if(extra.restore)extra.restore(base)
     else write(extra.saved(base),'commit')
@@ -123,7 +123,7 @@ export function slider(ctx,c,read,write,extra={}){
     if(extra.pin){
       const set=!!extra.pinned()
       pressed(extra.pin,set);row.classList.toggle('pinned',set)
-      extra.pin.title=(set?'Release ':'Pin ')+label
+      extra.pin.title=(set?'取消固定 ':'固定 ')+label
     }
     if(reset){
       const saved=extra.saved(ctx.origin.state)
@@ -132,10 +132,10 @@ export function slider(ctx,c,read,write,extra={}){
       const clean=Array.isArray(saved)?saved.every((x,i)=>same(x,current[i])):same(saved,current)
       reset.disabled=clean
       row.classList.toggle('changed',!clean)
-      const format=x=>Number.isFinite(x)?fmt(x*scale,decimals)+suffix:'Automatic'
+      const format=x=>Number.isFinite(x)?fmt(x*scale,decimals)+suffix:'自动'
       const values=Array.isArray(saved)?[...new Set(saved.map(format))].join(' / '):format(saved)
-      reset.title='Reset '+accessible+' to '+ctx.resetLabel+' · '+values
-      name.title='Double-click · '+reset.title
+      reset.title='将 '+accessible+' 重置为 '+ctx.resetLabel+' · '+values
+      name.title='双击 · '+reset.title
     }
     if(extra.disabled){
       track.disabled=value.disabled=extra.disabled()
@@ -209,7 +209,7 @@ export function colorPicker(ctx,label,colors,read,write){
     swatches.append(el)
     return [el,hex]
   })
-  const custom=attr(h('input'),{type:'color','aria-label':/color$/i.test(label)?label:label+' color'})
+  const custom=attr(h('input'),{type:'color','aria-label':/颜色$|color$/i.test(label)?label:label+' 颜色'})
   custom.oninput=()=>write(custom.value,'drag')
   custom.onchange=()=>write(custom.value,'end')
   swatches.append(h('label','add-color',custom))

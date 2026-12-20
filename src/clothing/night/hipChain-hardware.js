@@ -2,10 +2,10 @@ import {Vector3} from 'three'
 import {bell,mix,smooth} from '../sand-finish.js'
 import {installMetal} from '../metal.js'
 
-export const leather={name:'Leather',fabric:'leather',color:'#131316',
+export const leather={name:'皮革',fabric:'leather',color:'#131316',
   material:{roughness:.445,weaveTiling:25,weaveNormalStrength:.41,weaveContrast:.23}}
 
-export const nickel={name:'Hardware',fabric:'leather',color:'#d5d2cb',
+export const nickel={name:'五金件',fabric:'leather',color:'#d5d2cb',
   material:{metalness:.97,roughness:.215,weaveContrast:0,weaveNormalStrength:0}}
 
 // The axis sets the plane of the wire loop. Roll each cross-section

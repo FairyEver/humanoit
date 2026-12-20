@@ -49,15 +49,15 @@ export function normalizeDrape(record){
     !Array.isArray(rotations)||!rotations.length||rotations.length%4||rotations.length>16384||
     !rotations.every(x=>Number.isFinite(x)&&Math.abs(x)<=1.001)||
     typeof offsets!=='string'||!offsets.length||offsets.length%8||offsets.length>800000||
-    /[^A-Za-z0-9+/]/.test(offsets))throw Error('Invalid garment bake.')
+    /[^A-Za-z0-9+/]/.test(offsets))throw Error('服装烘焙数据无效。')
   return {version,key,rotations:rotations.slice(),offsets}
 }
 export function packDrape({key,base,rotations},positions){
-  if(!Array.isArray(positions)||positions.length!==base.length)throw Error('NeDO returned a different garment mesh.')
+  if(!Array.isArray(positions)||positions.length!==base.length)throw Error('NeDO 返回了不同的服装网格。')
   const bytes=new Uint8Array(base.length*2),view=new DataView(bytes.buffer)
   for(let i=0;i<base.length;i++){
     const n=Math.round((positions[i]-base[i])*scale)
-    if(!Number.isFinite(positions[i])||!Number.isFinite(n)||Math.abs(n)>32767)throw Error('NeDO returned an unstable drape.')
+    if(!Number.isFinite(positions[i])||!Number.isFinite(n)||Math.abs(n)>32767)throw Error('NeDO 返回了不稳定的垂坠结果。')
     view.setInt16(i*2,n,true)
   }
   let binary=''
@@ -76,7 +76,7 @@ export function readDrape(record){
 export function solveDrape(input,signal,progress,rebuild=false,interactive=true){
   return requestBake('/api/clothing/bake',input,signal,progress,rebuild,msg=>{
     if(!Array.isArray(msg.positions)||msg.positions.length!==input.positions.length||!msg.positions.every(Number.isFinite))
-      throw Error('Invalid garment fit.')
+      throw Error('服装贴合无效。')
     return msg
   },interactive)
 }

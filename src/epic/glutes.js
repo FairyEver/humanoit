@@ -4,21 +4,21 @@ import {regionSettings} from './breasts.js'
 import {makeCage,settleCages} from './soft-body.js'
 
 export const gluteControls=[
-  ['size','Size',-30,40,'%','Add depth and breadth around the existing centers.'],
-  ['projection','Projection',-16,25,'mm','Change rear depth without widening the hips.'],
-  ['roundness','Roundness',-100,100,'%','Curve the middle of the side profile without widening the hips.'],
-  ['spread','Fullness position',-100,100,'%','Transfer fullness from the center toward the outer hip.'],
-  ['turn','Lower arc',-100,100,'%','Move the lower fullness outward independently of the upper half.'],
-  ['width','Hip width',-14,14,'mm','Change the outer silhouette on each side.'],
-  ['high','High hip',-12,12,'mm','Fill or taper the upper curve below the waist.'],
-  ['dip','Hip dip',-12,12,'mm','Blend the transition from the pelvis to the outer thigh.'],
-  ['upper','Upper fullness',-100,100,'%','Shape the slope below the lower back.'],
-  ['lower','Lower fullness',-100,100,'%','Shape the surface above the thigh.'],
-  ['lift','Lift',-15,18,'mm','Raise or lower the rear volume around its attachment.'],
-  ['transition','Inner thigh',0,12,'mm','Taper the inside of each upper thigh under the fold.'],
-  ['adductor','Thigh fullness',0,16,'mm','Fill the inner thigh below the hem while preserving the leg joints.'],
-  ['fold','Fold definition',-100,100,'%','Sharpen or soften the inner crease into the thigh.'],
-  ['gravity','Gravity',-100,100,'%','Change downward loading. Negative values give more support.']
+  ['size','大小',-30,40,'%','围绕现有中心增加厚度与宽度。'],
+  ['projection','突出度',-16,25,'mm','改变后方厚度而不加宽臀部。'],
+  ['roundness','圆润度',-100,100,'%','使侧面轮廓中部更圆润，而不加宽臀部。'],
+  ['spread','丰满度位置',-100,100,'%','将丰满度从中央移向外侧臀部。'],
+  ['turn','下缘弧度',-100,100,'%','独立于上半部分将下侧丰满度向外移动。'],
+  ['width','臀宽',-14,14,'mm','改变每侧的外轮廓。'],
+  ['high','上髋部',-12,12,'mm','填充或收窄腰部下方的上部曲线。'],
+  ['dip','髋部凹陷',-12,12,'mm','柔化骨盆到大腿外侧的过渡。'],
+  ['upper','上部丰满度',-100,100,'%','塑造下背部下方的斜坡。'],
+  ['lower','下部丰满度',-100,100,'%','塑造大腿上方的表面。'],
+  ['lift','提升',-15,18,'mm','围绕附着点抬高或降低后部体积。'],
+  ['transition','大腿内侧',0,12,'mm','收窄褶皱下方每侧大腿的内侧。'],
+  ['adductor','大腿丰满度',0,16,'mm','填充下缘以下的大腿内侧，同时保持腿部关节不变。'],
+  ['fold','褶皱清晰度',-100,100,'%','增强或柔化延伸至大腿的内侧褶皱。'],
+  ['gravity','重力',-100,100,'%','改变向下的负载。负值提供更多支撑。']
 ].map(([id,label,min,max,unit,tip])=>({id,label,min,max,unit,tip,step:unit==='mm'?.5:1}))
 export const gluteSettings=input=>regionSettings(input,gluteControls)
 const bell=(v,width)=>Math.exp(-((v/width)**2))

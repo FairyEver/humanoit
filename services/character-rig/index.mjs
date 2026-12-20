@@ -28,15 +28,15 @@ export async function convertRig({sources,outputs,signal,progress=()=>{}}){
     const path=outputs[key]
     if(!path||!isAbsolute(path)||destinations.has(resolve(path))||
        await lstat(path).catch(e=>{if(e.code!=='ENOENT')throw e}))
-      throw Error('Expected a new, distinct rig staging path for '+key)
+      throw Error('需要为 '+key+' 指定新的、互不相同的绑定暂存路径')
     destinations.add(resolve(path))
   }
   const inputs={}
   for(const name of recipe.inputs){
     const path=sources[name]
-    if(!path||!isAbsolute(path))throw Error('Missing rig input: '+name)
+    if(!path||!isAbsolute(path))throw Error('缺少绑定输入：'+name)
     const stat=await lstat(path)
-    if(!stat.isFile()||stat.size!==pins.inputs[name].bytes)throw Error('Incompatible rig input: '+name)
+    if(!stat.isFile()||stat.size!==pins.inputs[name].bytes)throw Error('绑定输入不兼容：'+name)
     inputs[name]={path,sha256:pins.inputs[name].sha256}
   }
   const {available,python,reason}=await runtime(signal)
@@ -45,13 +45,13 @@ export async function convertRig({sources,outputs,signal,progress=()=>{}}){
   const staged=Object.fromEntries(recipe.outputs.map((key,i)=>[key,join(scratch,String(i))]))
   const writes=[]
   try{
-    progress('Preparing skin weights and facial fitting data')
+    progress('正在准备蒙皮权重与面部适配数据')
     signal?.throwIfAborted()
     const task=run(python,['-IB',script],{signal,cwd:scratch,env:conversionEnv(),windowsHide:true,timeout:180000})
     task.child.stdin?.on('error',()=>{}) // The task below reports early Python exit.
     task.child.stdin?.end(JSON.stringify({sources:inputs,outputs:staged}))
-    await task.catch(error=>{throw pythonFailure('Rig',error)})
-    progress('Checking rig and pose data')
+    await task.catch(error=>{throw pythonFailure('绑定',error)})
+    progress('正在检查绑定与姿势数据')
     for(const [key,path] of Object.entries(staged)){
       signal?.throwIfAborted()
       const data=verifiedOutput(key,await readFile(path,{signal}))

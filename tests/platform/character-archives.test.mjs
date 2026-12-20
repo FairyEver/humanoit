@@ -30,6 +30,6 @@ test('repacking normalizes the container only and never accepts a substitute mod
 test('converter failures report process errors without exposing paths',()=>{
   const error=pythonFailure('Rig and fitting',{code:3,stderr:'File "/private/place/convert.py", line 77\nValueError: secret'})
   assert.ok(error instanceof SetupError)
-  assert.match(error.message,/Python exit 3, converter line 77/)
+  assert.match(error.message,/Python 退出码 3，转换器第 77 行/)
   assert.doesNotMatch(error.message,/private|place|secret/)
 })

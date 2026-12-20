@@ -36,7 +36,7 @@ export function drawingMask(rgba,w,h,keepInk=true){
     const count=fill(i,1,2)
     if(count>size){size=count;start=i}
   }
-  if(!size||size<.01*n||size>.78*n)throw Error('Use a single full figure on plain light paper.')
+  if(!size||size<.01*n||size>.78*n)throw Error('请使用纯浅色纸张上的单个完整人物绘图。')
   fill(start,2,1)
   const rows=Array.from({length:h},()=>[])
   let top=h,bottom=0
@@ -47,10 +47,10 @@ export function drawingMask(rgba,w,h,keepInk=true){
       while(x+1<w&&mask[y*w+x+1]===1)x++
       rows[y].push([left,x+1])
       top=Math.min(top,y);bottom=y+1
-      if(!left||x===w-1)throw Error('Leave space around the whole figure.')
+      if(!left||x===w-1)throw Error('请在整个人物四周留出空白。')
     }
   }
-  if(!top||bottom===h||bottom-top<h*.45)throw Error('Include the crown and soles with a small margin.')
+  if(!top||bottom===h||bottom-top<h*.45)throw Error('请包含头顶和脚底并留出少量边距。')
   return {w,h,rows,top,bottom,green,ratio:w/h,inside(x,y){
     const i=Math.floor(w/2+x*h),j=Math.floor((.5-y)*h)
     return i>=0&&i<w&&j>=0&&j<h?mask[j*w+i]===1:null
@@ -59,7 +59,7 @@ export function drawingMask(rgba,w,h,keepInk=true){
 
 export async function readDrawing(pair){
   const image=pair.layer.querySelector('img')
-  if(!image.src)throw Error(pair.angle+' is still loading.')
+  if(!image.src)throw Error(({Front:'正面',Side:'侧面',Back:'背面'}[pair.angle]??pair.angle)+'仍在加载。')
   await image.decode()
   const canvas=document.createElement('canvas')
   const scale=Math.min(1,1280/Math.max(image.naturalWidth,image.naturalHeight))
@@ -84,7 +84,7 @@ export function drawingView(body,pair,mask,stature,offset,inspect=false,visible)
   const side=angle==='Side',item=pair.item()
   const c=item.camera
   if(!inspect&&!axialDrawing(item))
-    throw Error('Use the default orthographic camera for Anime fitting.')
+    throw Error('动漫拟合需要使用默认正交相机。')
   const width=bottom-top,scale=stature/width
   const row=t=>rows[Math.floor(bottom-width*t)]
   const centers=[]
@@ -93,7 +93,7 @@ export function drawingView(body,pair,mask,stature,offset,inspect=false,visible)
     const central=runs[Math.floor(runs.length/2)]
     if(runs.length%2)centers.push((central[0]+central[1])/2)
   }
-  if(!centers.length)throw Error('Cannot locate the torso in '+angle+'.')
+  if(!centers.length)throw Error('无法在'+({Front:'正面',Side:'侧面',Back:'背面'}[angle]??angle)+'中定位躯干。')
   const center=centers.sort((a,b)=>a-b)[centers.length>>1]
   // Body cuts stay in the orthographic frame. Only the projection used
   // for silhouette scoring and overlay points changes with the camera.
@@ -124,7 +124,7 @@ export function drawingView(body,pair,mask,stature,offset,inspect=false,visible)
   // full score. Keep cuts relative to the figure, independent of margins.
   const cuts=[.145,.207,.45,.573,.925].map(t=>(top+width*t)/h)
   const overlap=silhouette(mask,visible?.triangles??body.triangles,{height:Math.min(h,1024),cuts})
-  if(!overlap)throw Error('The drawing is too small to fit.')
+  if(!overlap)throw Error('绘图太小，无法拟合。')
   let pose
   const poseFor=m=>pose?pose(m):m
   const show=m=>visible?visible(m):m

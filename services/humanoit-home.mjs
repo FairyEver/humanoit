@@ -18,7 +18,7 @@ export function absoluteRoot(value,platform=process.platform){
 
 export function humanoitPaths({env=process.env,home=homedir(),platform=process.platform,arch=process.arch,exists=existsSync}={}){
   const path=platform==='win32'?win32:posix
-  if(env.HUMANOIT_HOME&&!absoluteRoot(env.HUMANOIT_HOME,platform))throw Error('HUMANOIT_HOME requires an absolute path.')
+  if(env.HUMANOIT_HOME&&!absoluteRoot(env.HUMANOIT_HOME,platform))throw Error('HUMANOIT_HOME 必须是绝对路径。')
   const root=path.resolve(env.HUMANOIT_HOME||path.join(home,'Humanoit'))
   const at=(...parts)=>path.join(root,...parts)
   // Earlier versions kept some state in per-platform folders. Keep using an

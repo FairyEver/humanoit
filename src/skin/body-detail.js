@@ -7,7 +7,7 @@ import * as T from 'three'
 const tiles=new Map()
 async function load(index){
   const pixels=await readBodyTile(index)
-  if(pixels.length!==2048*2048*4)throw Error('Invalid body detail map')
+  if(pixels.length!==2048*2048*4)throw Error('无效的身体细节贴图')
   const texture=new T.DataTexture(pixels,2048,2048,T.RGBAFormat)
   texture.name='Body normal and cavity · 1002 · '+index
   texture.generateMipmaps=true
@@ -18,7 +18,7 @@ async function load(index){
   return texture
 }
 export async function acquireBodyDetail(index=2){
-  if(!Number.isInteger(index)||index<0||index>8)throw Error('Invalid body texture index')
+  if(!Number.isInteger(index)||index<0||index>8)throw Error('无效的身体贴图索引')
   if(!hasPackageFile('Skin/surface-'+index+'-2048.bin'))return null
   let entry=tiles.get(index)
   if(!entry){
@@ -50,10 +50,10 @@ export function bodyTextureSlot(initial,uniform,notify){
       requested=index
       const ticket=++version
       if(current.index===index){notify('');return}
-      notify('Loading body texture '+index+'…')
+      notify('正在加载身体贴图 '+index+'…')
       const next=await acquireBodyDetail(index)
       if(version!==ticket){next?.release();return}
-      if(!next){notify('Body texture '+index+' unavailable. Showing '+current.index+'.');return}
+      if(!next){notify('身体贴图 '+index+' 不可用，当前显示 '+current.index+'。');return}
       uniform.value=next.texture
       current.release()
       current=next

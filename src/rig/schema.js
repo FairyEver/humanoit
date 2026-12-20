@@ -8,26 +8,26 @@ export const rigSlots=['rigBody','rigFace','rigShapes']
 const hex=/^[0-9a-f]{64}$/
 export function validateRig(s){
   if(s.rig==null){
-    if(rigSlots.some(k=>s.attachments[k]))throw Error('Unexpected generated rig attachment.')
+    if(rigSlots.some(k=>s.attachments[k]))throw Error('检测到意外的生成绑定附件。')
     return
   }
-  if(s.engine!=='epic'||!isRigged(s)||!hex.test(s.rig.signature))throw Error('Unsupported local rig settings.')
+  if(s.engine!=='epic'||!isRigged(s)||!hex.test(s.rig.signature))throw Error('不支持的本地绑定设置。')
   for(const k of rigSlots){
     const expected=k!=='rigShapes'||s.rig.mode==='shapes'
     const item=s.attachments[k]
-    if(expected!==!!item||item&&(!hex.test(item.id)||!Number.isSafeInteger(item.bytes)||item.bytes<100||item.bytes>100e6))throw Error('Invalid generated rig attachment.')
+    if(expected!==!!item||item&&(!hex.test(item.id)||!Number.isSafeInteger(item.bytes)||item.bytes<100||item.bytes>100e6))throw Error('生成绑定附件无效。')
   }
   const {version,mode,signature,options}=s.rig
   s.rig={version,mode,signature}
   if(options!=null){
-    if(!options||typeof options!=='object'||Array.isArray(options))throw Error('Invalid animation rig settings.')
+    if(!options||typeof options!=='object'||Array.isArray(options))throw Error('动画绑定设置无效。')
     const {multi=false,reel=false,clip=null}=options
-    if(typeof multi!=='boolean'||typeof reel!=='boolean')throw Error('Invalid animation rig settings.')
+    if(typeof multi!=='boolean'||typeof reel!=='boolean')throw Error('动画绑定设置无效。')
     s.rig.options={multi,reel:mode==='shapes'&&reel,clip:null}
     if(clip!=null){
       const {id,start,end}=clip
       if(typeof id!=='string'||!Object.hasOwn(clips,id)||!Number.isFinite(start)||!Number.isFinite(end)||
-        start<0||end>clips[id].length+1e-6||end-start<1/clips[id].fps-1e-6)throw Error('Invalid saved animation range.')
+        start<0||end>clips[id].length+1e-6||end-start<1/clips[id].fps-1e-6)throw Error('保存的动画范围无效。')
       s.rig.options.clip={id,start,end}
     }
   }
@@ -74,7 +74,7 @@ export const blocksRigEdit=(s,tab,sub)=>isRigged(s)&&(
   tab==='Eyes'&&sub==='Shape'||
   (tab==='Hands'||tab==='Feet')&&sub==='Shape'
 )
-export const lockMessage='Remove the rig in Pose → Rigging before changing the neutral shape.'
+export const lockMessage='修改中性形态前，请先在 姿势 → 绑定 中移除绑定。'
 export async function rigSignature(s){
   const text=JSON.stringify([1,s.rig.mode,identityKey(s),...rigSlots.map(k=>s.attachments[k]?.id)])
   const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))
@@ -83,10 +83,10 @@ export async function rigSignature(s){
 export async function checkRig(s,read){
   validateRig(s)
   if(!isRigged(s))return
-  if(s.rig.signature!==await rigSignature(s))throw Error('This rig belongs to a different neutral shape. Reopen its original project.')
+  if(s.rig.signature!==await rigSignature(s))throw Error('此绑定属于其他中性形态，请重新打开它原来的项目。')
   for(const slot of rigSlots){
     const entry=s.attachments[slot]
     if(!entry)continue
-    if((await read(entry.id)).byteLength!==entry.bytes)throw Error('This rig is incomplete. Reopen the bundled project.')
+    if((await read(entry.id)).byteLength!==entry.bytes)throw Error('此绑定不完整，请重新打开随附项目。')
   }
 }

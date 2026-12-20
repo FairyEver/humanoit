@@ -144,9 +144,9 @@ function drawingFrames(state,views){
 }
 
 export async function fitDrawing(ctx,state,views,pose,progress,visible){
-  if(!views.some(v=>!v.side))return {error:'Add a front or back drawing to measure the body.'}
+  if(!views.some(v=>!v.side))return {error:'请添加正面或背面绘图以测量体形。'}
   if(pose&&(state.poseOffsets||state.poseGround!=null||Object.keys(state.translations).length||state.amount!==100))
-    return {error:'Use a full-strength unoffset pose or choose Body only.'}
+    return {error:'请使用满强度且无偏移的姿势，或选择“仅体形”。'}
   const {body}=ctx,model=s=>ctx.fitIdentity(false,s)
   const score=m=>views.map(v=>v.score(m))
   const base=model(state),height=extent(base.positions)[1]
@@ -163,11 +163,11 @@ export async function fitDrawing(ctx,state,views,pose,progress,visible){
   // manually rotated drawing is still valid for the projected passes.
   const axial=views.filter(axialDrawing)
   const obs=observations(axial)
-  if(!axial.some(v=>!v.side))return {error:'Use a straight front or back view for the first body measurements.'}
-  if(obs.filter(o=>o.field==='armOut').length<12)return {error:'Use a standing drawing with the arms clear of the waist.'}
+  if(!axial.some(v=>!v.side))return {error:'请使用笔直的正面或背面视图进行首次体形测量。'}
+  if(obs.filter(o=>o.field==='armOut').length<12)return {error:'请使用双臂避开腰部的站立绘图。'}
   const hand=body.jointNames.indexOf('hand_l')*3
   if(!pose&&Math.abs(base.joints[hand+1]-height*.54)>height*.14)
-    return {error:'Lower the arms first or choose Body + pose.'}
+    return {error:'请先放下手臂，或选择“体形 + 姿势”。'}
   const armRows=obs.filter(o=>o.field==='armOut')
   const tip=height*Math.min(...armRows.map(o=>o.i))/stations
   const side=views.find(v=>v.side)
@@ -208,7 +208,7 @@ export async function fitDrawing(ctx,state,views,pose,progress,visible){
   }
   const seed=controls.change(controls.initial),first=model(seed)
   if(controls.valid(seed,first))controls.observe(seed,first)
-  await solve(controls,evaluate,(n,i,total)=>progress('Fitting drawing · pass '+(n+1)+(total?' · '+(i+1)+'/'+total:'')))
+  await solve(controls,evaluate,(n,i,total)=>progress('正在拟合绘图 · 第 '+(n+1)+' 轮'+(total?' · '+(i+1)+'/'+total:'')))
   // Estimate projection on the coarse shape, then remeasure the fine
   // sections through the same lenses that the reference board will use.
   let candidate=best?.state??state
@@ -283,8 +283,8 @@ export async function fitDrawing(ctx,state,views,pose,progress,visible){
     }else{
       frames.reset()
       after=original
-      unchanged=gain?'Kept the previous fit. A better overall outline lost detail in an already fitted region.':
-        'No safe improvement across the drawing views.'
+      unchanged=gain?'已保留之前的拟合结果。整体轮廓虽有改善，但已拟合区域的细节有所损失。':
+        '各绘图视图均未获得安全改善。'
     }
   }
   const checkArm=!!(pose&&side&&calibrate&&state.look?.sideArmPose!==false&&candidate.pose==='relaxed')

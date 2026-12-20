@@ -14,7 +14,7 @@ import {garmentBinder,importBinder,garmentCoverage,garmentMaterials,garmentOwner
 // storage order. The exported pose is the bind pose, preserving sculpt and
 // nonlinear contact corrections already evaluated on the visible surface.
 export function posedRig(b,m){
-  const root=new T.Group();root.name='Skeleton'
+  const root=new T.Group();root.name='骨骼'
   const rest=b.jointNames.map((name,i)=>new T.Matrix4().compose(
     new T.Vector3().fromArray(m.joints,3*i),new T.Quaternion().fromArray(m.rotations,i*4).normalize(),
     new T.Vector3().setScalar(m.scales?.[i]||1)
@@ -42,7 +42,7 @@ export function skinSurface(g,b,m){
   for(let k=0;k<skinIndices.length;k+=4){
     let sum=0
     for(let j=0;j<4;j++)sum+=skinWeights[k+j]
-    if(!(sum>0))throw Error('A vertex has no valid skin influences')
+    if(!(sum>0))throw Error('存在没有有效蒙皮权重的顶点。')
     for(let j=0;j<4;j++)skinWeights[k+j]/=sum
   }
   g.setAttribute('skinIndex',new T.BufferAttribute(skinIndices,4))
@@ -125,7 +125,7 @@ function prepareSource(stage,title,resolution,rigged,assembly,shapes,items=[]){
           bindCloth(geometry)
         }
         if(item&&isFittedStocking(item)){
-          if(!obj.knitShell)throw Error('Missing committed surface for “'+name+'”. Reopen this garment before exporting.')
+          if(!obj.knitShell)throw Error('“'+name+'”缺少已提交的表面。请重新打开此服装后再导出。')
           mat=fabrics.knit(mat,geometry,{resolution,name,shell:obj.knitShell,item})
         }else{
           garmentCoverage(geometry,mat)
@@ -179,7 +179,7 @@ function prepareSource(stage,title,resolution,rigged,assembly,shapes,items=[]){
       neutralStockings(b,m,items,(item,obj,shell,inactiveMarks)=>{
         const geometry=shell.geometry.clone(),name=garmentName(item,obj)
         geometries.push(geometry)
-        if(!compactGarment(geometry))throw Error('The stocking has no remaining faces.')
+        if(!compactGarment(geometry))throw Error('该长袜没有剩余的面。')
         bindStocking??=stockingBinder(b,g,bones.length)
         bindStocking(geometry,shell)
         const mat=fabrics.knit(obj.material,geometry,{resolution,name,shell,item})
@@ -207,14 +207,14 @@ export async function glb(stage,title,resolution,rig,{state=rig?.state,onGarment
       stats={changed:0}
     }else{
       const {bodyMotionBasis,motionMetric}=await import('../rig/body-fit.js')
-      await rig.progress?.('Reading motion samples…')
-      const basis=await bodyMotionBasis(b,m,rig.state,t=>rig.progress?.('Sampling body motion · '+Math.round(t*100)+'%'))
+      await rig.progress?.('正在读取动作采样…')
+      const basis=await bodyMotionBasis(b,m,rig.state,t=>rig.progress?.('正在采样身体动作 · '+Math.round(t*100)+'%'))
       const metric=motionMetric(assembly,m,basis)
-      const body=await metric.body(t=>rig.progress?.('Fitting body weights · '+Math.round(t*100)+'%'))
-      stats=await reduceWeights(assembly,b,m,rig.state.head,{metric,progress:t=>rig.progress?.('Fitting facial weights · '+Math.round(t*100)+'%')})
+      const body=await metric.body(t=>rig.progress?.('正在拟合身体权重 · '+Math.round(t*100)+'%'))
+      stats=await reduceWeights(assembly,b,m,rig.state.head,{metric,progress:t=>rig.progress?.('正在拟合面部权重 · '+Math.round(t*100)+'%')})
       stats.changed+=body
     }
-    await rig.progress?.('Baking materials…')
+    await rig.progress?.('正在烘焙材质…')
   }
   await readyGarmentMaps(stage.figure.group)
   const items=visibleGarments(state)
@@ -223,16 +223,16 @@ export async function glb(stage,title,resolution,rig,{state=rig?.state,onGarment
     const animations=[]
     if(rig){
       const {animation,shapeReel}=await import('../rig/animation.js')
-      if(rig.motion)animations.push(await animation(assembly,b,m,rig.state,rig.motion,(f,n)=>rig.progress?.('Sampling motion · '+(f+1)+' / '+n)))
+      if(rig.motion)animations.push(await animation(assembly,b,m,rig.state,rig.motion,(f,n)=>rig.progress?.('正在采样动作 · '+(f+1)+' / '+n)))
       if(rig.reel&&rig.shapes?.length)animations.push(shapeReel(out))
       out.userData.ultrahuman={version:1,units:'metres',bind:'A',...assembly.stats,optimized:stats.changed,
-        maxInfluences:assembly.multi?.maximum||4,weightSets:assembly.multi?.sets||1,shapes:rig.shapes?.length||0,shapeSource:'UE 5.9 MetaHuman ARKit poses on fitted neutral face',
-        limitations:['Local calibration','No independent Mouth Close pose','No tongueRoll channel','Use joint motion and expression shapes separately']}
+        maxInfluences:assembly.multi?.maximum||4,weightSets:assembly.multi?.sets||1,shapes:rig.shapes?.length||0,shapeSource:'基于拟合中性面部的 UE 5.9 MetaHuman ARKit 表情',
+        limitations:['局部校准','无独立的闭嘴（Mouth Close）姿势','无 tongueRoll 通道','关节动作与表情形态需分开使用']}
       if(rig.game){
         const {reduceGameRig}=await import('../rig/game.js')
         reduceGameRig(out,assembly)
       }
-      await rig.progress?.('Writing animation rig…')
+      await rig.progress?.('正在写入动画绑定…')
     }
     if(garments.included.length||garments.omitted.length)out.userData.ultrahumanGarments=garments
     onGarments?.(garments)

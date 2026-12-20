@@ -5,7 +5,7 @@ import {Reader,directory,descriptor,requireDNA} from '../dna/format.js'
 
 function count(r,max){
   const n=r.u32()
-  requireDNA(n<=max,'An array exceeds the expected assembly limits.')
+  requireDNA(n<=max,'数组超出预期的装配体限制。')
   return n
 }
 function shorts(r,n=4096){
@@ -15,7 +15,7 @@ function mapping(r){
   const ids=shorts(r,8)
   const lists=Array.from({length:count(r,8)},()=>shorts(r))
   return Array.from(ids,id=>{
-    requireDNA(id<lists.length,'Invalid level mapping.')
+    requireDNA(id<lists.length,'层级映射无效。')
     return lists[id]
   })
 }
@@ -30,10 +30,10 @@ function definition(bytes,face){
   const meshes=list()
   r.expect(0);r.expect(0)
   const parents=shorts(r),n=names.length
-  requireDNA(n===(face?870:342)&&parents.length===n,'Unexpected bind skeleton.')
-  requireDNA(levels.length===(face?8:4)&&levels.length===joints.length,'Unexpected number of levels.')
+  requireDNA(n===(face?870:342)&&parents.length===n,'意外的绑定骨骼。')
+  requireDNA(levels.length===(face?8:4)&&levels.length===joints.length,'层级数量不符合预期。')
   const translation=r.xyz(n),rotation=r.xyz(n)
-  for(let i=1;i<n;i++)requireDNA(parents[i]<i,'Invalid parent in bind pose.')
+  for(let i=1;i<n;i++)requireDNA(parents[i]<i,'绑定姿势中的父级无效。')
   r.done()
   return {joints,levels,names,meshes,parents,translation,rotation}
 }
@@ -50,7 +50,7 @@ function indices(r,n,limit){
   const out=new Uint32Array(n)
   for(let j=0;j<n;j++){
     out[j]=r.u32()
-    requireDNA(out[j]<limit,'Vertex layout points outside the mesh.')
+    requireDNA(out[j]<limit,'顶点布局指向网格之外。')
   }
   return out
 }
@@ -69,16 +69,16 @@ function readPart(bytes,name,nJoints){
   let k=0
   for(let i=0;i<polygons;i++){
     const degree=r.u32(),a=r.u32(),b=r.u32(),c=r.u32()
-    requireDNA((degree===3||degree===4)&&a<size&&b<size&&c<size,'Invalid triangle.')
+    requireDNA((degree===3||degree===4)&&a<size&&b<size&&c<size,'无效的三角形。')
     storage[k++]=a;storage[k++]=b;storage[k++]=c
     if(degree===4){
       const d=r.u32()
-      requireDNA(d<size,'Invalid quad.')
+      requireDNA(d<size,'无效的四边形。')
       storage[k++]=a;storage[k++]=c;storage[k++]=d
     }
   }
   const limit=r.u16()
-  requireDNA(limit>=1&&limit<=16,'Unexpected skin influence limit.')
+  requireDNA(limit>=1&&limit<=16,'意外的蒙皮影响上限。')
   r.expect(points)
   const offsets=new Uint32Array(points+1),joints=new Uint16Array(points*limit),weights=new Float32Array(joints.length)
   let next=0,max=0
@@ -88,13 +88,13 @@ function readPart(bytes,name,nJoints){
     let sum=0
     for(let j=next;j<next+used;j++){
       weights[j]=r.float(1.01);sum+=weights[j]
-      requireDNA(weights[j]>=0,'Invalid skin weight.')
+      requireDNA(weights[j]>=0,'蒙皮权重无效。')
     }
-    requireDNA(Math.abs(sum-1)<.002,'Invalid skin influence sum.')
+    requireDNA(Math.abs(sum-1)<.002,'蒙皮影响总和不正确。')
     r.expect(used)
     for(let j=next;j<next+used;j++){
       joints[j]=r.u16()
-      requireDNA(joints[j]<nJoints,'Invalid joint binding.')
+      requireDNA(joints[j]<nJoints,'关节绑定无效。')
     }
     next+=used;offsets[i+1]=next
   }
@@ -113,14 +113,14 @@ export function readModel(bytes,kind){
   r.done()
   const levels=def.levels.map((ids,i)=>{
     const meshes=Array.from(ids,index=>{
-      requireDNA(index<parts.length,'A detail level references an invalid mesh.')
+      requireDNA(index<parts.length,'细节层级引用了无效的网格。')
       const p=new Reader(parts[index]),points=p.u32()
       return {index,name:def.meshes[index],points}
     })
     return {level:i,joints:def.joints[i],points:meshes.reduce((n,m)=>n+m.points,0),meshes}
   })
   function read(level){
-    requireDNA(Number.isInteger(level)&&!!levels[level],'This detail level does not exist.')
+    requireDNA(Number.isInteger(level)&&!!levels[level],'此细节层级不存在。')
     return levels[level].meshes.map(m=>readPart(parts[m.index],m.name,def.names.length))
   }
   return {kind,name,levels,def,read}

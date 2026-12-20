@@ -17,7 +17,7 @@ export function settings(value,depth=0){
 const fields=['version','engine','preset','name','targets','prior','detail','pose','amount','correctives','angles','translations','reference','blend','look','head','digits',
   'ranges','custom','clean','parametric','bodyDelta','solved','sourceRaw','poseAngles','poseOffsets','poseGround','fittedArms','scale','measurements','camera','material']
 export function displayName(value){
-  return String(value??'').replace(/[<>\x00-\x1f\x7f]/g,'').trim().slice(0,96)||'MetaHuman Body'
+  return String(value??'').replace(/[<>\x00-\x1f\x7f]/g,'').trim().slice(0,96)||'MetaHuman 身体'
 }
 function projectState(b,s){
   if(!record(s)||s.engine!=='epic'||s.version!==3||!(s.preset==='neutral'||Object.hasOwn(b.presets,s.preset)||nativeKey(s.preset)&&vector(s.sourceRaw,429,100))||!Object.hasOwn(b.poses,s.pose))return null

@@ -13,7 +13,7 @@ export async function opticsAttribute(engine,n){
   const res=engine==='epic'?await fetchRuntime('studio/epic.skin'):
     await packFetch((import.meta.env?.BASE_URL||'./')+'studio/'+engine+'.skin')
   const bytes=new Uint8Array(await res.arrayBuffer())
-  if(!res.ok||bytes.length!==n*2)throw Error('Skin optics data does not match '+engine+' mesh')
+  if(!res.ok||bytes.length!==n*2)throw Error('皮肤光学数据与 '+engine+' 网格不匹配')
   const data=new Float32Array(n*2)
   for(let i=0;i<data.length;i+=2){
     data[i]=bytes[i]/510

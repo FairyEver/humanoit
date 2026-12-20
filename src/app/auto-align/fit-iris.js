@@ -36,12 +36,12 @@ export async function fitIris(ctx,state,target,camera,valid,progress,baseline=st
     return irisPositions(await detect(canvas,true))
   }
   try{
-    await progress('Measuring iris position',true)
+    await progress('正在测量虹膜位置',true)
     const before=await read(model)
     if(!before)return
     const trials=new Map()
     const result=await refineIris(target.height,before.height,param,async d=>{
-      await progress('Fitting iris position',true)
+      await progress('正在拟合虹膜位置',true)
       const candidate=change(state,param,d),m=ctx.fitIdentity(false,candidate)
       if(!valid(candidate,m))return
       const row=await read(m)
@@ -53,7 +53,7 @@ export async function fitIris(ctx,state,target,camera,valid,progress,baseline=st
     const globe=params.find(p=>p.key==='globeOut')
     const frontal=Math.abs(camera?.yaw||0)<=6&&Math.abs(camera?.pitch||0)<=8
     const spacing=frontal?await refineSpacing(target,sample,globe,async d=>{
-      await progress('Checking pupil spacing',true)
+      await progress('正在检查瞳孔间距',true)
       const candidate=change(fitted,globe,d),m=ctx.fitIdentity(false,candidate)
       if(!valid(candidate,m))return
       return read(m)

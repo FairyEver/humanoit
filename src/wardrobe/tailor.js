@@ -161,7 +161,7 @@ function panelTexture(outer){
     const c=max(0,min(255,value+10*seed/2147483648)),k=(j*w+i)*4
     bytes[k]=bytes[k+1]=bytes[k+2]=c;bytes[k+3]=255
   }
-  const map=texture(bytes,w,h,'Panel stitching')
+  const map=texture(bytes,w,h,'裁片缝线')
   map.wrapS=map.wrapT=ClampToEdgeWrapping
   return map
 }
@@ -272,7 +272,7 @@ function relaxShape(piece){
   }
 }
 export function createTailored(body,outer){
-  const name=outer?'Studio warm-up jacket':'Tapered track trousers'
+  const name=outer?'影棚热身夹克':'锥形运动长裤'
   const mat=textile(name,10,outer?16:20)
   // At a compressed joint the real clearance can be below a depth-buffer
   // step. Bias the fitted layer slightly toward the camera in the preview.

@@ -8,7 +8,7 @@ export function installCompanion(connection){client=connection}
 const worker=web&&typeof DedicatedWorkerGlobalScope!=='undefined'&&self instanceof DedicatedWorkerGlobalScope
 let state={}
 const clothKeys=['cloth','garment']
-const cancelled=()=>new DOMException('Companion connection cancelled.','AbortError')
+const cancelled=()=>new DOMException('伴侣服务连接已取消。','AbortError')
 
 export function companionEnabled(key){
   if(!web)return true

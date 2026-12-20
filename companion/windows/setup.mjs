@@ -9,9 +9,9 @@ function execute(program, args, {capture = false, env = process.env} = {}) {
   const result = spawnSync(program, args, {
     env, encoding: 'utf8', stdio: capture ? ['ignore', 'pipe', 'inherit'] : 'inherit',
   })
-  if (result.error?.code === 'ENOENT') throw new Error(`Could not find ${program}. Check the prerequisites in README.txt.`)
+  if (result.error?.code === 'ENOENT') throw new Error(`找不到 ${program}。请检查 README.txt 中的前置要求。`)
   if (result.error) throw result.error
-  if (result.status !== 0) throw new Error(`${program} failed. Review the output above, then try setup again.`)
+  if (result.status !== 0) throw new Error(`${program} 执行失败。请查看上方输出后重新运行设置。`)
   return result.stdout?.trim()
 }
 
@@ -21,7 +21,7 @@ function checkout(root, name, url, revision, run) {
   function verify(path) {
     const head = run('git.exe', ['-C', path, 'rev-parse', 'HEAD'], {capture: true})
     const changes = run('git.exe', ['-C', path, 'status', '--porcelain', '--untracked-files=no'], {capture: true})
-    if (head !== revision || changes) throw new Error(`Expected a clean ${revision} checkout in ${path}. Your files were left in place.`)
+    if (head !== revision || changes) throw new Error(`${path} 中应为干净的 ${revision} 检出。你的文件已保留在原处。`)
   }
   if (existsSync(dir)) {
     verify(dir)
@@ -59,7 +59,7 @@ export function installCloth({root, paths, bakeCommand} = nativeRuntime(), run =
   const garment = bakeCommand('auto')
   const python = cloth.program
   if (!existsSync(python)) {
-    if (existsSync(venv)) throw new Error(`Incomplete Python environment in ${venv}. Move it aside and run setup again.`)
+    if (existsSync(venv)) throw new Error(`${venv} 中的 Python 环境不完整。请将其移开后重新运行设置。`)
     uv(['venv', '--python', '3.12', venv])
   }
   uv(['pip', 'install', '--python', python, 'numpy==2.5.5', 'scipy==1.18.1', source])
@@ -70,9 +70,9 @@ export function installCloth({root, paths, bakeCommand} = nativeRuntime(), run =
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
-    if (process.platform !== 'win32') throw new Error('Use this setup on Windows.')
+    if (process.platform !== 'win32') throw new Error('请仅在 Windows 上使用此设置。')
     installCloth()
-    console.log('Cloth baking is ready. Restart Humanoit Companion and connect in the editor.')
+    console.log('布料烘焙已就绪。请重启 Humanoit 伴侣服务并在编辑器中连接。')
   } catch (error) {
     console.error(error.message)
     process.exitCode = 1

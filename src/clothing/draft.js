@@ -8,13 +8,13 @@ import './draft.css'
 
 const find=(pattern,id)=>pattern.panels.find(p=>p.id===id)
 const buttons=[
-  ['edit','Edit',MousePointer2,'Move points, edges and panels. Double-click an edge to add a point.'],
-  ['draw','Draw',PenTool,'Place points, then click the first point to close.'],
-  ['curve','Curve',Tangent,'Drag an edge to bend it. Use the control handle to adjust.'],
-  ['cut','Cut',Scissors,'Click two places on the outline of one panel.'],
-  ['sew','Sew',Spline,'Choose the first edge of a seam.'],
-  ['pin','Pin',Pin,'Click an edge to pin it, or inside a panel to add a pin.'],
-  ['mirror','Mirror',FlipHorizontal2,'Create a mirrored copy of the selected panel.']
+  ['edit','编辑',MousePointer2,'移动点、边和裁片。双击边可添加点。'],
+  ['draw','绘制',PenTool,'放置点，然后点击第一个点闭合。'],
+  ['curve','曲线',Tangent,'拖动边使其弯曲。使用控制柄调整弧度。'],
+  ['cut','裁剪',Scissors,'在同一裁片的轮廓上点击两处。'],
+  ['sew','缝合',Spline,'选择缝线的第一条边。'],
+  ['pin','固定',Pin,'点击边将其固定，或在裁片内部添加固定点。'],
+  ['mirror','镜像',FlipHorizontal2,'创建所选裁片的镜像副本。']
 ]
 function num(label,value,aria,apply,min=-1e5,max=1e5){
   const input=attr(h('input'),{'aria-label':aria,type:'number',step:'any',min,max})
@@ -31,21 +31,21 @@ function num(label,value,aria,apply,min=-1e5,max=1e5){
 }
 
 export function createDraft({host,onChange,onSelect=()=>{},onWidth=()=>{},onClose}){
-  const toolbar=attr(div('draft-toolbar'),{role:'group','aria-label':'Pattern tools'})
+  const toolbar=attr(div('draft-toolbar'),{role:'group','aria-label':'版型工具'})
   const garment=span('draft-name'),summary=span('draft-summary')
-  const top=div('draft-header',garment,summary,onClose&&tool('X','Close pattern',onClose))
-  const svg=svgElement('svg',{tabindex:0,class:'draft-svg','aria-label':'2D garment pattern in millimetres',role:'application'})
+  const top=div('draft-header',garment,summary,onClose&&tool('X','关闭版型',onClose))
+  const svg=svgElement('svg',{tabindex:0,class:'draft-svg','aria-label':'2D 服装版型（毫米）',role:'application'})
   const surface=div('draft-paper',svg)
   const status=attr(div('draft-prompt'),{role:'status'})
   const detail=div('draft-detail'),scaleTag=span('draft-zoom')
-  const snap=attr(h('select'),{'aria-label':'Pattern snap interval'})
-  for(const n of [0,1,5,10,25,50])snap.add(new Option(n?n+' mm':'Off',n))
+  const snap=attr(h('select'),{'aria-label':'版型捕捉间距'})
+  for(const n of [0,1,5,10,25,50])snap.add(new Option(n?n+' mm':'关闭',n))
   snap.value='5'
-  const bottom=div('draft-foot',tool('Minus','Zoom pattern out',()=>zoom(.8)),scaleTag,
-    tool('Plus','Zoom pattern in',()=>zoom(1.25)),tool('Focus','Fit pattern',fit),
-    h('label','','Snap',snap))
-  const bar=attr(div('draft-split'),{role:'separator',tabindex:0,'aria-label':'Pattern width','aria-orientation':'vertical'})
-  const root=attr(h('section','draft-pane',bar,top,toolbar,surface,status,detail,bottom),{'aria-label':'Pattern editor'})
+  const bottom=div('draft-foot',tool('Minus','缩小版型',()=>zoom(.8)),scaleTag,
+    tool('Plus','放大版型',()=>zoom(1.25)),tool('Focus','适配版型',fit),
+    h('label','','捕捉',snap))
+  const bar=attr(div('draft-split'),{role:'separator',tabindex:0,'aria-label':'版型宽度','aria-orientation':'vertical'})
+  const root=attr(h('section','draft-pane',bar,top,toolbar,surface,status,detail,bottom),{'aria-label':'版型编辑器'})
   root.hidden=true
   host.append(root)
   let pattern,id,source,selection={},mode='edit',drawn=[],pending,cursor,hover,drag,ratio=.44,baseScale=1
@@ -115,7 +115,7 @@ export function createDraft({host,onChange,onSelect=()=>{},onWidth=()=>{},onClos
     surface.style.backgroundSize=g+'px '+g+'px'
     surface.style.backgroundPosition=view.x+'px '+view.y+'px'
     scaleTag.textContent=Math.round(100*view.scale/baseScale)+'%'
-    scaleTag.title='Grid spacing '+grid+' mm · Scroll to zoom · Drag blank space to pan'
+    scaleTag.title='网格间距 '+grid+' mm · 滚轮缩放 · 拖动空白处平移'
     drawDraft(svg,{pattern,view,selection,mode,drawn,pending,cursor,hover})
   }
   function queuePaint(){
@@ -123,11 +123,11 @@ export function createDraft({host,onChange,onSelect=()=>{},onWidth=()=>{},onClos
   }
   function prompt(message,error=false){
     let help=buttons.find(([key])=>key===mode)[3]
-    if(mode==='cut'&&pending)help='Choose the other end of the cut on this panel.'
-    if(mode==='sew'&&pending)help='Choose a second edge. Flip or shorten the seam below.'
-    if(mode==='edit'&&selection.edge!=null)help='Drag the edge or enter its length. Shift bypasses snapping.'
-    if(mode==='sew'&&!pending&&selection.seam!=null)help='Adjust the seam below. Pick another edge to start sewing.'
-    if(mode==='draw'&&drawn.length)help=drawn.length+(drawn.length===1?' point':' points')+' · Click the first to close. Esc cancels.'
+    if(mode==='cut'&&pending)help='在同一裁片上选择裁剪的另一端。'
+    if(mode==='sew'&&pending)help='选择第二条边。可在下方翻转或缩短缝线。'
+    if(mode==='edit'&&selection.edge!=null)help='拖动边或输入其长度。按住 Shift 可跳过捕捉。'
+    if(mode==='sew'&&!pending&&selection.seam!=null)help='在下方调整缝线。选择另一条边开始缝合。'
+    if(mode==='draw'&&drawn.length)help=drawn.length+' 个点 · 点击第一个点闭合。Esc 取消。'
     status.textContent=message||help
     status.classList.toggle('error',error)
   }
@@ -167,7 +167,7 @@ export function createDraft({host,onChange,onSelect=()=>{},onWidth=()=>{},onClos
   }
   function mirror(){
     edit((next,p)=>{
-      if(!p)throw Error('Select a panel to mirror.')
+      if(!p)throw Error('请选择要镜像的裁片。')
       const copy=mirrorPanel(p,nextPanelId(next,'mirror')),xs=p.points.map(q=>q.x)
       const right=Math.max(...next.panels.map(p=>{const b=panelBounds(p);return b.x+b.w}))
       const pins=(next.pins||[]).filter(q=>q.panel===p.id).map(q=>({...q,panel:copy.id,x:Math.min(...xs)+Math.max(...xs)-q.x}))
@@ -178,10 +178,10 @@ export function createDraft({host,onChange,onSelect=()=>{},onWidth=()=>{},onClos
     },true,selection.panel)
   }
   function closePanel(){
-    if(drawn.length<3){prompt('Place three or more points to close a panel.',true);return}
+    if(drawn.length<3){prompt('请放置至少三个点以闭合裁片。',true);return}
     edit(next=>{
       const id=nextPanelId(next)
-      const p={id,name:'Panel '+(next.panels.length+1),placement:'front',grain:0,points:structuredClone(drawn)}
+      const p={id,name:'裁片 '+(next.panels.length+1),placement:'front',grain:0,points:structuredClone(drawn)}
       next.panels.push(p)
       validatePattern(next);mode='edit'
       return {panel:id}
@@ -193,7 +193,7 @@ export function createDraft({host,onChange,onSelect=()=>{},onWidth=()=>{},onClos
       if(seam!=null)next.seams.splice(seam,1)
       else if(pin!=null)next.pins.splice(pin,1)
       else if(point!=null)removePoint(next,panel,point)
-      else if(selection.edge!=null)throw Error('Select a corner to remove it.')
+      else if(selection.edge!=null)throw Error('请选择一个角点以移除。')
       else {dropPanel(next,panel);return {panel:next.panels[0].id}}
       return {panel}
     })
@@ -205,15 +205,15 @@ export function createDraft({host,onChange,onSelect=()=>{},onWidth=()=>{},onClos
     if(!pattern||root.hidden)return
     for(const [key,el] of commands)if(key!=='mirror')pressed(el,mode===key)
     svg.dataset.mode=mode
-    summary.textContent=pattern.panels.length+(pattern.panels.length===1?' panel':' panels')+' · '+pattern.seams.length+(pattern.seams.length===1?' seam':' seams')
+    summary.textContent=pattern.panels.length+' 个裁片 · '+pattern.seams.length+' 条缝线'
     const {panel,edge,point,pin,seam}=selection,p=find(pattern,panel)
     commands.get('mirror').disabled=!p
     detail.replaceChildren()
     prompt();paint()
     if(mode==='draw'){
-      const close=button('Close panel',closePanel,'Check','primary small')
+      const close=button('闭合裁片',closePanel,'Check','primary small')
       close.disabled=drawn.length<3
-      detail.append(div('draft-row',close,button('Undo point',()=>{drawn.pop();refresh()},'Undo2','link'),button('Cancel',()=>activate('edit'),'X','link')))
+      detail.append(div('draft-row',close,button('撤销点',()=>{drawn.pop();refresh()},'Undo2','link'),button('取消',()=>activate('edit'),'X','link')))
       return
     }
     if(!p)return
@@ -222,62 +222,62 @@ export function createDraft({host,onChange,onSelect=()=>{},onWidth=()=>{},onClos
     if(seam!=null&&pattern.seams[seam]){
       const pair=pattern.seams[seam]
       const a=seamLength(find(pattern,pair.a.panel),pair.a),b=seamLength(find(pattern,pair.b.panel),pair.b)
-      const flip=button('Flip',()=>edit(n=>{
+      const flip=button('翻转',()=>edit(n=>{
         const q=n.seams[seam].b
         ;[q.start,q.end]=[q.end,q.start]
-      }),'ArrowRightLeft','secondary small','Reverse the second seam direction')
-      detail.append(div('draft-row',span('draft-caption','Seam '+(seam+1)+' · Δ '+Math.abs(a-b).toFixed(1)+' mm'),flip,trash('Remove seam')))
+      }),'ArrowRightLeft','secondary small','反转第二条缝线的方向')
+      detail.append(div('draft-row',span('draft-caption','缝线 '+(seam+1)+' · Δ '+Math.abs(a-b).toFixed(1)+' mm'),flip,trash('移除缝线')))
       for(const key of ['a','b']){
         const q=pair[key],name=key.toUpperCase()
-        const field=(label,prop)=>num(label,100*q[prop],'Seam '+name+' '+label+' percent',v=>edit(n=>{n.seams[seam][key][prop]=v/100}),0,100)
-        detail.append(div('draft-row',span('draft-caption',name+' · '+(key==='a'?a:b).toFixed(1)+' mm'),field('From','start'),field('To','end'),'%'))
+        const field=(label,prop)=>num(label,100*q[prop],'缝线 '+name+' '+label+' 百分比',v=>edit(n=>{n.seams[seam][key][prop]=v/100}),0,100)
+        detail.append(div('draft-row',span('draft-caption',name+' · '+(key==='a'?a:b).toFixed(1)+' mm'),field('起点','start'),field('终点','end'),'%'))
       }
       const joined=pair.strength!==0
-      detail.append(div('draft-row',pressed(button(joined?'Sewn':'Open',()=>edit(n=>{
+      detail.append(div('draft-row',pressed(button(joined?'已缝合':'断开',()=>edit(n=>{
         n.seams[seam].strength=joined?0:1
-      }),'','secondary small','Join these edges in NeDO'),joined)))
+      }),'','secondary small','在 NeDO 中连接这些边'),joined)))
     }else if(point!=null||pin!=null){
       const pos=(n,p)=>pin!=null?n.pins[pin]:p.points[point]
-      const field=key=>num(key.toUpperCase(),pos(pattern,p)[key],(pin!=null?'Pin ':'Point ')+key,v=>edit((n,p)=>{pos(n,p)[key]=v}))
-      detail.append(div('draft-row',span('draft-caption',pin!=null?'Pin '+(pin+1):'Point '+(point+1)),
-        field('x'),field('y'),'mm',trash(pin!=null?'Remove pin':'Remove point')))
-      if(point!=null)detail.append(div('draft-row',label,pressed(button('Pin outgoing edge',()=>edit((n,p)=>{p.points[point].pin=!p.points[point].pin}),'Pin','secondary small'),p.points[point].pin)))
+      const field=key=>num(key.toUpperCase(),pos(pattern,p)[key],(pin!=null?'固定点 ':'点 ')+key,v=>edit((n,p)=>{pos(n,p)[key]=v}))
+      detail.append(div('draft-row',span('draft-caption',pin!=null?'固定点 '+(pin+1):'点 '+(point+1)),
+        field('x'),field('y'),'mm',trash(pin!=null?'移除固定点':'移除点')))
+      if(point!=null)detail.append(div('draft-row',label,pressed(button('固定起始边',()=>edit((n,p)=>{p.points[point].pin=!p.points[point].pin}),'Pin','secondary small'),p.points[point].pin)))
     }else if(edge!=null){
       const a=p.points[edge]
-      const length=num('Length',edgeLength(p,edge),'Edge length in millimetres',v=>edit((n,p)=>{setLength(p,edge,v)}),.1)
-      const add=button('Split',()=>insert(panel,edge,.5),'Plus','link','Insert a midpoint')
-      const reset=button('Straight',()=>edit((n,p)=>{delete p.points[edge].cx;delete p.points[edge].cy}),'RotateCcw','link')
+      const length=num('长度',edgeLength(p,edge),'边长（毫米）',v=>edit((n,p)=>{setLength(p,edge,v)}),.1)
+      const add=button('分割',()=>insert(panel,edge,.5),'Plus','link','插入中点')
+      const reset=button('拉直',()=>edit((n,p)=>{delete p.points[edge].cx;delete p.points[edge].cy}),'RotateCcw','link')
       const matches=pattern.seams.flatMap((s,i)=>[s.a,s.b].some(q=>q.panel===panel&&q.edge===edge)?[i]:[])
-      const seams=attr(h('select'),{'aria-label':'Edit seam on edge'})
-      seams.add(new Option('Seams',''))
-      for(const i of matches)seams.add(new Option('Seam '+(i+1),i))
+      const seams=attr(h('select'),{'aria-label':'编辑该边上的缝线'})
+      seams.add(new Option('缝线',''))
+      for(const i of matches)seams.add(new Option('缝线 '+(i+1),i))
       seams.onchange=()=>{if(seams.value!=='')select({panel,edge,seam:+seams.value})}
-      detail.append(div('draft-row',span('draft-caption','Edge '+(edge+1)),length,'mm',add))
-      const pinEdge=pressed(button('Pin edge',()=>edit((n,p)=>{p.points[edge].pin=!a.pin}),'Pin','secondary small'),a.pin)
-      detail.append(div('draft-row',pinEdge,a.cx!=null&&reset,matches.length>1?seams:matches.length===1&&button('Seam',()=>select({panel,edge,seam:matches[0]}),'Link2','link')))
+      detail.append(div('draft-row',span('draft-caption','边 '+(edge+1)),length,'mm',add))
+      const pinEdge=pressed(button('固定边',()=>edit((n,p)=>{p.points[edge].pin=!a.pin}),'Pin','secondary small'),a.pin)
+      detail.append(div('draft-row',pinEdge,a.cx!=null&&reset,matches.length>1?seams:matches.length===1&&button('缝线',()=>select({panel,edge,seam:matches[0]}),'Link2','link')))
       if(a.cx!=null){
-        const axis=key=>num(key.toUpperCase(),a[key],'Curve control '+key[1],v=>edit((n,p)=>{p.points[edge][key]=v}))
-        detail.append(div('draft-row',span('draft-caption','Curve'),axis('cx'),axis('cy'),'mm'))
+        const axis=key=>num(key.toUpperCase(),a[key],'曲线控制 '+key[1],v=>edit((n,p)=>{p.points[edge][key]=v}))
+        detail.append(div('draft-row',span('draft-caption','曲线'),axis('cx'),axis('cy'),'mm'))
       }
     }else{
       const bounds=panelBounds(p)
-      const field=(key,name)=>num(key.toUpperCase(),bounds[key],'Panel '+name+' in millimetres',v=>edit((n,p)=>{
+      const field=(key,name)=>num(key.toUpperCase(),bounds[key],'裁片'+(name==='width'?'宽度':'高度')+'（毫米）',v=>edit((n,p)=>{
         transformPanel(p,attachmentPoints(n),{x:bounds.x,y:bounds.y,[key==='w'?'sx':'sy']:v/bounds[key]})
       },true),.1)
-      const grain=num('Grain',p.grain||0,'Grain angle in degrees',v=>edit((n,p)=>{p.grain=v}),-360,360)
-      const del=trash('Delete panel and its seams');del.disabled=pattern.panels.length<2
-      const name=attr(h('input','draft-panel-name'),{'aria-label':'Panel name',maxlength:80,title:'Rename panel'})
+      const grain=num('纱向',p.grain||0,'纱向角度（度）',v=>edit((n,p)=>{p.grain=v}),-360,360)
+      const del=trash('删除裁片及其缝线');del.disabled=pattern.panels.length<2
+      const name=attr(h('input','draft-panel-name'),{'aria-label':'裁片名称',maxlength:80,title:'重命名裁片'})
       name.value=p.name||p.id
       name.onchange=()=>edit((n,p)=>{p.name=name.value.trim()||p.name||p.id})
       name.onkeydown=e=>{
         if(e.key==='Escape'){name.value=p.name||p.id;name.blur()}
         if(e.key==='Enter')name.blur()
       }
-      const place=attr(h('select'),{'aria-label':'Panel placement'})
-      place.add(new Option('Front','front'));place.add(new Option('Back','back'));place.value=p.placement||'front'
+      const place=attr(h('select'),{'aria-label':'裁片位置'})
+      place.add(new Option('前','front'));place.add(new Option('后','back'));place.value=p.placement||'front'
       place.onchange=()=>edit((n,p)=>{p.placement=place.value})
-      detail.append(div('draft-row',name,place,del),div('draft-row',span('draft-caption','Size'),field('w','width'),field('h','height'),'mm'),
-        div('draft-row',span('draft-caption','Fabric direction'),grain,'°'))
+      detail.append(div('draft-row',name,place,del),div('draft-row',span('draft-caption','尺寸'),field('w','width'),field('h','height'),'mm'),
+        div('draft-row',span('draft-caption','面料方向'),grain,'°'))
     }
   }
 
@@ -298,7 +298,7 @@ export function createDraft({host,onChange,onSelect=()=>{},onWidth=()=>{},onClos
   }
   function chooseSeam(hit){
     const {panel,edge}=hit
-    if(edge==null){prompt('Pick an outline segment.',true);return}
+    if(edge==null){prompt('请选择一段轮廓。',true);return}
     if(!pending){
       pending={panel,edge}
       select({panel,edge})
@@ -318,11 +318,11 @@ export function createDraft({host,onChange,onSelect=()=>{},onWidth=()=>{},onClos
   }
   function cut(hit,pt){
     const {panel,point}=hit,p=find(pattern,panel)
-    if(!p||point==null&&hit.edge==null){prompt('Pick a point on the panel outline.',true);return}
+    if(!p||point==null&&hit.edge==null){prompt('请在裁片轮廓上选择一点。',true);return}
     const edge=point??hit.edge,t=point!=null?0:edgeParameter(p,edge,pt)
     const here={panel,edge,t}
     if(!pending){pending=here;select({panel,edge});return}
-    if(pending.panel!==panel){prompt('The cut must end on the same panel.',true);return}
+    if(pending.panel!==panel){prompt('裁剪必须终止于同一裁片。',true);return}
     edit(next=>{
       const other=cutPanel(next,panel,pending,here)
       // Separate the two pieces on paper so each side of the cut can
@@ -363,7 +363,7 @@ export function createDraft({host,onChange,onSelect=()=>{},onWidth=()=>{},onClos
       if(mode==='cut'){cut(hit,pt);return}
       if(mode==='sew'){chooseSeam(hit);return}
       if(mode==='pin'){pinAt(hit,pt);return}
-      if(mode==='curve'&&hit.edge==null&&hit.handle==null){prompt('Drag an outline to shape it.',true);return}
+      if(mode==='curve'&&hit.edge==null&&hit.handle==null){prompt('拖动轮廓以调整形状。',true);return}
       const splitCandidate=hit.edge??hit.handle
       if(mode==='edit'&&splitCandidate!=null){
         if(lastClick&&e.timeStamp-lastClick.time<340&&hit.panel===lastClick.panel&&splitCandidate===lastClick.edge&&
@@ -423,12 +423,12 @@ export function createDraft({host,onChange,onSelect=()=>{},onWidth=()=>{},onClos
           for(const p of [a,b]){p.x+=delta.x;p.y+=delta.y}
           if(a.cx!=null){a.cx+=delta.x;a.cy+=delta.y}
         }
-        feedback='Edge '+(hit.edge+1)+'   ·   '+edgeLength(panel,hit.edge).toFixed(1)+' mm'
+        feedback='边 '+(hit.edge+1)+'   ·   '+edgeLength(panel,hit.edge).toFixed(1)+' mm'
       }else{
         transformPanel(panel,attachmentPoints(pattern),{dx:delta.x,dy:delta.y})
-        feedback='Move '+panel.name+'   ·   '+delta.x.toFixed(1)+' / '+delta.y.toFixed(1)+' mm'
+        feedback='移动 '+panel.name+'   ·   '+delta.x.toFixed(1)+' / '+delta.y.toFixed(1)+' mm'
       }
-      prompt(feedback||'Drag to adjust. Esc cancels.')
+      prompt(feedback||'拖动以调整。Esc 取消。')
     }
     queuePaint()
   }
@@ -476,7 +476,7 @@ export function createDraft({host,onChange,onSelect=()=>{},onWidth=()=>{},onClos
     const incomingPanel=incoming?.panel||item.region
     const changedSelection=!!incoming&&['panel','edge','point','pin','seam'].some(k=>incoming[k]!==selection[k])
     if(!changedId&&source===item.pattern&&!changedSelection&&(!incomingPanel||incomingPanel===selection.panel||!find(pattern,incomingPanel))){
-      garment.textContent=item.name||'Pattern'
+      garment.textContent=item.name||'版型'
       // Inspector toggles can mutate edge elasticity in place.
       if(selection.edge!=null&&!drag)queuePaint()
       return
@@ -496,7 +496,7 @@ export function createDraft({host,onChange,onSelect=()=>{},onWidth=()=>{},onClos
       if(pattern.pins[picked.pin]?.panel===p.id)selection.pin=picked.pin
     }
     if(pending&&!find(pattern,pending.panel))pending=null
-    garment.textContent=item.name||'Pattern'
+    garment.textContent=item.name||'版型'
     root.hidden=false
     if(changedId){resize();autoFit=true}
     refresh()

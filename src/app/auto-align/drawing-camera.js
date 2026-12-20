@@ -97,7 +97,7 @@ async function lensFit(view,positions,triangles,height,existing,progress){
     // search deterministic when rerunning on an unchanged mesh.
     trial([ratio,pitch,yaw,x/height,y/height,size-100])
   }
-  const update=()=>progress('Checking '+angle.toLowerCase()+' camera and foot projection')
+  const update=()=>progress('正在检查'+({front:'正面',side:'侧面',back:'背面'}[angle.toLowerCase()]??angle)+'相机与足部投影')
   // An oblique camera changes the projected height. Seed each lens by
   // matching the crown and floor, then refine on the entire silhouette.
   const top=placement.y+(1-mask.top/mask.h)*placement.height

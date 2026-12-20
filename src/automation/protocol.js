@@ -37,19 +37,19 @@ export const commands={
   ...group('wizard',wizard),...group('outfit',outfit),...group('groom',groom),
   ...group('design',design),
   humanoit_inspect:{
-    description:'Check access, active panel, hair and garment IDs and colors. No filenames or images.',
+    description:'检查访问权限、当前面板、发型和服装 ID 与颜色。不包含文件名或图像。',
     inputSchema:z.strictObject({}),readOnly:true
   },
   humanoit_open_panel:{
-    description:'Bring one editor panel into view. Requires control.',
+    description:'将某个编辑器面板切换到可见。需要控制权限。',
     inputSchema:z.strictObject({panel:z.enum(['Body','Hair','Clothing'])})
   },
   humanoit_set_hair_color:{
-    description:'Tint the applied hairstyle with a #RRGGBB color. Undoable. Requires control.',
+    description:'使用 #RRGGBB 颜色为已应用的发型着色。可撤销。需要控制权限。',
     inputSchema:z.strictObject({color})
   },
   humanoit_set_garment_color:{
-    description:'Dye the whole garment, including all regions. Use the ID from inspect. Undoable. Requires control.',
+    description:'为整件服装染色，包括所有区域。使用 inspect 中的 ID。可撤销。需要控制权限。',
     inputSchema:z.strictObject({garment,color})
   }
 }

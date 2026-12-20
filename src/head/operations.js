@@ -79,16 +79,16 @@ export function removeBlendStep(h,index){
 }
 export function checkFaceSteps(h){
   if(h.appliedBlends==null)return
-  if(!Array.isArray(h.appliedBlends)||h.appliedBlends.length>512)throw Error('Invalid face edit history.')
+  if(!Array.isArray(h.appliedBlends)||h.appliedBlends.length>512)throw Error('无效的面部编辑历史。')
   for(const step of h.appliedBlends){
     if(step?.resetNeck===true&&Object.keys(step).length===1)continue
-    if(!step||Array.isArray(step)||typeof step!=='object'||Object.keys(step).some(k=>k!=='pair'&&!keys.includes(k))||step.pair!=null&&!/^[a-f0-9-]{36}$/.test(step.pair))throw Error('Unrecognized face edit.')
+    if(!step||Array.isArray(step)||typeof step!=='object'||Object.keys(step).some(k=>k!=='pair'&&!keys.includes(k))||step.pair!=null&&!/^[a-f0-9-]{36}$/.test(step.pair))throw Error('无法识别的面部编辑。')
     const regions=Object.entries(step.blend||{})
-    if(regions.length>23)throw Error('Too many regions in one face edit.')
+    if(regions.length>23)throw Error('单次面部编辑的区域过多。')
     for(const [id,v] of regions){
       const list=rows(v)
       if(!/^[A-Za-z0-9_]{1,64}$/.test(id)||list.length>3||list.some(x=>!x||!Number.isFinite(x.weight)||x.weight<0||x.weight>1))
-        throw Error('Invalid face blend.')
+        throw Error('无效的面部混合。')
     }
   }
 }

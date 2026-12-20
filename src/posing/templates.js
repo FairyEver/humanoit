@@ -7,13 +7,13 @@ import kawaii from './kawaii.pose.json' with {type:'json'}
 // Preserve the original reference stance. A second stance brings the
 // knees slightly closer under the hips while keeping the ankles aligned.
 const fitted=structuredClone(reference)
-fitted.label='Petite · Fitted'
-fitted.shortLabel='Fitted T'
+fitted.label='娇小 · 合身'
+fitted.shortLabel='合身 T'
 fitted.bilateral.thigh[1]+=1.55
 fitted.bilateral.calf[1]-=2.95
 fitted.bilateral.foot[1]+=1.4
 const sitting={
-  label:'Sitting',base:'relaxed',
+  label:'坐姿',base:'relaxed',
   joints:{
     spine_01:[-1.13, 4.87, -0.05],
     spine_02:[-0.7, 5.96, -1.04],

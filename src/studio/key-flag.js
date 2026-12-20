@@ -3,11 +3,11 @@ import {Color,DataTexture,LinearFilter,MathUtils,ShaderChunk,Vector2,Vector4} fr
 // A finite studio flag projects from one edge of the beam. Dimensions are
 // fractions of the beam diameter, so it travels with the spotlight.
 export const keyFlagControls=[
-  ['keyFlagAngle','Flag rotation',-180,180,0,'°',.5],
-  ['keyFlagDepth','Flag depth',0,100,25,'%',.1],
-  ['keyFlagLength','Flag length',1,100,100,'%',.1],
-  ['keyFlagShift','Flag shift',-50,50,0,'%',.1],
-  ['keyFlagFeather','Flag feather',1,50,10,'%',.1]
+  ['keyFlagAngle','遮光旗旋转',-180,180,0,'°',.5],
+  ['keyFlagDepth','遮光旗深度',0,100,25,'%',.1],
+  ['keyFlagLength','遮光旗长度',1,100,100,'%',.1],
+  ['keyFlagShift','遮光旗位移',-50,50,0,'%',.1],
+  ['keyFlagFeather','遮光旗羽化',1,50,10,'%',.1]
 ].map(([id,label,min,max,initial,unit,step])=>({id,label,min,max,default:initial,unit,step}))
 
 const size=256

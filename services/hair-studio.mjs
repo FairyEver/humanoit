@@ -12,20 +12,20 @@ const tripo='https://openapi.tripo3d.ai/v3'
 const hash=x=>createHash('sha256').update(x).digest('hex')
 const imageData=x=>{
   const m=typeof x==='string'&&x.match(/^data:image\/(png|jpeg);base64,([\w+/=]+)$/)
-  if(!m||m[2].length>26e6)throw Error('Choose a PNG or JPEG under 19 MB.')
+  if(!m||m[2].length>26e6)throw Error('请选择 19 MB 以下的 PNG 或 JPEG。')
   return {mimeType:'image/'+m[1],data:m[2]}
 }
 async function json(fetcher,url,opts){
   const response=await fetcher(url,{...opts,signal:AbortSignal.timeout(150000)})
   const body=await response.json()
   if(!response.ok||body.code){
-    let reason=String(body.error?.message||body.message||'Provider returned HTTP '+response.status)
+    let reason=String(body.error?.message||body.message||'服务提供方返回 HTTP '+response.status)
     for(const value of Object.values(opts.headers||{})){
       const secret=value.replace(/^Bearer /,'')
       if(secret)reason=reason.replaceAll(secret,'[redacted]')
     }
     if(response.status===429&&url.includes('googleapis.com')&&/limit:\s*0\b/.test(reason)){
-      throw Error('Google reports zero Nano Banana 3 quota. Check Gemini API billing and rate limits, or use an existing portrait directly.')
+      throw Error('Google 报告 Nano Banana 3 配额为零。请检查 Gemini API 的计费与速率限制，或直接使用现有肖像。')
     }
     throw Error(reason.slice(0,350))
   }
@@ -37,9 +37,9 @@ export function createService(env,dir,fetcher=fetch){
   const pending=new Map()
   async function concept({prompt,variant,reference,key,view='front',portrait=false}){
     const googleKey=env.GEMINI_API_KEY
-    if(!googleKey&&!project)throw Error('Add your Gemini key in Settings → Nano Banana.')
-    if(!prompt?.trim()||prompt.length>1200||!Number.isInteger(variant)||variant<0||variant>3)throw Error('Invalid design request')
-    const token=googleKey?null:env.FORMA_GOOGLE_TOKEN||(await promisify(execFile)('gcloud',['auth','print-access-token']).catch(()=>{throw Error('Sign in to gcloud for the selected Gemini project.')})).stdout.trim()
+    if(!googleKey&&!project)throw Error('请在设置 → Nano Banana 中添加你的 Gemini 密钥。')
+    if(!prompt?.trim()||prompt.length>1200||!Number.isInteger(variant)||variant<0||variant>3)throw Error('无效的设计请求')
+    const token=googleKey?null:env.FORMA_GOOGLE_TOKEN||(await promisify(execFile)('gcloud',['auth','print-access-token']).catch(()=>{throw Error('请为所选 Gemini 项目登录 gcloud。')})).stdout.trim()
     const directions=['Match the description closely.','Explore the sweep of the fringe.','Explore the crown volume and outline.','Explore the layering of the ends.']
     const text='Design a single realistic wearable wig. '+prompt+'. '+directions[variant]+' Preserve every explicit constraint. '+(reference?'Use the reference hairstyle as a starting point. ':'')+'Isolated wig only on an invisible head form. Front view, natural broad studio light, distinct locks, transparent background, full silhouette, square crop with margins. Absolutely no person, skin, face, ears, stand, neck, text, accessories or contact sheet.'
     const parts=reference?[{inlineData:imageData(reference)}]:[]
@@ -54,7 +54,7 @@ export function createService(env,dir,fetcher=fetch){
       ].filter(Boolean).join(' ')})
     }else if(key){
       const plan=turnaround({style:prompt,key,views:view==='front'?['front']:['front',view],sideSlot:'left'})
-      if(!reference&&view!=='front')throw Error('Choose a front first.')
+      if(!reference&&view!=='front')throw Error('请先选择正面视图。')
       const blank=await readFile(new URL('../public/hair-bust/'+key+'-'+view+'.png',import.meta.url))
       parts.push({inlineData:{mimeType:'image/png',data:blank.toString('base64')}},
         {text:(reference&&view==='front'?'Image 1 is the style reference. Use image 2 for the blank bust. ':'')+
@@ -65,7 +65,7 @@ export function createService(env,dir,fetcher=fetch){
       'https://aiplatform.googleapis.com/v1/projects/'+encodeURIComponent(project)+'/locations/global/publishers/google/models/gemini-nano-banana-3:generateContent'
     const result=await json(fetcher,url,{method:'POST',headers:{'Content-Type':'application/json',...auth},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseModalities:['TEXT','IMAGE'],imageConfig:{aspectRatio:'1:1',imageSize:'1K'}}})})
     const pic=result.candidates?.[0]?.content?.parts?.find(p=>p.inlineData)?.inlineData
-    if(!pic)throw Error('Gemini returned no image. Revise the description.')
+    if(!pic)throw Error('Gemini 未返回图像。请修改描述。')
     return {image:'data:'+pic.mimeType+';base64,'+pic.data}
   }
   async function upload(image,headers){
@@ -73,12 +73,12 @@ export function createService(env,dir,fetcher=fetch){
     const form=new FormData()
     form.append('file',new Blob([Buffer.from(data,'base64')],{type:mimeType}),'wig.'+mimeType.split('/')[1])
     const {file_token}=await json(fetcher,tripo+'/files',{method:'POST',headers,body:form})
-    if(!file_token)throw Error('Tripo did not return an upload token.')
+    if(!file_token)throw Error('Tripo 未返回上传令牌。')
     return file_token
   }
   async function shape({image,key,extra={},sideSlot}){
     const token=env.TRIPO_API_KEY
-    if(!token)throw Error('Add your Tripo key in Settings → Tripo.')
+    if(!token)throw Error('请在设置 → Tripo 中添加你的 Tripo 密钥。')
     const headers={Authorization:'Bearer '+token}
     let route='/generation/image-to-model',body
     if(key){
@@ -88,13 +88,13 @@ export function createService(env,dir,fetcher=fetch){
       body=plan.body
       const images=[image,...Object.values(extra)]
       images.forEach(imageData)
-      if(new Set(images).size!==views.length)throw Error('Choose a different image for each camera.')
+      if(new Set(images).size!==views.length)throw Error('请为每个视角选择不同的图像。')
       const tokens=await Promise.all(images.map(img=>upload(img,headers)))
       if(body.inputs)body.inputs=body.inputs.map((obj,i)=>({[Object.keys(obj)[0]]:tokens[i]}))
       else body.input=tokens[0]
     }else body={model,input:await upload(image,headers),geometry_quality:'standard',face_limit:100000,texture:false,pbr:false}
     const task=await json(fetcher,tripo+route,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(body)})
-    if(!task.task_id)throw Error('Missing Tripo task ID. Check the provider before retrying.')
+    if(!task.task_id)throw Error('缺少 Tripo 任务 ID。重试前请先检查服务提供方状态。')
     return {task:task.task_id}
   }
   function permissions(){
@@ -107,12 +107,12 @@ export function createService(env,dir,fetcher=fetch){
     // Reject disabled requests before reserving a paid operation ID.
     const allowed=permissions()
     if(kind==='concept'){
-      if(!allowed.hair)throw Error('Enable hair designs in Settings → Nano Banana.')
+      if(!allowed.hair)throw Error('请在设置 → Nano Banana 中启用发型设计。')
     }else{
       const multi=input.key&&Object.keys(input.extra||{}).length>0
-      if(!(multi?allowed.multi:allowed.single))throw Error('Enable '+(multi?'multi-view':'single-image')+' jobs in Settings → Tripo.')
+      if(!(multi?allowed.multi:allowed.single))throw Error('请在设置 → Tripo 中启用'+(multi?'多视图':'单图')+'任务。')
     }
-    if(!/^[a-f0-9-]{36}$/.test(input.requestId))throw Error('Invalid operation ID.')
+    if(!/^[a-f0-9-]{36}$/.test(input.requestId))throw Error('无效的操作 ID。')
     const id=hash(kind+JSON.stringify(input))
     if(pending.has(id))return pending.get(id)
     const job=(async()=>{
@@ -123,7 +123,7 @@ export function createService(env,dir,fetcher=fetch){
         if(e.code!=='EEXIST')throw e
         const record=JSON.parse(await readFile(file,'utf8'))
         if(record.image||record.task)return record
-        throw Error('Previous submission uncertain. Check the provider before creating a new job.')
+        throw Error('上次提交状态不确定。请在创建新任务前检查服务提供方。')
       }
       const record=await (kind==='concept'?concept:shape)(input)
       await writeFile(file+'.tmp',JSON.stringify(record),{mode:0o600})
@@ -134,18 +134,18 @@ export function createService(env,dir,fetcher=fetch){
     try{return await job}finally{pending.delete(id)}
   }
   async function poll(task){
-    if(!permissions().tripo)throw Error('Enable Tripo in Settings to resume this job.')
+    if(!permissions().tripo)throw Error('请在设置中启用 Tripo 以继续此任务。')
     const key=env.TRIPO_API_KEY
-    if(!key||!/^[\w-]{6,120}$/.test(task))throw Error('Invalid Tripo job or missing API key.')
+    if(!key||!/^[\w-]{6,120}$/.test(task))throw Error('Tripo 任务无效或缺少 API 密钥。')
     const data=await json(fetcher,tripo+'/tasks/'+task,{headers:{Authorization:'Bearer '+key}})
-    if(['failed','cancelled','canceled','expired','banned','unknown'].includes(data.status))throw Error('Tripo job '+data.status+'. Review your task before resubmitting.')
+    if(['failed','cancelled','canceled','expired','banned','unknown'].includes(data.status))throw Error('Tripo 任务状态：'+data.status+'。重新提交前请先检查任务。')
     if(data.status!=='success')return {progress:data.progress||0}
     const url=new URL(data.output.model_url)
-    if(url.protocol!=='https:')throw Error('Invalid model URL')
+    if(url.protocol!=='https:')throw Error('无效的模型 URL')
     const response=await fetcher(url,{signal:AbortSignal.timeout(90000)})
-    if(!response.ok||Number(response.headers.get('content-length'))>96e6)throw Error('Could not retrieve the Tripo model within the 96 MB budget.')
+    if(!response.ok||Number(response.headers.get('content-length'))>96e6)throw Error('无法在 96 MB 限制内获取 Tripo 模型。')
     const bytes=Buffer.from(await response.arrayBuffer())
-    if(bytes.length>96e6||bytes.toString('ascii',0,4)!=='glTF')throw Error('Expected a binary GLB from Tripo.')
+    if(bytes.length>96e6||bytes.toString('ascii',0,4)!=='glTF')throw Error('预期从 Tripo 获取二进制 GLB。')
     return bytes
   }
   return {submit,poll,get status(){
@@ -165,16 +165,16 @@ function setup(server){
     res.setHeader('Cache-Control','no-store')
     res.setHeader('Content-Type','application/json')
     try{
-      if(!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host)||!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)||req.headers['x-forma']!=='hair'||(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host))throw Error('Local editor access only')
+      if(!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host)||!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)||req.headers['x-forma']!=='hair'||(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host))throw Error('仅允许本地编辑器访问')
       if(req.method==='GET'&&req.url==='/status'){
         const safeHairSetup=safe.setupStatus
         return res.end(JSON.stringify({...service.status,safeHair:safeHairSetup.state==='ready',safeHairSetup}))
       }
-      if(req.method!=='POST'||!['/concept','/shape','/poll','/safe-setup','/safe-start','/safe-poll'].includes(req.url))throw Error('Unknown hair request')
+      if(req.method!=='POST'||!['/concept','/shape','/poll','/safe-setup','/safe-start','/safe-poll'].includes(req.url))throw Error('未知的发型请求')
       const chunks=[]
       let size=0
       const limit=['/safe-poll','/safe-setup'].includes(req.url)?1024:req.url==='/shape'?105e6:27e6
-      for await(const c of req){size+=c.length;if(size>limit)throw Error('Image too large.');chunks.push(c)}
+      for await(const c of req){size+=c.length;if(size>limit)throw Error('图像过大。');chunks.push(c)}
       const input=JSON.parse(Buffer.concat(chunks))
       if(req.url==='/safe-setup'){
         const safeHairSetup=safe.install(input)

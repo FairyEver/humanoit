@@ -33,6 +33,6 @@ export const graph={
   normalScale:2,normalStrength:.55,shift:.06,frequency:4.4868221
 }
 export const surfaces={
-  EyeShell:{asset:'Eye shell',parent:'Humanoit/EyeShell',parameters:shell,textures:{}},
-  LacrimalFluid:{asset:'Tear film',parent:'Humanoit/LacrimalFluid',parameters:tear,textures:{}}
+  EyeShell:{asset:'眼球外壳',parent:'Humanoit/EyeShell',parameters:shell,textures:{}},
+  LacrimalFluid:{asset:'泪膜',parent:'Humanoit/LacrimalFluid',parameters:tear,textures:{}}
 }

@@ -6,10 +6,10 @@ import './gaze.css'
 // the editable face. A new project or an export can suspend the preview.
 export function eyePlayback(canvas,draw){
   let mode='off',lastMode='idle',step,raf=0,last=0,paused=0,point=null,host
-  const quick=tool('Eye','Animate eyes',()=>set(mode==='off'?lastMode:'off'),'puck eye-toggle')
-  const modes=choose('Eye motion',[['off','Off'],['idle','Idle'],['follow','Follow cursor']],mode,set,'eye-modes')
-  const control=div('eye-playback',span('','Eye motion'),modes)
-  control.title='Preview glances and blinks around your gaze. Saved poses stay unchanged.'
+  const quick=tool('Eye','动态预览眼睛',()=>set(mode==='off'?lastMode:'off'),'puck eye-toggle')
+  const modes=choose('眼睛运动',[['off','关闭'],['idle','空闲'],['follow','跟随光标']],mode,set,'eye-modes')
+  const control=div('eye-playback',span('','眼睛运动'),modes)
+  control.title='根据视线预览瞥视和眨眼。已保存的姿势保持不变。'
   const sync=()=>{
     pressed(quick,mode!=='off')
     for(const b of modes.children)pressed(b,b.dataset.id===mode)

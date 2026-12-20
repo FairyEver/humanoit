@@ -104,7 +104,7 @@ export function trackFaceBrush(ctx,event,{vertex,stroke,write,local,spacing,pick
   },opts)
   try{
     const result=dab(vertex)
-    if(!result&&local)notify(ctx.precision.brush.mode==='Restore'?'No local smoothing to restore here.':'This spot is already smooth.')
+    if(!result&&local)notify(ctx.precision.brush.mode==='Restore'?'此处没有可恢复的局部平滑。':'此处已经足够平滑。')
     preview(result)
     if(!valid()){finish();return}
     frame=view.requestAnimationFrame(()=>advance())

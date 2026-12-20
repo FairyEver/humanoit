@@ -19,7 +19,7 @@ function pair(ctx,index,reference,result,portrait){
   const panel=(width-outer*2-gap)/2
   const top=portrait?100:160,bottom=portrait?100:150
   const available=height-top-bottom
-  const angle=index?'LEFT PROFILE':'FRONT'
+  const angle=index?'左侧面':'正面'
   label(ctx,angle,x+width/2,y+top/2,portrait?54:68,'#e6e9ed')
   const mid=y+top+available/2
   // Match the height of both frames where possible, even if the reference
@@ -33,19 +33,19 @@ function pair(ctx,index,reference,result,portrait){
     ctx.fillStyle='#34373b'
     ctx.fillRect(left,y+top,panel,available)
     ctx.drawImage(image,center-w/2,mid-h/2,w,h)
-    label(ctx,i?'Fitted result':'Approved view',center,y+height-bottom/2,portrait?56:68,i?'#a7e0cb':'#eff1f3')
+    label(ctx,i?'贴合结果':'已通过视图',center,y+height-bottom/2,portrait?56:68,i?'#a7e0cb':'#eff1f3')
   }
 }
 
 async function encode(canvas,type,quality){
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,type,quality))
-  if(!blob)throw Error('Could not encode the comparison sheet.')
+  if(!blob)throw Error('无法编码对比图。')
   return blob
 }
 
 export async function comparisonSheet({nodeId,reference,result,signal}){
   signal?.throwIfAborted()
-  if(!['body','head','hair','clothing'].includes(nodeId))throw Error('Choose a fitting branch to compare.')
+  if(!['body','head','hair','clothing'].includes(nodeId))throw Error('请选择要对比的贴合分支。')
   const portrait=nodeId==='head'||nodeId==='hair'
   const canvas=document.createElement('canvas')
   canvas.width=portrait?2400:3200
@@ -63,7 +63,7 @@ export async function comparisonSheet({nodeId,reference,result,signal}){
       for(const role of roles){
         const file=(role==='reference'?reference:result)?.[angle]
         if(!(file instanceof Blob)||file.type&&!/^image\/(png|jpeg|webp)$/.test(file.type))
-          throw Error('Missing '+angle+' '+role+' image.')
+          throw Error((angle==='front'?'正面':'侧面')+' '+(role==='reference'?'参考图':'结果图')+'缺失。')
         frames.push(await createImageBitmap(file))
         signal?.throwIfAborted()
       }
@@ -81,5 +81,5 @@ export async function comparisonSheet({nodeId,reference,result,signal}){
     signal?.throwIfAborted()
     if(jpeg.size<limit)return new File([jpeg],nodeId+'-review.jpg',{type:jpeg.type})
   }
-  throw Error('Comparison sheet exceeds the 12 MiB image limit.')
+  throw Error('对比图超过 12 MiB 图片上限。')
 }

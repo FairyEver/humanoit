@@ -67,7 +67,7 @@ export function templateSolver(b){
     const selected=flags&1?selection(await assembly(),known,body):known
     const samples=[]
     for(let i=0;i<selected.length;i++)if(selected[i])samples.push(i)
-    if(samples.length<3)throw Error('The selected template mask has too few corresponding vertices.')
+    if(samples.length<3)throw Error('所选模板蒙版的对应顶点太少。')
     const active=new Uint8Array(581).fill(1),state=new Float64Array(581)
     const penalty=new Float64Array(581).fill(1,0,429).fill(.682**2,429,444).fill(.25,450,580)
     state[580]=scale

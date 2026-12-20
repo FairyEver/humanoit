@@ -53,7 +53,7 @@ export function makeupMaterial(){
       if(!m||!hasMakeup(m))dispose()
       return
     }
-    if(!masksReady(m))throw Error('Prepare makeup textures before showing this appearance.')
+    if(!masksReady(m))throw Error('显示此外观前请先准备妆容贴图。')
     const {Foundation:f,Blush:b,Eyes:e,Lips:l}=makeupFor(look)
     for(const [i,g] of makeupGroups.entries()){
       const id=maskName(g,m[g])

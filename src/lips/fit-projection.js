@@ -29,14 +29,14 @@ function frame(left,right){
 function target(trace){
   for(const k of keys){
     const p=trace?.[k]
-    if(!Array.isArray(p)||p.length<3||!p.every(finite)||p[0][0]>=p.at(-1)[0])throw Error('Mark both corners and the four lip curves.')
+    if(!Array.isArray(p)||p.length<3||!p.every(finite)||p[0][0]>=p.at(-1)[0])throw Error('请标记两个嘴角和四条唇部曲线。')
   }
   const f=frame(trace.upper[0],trace.upper.at(-1))
-  if(f.width<12)throw Error('Mark a wider mouth or use a closer crop.')
+  if(f.width<12)throw Error('请标记更宽的嘴部，或使用更近的裁剪图。')
   const samples=keys.map(k=>sampled(trace[k].map(f.unit)))
   const [upper,a,b,lower]=samples
   if(!samples.every(row=>row.every(Number.isFinite))||Math.max(...lower.map((y,i)=>y-upper[i]))<3||
-    upper.some((u,i)=>u>a[i]+2||a[i]>b[i]+2||b[i]>lower[i]+2))throw Error('Check the order and spacing of the lip curves.')
+    upper.some((u,i)=>u>a[i]+2||a[i]>b[i]+2||b[i]>lower[i]+2))throw Error('请检查唇部曲线的顺序和间距。')
   return {...f,samples}
 }
 

@@ -100,13 +100,13 @@ test('changing the install folder still finds the same projects and keys',async 
 test('a relative HUMANOIT_HOME is rejected, never resolved against the current folder',async t=>{
   const dir=await home(t)
   for(const value of ['relative','./Humanoit','../Humanoit','~/Humanoit']){
-    assert.throws(()=>mac(dir,{HUMANOIT_HOME:value}),/HUMANOIT_HOME requires an absolute path/,value)
-    assert.throws(()=>companionPaths(dir,{HUMANOIT_HOME:value}),/HUMANOIT_HOME requires an absolute path/,value)
+    assert.throws(()=>mac(dir,{HUMANOIT_HOME:value}),/HUMANOIT_HOME 必须是绝对路径/,value)
+    assert.throws(()=>companionPaths(dir,{HUMANOIT_HOME:value}),/HUMANOIT_HOME 必须是绝对路径/,value)
   }
   // On Windows a path without a drive or share depends on the current drive.
   for(const value of ['Humanoit','\\Humanoit','C:Humanoit','/Humanoit'])assert(!absoluteRoot(value,'win32'),value)
   for(const value of ['C:\\Humanoit','d:/Humanoit','\\\\server\\share\\Humanoit'])assert(absoluteRoot(value,'win32'),value)
-  assert.throws(()=>humanoitPaths({home:'C:\\Users\\Test',env:{HUMANOIT_HOME:'\\Humanoit'},platform:'win32',exists:()=>false}),/absolute path/)
+  assert.throws(()=>humanoitPaths({home:'C:\\Users\\Test',env:{HUMANOIT_HOME:'\\Humanoit'},platform:'win32',exists:()=>false}),/必须是绝对路径/)
 })
 
 // Every entry point that can write stops first and leaves the folder it ran in empty.
@@ -115,14 +115,15 @@ test('setup and install entry points stop on a relative HUMANOIT_HOME before wri
   mkdirSync(cwd)
   const env={PATH:process.env.PATH,HOME:dir,TMPDIR:dir,HUMANOIT_HOME:'relative'}
   const entries={
-    'companion/install.mjs':[process.execPath,file('../../companion/install.mjs')],
-    'companion/main.mjs':[process.execPath,file('../../companion/main.mjs')],
-    'scripts/cloth-bake/setup.sh':['/bin/sh',file('../../scripts/cloth-bake/setup.sh')]
+    'companion/install.mjs':[process.execPath,file('../../companion/install.mjs'),/HUMANOIT_HOME 必须是绝对路径/],
+    'companion/main.mjs':[process.execPath,file('../../companion/main.mjs'),/HUMANOIT_HOME 必须是绝对路径/],
+    'scripts/cloth-bake/setup.sh':['/bin/sh',file('../../scripts/cloth-bake/setup.sh'),/HUMANOIT_HOME requires an absolute path/]
   }
-  for(const [name,[program,...args]] of Object.entries(entries)){
-    const result=spawnSync(program,args,{cwd,env,encoding:'utf8',timeout:60000})
+  for(const [name,[program,...rest]] of Object.entries(entries)){
+    const expected=rest.pop()
+    const result=spawnSync(program,rest,{cwd,env,encoding:'utf8',timeout:60000})
     assert.notEqual(result.status,0,name)
-    assert.match(result.stderr,/HUMANOIT_HOME requires an absolute path/,name)
+    assert.match(result.stderr,expected,name)
     assert.deepEqual(readdirSync(cwd),[],name)
     assert.deepEqual(readdirSync(dir),['cwd'],name)
   }

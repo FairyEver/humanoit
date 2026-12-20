@@ -50,7 +50,7 @@ function subdivide(triangles,mask,levels){
 }
 
 export function createPatch(body,levels=2){
-  if(levels!==1&&levels!==2)throw new RangeError('Expected one or two subdivision levels')
+  if(levels!==1&&levels!==2)throw new RangeError('细分级别必须为一或二')
   const n=body.anchor.length/3
   let last
   return function patch(mask){

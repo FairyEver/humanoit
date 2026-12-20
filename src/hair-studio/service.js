@@ -9,12 +9,12 @@ export async function hairRequest(route,body,signal){
   if(r.ok&&route==='safe-poll'&&type.includes('application/octet-stream')){
     const edge=r.headers.get('X-Hair-Edge')?.trim()
     const buffer=await r.arrayBuffer()
-    if(!buffer.byteLength)throw Error('SAFE-Hair returned an empty hairstyle.')
+    if(!buffer.byteLength)throw Error('SAFE-Hair 返回了空发型。')
     return {buffer,edge:edge&&Number.isFinite(+edge)?+edge:null}
   }
   if(r.ok&&route==='poll'&&type.includes('model/gltf-binary'))return r.blob()
-  if(!type.includes('application/json'))throw Error('Check that the local hair service is running.')
+  if(!type.includes('application/json'))throw Error('请检查本地毛发服务是否正在运行。')
   const result=await r.json()
-  if(!r.ok)throw Object.assign(Error(result.error||'The hair request failed.'),{status:r.status})
+  if(!r.ok)throw Object.assign(Error(result.error||'毛发请求失败。'),{status:r.status})
   return result
 }

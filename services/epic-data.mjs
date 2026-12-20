@@ -11,7 +11,7 @@ import {validate,modelRoot} from './package-store.mjs'
 
 function verified(root,key,name=key){
   const file=join(realpathSync(root),name)
-  if(realpathSync(file)!==file||!expectedHash(files[key],statSync(file).size))throw Error('Unexpected table file.')
+  if(realpathSync(file)!==file||!expectedHash(files[key],statSync(file).size))throw Error('表格文件异常。')
   return validate(readFileSync(file),files[key])
 }
 const table=(...args)=>verified(...args).toString('utf8')

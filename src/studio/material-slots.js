@@ -28,7 +28,7 @@ const clean=(v,n=512)=>typeof v==='string'&&v.length>0&&v.length<=n&&!/[\u0000-\
 const validName=v=>clean(v)&&!['prototype','constructor','__proto__'].includes(v)
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x)
 const channel=x=>Number.isFinite(x)&&x>=0&&x<=1
-const check=x=>{if(!x)throw Error('Invalid material instance or parameter range.')}
+const check=x=>{if(!x)throw Error('无效的材质实例或参数范围。')}
 function checkedSource(source){
   const {asset,parent,parameters,textures}=source
   check(clean(asset)&&clean(parent,2048)&&object(parameters)&&object(textures))
@@ -110,7 +110,7 @@ export function localMaterial(key,look){
   const skin=skinKey(key),lash=key.startsWith('Eyelashes')
   const color=skin?look.skin:lash?'#271b17':key==='Teeth'?'#eee9df':key==='EyeShell'?'#281d23':
     key==='LacrimalFluid'?'#cfe5f8':'#74928b'
-  return {name:slotTitle[key]+' finish',color,strength:skin?1:.64,
+  return {name:slotTitle[key]+' 饰面',color,strength:skin?1:.64,
     ...(allowRough(key)?{roughness:skin?.55:lash?.72:.24}:{}),
     ...(allowSpec(key)?{specular:.5}:{}),...(allowMetal(key)?{metal:0}:{})}
 }

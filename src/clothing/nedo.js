@@ -84,7 +84,7 @@ export function garmentInput(body,frames,parts){
   })
   const targets=[]
   for(let k=0;k<frames.length;k++)for(const {poses,fixed} of anchors)gather(targets,poses[k],fixed)
-  if(!pins.length)throw Error('Add a pinned edge or a pin to hold the garment.')
+  if(!pins.length)throw Error('请添加固定边或固定点来固定服装。')
   // Keep a consistent collision topology over the full trajectory. Only
   // transfer the slice of the body that can reach the fabric.
   const vertices=new Map(),bodyIndices=[],t=body.triangles
@@ -107,9 +107,9 @@ export function garmentInput(body,frames,parts){
   }
   const input={count:frames.length,indices,pins,bodyIndices,fabric,body:encode(xyz),
     positions:encode(Float32Array.from(positions)),targets:encode(Float32Array.from(targets))}
-  if(folds.length>positions.length)throw Error('Too many crease constraints. Reduce pressed folds or overlapping seams.')
+  if(folds.length>positions.length)throw Error('折痕约束过多。请减少压褶或重叠缝线。')
   if(folds.length)input.folds=folds
-  if(tacks.length>positions.length)throw Error('Too many stitch constraints. Reduce elastic, pleats or garment tacks.')
+  if(tacks.length>positions.length)throw Error('缝合约束过多。请减少弹性、褶或服装钉合点。')
   if(tacks.length)input.tacks=tacks
   return {input,maps}
 }
@@ -119,7 +119,7 @@ export async function solveGarments({input,maps},signal,progress=()=>{},rebuild=
     const data=decodeMotion(msg.result)
     const backend=msg.stats?.backend
     if(!supportedBackend(backend)||data.length!==input.count*3*input.fabric.length/4||!data.every(Number.isFinite))
-      throw Error('Invalid NeDO motion result.')
+      throw Error('NeDO 运动结果无效。')
     return {data,stats:msg.stats}
   },interactive)
   rememberBackend(stats.backend)

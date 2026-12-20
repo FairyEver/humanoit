@@ -38,7 +38,7 @@ export function fingerBeds(body){
       for(let a=0;a<3;a++)for(let b=0;b<3;b++)
         gram.elements[3*a+b]+=weights.getComponent(a)*weights.getComponent(b)
     }
-    if(gram.determinant()<1e-8)throw Error('Insufficient nail bed samples for '+map.jointName)
+    if(gram.determinant()<1e-8)throw Error('甲床采样不足：'+map.jointName)
     gram.invert()
     for(const {weights} of map.samples)weights.applyMatrix3(gram)
   }
@@ -164,7 +164,7 @@ export function fingerBedSurface(map,rest,rotations=map.jointRotation){
     new Vector3(0,-map.sign,0).applyQuaternion(q))
   frame.alignment=new Matrix4().makeBasis(x,y,z).transpose().multiply(terminal)
   terminal.extractBasis(x,y,z)
-  if(!map.faces?.length)throw Error('Missing fingertip triangles for '+map.jointName)
+  if(!map.faces?.length)throw Error('缺少指尖三角面：'+map.jointName)
   const height=bedSampler(map.faces,rest,frame)
   // All design dimensions are in millimetres. The added edge starts at
   // the actual tip of this finger, not at the end of the painted mask.

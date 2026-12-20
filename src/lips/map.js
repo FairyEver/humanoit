@@ -6,8 +6,8 @@ const encodedLength=4*Math.ceil(size/3)
 const prefix=source=>'lip1:'+source+':'
 
 export function packLipMap(bytes,source){
-  if(source!=='photo'&&source!=='generated')throw Error('Invalid lip map source')
-  if(!(bytes instanceof Uint8Array)||bytes.length!==size)throw Error('Invalid lip map size')
+  if(source!=='photo'&&source!=='generated')throw Error('无效的嘴唇贴图来源')
+  if(!(bytes instanceof Uint8Array)||bytes.length!==size)throw Error('无效的嘴唇贴图大小')
   let binary=''
   for(let i=0;i<size;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192))
   return prefix(source)+btoa(binary)
@@ -15,12 +15,12 @@ export function packLipMap(bytes,source){
 
 export function unpackLipMap(value){
   const source=typeof value==='string'&&['photo','generated'].find(s=>value.startsWith(prefix(s)))
-  if(!source||value.length!==prefix(source).length+encodedLength)throw Error('Invalid lip map')
+  if(!source||value.length!==prefix(source).length+encodedLength)throw Error('无效的嘴唇贴图')
   const text=value.slice(prefix(source).length)
   // 512 × 256 × 4 bytes leave two bytes in the final base64 triplet.
-  if(!/[AEIMQUYcgkosw048]=$/.test(text)||/[^A-Za-z0-9+/]/.test(text.slice(0,-1)))throw Error('Invalid lip map encoding')
+  if(!/[AEIMQUYcgkosw048]=$/.test(text)||/[^A-Za-z0-9+/]/.test(text.slice(0,-1)))throw Error('无效的嘴唇贴图编码')
   const binary=atob(text)
-  if(binary.length!==size)throw Error('Invalid lip map size')
+  if(binary.length!==size)throw Error('无效的嘴唇贴图大小')
   const bytes=new Uint8Array(size)
   for(let i=0;i<size;i++)bytes[i]=binary.charCodeAt(i)
   return {bytes,source}
@@ -30,8 +30,8 @@ export function validateLipLook(look){
   if(look.lipMap!=null)unpackLipMap(look.lipMap)
   for(const key of ['lipMapStrength','lipLowerMix','lipScattering','lipDefinition']){
     const n=look[key]
-    if(n!==undefined&&(!Number.isFinite(n)||n<0||n>100))throw Error('Invalid lip material value')
+    if(n!==undefined&&(!Number.isFinite(n)||n<0||n>100))throw Error('无效的嘴唇材质值')
   }
   const color=look.lipLowerColor
-  if(color!==undefined&&(typeof color!=='string'||!/^#[\da-f]{6}$/i.test(color)))throw Error('Invalid lower lip color')
+  if(color!==undefined&&(typeof color!=='string'||!/^#[\da-f]{6}$/i.test(color)))throw Error('无效的下唇颜色')
 }

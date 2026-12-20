@@ -39,7 +39,7 @@ test('embedded readers deny missing, invalid and unknown files without forwardin
   assert.equal((await packFetch('/api/humanoit/grooms')).status,404)
   await assert.rejects(packFetch('/api/humanoit/grooms',{signal:AbortSignal.abort()}),{name:'AbortError'})
   reader.close()
-  await assert.rejects(packFetch('/epic/form-v1.bin'),/closed/)
+  await assert.rejects(packFetch('/epic/form-v1.bin'),/已关闭/)
   assert.equal(request.mock.callCount(),0)
 })
 
@@ -60,5 +60,5 @@ test('blocked registration uses the page reader only when no old worker controls
   sw.controller={scriptURL:origin+'/pack-worker.js'}
   await assert.rejects(controlPack(),{name:'SecurityError'})
   sw.controller={scriptURL:origin+'/other.js'}
-  await assert.rejects(controlPack(),/Unexpected service worker/)
+  await assert.rejects(controlPack(),/意外的 Service Worker/)
 })

@@ -23,7 +23,7 @@ export function residualFrame(joints,ankle,ball){
 
 export function installFootResidual(bytes,fit){
   if(bytes==null){field=null;footResidualRevision++;return}
-  const invalid=()=>{throw Error('Invalid Footsie surface fit')}
+  const invalid=()=>{throw Error('无效的 Footsie 表面拟合。')}
   // Header: magic, vertex topology signature, record count per side.
   // Records are a welded vertex index and three fractions of the foot span.
   if(!(bytes instanceof ArrayBuffer)||bytes.byteLength<16||bytes.byteLength%16)invalid()

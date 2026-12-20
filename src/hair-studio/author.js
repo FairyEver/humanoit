@@ -9,47 +9,47 @@ import {scalpOrigin} from './scalp-field.js'
 
 const count=20000
 function check(value,message){
-  if(!value)throw Error('Lock recipe: '+message)
+  if(!value)throw Error('发束配方：'+message)
 }
 function fields(obj,keys){
-  check(obj&&typeof obj==='object'&&!Array.isArray(obj),'expected an object.')
-  for(const key of Object.keys(obj))check(keys.includes(key),'unknown field '+key+'.')
+  check(obj&&typeof obj==='object'&&!Array.isArray(obj),'应为对象。')
+  for(const key of Object.keys(obj))check(keys.includes(key),'未知字段 '+key+'。')
 }
 const between=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b
 
 function parse(recipe){
   fields(recipe,['version','name','seed','color','rootColor','accent','locks'])
   const {version,name,seed=1,color='#714d38',rootColor='#322620',accent='#c39464',locks}=recipe
-  check(version===1&&validLockGroupName(name),'use version 1 and a name of 1–64 characters.')
-  check(Number.isInteger(seed)&&between(seed,0,0xffffffff),'seed must be an unsigned 32-bit integer.')
-  for(const c of [color,rootColor,accent])check(typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c),'use #RRGGBB colors.')
-  check(Array.isArray(locks)&&between(locks.length,1,128),'provide 1–128 locks.')
+  check(version===1&&validLockGroupName(name),'请使用版本 1，名称为 1–64 个字符。')
+  check(Number.isInteger(seed)&&between(seed,0,0xffffffff),'seed 必须是无符号 32 位整数。')
+  for(const c of [color,rootColor,accent])check(typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c),'请使用 #RRGGBB 颜色。')
+  check(Array.isArray(locks)&&between(locks.length,1,128),'请提供 1–128 个发束。')
   const names=new Set(),rows=[]
   function add(lock){
-    check(validLockGroupName(lock.name)&&!names.has(lock.name.toLowerCase()),'use unique lock names of 1–64 characters.')
+    check(validLockGroupName(lock.name)&&!names.has(lock.name.toLowerCase()),'请使用唯一的发束名称，长度为 1–64 个字符。')
     names.add(lock.name.toLowerCase())
     rows.push(lock)
   }
   for(const item of locks){
     fields(item,['name','mirror','points','width','depth','weight','stagger','rootLength','tint','pin','variation','curled'])
     const {points,width=18,depth=7,weight=width,stagger=8,variation=0,rootLength=0,tint=0,pin=0}=item
-    check(between(width,1,100)&&between(depth,1,60)&&between(weight,.01,1000),'invalid lock width, depth or weight.')
-    check(between(variation,0,1),'variation must be between 0 and 1.')
-    check(between(stagger,0,40)&&between(rootLength,0,120)&&between(tint,0,1)&&between(pin,0,1),'invalid stagger, root length, tint or pin.')
-    check(Array.isArray(points)&&between(points.length,2,64),'use 2–64 points per lock.')
+    check(between(width,1,100)&&between(depth,1,60)&&between(weight,.01,1000),'发束宽度、深度或权重无效。')
+    check(between(variation,0,1),'variation 必须在 0 到 1 之间。')
+    check(between(stagger,0,40)&&between(rootLength,0,120)&&between(tint,0,1)&&between(pin,0,1),'stagger、发根长度、着色或固定无效。')
+    check(Array.isArray(points)&&between(points.length,2,64),'每个发束请使用 2–64 个点。')
     const path=points.map(p=>{
-      check(Array.isArray(p)&&p.length===3&&p.every(v=>between(v,-2000,2000)),'expected [x,y,z] offsets in millimetres.')
+      check(Array.isArray(p)&&p.length===3&&p.every(v=>between(v,-2000,2000)),'应为以毫米为单位的 [x,y,z] 偏移。')
       return new Vector3(...p)
     })
     const root=path[0]
-    check(between(root.length(),50,150)&&root.y>=-90,'start each path near the scalp, relative to its center in mm.')
-    for(let i=1;i<path.length;i++)check(path[i].distanceTo(path[i-1])>=1,'consecutive points must be at least 1 mm apart.')
-    check(item.curled===undefined||typeof item.curled==='boolean','invalid curl contact option.')
+    check(between(root.length(),50,150)&&root.y>=-90,'每条路径的起点应靠近头皮，使用相对于头皮中心的毫米坐标。')
+    for(let i=1;i<path.length;i++)check(path[i].distanceTo(path[i-1])>=1,'相邻点间距必须至少为 1 mm。')
+    check(item.curled===undefined||typeof item.curled==='boolean','无效的卷曲接触选项。')
     const lock={name:item.name,curled:item.curled,path,width,depth,weight,stagger,variation,rootLength,tint,pin}
     add(lock)
     if(item.mirror!==undefined)add({...lock,name:item.mirror,path:path.map(p=>new Vector3(-p.x,p.y,p.z))})
   }
-  check(rows.length<=128,'at most 128 locks including mirrors.')
+  check(rows.length<=128,'包括镜像在内最多 128 个发束。')
   return {name,seed,color,rootColor,accent,rows}
 }
 
@@ -57,12 +57,12 @@ function parse(recipe){
 // the curve to avoid flipping the bundle at inflection points.
 function frames(path){
   const curve=new CatmullRomCurve3(path),length=curve.getLength()
-  check(between(length,10,3000),'path length must be 10–3000 mm.')
+  check(between(length,10,3000),'路径长度必须为 10–3000 mm。')
   let axis
   return Array.from({length:N},(_,j)=>{
     const t=j/(N-1),u=t*(.6+.4*t)
     const center=curve.getPointAt(u),tangent=curve.getTangentAt(u)
-    check(tangent.lengthSq()>.99,'degenerate path tangent.')
+    check(tangent.lengthSq()>.99,'路径切线退化。')
     if(!axis)axis=new Vector3().crossVectors(tangent,center)
     axis=axis.clone().addScaledVector(tangent,-axis.dot(tangent))
     if(axis.lengthSq()<1e-8){
@@ -103,7 +103,7 @@ function writeFiber(out,start,lock,stations,a,b,phase,rng){
     }
     if(!j){
       const r=Math.hypot(p.x/84,p.y/111,p.z/105)
-      check(r>.1,'root spread crosses the center of the scalp.')
+      check(r>.1,'发根分布越过了头皮中心。')
       shift.copy(p).multiplyScalar(1/r-1)
     }
     p.addScaledVector(shift,1-smooth(0,.29,u))

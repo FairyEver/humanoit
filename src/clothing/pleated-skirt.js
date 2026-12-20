@@ -1,7 +1,7 @@
 import {createPattern} from './pattern.js'
 
 export function setPleats(item,enabled=true){
-  if(item?.type!=='skirt'||item.pattern?.kind!=='skirt')throw Error('Select a skirt pattern.')
+  if(item?.type!=='skirt'||item.pattern?.kind!=='skirt')throw Error('请选择半身裙版型。')
   if(enabled)item.pattern.pleats??={count:16,depth:28,press:85,stitch:105,hem:22}
   else delete item.pattern.pleats
   return item
@@ -10,8 +10,8 @@ export function setPleats(item,enabled=true){
 // Short knife-pleat block. Keep front, back, side seams and waistband editable
 // using exactly the same draft and region IDs as the flared block.
 export function applyKnifePleats(item){
-  if(item?.type!=='skirt')throw Error('Choose a skirt before applying this cut.')
-  item.name='Knife-pleated skirt'
+  if(item?.type!=='skirt')throw Error('应用此剪裁前请先选择半身裙。')
+  item.name='刀褶半身裙'
   const pattern=item.pattern=createPattern('skirt')
   pattern.spacing=27
   pattern.block='knife'

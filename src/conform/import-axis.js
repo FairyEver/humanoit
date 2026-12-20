@@ -2,7 +2,7 @@ export function extent(p){
   const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity]
   for(let i=0;i<p.length;i++){
     const k=i%3
-    if(!Number.isFinite(p[i]))throw Error('The mesh contains invalid coordinates.')
+    if(!Number.isFinite(p[i]))throw Error('网格包含无效坐标。')
     if(p[i]<lo[k])lo[k]=p[i]
     if(p[i]>hi[k])hi[k]=p[i]
   }

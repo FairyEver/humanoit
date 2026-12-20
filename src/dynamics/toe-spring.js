@@ -76,7 +76,7 @@ export function supportedCurl(p,d,load,gap,arm,depth,extension,moving=false){
 // The motion loader verifies the take digest and matching interval count.
 const fps=24,substeps=10,stride=6
 export function loadToeSupport(meta,buffer){
-  const invalid=()=>{throw Error('Invalid Footsie toe support data')}
+  const invalid=()=>{throw Error('Footsie 脚趾支撑数据无效')}
   const frames=meta?.count
   if(meta?.version!==1||meta.fps!==fps||!Number.isSafeInteger(frames)||frames<1||meta.stride!==stride||
     !(buffer instanceof ArrayBuffer)||buffer.byteLength!==meta.length)invalid()

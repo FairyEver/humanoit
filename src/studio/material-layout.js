@@ -2,9 +2,9 @@
 // descriptor used by texture export, independently of the displayed labels.
 export const levels=[...Array.from({length:5},(_,i)=>'LOD'+i),'LOD5to7']
 export const slotTitle={
-  ...Object.fromEntries(levels.map((id,i)=>[id,'Face · LOD '+(i===5?'5–7':i)])),
-  EyeLeft:'Left eye',EyeRight:'Right eye',EyeShell:'Eye shell',LacrimalFluid:'Tear film',
-  Teeth:'Teeth',Eyelashes:'Eyelashes',EyelashesHiLods:'Eyelashes · high LOD',Body:'Body'
+  ...Object.fromEntries(levels.map((id,i)=>[id,'面部 · LOD '+(i===5?'5–7':i)])),
+  EyeLeft:'左眼',EyeRight:'右眼',EyeShell:'眼球外壳',LacrimalFluid:'泪膜',
+  Teeth:'牙齿',Eyelashes:'睫毛',EyelashesHiLods:'睫毛 · 高 LOD',Body:'身体'
 }
 export const slotKeys=Object.keys(slotTitle)
 
@@ -32,6 +32,6 @@ function visible(key,i){
 }
 export const catalog=Object.fromEntries(slotKeys.map(key=>[key,{
   slot:binding(key),
-  material:'Humanoit/'+(key==='Teeth'?'Enamel and gums':slotTitle[key]),
+  material:'Humanoit/'+(key==='Teeth'?'牙釉质与牙龈':slotTitle[key]),
   levels:levels.filter((_,i)=>visible(key,i))
 }]))

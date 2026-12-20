@@ -13,7 +13,7 @@ export async function loadPoseSkin({bytes,onProgress=()=>{},signal}={}){
     :gunzipSync(raw).buffer
   const [id,vertices,bones,entries]=new Uint32Array(buffer,0,4)
   if(id!==0x314e4b53||vertices!==54412||bones!==342||entries!==243038||
-     16+4*(vertices+1)+66*entries!==buffer.byteLength)throw Error('Invalid skin model')
+     16+4*(vertices+1)+66*entries!==buffer.byteLength)throw Error('蒙皮模型无效')
   const offsets=new Uint32Array(buffer,16,vertices+1)
   const jointIds=new Uint16Array(buffer,16+offsets.byteLength,entries)
   const coefficients=new Float32Array(buffer,16+offsets.byteLength+jointIds.byteLength,16*entries)
@@ -29,7 +29,7 @@ export function skinForShape(data){
     const table=data.poseSkin
     if(!table||!active)return fallback
     globals=globals??neutral
-    if(globals.length!==15)throw new RangeError('Expected 15 global body coordinates')
+    if(globals.length!==15)throw new RangeError('预期 15 个全局身体坐标')
     let changed=previous!==table
     for(let k=0;k<15&&!changed;k++)changed=cache[k]!==globals[k]
     if(!changed)return result

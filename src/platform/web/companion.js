@@ -10,14 +10,14 @@ const base='http://127.0.0.1:5868'
 const features={
   packages:[null,companionPurpose],
   connection:[null,companionPurpose],
-  cloth:['Cloth baking','Companion fits cloth to your character using a local solver.'],
-  garment:['Garment baking','Companion tests your GPU and CPU to find a working garment solver on this computer.'],
-  voice:['Voice baking','Companion animates your character from audio using your local MetaHuman speech models.'],
-  wizard:['New Human','Generating images sends references to Google. Optional scans send approved views to Tripo. Both can incur charges.'],
-  keys:['Provider settings','Companion stores your API keys on this computer. Generating with Google or Tripo can incur charges.'],
-  hair:['Hair generation','SAFE-Hair processes portraits on this computer. Generating a portrait with Nano Banana sends your prompt and any reference image to Google and may incur charges.'],
-  lips:['Lip texture generation','Companion uses your local settings. Generating a texture sends the chart to Google and can incur charges.'],
-  mcp:['AI assistant (MCP)','Companion includes the local MCP server and its guide. You choose which assistant can control this tab.']
+  cloth:['布料烘焙','伴侣服务使用本地求解器为你的角色适配服装布料。'],
+  garment:['服装烘焙','伴侣服务测试你的 GPU 和 CPU，以在这台电脑上寻找可用的服装求解器。'],
+  voice:['语音烘焙','伴侣服务使用本地 MetaHuman 语音模型，根据音频驱动你的角色动画。'],
+  wizard:['新建角色','生成图像会将参考图发送到 Google。可选扫描会将已批准的视图发送到 Tripo。两者都可能产生费用。'],
+  keys:['服务商设置','伴侣服务将你的 API 密钥保存在这台电脑上。使用 Google 或 Tripo 生成可能产生费用。'],
+  hair:['发型生成','SAFE-Hair 在这台电脑上处理人像。使用 Nano Banana 生成人像会将提示词和参考图像发送到 Google，并可能产生费用。'],
+  lips:['唇部纹理生成','伴侣服务使用你的本地设置。生成纹理会将图表发送到 Google，并可能产生费用。'],
+  mcp:['AI 助手（MCP）','伴侣服务包含本地 MCP 服务器及其指南。由你决定哪个助手可以控制此标签页。']
 }
 const routes={
   cloth:['/api/clothing/bake'],garment:['/api/clothing/nedo/garment'],voice:['/api/voice/bake'],
@@ -55,9 +55,9 @@ function approve(signal,remember,offline){
   const nonce=crypto.randomUUID()
   const query=new URLSearchParams({origin:location.origin,nonce})
   const popup=window.open('about:blank',nonce,'popup,width=490,height=515')
-  if(!popup)throw Error('Allow pop-ups for this editor and choose Connect again.')
-  popup.document.title='Humanoit Companion'
-  popup.document.body.textContent='Looking for Humanoit Companion on this computer…'
+  if(!popup)throw Error('请允许此编辑器打开弹窗，然后再次点击连接。')
+  popup.document.title='Humanoit 伴侣服务'
+  popup.document.body.textContent='正在这台电脑上查找 Humanoit 伴侣服务…'
   return new Promise((resolve,reject)=>{
     let done=false
     function finish(grant,reason){
@@ -68,7 +68,7 @@ function approve(signal,remember,offline){
       signal.removeEventListener('abort',abort)
       popup.close()
       if(grant)resolve(grant)
-      else reject(Error(reason||'Connection was not approved. Check that Companion is running and try again.'))
+      else reject(Error(reason||'连接未获批准。请检查伴侣服务是否正在运行，然后重试。'))
     }
     function receive(event){
       if(event.origin!==base||event.source!==popup||event.data?.type!=='humanoit-connected'||
@@ -103,8 +103,8 @@ export function createConnection(){
   let remember=rememberPreference(),restoring,supportsRemember=false
   const access=companionAccess(signal=>send('/v1/status',null,{signal}))
   const offline=()=>access.unknown?
-    'Check that Companion is running. In Chrome, open the site controls beside the address and allow Apps on device or Local network access.':
-    'Check that Companion is running on this computer.'
+    '请检查伴侣服务是否正在运行。在 Chrome 中，请打开地址栏旁的网站控制项，并允许“设备上的应用”或“本地网络访问”。':
+    '请检查伴侣服务是否正在这台电脑上运行。'
   const checked=new Map()
   const change=()=>window.dispatchEvent(new Event('humanoit-companion-changed'))
   access.watch(()=>{
@@ -131,7 +131,7 @@ export function createConnection(){
   async function sessionOnly(current){
     if(current?.expires!==null)return
     const result=await send('/v1/session',current.token,{method:'POST',signal:AbortSignal.timeout(3000)})
-    if(!result.ok)throw Error('Could not change Companion access. Reconnect and try again.')
+    if(!result.ok)throw Error('无法更改伴侣服务访问权限。请重新连接后重试。')
     if(current===grant)grant=newGrant(current.token,false)
   }
   async function persist(){
@@ -287,25 +287,25 @@ export function createConnection(){
     const current=services.packages
     if(!install||!current||current.updates==='standalone'||current.release===sha256.slice(0,16))return
     const channel=location.protocol==='http:'?'local':location.origin
-    let reason='This version needs a one-time manual update to enable automatic updates.'
+    let reason='此版本需要先手动更新一次，才能启用自动更新。'
     if(current.updates===channel&&grant){
-      report('Updating Humanoit Companion…')
+      report('正在更新 Humanoit 伴侣服务…')
       const before=grant
       try{
         const result=await send('/v1/update',before.token,{method:'POST',headers:{'X-Humanoit':sha256},
           signal:AbortSignal.any([session.signal,AbortSignal.timeout(65000)])})
         if(result.status===409){
-          report('Companion is busy. The update will retry next time.')
+          report('伴侣服务正忙。下次将重试更新。')
           return
         }
       }catch{/* A reconnect below determines which version is active. */}
       if(grant!==before)return
-      report('Reconnecting to Humanoit Companion…')
+      report('正在重新连接 Humanoit 伴侣服务…')
       services={}
       checked.clear()
       const connected=await status('packages',new AbortController().signal)
       if(connected.release===sha256.slice(0,16))return
-      reason='Companion could not complete its automatic update. You can retry or use the verified installer.'
+      reason='伴侣服务无法完成自动更新。你可以重试，或使用经验证的安装程序。'
     }
     const {showUpdate}=await import('../../app/companion-dialog.js')
     return showUpdate(install,reason)
@@ -314,7 +314,7 @@ export function createConnection(){
     let path=url.replace(/^\.\//,'/')
     if(path==='/api/clothing/nedo/metal')path='/api/clothing/nedo/garment'
     const supported=key==='packages'?supportsPackageRoute(path,services.packages):routes[key]?.includes(path)
-    if(!supported||!enabled(key))throw Error('Unavailable companion request.')
+    if(!supported||!enabled(key))throw Error('伴侣服务请求不可用。')
     const current=grant
     const signal=options.signal?AbortSignal.any([options.signal,session.signal]):session.signal
     // Never replay a POST. A lost response may correspond to a paid job.
@@ -326,7 +326,7 @@ export function createConnection(){
       if(signal.aborted)throw e
       if(current===grant)clear(true)
     }
-    throw Error('Companion disconnected. Check the job before trying again.')
+    throw Error('伴侣服务已断开连接。重试前请先检查任务状态。')
   }
   async function checkNative(signal,keys=['cloth','garment','voice']){
     if(!enabled('connection'))return

@@ -66,21 +66,21 @@ export function paintSelection(ctx,ui,area){
   const ready=()=>!ctx.loading&&ctx.s.look.groom===groom&&studio.asset===asset&&studio.root.visible&&ui.tool===tool&&
     !ctx.stage.model?.preview&&!ctx.stage.model?.hairPlayback
   const hint=info('')
-  const apply=button('Apply to selection',()=>{
+  const apply=button('应用到所选',()=>{
     if(!ready())return
     const change=plan(groom,studio.styled,ui)
-    if(!change)return ctx.notify('No guides need a change.')
+    if(!change)return ctx.notify('没有需要修改的引导线。')
     ctx.edit(s=>change.apply(s.look.groom),'commit',{panel:true})
   },'Check','secondary fill')
   ctx.watch(()=>{
     const n=selected(studio.styled,ui).length
     apply.disabled=!ready()||!n
-    const scope=ui.zone?' in '+regions[ui.zone]:' selected'
-    hint.textContent=n?n+' guide'+(n===1?'':'s')+scope+'. Hidden locks included.':
-      'Choose a lock group or section to apply this brush to all its guides.'
+    const scope=ui.zone?'（'+regions[ui.zone]+'）':'（已选）'
+    hint.textContent=n?n+' 条引导线'+scope+'，包含隐藏发束。':
+      '请选择发束组或分区，将此笔刷应用到其全部引导线。'
   })
-  if(tool==='Roots')area.append(slider(ctx,{label:'Fill variation ±',min:0,max:40,unit:'mm'},
+  if(tool==='Roots')area.append(slider(ctx,{label:'填充变化 ±',min:0,max:40,unit:'mm'},
     ()=>ui.rootVariation??0,v=>{ui.rootVariation=v},
-    {disabled:()=>apply.disabled,tip:'Vary the length offset by guide. Filling replaces previous offsets at full strength.'}))
+    {disabled:()=>apply.disabled,tip:'按引导线改变长度偏移。填充会以完整强度替换之前的偏移。'}))
   area.append(apply,hint)
 }

@@ -60,24 +60,24 @@ async function start(){
       // for an unknown route. Leave its existing table reader operational.
       const legacy=response.status===404||response.headers.get('content-type')?.includes('text/html')
       if(!legacy&&(!response.ok||missingCharacter((await response.json()).present).length))
-        throw Error('Local character files need preparation.')
+        throw Error('本地角色文件需要准备。')
     }
     await import('./epic/tables.js')
   }catch{
     const panel=document.createElement('section')
     panel.className='pack-message'
     panel.innerHTML=`<img src="./humanoit.png" alt="" width="44" height="44">
-      <h1>Local character data required</h1>
-      <p>This edition of Humanoit needs a licensed character pack. The pack is stored separately from the editor.</p>
-      <p>Choose Set up packages to download missing character files.</p>
-      <button type="button">Try again</button> <a href="./licenses/index.html">Licenses and credits</a>`
-    if(web)panel.querySelectorAll('p')[1].textContent='Reconnect the local character pack and check its Runtime and Tables folders.'
+      <h1>需要本地角色数据</h1>
+      <p>此版本的 Humanoit 需要已授权的角色包。角色包与编辑器分开存储。</p>
+      <p>选择“安装扩展包”以下载缺失的角色文件。</p>
+      <button type="button">重试</button> <a href="./licenses/index.html">许可与致谢</a>`
+    if(web)panel.querySelectorAll('p')[1].textContent='请重新连接本地角色包，并检查其 Runtime 与 Tables 文件夹。'
     const retry=panel.querySelector('button')
     retry.onclick=()=>location.reload()
     if(!web){
       const setup=document.createElement('button')
       setup.type='button'
-      setup.textContent='Set up packages'
+      setup.textContent='安装扩展包'
       setup.onclick=async()=>{
         try{
           const {characterSetup}=await import('./app/character-setup.js')

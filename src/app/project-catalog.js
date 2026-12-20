@@ -7,7 +7,7 @@ import {listProjects} from './project-library.js'
 const base='/api/humanoit/projects'
 const hairstyles=base+'/hairstyles'
 const url=(file,path=base)=>path+(file?'?file='+encodeURIComponent(file):'')
-const unavailable='Open Humanoit on its local server to use the Projects folder.'
+const unavailable='请在本地服务器上打开 Humanoit 以使用项目文件夹。'
 
 async function request({file,bytes,version,path=base,preview=false,mesh=false}={}){
   const headers={'X-Humanoit':'projects'}
@@ -34,7 +34,7 @@ export let projectStore=web?null:{
   async read(file){
     const response=await request({file})
     const version=response.headers.get('X-Project-Version')
-    if(!version)throw Error('The server did not return a project version.')
+    if(!version)throw Error('服务器未返回项目版本。')
     const updated=Number(response.headers.get('X-Project-Updated'))||undefined
     return {bytes:new Uint8Array(await response.arrayBuffer()),version,updated}
   },
@@ -48,14 +48,14 @@ export let projectStore=web?null:{
     catch(e){if(e.status===404)return [];throw e}
   },
   async readHairstyle({file,version},thumbnail=false){
-    if(!validHairstyle(file)||!version)throw Error('Choose a hairstyle from the Projects folder.')
+    if(!validHairstyle(file)||!version)throw Error('请从项目文件夹中选择发型。')
     const response=await request({file,version,path:hairstyles,preview:thumbnail})
     return hairstyleBytes(new Uint8Array(await response.arrayBuffer()),thumbnail)
   },
   async save(file,bytes,version){return (await request({file,bytes,version})).json()}
 }
 export function mountProjects(store){
-  if(projectStore)throw Error('A workspace is already open.')
+  if(projectStore)throw Error('已打开一个工作区。')
   projectStore=store
 }
 
@@ -79,12 +79,12 @@ export const presetThumbnail=(id,engine)=>engine==='epic'?
   bodyPreset(id)?.thumb??presetPreview('epic-'+id):'./thumbs/'+engine+'-'+id+'.jpg'
 const templates=()=>Object.keys(engines).flatMap(engine=>presetsFor(engine).map(preset=>({
   engine,preset,name:names[preset],thumb:presetThumbnail(preset,engine),
-  path:engines[engine]+(engine==='epic'?' · Full character':' · Body and pose')
+  path:engines[engine]+(engine==='epic'?' · 完整角色':' · 体形与姿势')
 })))
 export async function catalog(source='recent'){
   if(source==='templates')return templates()
   const browser=async()=>(await listProjects()).map(({state,id,thumb,updated})=>({
-    id,name:state.name,thumb,updated,path:'Saved in this browser'
+    id,name:state.name,thumb,updated,path:'保存在此浏览器中'
   }))
   if(source==='browser')return browser()
   const {id:folderId,folder}=projectStore

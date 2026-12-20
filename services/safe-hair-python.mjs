@@ -27,9 +27,9 @@ export function hairPythonRevision(){
 }
 
 export function hairPythonUnsupportedReason(platform=process.platform,arch=process.arch,os=release()){
-  if(!targets[platform+'-'+arch])return 'Hair generation needs a Mac or 64-bit Windows PC (x64).'
-  if(platform==='darwin'&&parseInt(os)<23)return 'Hair generation requires macOS 14 or later.'
-  if(platform==='win32'&&parseInt(os)<10)return 'Hair generation requires Windows 10 or later.'
+  if(!targets[platform+'-'+arch])return '发型生成需要 Mac 或 64 位 Windows 电脑（x64）。'
+  if(platform==='darwin'&&parseInt(os)<23)return '发型生成需要 macOS 14 或更高版本。'
+  if(platform==='win32'&&parseInt(os)<10)return '发型生成需要 Windows 10 或更高版本。'
   return ''
 }
 
@@ -78,14 +78,14 @@ export async function installHairPython(home,{progress,signal}={}){
       const lock=cuda?'windows-cuda':target.wheels
       return {
         requirements:fileURLToPath(new URL('./hair-python/'+lock+'.txt',import.meta.url)),
-        message:cuda?'Installing NVIDIA CUDA and local hair packages':'Installing local hair packages'
+        message:cuda?'正在安装 NVIDIA CUDA 和本地发型依赖包':'正在安装本地发型依赖包'
       }
     },
     async check({python,run}){
       if(process.platform==='win32')await prepareWindowsLibraries(dirname(dirname(python)))
       const backend=await run(python,['-IBu','-c',
         "import platform, torch; print('cuda' if torch.cuda.is_available() else 'metal' if platform.machine() == 'arm64' and torch.backends.mps.is_available() else 'cpu')"])
-      if(!['cuda','metal','cpu'].includes(backend))throw Error('Unable to identify the local compute backend.')
+      if(!['cuda','metal','cpu'].includes(backend))throw Error('无法识别本地计算后端。')
       return {backend}
     }
   })

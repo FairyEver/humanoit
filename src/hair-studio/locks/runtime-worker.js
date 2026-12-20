@@ -34,13 +34,13 @@ function addExposure(add,exposure,count){
   if(exposure==null)return
   const {resolution,blockSize,blocksPerFiber,directions,masks}=exposure
   if(resolution!==4||blockSize!==4||blocksPerFiber!==Math.ceil((N-1)/blockSize))
-    throw Error('Invalid Runtime exposure layout')
+    throw Error('无效的运行时暴露布局')
   const viewCount=4*resolution*resolution+2,wordsPerView=Math.ceil(count*blocksPerFiber/32)
   add('exposure.directions',directions,'f32',viewCount,3)
   add('exposure.masks',masks,'u32',viewCount,wordsPerView)
   for(let k=0;k<directions.length;k+=3){
     const length=Math.hypot(directions[k],directions[k+1],directions[k+2])
-    if(!(Math.abs(length-1)<1e-5))throw Error('Invalid Runtime exposure direction')
+    if(!(Math.abs(length-1)<1e-5))throw Error('无效的运行时暴露方向')
   }
   return {
     version:1,resolution,blockSize,blocksPerFiber,viewCount,wordsPerView,
@@ -52,14 +52,14 @@ function addExposure(add,exposure,count){
 }
 
 export function buildRuntimeZip({files,bake,fibers,scalp}){
-  if(bytes(Uint16Array.of(1))[0]!==1)throw Error('Runtime export requires a little-endian host')
+  if(bytes(Uint16Array.of(1))[0]!==1)throw Error('运行时导出需要小端主机')
   const {rig,fiberLocks,optics,cards,seams,representatives}=bake
   const {parent,parentCount,parentRepresentatives,frames}=rig
   const {ids,keys,out}=fibers
   const locks=parent.length,count=ids.length,vertices=cards.lockIds.length,triangles=cards.indices.length/3
   const result={...files},arrays={}
   for(const key of Object.keys(files)){
-    if(key.startsWith('locks/')||!(files[key] instanceof Uint8Array))throw Error('Invalid Runtime file '+key)
+    if(key.startsWith('locks/')||!(files[key] instanceof Uint8Array))throw Error('无效的运行时文件 '+key)
   }
   const recipe=JSON.parse(strFromU8(files['style.json']))
   const guides=files['hold.f32']?.byteLength/4
@@ -68,15 +68,15 @@ export function buildRuntimeZip({files,bake,fibers,scalp}){
     files['rest.f32']?.byteLength!==guides*stride*4||out.length!==count*stride||
     !(ids instanceof Uint16Array)||!(out instanceof Float32Array)||ids.some(id=>id>=guides)||
     (files['guide-times.f32']&&files['guide-times.f32'].byteLength!==count*N*4))
-    throw Error('Incomplete Runtime data')
+    throw Error('运行时数据不完整')
   if(!matches(files['fibers.f32'],out)||!matches(files['links.u16'],ids))
-    throw Error('The legacy fibers no longer match the Runtime fit')
+    throw Error('旧版发丝已与运行时贴合结果不匹配')
 
   // Every payload is a packed, zero-offset view in its own archive member.
   // Never include prefix/suffix bytes from the owning buffer.
   function add(name,array,type,...shape){
     if(!(array instanceof types[type])||array.length!==shape.reduce((a,b)=>a*b,1))
-      throw Error('Invalid Runtime array '+name)
+      throw Error('无效的运行时数组 '+name)
     const file='locks/'+name.replaceAll('.','/')+'.'+type
     arrays[name]={file,type,shape,byteLength:array.byteLength}
     result[file]=bytes(array)
@@ -90,11 +90,11 @@ export function buildRuntimeZip({files,bake,fibers,scalp}){
   add('seams',seams,'u16',locks)
   if(fiberLocks.some(i=>i>=locks)||parent.some(p=>p>=parentCount)||
     parentRepresentatives.some((l,p)=>parent[l]!==p)||representatives.some((i,l)=>fiberLocks[i]!==l))
-    throw Error('Invalid Runtime hierarchy')
+    throw Error('无效的运行时层级')
   for(let i=0;i<locks;i++){
     const start=representatives[i]*stride
     for(let k=0;k<stride;k++)if(frames.centers[i*stride+k]!==out[start+k])
-      throw Error('The settled fibers no longer match the Runtime bake')
+      throw Error('垂落后的发丝已与运行时烘焙结果不匹配')
   }
   if(fibers.inner)add('inner',fibers.inner,'u8',count)
   if(fibers.shade)add('shade',fibers.shade,'f32',count)
@@ -117,7 +117,7 @@ export function buildRuntimeZip({files,bake,fibers,scalp}){
   if(optics.sheen!=null)add('sheen',optics.sheen,'u8',locks,N,4)
 
   if(cards.indices.some(i=>i>=vertices)||cards.lockIds.some(l=>l>=locks)||
-    cards.stations.some(j=>!Number.isInteger(j)||j<0||j>=N))throw Error('Invalid Runtime card binding')
+    cards.stations.some(j=>!Number.isInteger(j)||j<0||j>=N))throw Error('无效的运行时面片绑定')
   add('cards.positions',cards.positions,'f32',vertices,3)
   add('cards.uv',cards.uv,'f32',vertices,2)
   add('cards.indices',cards.indices,'u32',triangles,3)
@@ -157,6 +157,6 @@ if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
     try{
       const bytes=buildRuntimeZip(data)
       self.postMessage({bytes},[bytes.buffer])
-    }catch(error){self.postMessage({error:error.message||'Could not package runtime hair'})}
+    }catch(error){self.postMessage({error:error.message||'无法打包运行时毛发'})}
   }
 }

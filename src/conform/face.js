@@ -15,7 +15,7 @@ function solve(parts){
     }
     worker.onerror=e=>{
       worker.terminate()
-      reject(Error(e.message||'The face fitting worker stopped.'))
+      reject(Error(e.message||'面部贴合工作线程已停止。'))
     }
     const base=new URL(import.meta.env?.BASE_URL||'./',document.baseURI).href
     worker.postMessage({base,parts})
@@ -59,7 +59,7 @@ export async function bakeFace(b,fit,name){
   const ids=['head','teeth','eyeLeft','eyeRight','joints','eyelashes']
   const p=Float32Array.from(ids.filter(k=>fit.snapshot[k]).flatMap(k=>Array.from(fit.snapshot[k])))
   const digest=await hash(p)
-  if(!digest)throw Error('Use HTTPS or localhost to register a facial identity.')
+  if(!digest)throw Error('请使用 HTTPS 或 localhost 注册面部身份。')
   const key=b.head.registerNeutral('dna:'+digest,fit.snapshot)
   const bytes=await writeDNA(b,'face',null,{name,head:{preset:key}},{includeMetadata:false})
   const result=await readIdentity(b,'face',bytes)

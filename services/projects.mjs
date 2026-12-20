@@ -19,8 +19,8 @@ async function inspect(dir,file,read=false){
   const handle=await open(join(dir,file),constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK)
   try{
     const s=await handle.stat({bigint:true})
-    if(!s.isFile())throw problem(404,'Project not found.')
-    if(read&&s.size>limit)throw problem(413,'Choose a project under 256 MB.')
+    if(!s.isFile())throw problem(404,'未找到项目。')
+    if(read&&s.size>limit)throw problem(413,'请选择小于 256 MB 的项目。')
     // The ZIP directory contains all member names. Inspect only the tail
     // for the file picker, without inflating every character in the folder.
     const size=Number(s.size)
@@ -44,7 +44,7 @@ async function list(dir){
 async function hairstyles(root,file,preview,expected){
   const dir=join(root,hairstylesFolder)
   const listing=file===null&&!preview
-  if(!listing&&!validHairstyle(file))throw problem(400,'Choose a valid .hair filename.')
+  if(!listing&&!validHairstyle(file))throw problem(400,'请选择有效的 .hair 文件名。')
   // Discovery is strictly read-only, including when the folder is absent.
   for(const path of [root,dir]){
     let stat
@@ -52,9 +52,9 @@ async function hairstyles(root,file,preview,expected){
     catch(e){
       if(e.code!=='ENOENT')throw e
       if(listing)return {hairstyles:[]}
-      throw problem(404,'Hairstyles folder not found.')
+      throw problem(404,'未找到发型文件夹。')
     }
-    if(!stat.isDirectory())throw problem(403,'Use a local Hairstyles folder.')
+    if(!stat.isDirectory())throw problem(403,'请使用本地发型文件夹。')
   }
   async function inspectStyle(name){
     try{
@@ -67,12 +67,12 @@ async function hairstyles(root,file,preview,expected){
   checkHairstyle(style,expected)
   const name=preview?hairstylePreview(file):file
   const selected=preview?await inspectStyle(name):style
-  if(!selected)throw problem(404,'Hairstyle thumbnail not found.')
+  if(!selected)throw problem(404,'未找到发型缩略图。')
   const handle=await open(join(dir,name),constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK)
   try{
     const stat=await handle.stat({bigint:true})
-    if(!stat.isFile())throw problem(404,'Hairstyle file not found.')
-    if(stat.size>hairstyleLimit(preview))throw problem(413,'Hairstyle file too large.')
+    if(!stat.isFile())throw problem(404,'未找到发型文件。')
+    if(stat.size>hairstyleLimit(preview))throw problem(413,'发型文件过大。')
     if(version(stat)!==selected.version)throw hairstyleChanged()
     const bytes=Buffer.alloc(Number(stat.size))
     for(let pos=0;pos<bytes.length;){
@@ -89,7 +89,7 @@ async function hairstyles(root,file,preview,expected){
 async function save(dir,file,expected,bytes){
   const exporting=file.endsWith('.glb')
   if(exporting){
-    if(expected)throw problem(409,'GLB exports require a new filename.')
+    if(expected)throw problem(409,'GLB 导出需要使用新的文件名。')
     validateGlb(file,bytes)
   }
   const hasThumbnail=!exporting&&await validate(bytes,digest)
@@ -116,7 +116,7 @@ async function save(dir,file,expected,bytes){
     }
     return metadata(file,await lstat(dest,{bigint:true}),hasThumbnail)
   }catch(e){
-    if(e.code==='EEXIST')throw problem(409,'That project name is already in use. Choose a different name.')
+    if(e.code==='EEXIST')throw problem(409,'该项目名称已被使用，请换一个名称。')
     throw e
   }finally{await unlink(tmp).catch(()=>{})}
 }
@@ -140,22 +140,22 @@ export function projectMiddleware(dir=humanoitPaths().projects){
       const image=url.pathname==='/'&&preview&&req.headers['sec-fetch-site']==='same-origin'&&req.headers['sec-fetch-dest']==='image'
       if(!local||(!image&&req.headers['x-humanoit']!=='projects')||
         ((origin!==undefined||req.method!=='GET')&&origin!==(req.socket.encrypted?'https://':'http://')+host))
-        throw problem(403,'Use the local Humanoit editor.')
+        throw problem(403,'请使用本地 Humanoit 编辑器。')
       if(url.pathname==='/hairstyles'){
-        if(req.method!=='GET')throw problem(405,'The Hairstyles folder is read-only.')
+        if(req.method!=='GET')throw problem(405,'发型文件夹为只读。')
         const result=await hairstyles(dir,file,preview,req.headers['x-project-version'])
         if(file===null)return json(result)
         res.setHeader('Content-Type',preview?'image/jpeg':'application/octet-stream')
         return res.end(result)
       }
-      if(url.pathname!=='/')throw problem(404,'Unknown project request.')
+      if(url.pathname!=='/')throw problem(404,'未知的项目请求。')
       const listing=req.method==='GET'&&file===null&&!preview
       const exporting=req.method==='POST'&&file?.endsWith('.glb')&&validAsset(file)
       const mesh=req.method==='GET'&&!preview&&url.searchParams.get('mesh')==='1'
-      if(mesh&&!validAsset(file))throw problem(400,'Choose an OBJ or GLB filename.')
-      if(!mesh&&!listing&&!exporting&&!valid(file))throw problem(400,'Choose a valid project filename.')
+      if(mesh&&!validAsset(file))throw problem(400,'请选择 OBJ 或 GLB 文件名。')
+      if(!mesh&&!listing&&!exporting&&!valid(file))throw problem(400,'请选择有效的项目文件名。')
       await mkdir(dir,{recursive:true,mode:0o700})
-      if(!(await lstat(dir)).isDirectory())throw problem(403,'Use a local Projects directory.')
+      if(!(await lstat(dir)).isDirectory())throw problem(403,'请使用本地 Projects 目录。')
       if(listing)return json({projects:await list(dir)})
       if(req.method==='GET'){
         const {row,bytes}=await inspect(dir,file,true)
@@ -163,7 +163,7 @@ export function projectMiddleware(dir=humanoitPaths().projects){
         res.setHeader('X-Project-Updated',String(row.updated))
         if(preview){
           const jpg=thumbnail(unzipSync(bytes,{filter:f=>f.name==='thumbnail.jpg'&&f.originalSize<=512000}))
-          if(!jpg)throw problem(404,'No preview available.')
+          if(!jpg)throw problem(404,'无可用预览。')
           res.setHeader('Content-Type','image/jpeg')
           return res.end(jpg)
         }
@@ -171,21 +171,21 @@ export function projectMiddleware(dir=humanoitPaths().projects){
         return res.end(bytes)
       }
       if(req.method!=='POST'||!exporting&&!file.endsWith('.humanoit')||req.headers['content-type']!=='application/octet-stream')
-        throw problem(400,'Save as a .humanoit project.')
+        throw problem(400,'请保存为 .humanoit 项目。')
       const chunks=[]
       let size=0
       for await(const chunk of req){
         size+=chunk.length
-        if(size>limit)throw problem(413,'Project exceeds the 256 MB limit.')
+        if(size>limit)throw problem(413,'项目超出 256 MB 上限。')
         chunks.push(chunk)
       }
       json(await save(dir,file,req.headers['x-project-version'],Buffer.concat(chunks)))
     }catch(e){
       if(res.destroyed)return
       if(e.status)return json({error:e.message},e.status)
-      if(['ENOENT','ELOOP'].includes(e.code))return json({error:'Project not found.'},404)
-      if(e.code==='ENOSPC')return json({error:'Not enough disk space to save this project.'},507)
-      json({error:'Could not access the Humanoit Projects folder.'},500)
+      if(['ENOENT','ELOOP'].includes(e.code))return json({error:'未找到项目。'},404)
+      if(e.code==='ENOSPC')return json({error:'磁盘空间不足，无法保存此项目。'},507)
+      json({error:'无法访问 Humanoit Projects 文件夹。'},500)
     }
   }
 }

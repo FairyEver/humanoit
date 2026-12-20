@@ -10,6 +10,6 @@ export async function loadFootsie(){
     footsieJSON('take01-loop.json'),footsieBytes('take01-loop.bin'),footsieJSON('fit.json'),
     footsieJSON('toe-support.json'),footsieBytes('toe-support.bin'),loadRoutine('quiet')
   ])
-  if(info.take!==meta.sha256||info.fit!==fit.sha256)throw Error('Footsie 2 support data does not match the installed take.')
+  if(info.take!==meta.sha256||info.fit!==fit.sha256)throw Error('Footsie 2 支持数据与已安装的片段不匹配。')
   return {...footsieTrack(meta,bytes,idle,fit,loadToeSupport(info,loads)),revision:meta.sha256+':'+info.sha256}
 }

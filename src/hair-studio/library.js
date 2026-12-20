@@ -49,7 +49,7 @@ export function rememberPreview(ctx,draft){
 // Restoring attachments through setup keeps undo/redo, the fitted source
 // mesh and the current project's other assets in sync.
 export function applyStyle(ctx,entry){
-  return ctx.task('Applying hairstyle…',async()=>{
+  return ctx.task('正在应用发型…',async()=>{
     // Large workspace archives are opened only on demand. Read through the
     // ordinary importer so undo and saved projects own a copy of the asset.
     const state=ctx.s
@@ -63,9 +63,9 @@ export function applyStyle(ctx,entry){
 }
 
 export function saveRow(ctx,entry,done){
-  const name=attr(h('input','hair-name'),{'aria-label':'Hairstyle name',maxlength:64,placeholder:'Name this hairstyle'})
+  const name=attr(h('input','hair-name'),{'aria-label':'发型名称',maxlength:64,placeholder:'为此发型命名'})
   name.value=entry.name||''
-  const save=button('Save to library',async()=>{
+  const save=button('保存到发型库',async()=>{
     if(!name.value.trim()){name.focus();return}
     save.disabled=true
     try{
@@ -75,10 +75,10 @@ export function saveRow(ctx,entry,done){
       const thumb=entry.thumb||hairThumbnail(renderer,figure.studio,color)
       const row=await saveHairstyle({name:name.value,thumb,groom:structuredClone(entry.groom),color,item})
       if(save.isConnected)done(row)
-      ctx.notify('Saved '+row.name+' to the hair library')
+      ctx.notify('已将 '+row.name+' 保存到发型库')
     }catch(e){ctx.error(e)}
     finally{save.disabled=false}
-  },'Save','primary')
+  },'保存','primary')
   name.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save.click()}}
   const box=div('groom-row hair-save',name,save)
   if(!entry.thumb)ctx.watch(()=>{box.hidden=!ctx.stage.figure.studio.root.visible})
@@ -91,47 +91,47 @@ export function libraryPanel(ctx,{open,generate,edit,remove,forget,signal}){
   const hideResearch=preference('hideResearchHair')
   const active=look.hair==='studio'&&groom&&!groom.pending
   if(look.hair==='none'&&retiredCut(groom?.cut))
-    area.append(info('The saved hairstyle is no longer available. This project keeps its edits until you choose another style.'))
+    area.append(info('已保存的发型不再可用。在选择其他样式前，本项目会保留其编辑内容。'))
   if(look.hair!=='none'){
-    const current=active?(groom.title||attachments.groom?.name||'Current hairstyle'):'Current hairstyle'
+    const current=active?(groom.title||attachments.groom?.name||'当前发型'):'当前发型'
     const actions=div('groom-row')
-    if(active)actions.append(button('Edit hairstyle',edit,'Scissors','secondary'))
-    actions.append(button('Remove hair',remove,'X','secondary'))
+    if(active)actions.append(button('编辑发型',edit,'Scissors','secondary'))
+    actions.append(button('移除头发',remove,'X','secondary'))
     area.append(titleRow(current),actions)
     const studio=ctx.stage?.figure?.studio
     if(active&&researchHair(groom,studio?.asset,studio?.assetId??attachments.groom?.id))
-      area.append(info('SAFE-Hair · Internal noncommercial research only.'))
+      area.append(info('SAFE-Hair · 仅限内部非商业研究用途。'))
     if(active){
-      const save=button('Save to library',()=>{
+      const save=button('保存到发型库',()=>{
         const editor=saveRow(ctx,{groom,item:attachments.groom,get color(){return look.hairColor}},row=>{
           ctx.edit(st=>Object.assign(st.look.groom,{title:row.name,libraryId:row.id}),'commit',{panel:true,scene:false})
         })
         save.replaceWith(editor)
         const input=editor.querySelector('input')
-        input.value=current==='Current hairstyle'?'':current
+        input.value=current==='当前发型'?'':current
         input.select()
-      },'Save','secondary fill')
+      },'保存','secondary fill')
       ctx.watch(()=>{save.disabled=!ctx.stage.figure.studio.root.visible})
       area.append(save)
     }
   }
   const recentGrid=div('hair-library hair-recent')
-  const recent=div('stack',titleRow('Recent',span('hint','This project')),recentGrid)
+  const recent=div('stack',titleRow('最近使用',span('hint','本项目')),recentGrid)
   recent.hidden=true
   function promote(entry){
-    const {main,close}=ctx.modal('Add to library')
+    const {main,close}=ctx.modal('添加到发型库')
     const editor=saveRow(ctx,entry,row=>{
       close()
       if(grid.isConnected)grid.prepend(card(row))
     })
-    main.append(info('Name this copy to use it across projects. The original stays in Recent.'),editor)
+    main.append(info('为此副本命名即可在所有项目中使用，原发型仍保留在「最近使用」中。'),editor)
     editor.querySelector('input').select()
   }
   function recentOptions(box,entry){
-    const options=tool('Ellipsis','Manage '+entry.name,()=>ctx.showMenu(options,[
-      ['Add to library','Library',()=>promote(entry)],
-      ['Remove from project','Trash2',async()=>{
-        if(!window.confirm('Remove “'+entry.name+'” from Recent? This keeps the current hairstyle and any library copies.'))return
+    const options=tool('Ellipsis','管理 '+entry.name,()=>ctx.showMenu(options,[
+      ['添加到发型库','Library',()=>promote(entry)],
+      ['从项目中移除','Trash2',async()=>{
+        if(!window.confirm('要将“'+entry.name+'”从「最近使用」中移除吗？当前发型和发型库中的副本会保留。'))return
         try{
           await removeRecentHairstyle(state.hairHistoryId,entry.recentId)
           forget(entry.recentId)
@@ -156,26 +156,26 @@ export function libraryPanel(ctx,{open,generate,edit,remove,forget,signal}){
     const local=source?.folderId&&ctx.origin?.file&&source.folderId===ctx.origin.folderId&&
       groom?.libraryId==='folder:local:'+source.file
     const selected=active&&(entry.recentId?!groom.libraryId&&groom.recentId===entry.recentId:groom.libraryId===id||local)
-    const pick=pressed(attr(h('button','hair-card',thumb?image:placeholder(),span('',researchHair(entry.groom,undefined,entry.item?.id)?'Research only · '+name:name)),{'aria-label':'Apply '+name,title:'Apply '+name}),selected)
+    const pick=pressed(attr(h('button','hair-card',thumb?image:placeholder(),span('',researchHair(entry.groom,undefined,entry.item?.id)?'仅限研究 · '+name:name)),{'aria-label':'应用 '+name,title:'应用 '+name}),selected)
     pick.onclick=()=>applyStyle(ctx,entry)
     const box=div('hair-tile',pick)
     if(entry.recentId)recentOptions(box,entry)
     else if(!entry.builtIn){
-      box.append(tool('Trash2','Delete '+name+' from library',async()=>{
-        if(!window.confirm('Remove “'+name+'” from the hair library? Saved projects will keep their copies.'))return
+      box.append(tool('Trash2','从发型库删除 '+name,async()=>{
+        if(!window.confirm('要从发型库中移除“'+name+'”吗？已保存的项目会保留各自的副本。'))return
         try{await removeHairstyle(id);box.remove()}catch(e){ctx.error(e)}
       },'hair-trash'))
     }
     return box
   }
-  const add=button('Generate new',generate,'Plus','hair-new')
+  const add=button('生成新发型',generate,'Plus','hair-new')
   grid.append(add)
   const offers=div('stack')
   // Only the small mannequin portrait is loaded while browsing. Applying
   // the cut follows the same editable, project-owned path as a .hair file.
   for(const item of hairPackages)(async()=>{
     if(!await installed(item,signal)){
-      if(!signal.aborted)offers.append(button(item.title+' · Packages',()=>ctx.preferences('packages'),'Download','secondary fill'))
+      if(!signal.aborted)offers.append(button(item.title+' · 资源包',()=>ctx.preferences('packages'),'Download','secondary fill'))
       return
     }
     const [preview]=item.keys
@@ -197,7 +197,7 @@ export function libraryPanel(ctx,{open,generate,edit,remove,forget,signal}){
   }).catch(e=>ctx.error(e))
   const workspace=div('stack hair-workspace')
   workspace.hidden=true
-  area.append(workspace,recent,titleRow('Hairstyles',open),offers,grid,info('Saved hairstyles are available to all projects in this browser.'))
+  area.append(workspace,recent,titleRow('发型库',open),offers,grid,info('已保存的发型可在此浏览器的所有项目中使用。'))
   workspaceStyles(workspace,card,signal)
   return area
 }
@@ -216,8 +216,8 @@ async function workspaceStyles(area,card,signal){
   const {projectStore}=await import('../app/project-catalog.js')
   if(!projectStore?.listHairstyles||signal.aborted)return
   const grid=div('hair-library'),description=attr(info(''),{role:'status'})
-  const refresh=tool('RefreshCw','Refresh workspace hairstyles',list)
-  area.append(titleRow('Workspace hairstyles',refresh),grid,description)
+  const refresh=tool('RefreshCw','刷新工作区发型',list)
+  area.append(titleRow('工作区发型',refresh),grid,description)
   const connect=projectStore.choose?button('',connectFolder,'FolderOpen','secondary fill'):null
   const label=span('')
   if(connect){connect.append(label);area.append(connect)}
@@ -248,7 +248,7 @@ async function workspaceStyles(area,card,signal){
       else await projectStore.choose()
     }catch(error){
       if(!signal.aborted&&current===generation&&error.name!=='AbortError')
-        description.textContent=error.message||'Could not open the Projects folder.'
+        description.textContent=error.message||'无法打开 Projects 文件夹。'
     }finally{connect.disabled=false}
   }
   async function preview(target,row){
@@ -280,15 +280,15 @@ async function workspaceStyles(area,card,signal){
         if(!connect.hidden){
           const folder=projectStore.projectsName
           area.hidden=false
-          label.textContent=folder?'Allow access':'Choose Projects folder'
-          description.textContent=folder?'Reconnect “'+folder+'” to see its hairstyles.':
-            'Choose your Humanoit projects folder to see its hairstyles.'
+          label.textContent=folder?'允许访问':'选择 Projects 文件夹'
+          description.textContent=folder?'重新连接“'+folder+'”以查看其中的发型。':
+            '选择您的 Humanoit 项目文件夹以查看其中的发型。'
           return
         }
       }
       const listed=await projectStore.listHairstyles()
       if(!active())return
-      if(!Array.isArray(listed))throw Error('Could not read Projects/Hairstyles.')
+      if(!Array.isArray(listed))throw Error('无法读取 Projects/Hairstyles。')
       const rows=listed.filter(validWorkspaceRow)
       for(const row of rows){
         const id='folder:'+(row.folderId??'local')+':'+row.file
@@ -305,12 +305,12 @@ async function workspaceStyles(area,card,signal){
       grid.hidden=!rows.length
       area.hidden=!connect&&!rows.length
       const path=(projectStore.projectsName||'Projects')+'/Hairstyles'
-      description.textContent=rows.length?'From '+path+'. Save edits to the library to keep a separate copy.':
-        'Put .hair files in '+path+', then refresh.'
+      description.textContent=rows.length?'来自 '+path+'。将编辑保存到发型库可保留独立副本。':
+        '请将 .hair 文件放入 '+path+'，然后刷新。'
     }catch(error){
       if(!active())return
       area.hidden=false
-      description.textContent=error.message||'Could not read Projects/Hairstyles.'
+      description.textContent=error.message||'无法读取 Projects/Hairstyles。'
     }finally{if(current===generation)refresh.disabled=false}
   }
   await list()

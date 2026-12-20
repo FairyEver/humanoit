@@ -5,10 +5,10 @@ import {leather,nickel,wire,spaced,liftFront} from './hipChain-hardware.js'
 export {finish} from './hipChain-hardware.js'
 
 export const regions={
-  whole:{...leather,color:'#0b0c0f',name:'Back strap',fit:{height:50,offset:3}},
-  rings:{...nickel,name:'Rings and studs'},
-  links:{...nickel,name:'Chain',fit:{length:100}},
-  charms:{...nickel,name:'Moon and star'}
+  whole:{...leather,color:'#0b0c0f',name:'后腰带',fit:{height:50,offset:3}},
+  rings:{...nickel,name:'圆环与铆钉'},
+  links:{...nickel,name:'链条',fit:{length:100}},
+  charms:{...nickel,name:'月星吊饰'}
 }
 
 const {PI,sin,cos}=Math,tau=2*PI

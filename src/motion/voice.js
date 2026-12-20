@@ -7,7 +7,7 @@ export function checkVoice(slot,item){
      !Number.isFinite(item.duration)||item.duration<.02||item.duration>maxVoiceSeconds||
      typeof item.mime!=='string'||!/^audio\/[a-z0-9.+_-]{1,64}$/i.test(item.mime)||
      !Array.isArray(item.peaks)||item.peaks.length!==96||item.peaks.some(p=>!Number.isInteger(p)||p<0||p>100))
-    throw Error('Invalid voice recording.')
+    throw Error('语音录音无效。')
 }
 export function waveform(samples){
   const peaks=new Array(96).fill(0)
@@ -17,11 +17,11 @@ export function waveform(samples){
     peaks[j]=Math.max(peaks[j],Math.abs(samples[i]))
     top=Math.max(top,peaks[j])
   }
-  if(!Number.isFinite(top)||top===0)throw Error('The recording is silent. Choose a file with speech.')
+  if(!Number.isFinite(top)||top===0)throw Error('录音是静音的。请选择包含语音的文件。')
   return peaks.map(v=>Math.round(100*Math.sqrt(v/top)))
 }
 export function readVoice(bytes,names,meta=null){
-  const check=ok=>{if(!ok)throw Error('The voice bake is incomplete or incompatible. Import the recording again.')}
+  const check=ok=>{if(!ok)throw Error('语音烘焙不完整或不兼容。请重新导入录音。')}
   check(bytes.length>=16)
   const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
   const samples=view.getUint32(4,true),size=view.getUint32(8,true),width=view.getUint32(12,true)

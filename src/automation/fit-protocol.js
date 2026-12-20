@@ -14,16 +14,16 @@ const gaps=z.strictObject({rmsMm:distance,p95Mm:distance,maxMm:distance,over5mm:
 
 export const commands={
   humanoit_fit_mesh:{
-    description:'Fit an OBJ or GLB in the Projects folder without changing the character. Requires control and file access. Use combined for a whole character, body for a headless scan. Axis and OBJ units default to auto. Turn is in degrees. Review RMS and unsigned gaps in mm. The gaps field measures fit to scan. For combined meshes, reverseGaps samples up to 8192 working scan vertices against the fit to flag missed surfaces. Check alignment and limbs before humanoit_apply_fit with the latest fitId.',
+    description:'拟合项目文件夹中的 OBJ 或 GLB，而不更改角色。需要控制权限和文件访问权限。使用 combined 处理完整角色，body 处理无头扫描。轴和 OBJ 单位默认为 auto。Turn 单位为度。检查 RMS 和以毫米计的无符号间隙。gaps 字段测量拟合结果到扫描的差距。对于合并网格，reverseGaps 会针对拟合结果采样最多 8192 个工作扫描顶点，以标记遗漏表面。使用最新 fitId 调用 humanoit_apply_fit 之前，请检查对齐和四肢。',
     inputSchema:z.strictObject({
-      file:z.string().max(255).refine(validAsset).describe('OBJ or GLB filename in the Projects folder.'),
+      file:z.string().max(255).refine(validAsset).describe('项目文件夹中的 OBJ 或 GLB 文件名。'),
       axis:z.enum(['auto',...axis.options]).optional(),
-      units:z.enum(['auto','cm','m','mm']).optional().describe('OBJ only. GLB uses metres.'),
+      units:z.enum(['auto','cm','m','mm']).optional().describe('仅适用于 OBJ。GLB 使用米。'),
       heightCm:z.number().min(30).max(380).optional(),
       turn:z.literal([0,90,180,270]).optional(),
       variant:z.enum(['combined','body']).optional(),
-      keypoints:z.array(keypoint).min(1).max(102).optional().describe('Use the keypoints array from Save points for this scan, with the same registration and zero offset. Give a unique template index or exact point name and [x,y,z] in Y-up cm after axis, units, height and turn. Body excludes head points.'),
-      fitFace:z.boolean().optional().describe('Also fit the face on a combined scan. Defaults to true.')
+      keypoints:z.array(keypoint).min(1).max(102).optional().describe('使用此扫描“保存点”中的 keypoints 数组，保持相同的配准和零偏移。提供唯一的模板索引或准确的点名称，以及在经过轴、单位、高度和旋转后的 Y 轴向上厘米坐标 [x,y,z]。body 不包含头部关键点。'),
+      fitFace:z.boolean().optional().describe('在合并扫描时同时拟合面部。默认为 true。')
     }),
     outputSchema:z.strictObject({
       fitId,axis,units:z.enum(['cm','m','mm']),heightCm:z.number().positive(),faceFitted:z.boolean(),
@@ -33,7 +33,7 @@ export const commands={
     })
   },
   humanoit_apply_fit:{
-    description:'Apply the latest reviewed fit to the unchanged character. Requires control and file access. Undo restores the previous shape.',
+    description:'将最新审核过的拟合结果应用到未更改的角色。需要控制权限和文件访问权限。撤销可恢复之前的形状。',
     inputSchema:z.strictObject({fitId}),
     outputSchema:z.strictObject({fitId,applied:z.literal(true),faceFitted:z.boolean()})
   }

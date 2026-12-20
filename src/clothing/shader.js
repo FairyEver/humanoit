@@ -257,7 +257,7 @@ export async function readyGarmentMaps(group){
   await Promise.all(Array.from(pending,async resource=>{
     await resource.loaded
     if(resource.id==='data:'+stockingFolds||resource.id==='data:'+stockingWeave)return
-    if(!resource.ready)throw Error('A garment texture could not load. Check the material maps before exporting.')
+    if(!resource.ready)throw Error('服装纹理无法加载。导出前请检查材质贴图。')
   }))
 }
 

@@ -1,13 +1,14 @@
 @echo off
+chcp 65001 >nul
 setlocal EnableExtensions DisableDelayedExpansion
-title Humanoit - Set Up Cloth Baking
+title Humanoit - 设置布料烘焙
 pushd "%~dp0" || exit /b 1
 if not exist "bin\node.exe" goto incomplete
 if not exist "companion\windows\setup.mjs" goto incomplete
-echo This optional step downloads Python, NeDO cloth solvers and their dependencies.
-echo It requires Git, uv and Visual Studio C++ Build Tools. See README.txt.
+echo 此可选步骤会下载 Python、NeDO 布料求解器及其依赖。
+echo 它需要 Git、uv 和 Visual Studio C++ Build Tools，详情见 README.txt。
 echo.
-"%SystemRoot%\System32\choice.exe" /M "Set up cloth baking for your user account"
+"%SystemRoot%\System32\choice.exe" /M "为你的用户账户设置布料烘焙"
 if not "%errorlevel%"=="1" goto cancel
 if /I "%VSCMD_ARG_TGT_ARCH%"=="x64" goto install
 set "vswhere=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
@@ -26,10 +27,10 @@ popd
 exit /b %code%
 
 :tools
-echo Install the Desktop development with C++ workload in Visual Studio Build Tools.
+echo 请在 Visual Studio Build Tools 中安装“使用 C++ 的桌面开发”工作负载。
 goto failed
 :incomplete
-echo Select Extract All on the original ZIP, then run setup from the extracted folder.
+echo 请先在原始 ZIP 上选择“全部解压”，然后从解压后的文件夹运行设置。
 :failed
 pause
 :cancel

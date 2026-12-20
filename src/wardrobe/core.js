@@ -59,7 +59,7 @@ function woven(){
     const y=sin(j*tau/4+.28*cos(tau*i/16))*(t?.19:.53)
     data[k]=128+x*120;data[k+1]=128+y*120;data[k+2]=128+127*sqrt(1-x*x-y*y);data[k+3]=255
   }
-  return texture(data,n,n,'Fine warp and weft',false)
+  return texture(data,n,n,'细密经纬纹理',false)
 }
 export function textile(name,repeatX,repeatY,satin=false){
   const normalMap=woven()

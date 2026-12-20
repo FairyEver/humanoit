@@ -23,22 +23,26 @@ import {faceSelect} from './face-select.js'
 import {setFaceIdentity} from './face-recipe.js'
 import {bodyPreset} from './studio-presets.js'
 import {activePipeline} from '../studio/preview-pipelines.js'
+import {tFaceGroup} from '../i18n/zh-CN.js'
 const dimensions=['Horizontal','Vertical','Depth']
 const axes=['Pitch','Yaw','Roll']
+const axisLabels={Horizontal:'水平',Vertical:'垂直',Depth:'深度',Pitch:'俯仰',Yaw:'偏航',Roll:'翻滚'}
+const jawLabels={'Upper jaw':'上颌','Lower jaw':'下颌'}
+const toolRegionLabels={Skeleton:'骨骼',Tissue:'软组织',Brows:'眉形'}
 // Older studio documents can still contain values outside the UI.
-const scaleControl={id:'scale',label:'Head scale',min:.8,max:1.3,step:.01,default:1,unit:'×'}
-const faceDelta={id:'detailScale',label:'Global delta',min:0,max:1,step:.01,default:1}
+const scaleControl={id:'scale',label:'头部缩放',min:.8,max:1.3,step:.01,default:1,unit:'×'}
+const faceDelta={id:'detailScale',label:'全局增量',min:0,max:1,step:.01,default:1}
 const labelFor=v=>v.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_/g,' ')
 const shape=s=>s.head
 
 export function headPanel(ctx){
   const head=ctx.body.head
-  if(!head)return info('Load a Creator body to use the face tools.')
+  if(!head)return info('加载 Creator 身体后才能使用面部工具。')
   const set=(key,value,refresh=true)=>ctx.edit(s=>s.head[key]=value,'commit',{panel:refresh})
-  const creatorHead=(open=false)=>section(ctx,'Head parameters',[
+  const creatorHead=(open=false)=>section(ctx,'头部参数',[
     component(ctx,faceDelta,shape,{ends:true}),
     component(ctx,scaleControl,shape,{ends:true,inspect:true}),
-    button('Reset head parameters',()=>ctx.edit(s=>{
+    button('重置头部参数',()=>ctx.edit(s=>{
       // Reset replaces the identity and clears from-body residuals.
       // The evaluator, landmark layout and current expression stay in place.
       const old=s.head
@@ -46,22 +50,22 @@ export function headPanel(ctx){
       for(const k of ['detailScale','hfVariant','hfStrength','hfRegions','hfIterations','symmetry','added','removed','pins',
         'pairedLayout','markerSize','markerSpeed','bounds','hideDuringDrag','regularization','threshold','stabilize'])
         if(Object.hasOwn(old,k))s.head[k]=old[k]
-    },'commit',{panel:true}),'RotateCcw','secondary fill','Use the default face while keeping the body and head scale'),
-    button('Align neck to body',async()=>{
-      if(!head.direct)await ctx.task('Preparing neck alignment…',()=>head.enableCreator())
+    },'commit',{panel:true}),'RotateCcw','secondary fill','使用默认面部，并保留身体与头部缩放'),
+    button('将颈部对齐到身体',async()=>{
+      if(!head.direct)await ctx.task('正在准备颈部对齐…',()=>head.enableCreator())
       if(head.direct)ctx.edit(s=>alignNeck(s.head,ctx.pending.s.head),'commit',{panel:true})
-    },'Link2','secondary fill','Restore the default neck patch and fit it to the current body')
+    },'Link2','secondary fill','恢复默认颈部补片，并使其贴合当前身体')
   ],open)
-  const manipulators=()=>section(ctx,'Manipulators',[
-    component(ctx,{id:'markerSize',label:'Size',min:0,max:5,step:.05,default:1},shape),
-    component(ctx,{id:'markerSpeed',label:'Speed',min:.01,max:1,step:.01,default:.2},shape),
-    toggle('Hide others during drag',ctx.s.head.hideDuringDrag!==false,v=>set('hideDuringDrag',v))
+  const manipulators=()=>section(ctx,'操控器',[
+    component(ctx,{id:'markerSize',label:'尺寸',min:0,max:5,step:.05,default:1},shape),
+    component(ctx,{id:'markerSpeed',label:'速度',min:.01,max:1,step:.01,default:.2},shape),
+    toggle('拖动时隐藏其他',ctx.s.head.hideDuringDrag!==false,v=>set('hideDuringDrag',v))
   ])
-  const sym=()=>toggle('Symmetry',ctx.s.head.symmetry,v=>set('symmetry',v))
+  const sym=()=>toggle('对称',ctx.s.head.symmetry,v=>set('symmetry',v))
   const all={...head.presets,...head.nativePresets}
-  if(ctx.s.head.preset?.startsWith('dna:'))all[ctx.s.head.preset]={label:ctx.s.attachments.face?.name||'Imported identity'}
+  if(ctx.s.head.preset?.startsWith('dna:'))all[ctx.s.head.preset]={label:ctx.s.attachments.face?.name||'导入的身份'}
   const grouped=(list,fn,limit=2)=>Object.entries(groupBy(list)).map(([group,controls],i)=>
-    section(ctx,group,controls.map(fn),i<limit))
+    section(ctx,tFaceGroup(group),controls.map(fn),i<limit))
   if(ctx.sub==='Shape'||ctx.sub==='Precision'){
     const balance=ctx.balance??=faceBalance({
       rig:head,data:ctx.body,current:()=>ctx.s.head,
@@ -85,7 +89,7 @@ export function headPanel(ctx){
     const shapeRow=c=>{
       const initial=()=>allPresets[ctx.s.head.preset]?.values?.[c.id]??0
       return slider(ctx,c,()=>ctx.s.head.values[c.id]??initial(),(v,p)=>shapeEdit(c.id,p,s=>s.head.values[c.id]=v),{
-        inspect:true,aria:c.group+' '+c.label,saved:s=>s.head.values[c.id]??allPresets[s.head.preset]?.values?.[c.id]??0,
+        inspect:true,aria:tFaceGroup(c.group)+' '+c.label,saved:s=>s.head.values[c.id]??allPresets[s.head.preset]?.values?.[c.id]??0,
         restore:base=>ctx.edit(s=>{
           if(base.head.preset===s.head.preset&&base.head.values[c.id]==null)delete s.head.values[c.id]
           else s.head.values[c.id]=base.head.values[c.id]??allPresets[base.head.preset]?.values?.[c.id]??0
@@ -97,10 +101,10 @@ export function headPanel(ctx){
       const {apply,presets}=regionPresets(ctx,'Eyes',side)
       const rows=controls=>anatomyRows(ctx,controls,shapeEdit,side)
       return div('eye-shape',
-        div('pad stack',titleRow('Lid presets',button('Default lids',()=>apply({}),'RotateCcw','link')),div('chip-grid',presets)),
-        section(ctx,'Eyeballs',rows(ocularControls.slice(0,4)),true),
-        section(ctx,'Lids and folds',rows(ocularControls.slice(4)),true),
-        section(ctx,'Eye shape · both sides',head.controls.filter(c=>c.group==='Eyes').map(shapeRow),true),
+        div('pad stack',titleRow('眼睑预设',button('默认眼睑',()=>apply({}),'RotateCcw','link')),div('chip-grid',presets)),
+        section(ctx,'眼球',rows(ocularControls.slice(0,4)),true),
+        section(ctx,'眼睑与褶皱',rows(ocularControls.slice(4)),true),
+        section(ctx,'眼型 · 双侧',head.controls.filter(c=>c.group==='Eyes').map(shapeRow),true),
         lashPanel(ctx))
     }
     const neckRows=neckFitControls.map(control=>{
@@ -115,41 +119,41 @@ export function headPanel(ctx){
     function changeHead(id){
       ctx.edit(s=>setFaceIdentity(s,id),'commit',{panel:true})
     }
-    const restore=button('Restore original head',()=>changeHead(ctx.file?.faceId||bodyPreset(ctx.s.preset)?.face||'neutral'),'RotateCcw','secondary fill')
+    const restore=button('恢复原始头部',()=>changeHead(ctx.file?.faceId||bodyPreset(ctx.s.preset)?.face||'neutral'),'RotateCcw','secondary fill')
     const shortcuts=div('face-shortcuts',
-      button('Eyes & lids',()=>ctx.switchTab('Eyes',false,'Shape'),'','secondary','Adjust the eyes individually'),
-      button('Brows',()=>{ctx.tabs.Hair='Brows & lashes';ctx.switchTab('Hair')},'','secondary','Edit brows and lashes'),
-      button('Lips',()=>selectPrecision(ctx,'Lips'),'','secondary','Adjust the lips'))
+      button('眼睛与眼睑',()=>ctx.switchTab('Eyes',false,'Shape'),'','secondary','分别调整双眼'),
+      button('眉毛',()=>{ctx.tabs.Hair='Brows & lashes';ctx.switchTab('Hair')},'','secondary','编辑眉毛和睫毛'),
+      button('嘴唇',()=>selectPrecision(ctx,'Lips'),'','secondary','调整嘴唇'))
     const frameTools=div('face-shortcuts',...['Skeleton','Tissue','Brows'].map(region=>
-      button(region==='Brows'?'Brow shape':region,()=>selectPrecision(ctx,region),'','secondary')))
+      button(toolRegionLabels[region]??region,()=>selectPrecision(ctx,region),'','secondary')))
     const panel=div('param-body',
       faceLibrary(ctx),
       div('pad stack',balance.root,frameTools,shortcuts,
-        button('Surface smoothing',()=>{startPrecision(ctx,'Smooth');ctx.switchSub('Precision')},'Brush','secondary fill','Smooth or restore a spot directly on the face')),
-      section(ctx,'Neck fit',neckRows,true),
+        button('表面平滑',()=>{startPrecision(ctx,'Smooth');ctx.switchSub('Precision')},'Brush','secondary fill','直接在面部平滑或恢复局部区域')),
+      section(ctx,'颈部贴合',neckRows,true),
       creatorHead(true),
-      section(ctx,'Additional shape controls',[
+      section(ctx,'附加造型控制',[
         ...(Object.keys(head.nativePresets??{}).length||ctx.s.head.preset?.startsWith('dna:')?
-          [faceSelect('Source identity',{'':'Choose source identity…',...all},'',changeHead)]:[]),
+          [faceSelect('来源身份',{'':'请选择来源身份…',...all},'',changeHead)]:[]),
         restore,
-        component(ctx,{id:'neckInfluence',label:'Face influence on neck',min:0,max:1,step:.01,default:1},shape),
-        component(ctx,{id:'globalDelta',label:'Identity strength',min:0,max:2,step:.01,default:1,unit:'×'},shape)
+        component(ctx,{id:'neckInfluence',label:'面部对颈部的影响',min:0,max:1,step:.01,default:1},shape),
+        component(ctx,{id:'globalDelta',label:'身份强度',min:0,max:2,step:.01,default:1,unit:'×'},shape)
       ],true))
     const pairedRows=controls=>anatomyRows(ctx,controls,shapeEdit)
-    panel.append(section(ctx,'Eyeballs and lids',[
-      button('Iris color and texture',()=>ctx.switchTab('Eyes',false,'Iris'),'Palette','secondary fill'),
-      button('Eye shape and lids',()=>ctx.switchTab('Eyes',false,'Shape'),'Focus','secondary fill'),
-      button('Gaze and blinks',()=>ctx.switchTab('Eyes',false,'Motion'),'Eye','secondary fill')]))
+    panel.append(section(ctx,'眼球与眼睑',[
+      button('虹膜颜色与纹理',()=>ctx.switchTab('Eyes',false,'Iris'),'Palette','secondary fill'),
+      button('眼型与眼睑',()=>ctx.switchTab('Eyes',false,'Shape'),'Focus','secondary fill'),
+      button('视线与眨眼',()=>ctx.switchTab('Eyes',false,'Motion'),'Eye','secondary fill')]))
     for(const key of ['Upper jaw','Lower jaw']){
-      panel.append(section(ctx,key,[button('Edit each side',()=>selectPrecision(ctx,key),'SlidersHorizontal','secondary fill'),...pairedRows(anatomy[key])],false))
+      panel.append(section(ctx,jawLabels[key]??key,[button('分别编辑两侧',()=>selectPrecision(ctx,key),'SlidersHorizontal','secondary fill'),...pairedRows(anatomy[key])],false))
     }
     const region=ctx.reliefRegion||head.gizmos[0].id
-    if(head.reliefCount)panel.append(section(ctx,'Surface relief',[
-      component(ctx,{id:'hfVariant',label:'Relief variant',min:0,max:head.reliefCount,step:1,default:0},shape,{ends:true}),
-      component(ctx,{id:'hfStrength',label:'Texture position offset',min:0,max:1,step:.01,default:1},shape),
-      select('Relief region',head.gizmos,region,id=>{ctx.reliefRegion=id;ctx.panel(true)}),
-      component(ctx,{id:region,label:'Regional strength',min:0,max:1,step:.01,default:1},s=>s.head.hfRegions),
-      info('Variant 0 turns relief off. Choose a numbered variant to layer fine surface detail onto the face.')
+    if(head.reliefCount)panel.append(section(ctx,'表面浮雕',[
+      component(ctx,{id:'hfVariant',label:'浮雕变体',min:0,max:head.reliefCount,step:1,default:0},shape,{ends:true}),
+      component(ctx,{id:'hfStrength',label:'纹理位置偏移',min:0,max:1,step:.01,default:1},shape),
+      select('浮雕区域',head.gizmos,region,id=>{ctx.reliefRegion=id;ctx.panel(true)}),
+      component(ctx,{id:region,label:'区域强度',min:0,max:1,step:.01,default:1},s=>s.head.hfRegions),
+      info('变体 0 会关闭浮雕。选择带编号的变体可为面部叠加精细的表面细节。')
     ],false))
     panel.append(...grouped(head.controls.filter(c=>c.group!=='Eyes'),shapeRow))
     return panel
@@ -167,42 +171,42 @@ export function headPanel(ctx){
     ctx.watch(target.refresh)
     if(anime){
       const supported=['blink','blinkL','blinkR','squint','browRaise','smile','purse','jawOpen']
-      return div('param-body',div('pad stack',titleRow('Anime face rig'),presets,target.root,ctx.eyes.control,
-        info('These expressions drive the illustrated face in Full view.')),
+      return div('param-body',div('pad stack',titleRow('动漫面部绑定'),presets,target.root,ctx.eyes.control,
+        info('这些表情用于驱动全身视图中插画风格的面部。')),
         grouped(head.expressions.filter(c=>supported.includes(c.id)),c=>component(ctx,c,s=>s.head.expression),4))
     }
-    const anatomySetup=info(web&&!nativePack()?'Add Facial anatomy to the selected folder or open the editor with Companion.':'Facial anatomy is required for upper-face tissue simulation.')
-    const install=button('Set up facial anatomy',async()=>{
+    const anatomySetup=info(web&&!nativePack()?'请将面部解剖模型添加到所选文件夹，或通过 Companion 打开编辑器。':'上面部软组织模拟需要面部解剖模型。')
+    const install=button('设置面部解剖',async()=>{
       install.disabled=true
       try{
         const {ensureModel}=await import('./package-install.js')
-        if(await ensureModel('anatomy'))anatomySetup.textContent='Facial anatomy verified. Save and reload to use it.'
+        if(await ensureModel('anatomy'))anatomySetup.textContent='面部解剖模型已验证。保存并重新加载后即可使用。'
       }catch(e){anatomySetup.textContent=e.message}
       finally{install.disabled=false}
     },'Download','secondary fill')
-    const panel=div('param-body',div('pad stack',titleRow('Preview expression'),presets,target.root,ctx.eyes.control),
-      section(ctx,'Brow motion',!tables[atlasKey]?[anatomySetup,...(web&&!nativePack()?[]:[install])]:[
-        toggle('Simulate upper-face tissue',ctx.s.head.tissue===true,v=>set('tissue',v)),
-        info(ctx.s.head.tissue===true?'Furrow, Question and the Brow muscles sliders contract tissue beneath the skin. Direct rig controls still move joints.':'Brow muscles drive the joint rig. Enable tissue simulation for muscle contraction and sliding.'),
-        button('Inspect anatomy',async()=>{
+    const panel=div('param-body',div('pad stack',titleRow('预览表情'),presets,target.root,ctx.eyes.control),
+      section(ctx,'眉毛运动',!tables[atlasKey]?[anatomySetup,...(web&&!nativePack()?[]:[install])]:[
+        toggle('模拟上面部软组织',ctx.s.head.tissue===true,v=>set('tissue',v)),
+        info(ctx.s.head.tissue===true?'皱眉、疑问和眉部肌肉滑块会收缩皮肤下方的软组织。直接绑定控制仍然移动关节。':'眉部肌肉驱动关节绑定。启用软组织模拟后可表现肌肉收缩与滑动。'),
+        button('检查解剖结构',async()=>{
           const {tissueView}=await import('./tissue-view.js')
           tissueView(ctx)
         },'Bone','secondary fill'),
-        button('Fit brow motion from photo',()=>pickBrowMotion(ctx),'Image','secondary fill'),
-        info('Use a neutral Front reference, then choose a second photo of the same face making an expression from the same angle. Fitting enables tissue simulation.')
+        button('从照片拟合眉毛运动',()=>pickBrowMotion(ctx),'Image','secondary fill'),
+        info('请使用中性的正面参考图，然后选择同一张脸在同一角度做出表情的第二张照片。拟合后会启用软组织模拟。')
       ],true),
-      grouped(head.expressions,c=>component(ctx,c,s=>s.head.expression,{aria:c.group+' '+c.label})))
+      grouped(head.expressions,c=>component(ctx,c,s=>s.head.expression,{aria:tFaceGroup(c.group)+' '+c.label})))
     const raw=head.rawControls
     const key=raw.includes(ctx.rawKey)?ctx.rawKey:raw[0];ctx.rawKey=key
     const index=raw.indexOf(key)
-    const direct=select('Rig control',raw.map(k=>[k,labelFor(k)]),key,k=>{ctx.rawKey=k;ctx.panel(true)})
-    const ctrl=slider(ctx,{label:'Activation',min:0,max:1,step:.01},()=>ctx.s.head.rawExpression[key]??ctx.model.head?.raw?.[index]??0,(v,p)=>ctx.edit(s=>s.head.rawExpression[key]=v,p),{
+    const direct=select('绑定控制',raw.map(k=>[k,labelFor(k)]),key,k=>{ctx.rawKey=k;ctx.panel(true)})
+    const ctrl=slider(ctx,{label:'激活度',min:0,max:1,step:.01},()=>ctx.s.head.rawExpression[key]??ctx.model.head?.raw?.[index]??0,(v,p)=>ctx.edit(s=>s.head.rawExpression[key]=v,p),{
       saved:s=>s.head.rawExpression[key],current:s=>s.head.rawExpression[key],
       restore:base=>ctx.edit(s=>{
         if(base.head.rawExpression[key]==null)delete s.head.rawExpression[key]
         else s.head.rawExpression[key]=base.head.rawExpression[key]
       })})
-    panel.append(section(ctx,'Raw rig controls',[direct,ctrl,button('Clear overrides',()=>set('rawExpression',{}),'RotateCcw','secondary')]))
+    panel.append(section(ctx,'原始绑定控制',[direct,ctrl,button('清除覆盖值',()=>set('rawExpression',{}),'RotateCcw','secondary')]))
     return panel
   }
   if(ctx.sub==='Features')return featurePanel(ctx)
@@ -219,34 +223,34 @@ export function headPanel(ctx){
       }
       table.append(b)
     }
-    return div('pad stack',titleRow('Landmark distances'),info('Select a distance to show both landmarks. Measurements follow the current expression.'),table)
+    return div('pad stack',titleRow('标志点距离'),info('选择一项距离即可显示对应的两个标志点。测量值会跟随当前表情变化。'),table)
   }
   const sculpt=ctx.sub==='Sculpt',blending=ctx.sub==='Blend'
   const list=sculpt?head.markers(ctx.s.head):head.gizmos
   const selected=list.find(x=>x.id===ctx.marker)||list.find(x=>x.vertex===17088||x.id==='nose')||list[0]
   ctx.marker=selected?.id
   const panel=div('param-body')
-  const upper=div('pad stack',div('split',sym(),toggle('Markers',ctx.markers,v=>{ctx.markers=v;ctx.repaint()})))
+  const upper=div('pad stack',div('split',sym(),toggle('标记',ctx.markers,v=>{ctx.markers=v;ctx.repaint()})))
   if(sculpt){
-    const add=pressed(button(ctx.adding?'Select on mesh':'Add marker',()=>{ctx.adding=!ctx.adding;ctx.panel(true)},'Plus','secondary small'),ctx.adding)
-    const restore=button('Restore',()=>ctx.edit(s=>{s.head.added=[];s.head.removed=[];s.head.pins=[];s.head.edits={};s.head.strokes={};for(const step of s.head.appliedBlends||[])if(step.strokes)step.strokes={};s.head.pairedLayout=true},'commit',{panel:true}),'RotateCcw','secondary small')
+    const add=pressed(button(ctx.adding?'在网格上选择':'添加标记',()=>{ctx.adding=!ctx.adding;ctx.panel(true)},'Plus','secondary small'),ctx.adding)
+    const restore=button('恢复',()=>ctx.edit(s=>{s.head.added=[];s.head.removed=[];s.head.pins=[];s.head.edits={};s.head.strokes={};for(const step of s.head.appliedBlends||[])if(step.strokes)step.strokes={};s.head.pairedLayout=true},'commit',{panel:true}),'RotateCcw','secondary small')
     upper.append(div('split',add,restore))
-    if(!head.direct)upper.append(button('Load Creator solver',()=>ctx.prepareSculpt(),'RefreshCw','secondary small'))
+    if(!head.direct)upper.append(button('加载 Creator 求解器',()=>ctx.prepareSculpt(),'RefreshCw','secondary small'))
   }
   const choices=list.map(x=>[x.id,x.label]).sort((a,b)=>a[1].localeCompare(b[1]))
-  if(blending)choices.unshift(['global','Whole head'])
+  if(blending)choices.unshift(['global','整个头部'])
   if(blending&&ctx.globalBlend)ctx.marker='global'
-  upper.append(select(sculpt?'Landmark':'Region',choices,ctx.marker,id=>ctx.selectMarker(id,true)))
-  if(!sculpt&&!blending)upper.append(choose('Manipulator mode',[['screen','Screen'],['move','Move'],['rotate','Rotate'],['scale','Scale']],ctx.faceTool||'screen',v=>{ctx.faceTool=v;ctx.panel(true);ctx.repaint()}))
+  upper.append(select(sculpt?'标志点':'区域',choices,ctx.marker,id=>ctx.selectMarker(id,true)))
+  if(!sculpt&&!blending)upper.append(choose('操控器模式',[['screen','屏幕'],['move','移动'],['rotate','旋转'],['scale','缩放']],ctx.faceTool||'screen',v=>{ctx.faceTool=v;ctx.panel(true);ctx.repaint()}))
   if(!blending)upper.append(info(sculpt?
-    'Ctrl-click to add or remove a landmark pair. Shift-drag adjusts depth. Alt-click pins a point.':
-    'Q for screen, W for move, E for rotate, R for scale. '+(!ctx.faceTool||ctx.faceTool==='screen'?'Shift-drag adjusts depth.':'Select a region and drag a handle.')))
+    '按住 Ctrl 点击可添加或移除一组标志点。按住 Shift 拖动可调整深度。按住 Alt 点击可固定一个点。':
+    'Q 切换屏幕，W 移动，E 旋转，R 缩放。'+(!ctx.faceTool||ctx.faceTool==='screen'?'按住 Shift 拖动可调整深度。':'选择一个区域并拖动手柄。')))
   panel.append(upper)
   if(blending){
     const id=ctx.marker
     const current=(s=ctx.s)=>blendSources(s.head,id)
     const h=ctx.s.head
-    const blend=div('pad stack',titleRow('Blend mode'),choose('Head blend mode',[['both','Both'],['proportions','Proportions'],['features','Features']],h.blendMode,
+    const blend=div('pad stack',titleRow('混合模式'),choose('头部混合模式',[['both','两者'],['proportions','比例'],['features','五官']],h.blendMode,
       v=>ctx.edit(s=>setBlendMode(s.head,id,v),'commit',{panel:true})))
     const apply=(items,phase='commit',redraw=true,restart=false)=>ctx.edit(s=>{
       setFaceBlend(s.head,ctx.pending.s.head,id,items,{restart})
@@ -266,23 +270,23 @@ export function headPanel(ctx){
         cancel:()=>{if(ctx.pending)ctx.edit(s=>{s.head=structuredClone(ctx.pending.s.head)},'end',{panel:true})},apply:(w,p)=>p==='end'?ctx.edit(()=>{},'end',{panel:true}):
         apply(donors.map((x,i)=>({...x,weight:w[i]||0})),p,false,true)}
       if(current().length)blend.append(blendPad(ctx,labels,read,move))
-      else if(previous.length)blend.append(button('Use previous sources',()=>apply(donors),'Blend','secondary fill'))
+      else if(previous.length)blend.append(button('使用上次的来源',()=>apply(donors),'Blend','secondary fill'))
     }
     current().forEach((op,i)=>{
       const change=(diff,phase,redraw)=>apply(current().map((x,j)=>j===i?{...x,...diff}:x),phase,redraw)
-      const source=faceSelect('Source face '+(i+1),all,op.preset,v=>change({preset:v}))
-      blend.append(div('split',source,tool('X','Remove source '+(i+1),()=>apply(current().filter((_,j)=>j!==i)))),
-        slider(ctx,{label:'Influence',min:0,max:1,step:.01},()=>current()[i]?.weight??0,(v,p)=>change({weight:v},p,false),{saved:s=>current(s)[i]?.weight??0}))
+      const source=faceSelect('来源面部 '+(i+1),all,op.preset,v=>change({preset:v}))
+      blend.append(div('split',source,tool('X','移除来源 '+(i+1),()=>apply(current().filter((_,j)=>j!==i)))),
+        slider(ctx,{label:'影响度',min:0,max:1,step:.01},()=>current()[i]?.weight??0,(v,p)=>change({weight:v},p,false),{saved:s=>current(s)[i]?.weight??0}))
     })
     const next=available.find(k=>!current().some(r=>r.preset===k))
     if(current().length<3&&next){
-      blend.append(button('Add source',()=>apply([...current(),{preset:next,weight:.4}]),'Plus','secondary fill'))
+      blend.append(button('添加来源',()=>apply([...current(),{preset:next,weight:.4}]),'Plus','secondary fill'))
     }
-    if(!current().length&&defaultKeys.length===3)blend.append(button('Use three presets',()=>{
+    if(!current().length&&defaultKeys.length===3)blend.append(button('使用三个预设',()=>{
       apply(defaultKeys.map(preset=>({preset,weight:0})))
     },'Blend','secondary fill'))
     if(current().length){
-      const keep=button('Apply blend',()=>ctx.edit(s=>commitBlend(s.head,ctx.pending.s.head),'commit',{panel:true}),'Check','primary fill')
+      const keep=button('应用混合',()=>ctx.edit(s=>commitBlend(s.head,ctx.pending.s.head),'commit',{panel:true}),'Check','primary fill')
       ctx.watch(()=>keep.disabled=!current().some(x=>x.weight>0))
       blend.append(keep)
       if(id==='global'){
@@ -290,24 +294,24 @@ export function headPanel(ctx){
         if(both)blend.append(both)
       }
     }
-    blend.append(info(donors.length?'Drag a region to blend from its current shape. Shift blends the whole head.':'Blending requires another face preset.'))
+    blend.append(info(donors.length?'拖动区域即可从其当前形状进行混合。按住 Shift 可混合整个头部。':'混合需要另一个面部预设。'))
     panel.append(blend)
     if(h.appliedBlends?.length){
       const rows=h.appliedBlends.map((step,i)=>{
         const regions=Object.keys(step.blend||{}).filter(k=>step.blend[k]?.some?.(x=>x.weight>0))
-        const names=regions.map(k=>k==='global'?'Whole head':list.find(m=>m.id===k)?.label||labelFor(k))
-        if(step.resetNeck)names.push('Align neck to body')
-        if(step.pair&&ctx.s.layers.some(op=>op.pair===step.pair))names.splice(0,names.length,'Head and body')
-        if(hasLocal(step))names.push(Object.keys(step.strokes||{}).length?(Object.keys(step.regionEdits||{}).length?'Sculpt and transform':'Sculpt'):'Transform')
+        const names=regions.map(k=>k==='global'?'整个头部':list.find(m=>m.id===k)?.label||labelFor(k))
+        if(step.resetNeck)names.push('将颈部对齐到身体')
+        if(step.pair&&ctx.s.layers.some(op=>op.pair===step.pair))names.splice(0,names.length,'头部与身体')
+        if(hasLocal(step))names.push(Object.keys(step.strokes||{}).length?(Object.keys(step.regionEdits||{}).length?'雕刻与变换':'雕刻'):'变换')
         const remove=()=>{
           const linked=step.pair&&ctx.s.layers.findIndex(op=>op.pair===step.pair)
           if(Number.isInteger(linked)&&linked>=0)return ctx.changeLayers(list=>list.splice(linked,1))
           ctx.edit(s=>removeBlendStep(s.head,i),'commit',{panel:true})
         }
-        return div('split',span('hint',(i+1)+' · '+(names.join(' · ')||'Edit')),
-          tool('Trash2','Remove face edit '+(i+1),remove))
+        return div('split',span('hint',(i+1)+' · '+(names.join(' · ')||'编辑')),
+          tool('Trash2','移除面部编辑 '+(i+1),remove))
       })
-      panel.append(section(ctx,'Applied edits · '+rows.length,rows,true))
+      panel.append(section(ctx,'已应用编辑 · '+rows.length,rows,true))
     }
     panel.append(creatorHead(),manipulators())
     return panel
@@ -318,10 +322,10 @@ export function headPanel(ctx){
   const get=field=>(sculpt?delta():delta()?.[field])||[0,0,0]
   if(sculpt){
     const pinned=ctx.s.head.pins.includes(id)
-    upper.append(div('split',pressed(button(pinned?'Unpin':'Pin point',()=>ctx.toggleMarkerPin(id),pinned?'PinOff':'Pin','secondary small'),pinned),
-      button('Remove',()=>ctx.changeLandmark(selected.vertex,false),'Trash2','secondary small')))
+    upper.append(div('split',pressed(button(pinned?'取消固定':'固定点',()=>ctx.toggleMarkerPin(id),pinned?'PinOff':'Pin','secondary small'),pinned),
+      button('移除',()=>ctx.changeLandmark(selected.vertex,false),'Trash2','secondary small')))
   }else{
-    upper.append(toggle('Limit transforms',ctx.s.head.bounds!==false,v=>set('bounds',v)))
+    upper.append(toggle('限制变换',ctx.s.head.bounds!==false,v=>set('bounds',v)))
   }
   for(const field of sculpt?['translation']:['translation','rotation']){
     const rot=field==='rotation'
@@ -332,24 +336,24 @@ export function headPanel(ctx){
         const vec=[...get(field)];vec[i]=v
         ctx.setMarker(s,selected,field,vec)
       },p)
-      return slider(ctx,{label,min,max,step:.1,unit:rot?'°':'mm'},read,write,{readonly:max-min<.001,saved:s=>(sculpt?delta(s):delta(s)?.[field])?.[i]??0,continuous:true,places:2,ends:!sculpt&&max-min>.001})
+      return slider(ctx,{label:axisLabels[label]??label,min,max,step:.1,unit:rot?'°':'mm'},read,write,{readonly:max-min<.001,saved:s=>(sculpt?delta(s):delta(s)?.[field])?.[i]??0,continuous:true,places:2,ends:!sculpt&&max-min>.001})
     })
-    panel.append(section(ctx,rot?'Rotate':'Position',controls,true))
+    panel.append(section(ctx,rot?'旋转':'位置',controls,true))
   }
   if(!sculpt){
     const bounded=ctx.s.head.bounds!==false
-    panel.append(div('pad',slider(ctx,{label:'Scale',unit:'×',min:bounded?limits.minScale:.5,max:bounded?limits.maxScale:1.65,step:.01},()=>delta()?.scale??1,(v,p)=>ctx.edit(s=>ctx.setMarker(s,selected,'scale',v),p),{saved:s=>delta(s)?.scale??1})))
+    panel.append(div('pad',slider(ctx,{label:'缩放',unit:'×',min:bounded?limits.minScale:.5,max:bounded?limits.maxScale:1.65,step:.01},()=>delta()?.scale??1,(v,p)=>ctx.edit(s=>ctx.setMarker(s,selected,'scale',v),p),{saved:s=>delta(s)?.scale??1})))
   }else{
     const pins=ctx.s.head.pins.length
-    panel.append(section(ctx,pins?'Weighted pins · '+pins:'Creator sculpt',[
-      info(pins?'Pinned neighbours use the Humanoit solver. Unpin all points to resume Creator sculpting.':'Each drag edits the current face. Solver settings apply to your next drag.'),
-      component(ctx,{id:'regularization',label:'Smoothing',min:.00001,max:1,step:.00001,default:.03},shape,{places:5}),
-      component(ctx,{id:'threshold',label:'PCA threshold',min:.1,max:10,step:.1,default:3},shape),
-      toggle('Stabilize neighbours',ctx.s.head.stabilize!==false,v=>set('stabilize',v)),
-      ...(pins?[button('Unpin all points',()=>set('pins',[]),'PinOff','secondary small')]:[])
+    panel.append(section(ctx,pins?'加权固定点 · '+pins:'Creator 雕刻',[
+      info(pins?'已固定的相邻点使用 Humanoit 求解器。取消固定所有点可恢复 Creator 雕刻。':'每次拖动都会编辑当前面部。求解器设置将应用于下一次拖动。'),
+      component(ctx,{id:'regularization',label:'平滑',min:.00001,max:1,step:.00001,default:.03},shape,{places:5}),
+      component(ctx,{id:'threshold',label:'PCA 阈值',min:.1,max:10,step:.1,default:3},shape),
+      toggle('稳定相邻点',ctx.s.head.stabilize!==false,v=>set('stabilize',v)),
+      ...(pins?[button('取消固定所有点',()=>set('pins',[]),'PinOff','secondary small')]:[])
     ],true))
   }
-  panel.append(creatorHead(),manipulators(),div('pad',button('Reset selection',()=>ctx.edit(s=>{
+  panel.append(creatorHead(),manipulators(),div('pad',button('重置所选',()=>ctx.edit(s=>{
     const saved=ctx.origin.state.head
     const ids=s.head.symmetry?[id,selected.mirror]:[id]
     if(sculpt){

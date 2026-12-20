@@ -15,11 +15,11 @@ import {attr,div,span,h,button,tool,select,choose,info,toggle,fmt,readFile,downl
 const count=n=>n.toLocaleString('en-US')
 const nextPaint=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
 const pinList=s=>Array.from(s.pins,([index,position])=>({index,position}))
-const modes=[['scan','Scan'],['aligned','Aligned'],['overlay','Overlay'],['result','Fit'],['neutral','Neutral'],['error','Distance']]
-const steps=[['Input','Input'],['Points','Points'],['Solve','Solve'],['Review','Review']]
-const upAxes=[['y','Y up'],['z','Z up'],['negative','Y down']]
+const modes=[['scan','扫描'],['aligned','对齐'],['overlay','叠加'],['result','贴合'],['neutral','中性'],['error','距离']]
+const steps=[['Input','输入'],['Points','点位'],['Solve','求解'],['Review','检查']]
+const upAxes=[['y','Y 朝上'],['z','Z 朝上'],['negative','Y 朝下']]
 const heading=[['0','0°'],['90','90°'],['180','180°'],['270','270°']]
-const sizes=[['m','Metres'],['cm','Centimetres'],['mm','Millimetres']]
+const sizes=[['m','米'],['cm','厘米'],['mm','毫米']]
 const defaults=()=>({
   ...cameraDefaults(),align:registrationDefaults(),file:null,head:null,target:null,fit:null,distances:null,step:'Input',mode:'overlay',
   pins:new Map(),points:false,lines:true,selected:24088,showAll:false,pointSize:1,pinColor:'#61dfec',markerColor:'#ffffff',
@@ -29,9 +29,9 @@ const defaults=()=>({
   pending:false,busy:false
 })
 export async function customDialog(ctx,modal,first,example=false){
-  if(ctx.s.engine!=='epic')return ctx.notify('Custom mesh fitting requires the MetaHuman body model.')
+  if(ctx.s.engine!=='epic')return ctx.notify('自定义网格贴合需要 MetaHuman 体形模型。')
   if(ctx.motion?.active)ctx.motion.stop()
-  const {main,dialog,close}=modal('Custom mesh',{cls:'custom-window'})
+  const {main,dialog,close}=modal('自定义网格',{cls:'custom-window'})
   const b=ctx.runtime.root,s=defaults()
   if(['head','camera'].includes(example))s.align.variant='head'
   const onlyHead=()=>s.align.variant==='head'
@@ -43,19 +43,19 @@ export async function customDialog(ctx,modal,first,example=false){
   const message=attr(div('scan-status'),{role:'status','aria-live':'polite'})
   const bar=h('progress','scan-progress')
   const area=div('scan-canvas')
-  const blank=div('scan-empty',icon('ScanLine',42),h('h3','','Fit a scan or character'),
-    info('Drop an upright body here. A matching polygon layout isn’t required.'),
-    button('Choose OBJ or GLB',()=>open('file'),'FolderOpen','primary'),button('Try a sample',()=>open('file',null,true),'Box','link'))
-  const views=choose('Inspect surface',modes,s.mode,changeMode,'scan-modes')
+  const blank=div('scan-empty',icon('ScanLine',42),h('h3','','贴合扫描模型或角色'),
+    info('将直立身体拖放到此处。无需匹配的多边形布局。'),
+    button('选择 OBJ 或 GLB',()=>open('file'),'FolderOpen','primary'),button('试试示例',()=>open('file',null,true),'Box','link'))
+  const views=choose('检查表面',modes,s.mode,changeMode,'scan-modes')
   const viewport=div('scan-viewport',area,blank,views)
-  const nav=choose('Custom mesh workflow',steps,s.step,step,'scan-nav')
+  const nav=choose('自定义网格流程',steps,s.step,step,'scan-nav')
   const panel=div('scan-panel')
   const sidebar=div('scan-side',nav,panel)
-  const cancel=button('Cancel',close,'','secondary')
-  const stop=button('Stop',()=>operation?.abort(),'X','secondary')
-  const fit=button('Run fit',()=>run(false),'Play','primary')
-  const refine=button('Refine vertices',()=>run(true),'Waypoints','secondary')
-  const apply=button('Apply fit',commit,'Check','primary')
+  const cancel=button('取消',close,'','secondary')
+  const stop=button('停止',()=>operation?.abort(),'X','secondary')
+  const fit=button('运行贴合',()=>run(false),'Play','primary')
+  const refine=button('优化顶点',()=>run(true),'Waypoints','secondary')
+  const apply=button('应用贴合',commit,'Check','primary')
   const actions=div('scan-actions',cancel,stop,refine,fit,apply)
   const busyBox=div('scan-message',message,bar)
   const footer=div('scan-footer',busyBox,actions)
@@ -93,8 +93,8 @@ export async function customDialog(ctx,modal,first,example=false){
     apply.hidden=!s.fit||s.busy;apply.disabled=!!s.pending
     views.hidden=!s.target
     blank.hidden=!!s.file||s.busy
-    blank.querySelector('h3').textContent=onlyHead()?'Fit a head scan':'Fit a scan or character'
-    blank.querySelector('.hint').textContent=onlyHead()?'Drop a separate head here. Use matched points to align it.':'Drop an upright body here. A matching polygon layout isn’t required.'
+    blank.querySelector('h3').textContent=onlyHead()?'贴合头部扫描':'贴合扫描模型或角色'
+    blank.querySelector('.hint').textContent=onlyHead()?'将单独的头部拖放到此处。使用配对点进行对齐。':'将直立身体拖放到此处。无需匹配的多边形布局。'
     for(const el of views.querySelectorAll('button')){
       const id=el.dataset.id
       pressed(el,(s.mode==='coverage'?'overlay':s.mode)===id)
@@ -126,7 +126,7 @@ export async function customDialog(ctx,modal,first,example=false){
   function changed(scope='solve'){
     if(s.fit){
       s.pending=s.pending==='solve'?'solve':scope
-      say(s.pending==='refine'?'Refine vertices to see the new settings.':'Settings changed. Run the fit again before applying.')
+      say(s.pending==='refine'?'优化顶点以查看新设置。':'设置已更改。应用前请重新运行贴合。')
     }
     update()
   }
@@ -140,7 +140,7 @@ export async function customDialog(ctx,modal,first,example=false){
       operation?.signal.throwIfAborted()
       await fn(operation?.signal)
     }catch(e){
-      if(!closed)say(e.name==='AbortError'?'Stopped. Your character is unchanged.':e.message||'Could not complete the fit.',e.name!=='AbortError')
+      if(!closed)say(e.name==='AbortError'?'已停止。角色未发生更改。':e.message||'无法完成贴合。',e.name!=='AbortError')
     }finally{
       s.busy=false;operation=null;preview.live(null)
       if(!closed)redraw()
@@ -163,8 +163,8 @@ export async function customDialog(ctx,modal,first,example=false){
         }
         registration=value.matrix;s.target=value
         if(!listPoints().some(k=>k.index===s.selected))s.selected=listPoints()[0].index
-        say(needsPoints()?'Open Points and pair three or more landmarks to align the head.':'Inspect alignment, add optional point pairs, then run the fit.')
-      }else say('Local processing. Your original file stays on this device.')
+        say(needsPoints()?'打开点位并配对三个或更多特征点以对齐头部。':'检查对齐，按需添加点对，然后运行贴合。')
+      }else say('本地处理。原始文件保留在此设备上。')
     }catch(e){say(e.message,true)}
     preview.setTarget(s.target)
     if(!s.target){s.step='Input';s.points=false}
@@ -174,7 +174,7 @@ export async function customDialog(ctx,modal,first,example=false){
     if(s.busy||closed)return
     if(!sample&&!file)file=await readFile('.glb,.obj')
     if(!sample&&!file)return
-    await task(sample?'Preparing the sample…':'Reading '+file.name+'…',async signal=>{
+    await task(sample?'正在准备示例…':'正在读取 '+file.name+'…',async signal=>{
       const mesh=sample?await demoScan(b,s.align.variant):await readScan(file,{signal,onProgress:say})
       signal.throwIfAborted()
       if(!sample)mesh.fileName=file.name
@@ -193,8 +193,8 @@ export async function customDialog(ctx,modal,first,example=false){
           assignSample()
           s.target.alignment=await alignCustomHead(b,pinList(s),{signal})
           s.step='Points';s.points=true
-          say('Known sample points are aligned. Add more points or run the face fit.')
-        }else say('Open Points to load the known sample pairs or place your own.')
+          say('已知示例点已对齐。请添加更多点或运行面部贴合。')
+        }else say('打开点位以加载已知示例点对，或自行放置。')
       }
     })
   }
@@ -213,12 +213,12 @@ export async function customDialog(ctx,modal,first,example=false){
     s.pins=new Map(movePins(pins,new Matrix4(),s.target.matrix).map(p=>[p.index,p.position]))
   }
   function alignPreview(){
-    return task('Aligning head landmarks…',async signal=>{
+    return task('正在对齐头部特征点…',async signal=>{
       const {positionsCm,triangles}=s.target
       const alignment=await alignCustomHead(b,pinList(s),{signal,positionsCm,triangles,...viewOptions(s)})
       signal.throwIfAborted()
       s.target.alignment=alignment;s.mode='aligned'
-      say('Head aligned. Scale ×'+fmt(alignment.scale,4)+'.')
+      say('头部已对齐。缩放 ×'+fmt(alignment.scale,4)+'。')
     })
   }
   function listPoints(){
@@ -234,54 +234,54 @@ export async function customDialog(ctx,modal,first,example=false){
   function setPin(id,position){
     if(!s.points||s.busy)return
     changePins(()=>s.pins.set(id,Array.from(position)))
-    if(!s.fit)say(pointLabel(listPoints().find(k=>k.index===id))+' paired. '+(needsPoints()?'Pair at least three points.':'Drag the blue point to adjust it.'))
+    if(!s.fit)say(pointLabel(listPoints().find(k=>k.index===id))+' 已配对。'+(needsPoints()?'至少配对三个点。':'拖动蓝点以调整。'))
   }
   function fileCard(slot,label){
     const f=s[slot],name=f?.fileName||f?.name
-    const fileButton=button(name||'Choose '+label.toLowerCase(),()=>open(slot),f?'FileBox':'Plus','scan-file')
+    const fileButton=button(name||'选择'+label,()=>open(slot),f?'FileBox':'Plus','scan-file')
     fileButton.title=name||label
-    fileButton.setAttribute('aria-label','Choose '+label.toLowerCase())
+    fileButton.setAttribute('aria-label','选择'+label)
     const remove=()=>{if(slot==='file')reset();else{s.head=null;resetPins();rebuild(false)}}
-    const subtitle=f?count(f.positions.length/3)+' points  ·  '+count(f.triangles.length/3)+' triangles':'OBJ or binary glTF'
-    return attr(div('scan-card',div('scan-files',fileButton,f&&tool('X','Clear '+label.toLowerCase(),remove)),
-      span('scan-meta',subtitle),f&&f.originalPoints>f.positions.length/3&&span('scan-meta','Working copy from '+count(f.originalPoints)+' points'),
-      f?.primitiveCount>1&&span('scan-meta','Using '+f.name+' · 1 of '+f.primitiveCount+' surfaces')) ,{'data-scan-slot':slot})
+    const subtitle=f?count(f.positions.length/3)+' 个点  ·  '+count(f.triangles.length/3)+' 个三角面':'OBJ 或二进制 glTF'
+    return attr(div('scan-card',div('scan-files',fileButton,f&&tool('X','清除'+label,remove)),
+      span('scan-meta',subtitle),f&&f.originalPoints>f.positions.length/3&&span('scan-meta','基于 '+count(f.originalPoints)+' 个点的工作副本'),
+      f?.primitiveCount>1&&span('scan-meta','使用 '+f.name+' · '+f.primitiveCount+' 个表面中的第 1 个')) ,{'data-scan-slot':slot})
   }
   function inputPanel(){
     const a=s.align,t=s.target
-    const variant=choose('Input layout',[['combined','Full character'],['body','Mesh parts'],['head','Head only']],a.variant,v=>{
+    const variant=choose('输入布局',[['combined','完整角色'],['body','网格部件'],['head','仅头部']],a.variant,v=>{
       if(v===a.variant)return
       if(v==='head'||a.variant==='head'){s.align.height=0;s.align.aligned=false}
       setA('variant',v,false)
     })
     const parts=a.variant==='body'
-    const fields=[variant,fileCard('file',onlyHead()?'Head scan':parts?'Body mesh':'Character mesh'),parts&&fileCard('head','Head mesh')]
-    if(!s.file)return fields.concat(info(onlyHead()?'A head scan updates the facial identity while retaining the active body, outfit and pose.':parts?'Load a body and optionally a separate head. The two meshes must be in the same coordinate frame.':'Load a single joined surface. A relaxed A-pose gives the clearest starting point.'),
-      info('Dense GLBs use a simplified working copy. Separate clothing and hair can affect the fit.'),
-      button('Use a Creator template instead',()=>{close();ctx.conformMesh()},'Scan','link'))
+    const fields=[variant,fileCard('file',onlyHead()?'头部扫描':parts?'身体网格':'角色网格'),parts&&fileCard('head','头部网格')]
+    if(!s.file)return fields.concat(info(onlyHead()?'头部扫描会更新面部身份特征，同时保留当前身体、服装和姿势。':parts?'加载身体，并可单独加载头部。两个网格必须位于同一坐标系。':'加载单个合并表面。放松的 A 姿势可提供最清晰的起始状态。'),
+      info('密集的 GLB 会使用简化工作副本。分离的服装和头发可能影响贴合。'),
+      button('改用 Creator 模板',()=>{close();ctx.conformMesh()},'Scan','link'))
     const unit=s.file.format==='OBJ'||parts&&s.head?.format==='OBJ'
-    const autoUnits=t&&a.units==='auto'?'Auto · '+({1:'cm',100:'m',0.1:'mm'})[t.objUnit]:'Automatic'
-    const autoAxis=t&&a.up==='auto'?'Auto · '+t.up.toUpperCase()+' up':'Automatic'
-    const axes=['X','Y','Z'].map((k,i)=>h('label','scan-axis',span('',k),numeric(k+' offset in cm',a.offset[i],v=>{
+    const autoUnits=t&&a.units==='auto'?'自动 · '+({1:'cm',100:'m',0.1:'mm'})[t.objUnit]:'自动'
+    const autoAxis=t&&a.up==='auto'?'自动 · '+t.up.toUpperCase()+' 朝上':'自动'
+    const axes=['X','Y','Z'].map((k,i)=>h('label','scan-axis',span('',k),numeric(k+' 偏移量（cm）',a.offset[i],v=>{
       a.offset[i]=v;rebuild()
     },{min:-5000,max:5000})))
-    const height=numeric('Target height in cm',+(a.height||t?.cm||0).toFixed(3),v=>setA('height',v),{min:0,max:380})
+    const height=numeric('目标高度（cm）',+(a.height||t?.cm||0).toFixed(3),v=>setA('height',v),{min:0,max:380})
     return fields.concat(
-      onlyHead()&&toggle('Already aligned to the rig',a.aligned,v=>setA('aligned',v)),
-      onlyHead()&&!a.aligned&&button(s.pins.size+' paired · Edit head points',()=>step('Points'),'Pin','link'),
-      !onlyHead()&&(!parts||s.head)&&toggle('Fit the face',s.fitFace,v=>{s.fitFace=v;changed();redraw()}),
+      onlyHead()&&toggle('已对齐到绑定',a.aligned,v=>setA('aligned',v)),
+      onlyHead()&&!a.aligned&&button(s.pins.size+' 个配对 · 编辑头部点位',()=>step('Points'),'Pin','link'),
+      !onlyHead()&&(!parts||s.head)&&toggle('贴合面部',s.fitFace,v=>{s.fitFace=v;changed();redraw()}),
       reviewCameraPoints(),
-      h('h3','','Registration'),
-      unit&&line('OBJ units',select('OBJ units',[['auto',autoUnits],...sizes],a.units,v=>setA('units',v),'slim')),
-      line('Up axis',select('Up axis',[['auto',autoAxis],...upAxes],a.up,v=>setA('up',v),'slim')),
-      line('Turn',select('Turn scan',heading,a.turn,v=>setA('turn',v),'slim')),
-      line(parts&&!s.head?'Body height · cm':'Height · cm',div('scan-height',height,tool('RotateCcw','Use file height',()=>setA('height',0)))),
-      t&&a.height>0&&span('scan-meta','File height '+fmt(t.nativeHeight,2)+' cm · ×'+fmt(t.cm/t.nativeHeight,4)),
-      fold('Position and normals',span('scan-meta','Offset in centimetres'),div('scan-coordinates',axes),
-        toggle('Reverse triangle winding',a.flipWinding,v=>setA('flipWinding',v))),
+      h('h3','','配准'),
+      unit&&line('OBJ 单位',select('OBJ 单位',[['auto',autoUnits],...sizes],a.units,v=>setA('units',v),'slim')),
+      line('朝上轴',select('朝上轴',[['auto',autoAxis],...upAxes],a.up,v=>setA('up',v),'slim')),
+      line('旋转',select('旋转扫描',heading,a.turn,v=>setA('turn',v),'slim')),
+      line(parts&&!s.head?'身体高度 · cm':'高度 · cm',div('scan-height',height,tool('RotateCcw','使用文件高度',()=>setA('height',0)))),
+      t&&a.height>0&&span('scan-meta','文件高度 '+fmt(t.nativeHeight,2)+' cm · ×'+fmt(t.cm/t.nativeHeight,4)),
+      fold('位置与法线',span('scan-meta','偏移量（厘米）'),div('scan-coordinates',axes),
+        toggle('反转三角形绕序',a.flipWinding,v=>setA('flipWinding',v))),
       viewFields(s,invalidate),
-      info('Click and drag to orbit. Right-drag to pan and scroll to zoom.'),
-      button('Use a Creator template instead',()=>{close();ctx.conformMesh()},'Scan','link'))
+      info('点击并拖动可旋转视角。右键拖动平移，滚轮缩放。'),
+      button('改用 Creator 模板',()=>{close();ctx.conformMesh()},'Scan','link'))
   }
   function pointPanel(){return cameras.pane(pairPanel)}
   function pairPanel(){
@@ -289,74 +289,74 @@ export async function customDialog(ctx,modal,first,example=false){
     if(!points.some(p=>p.index===s.selected))s.selected=points[0].index
     const i=points.findIndex(p=>p.index===s.selected),p=points[i],pos=s.pins.get(p.index)
     const move=n=>selectPoint(points[(i+n+points.length)%points.length].index)
-    const pick=select('Template landmark',points.map(k=>[String(k.index),(s.pins.has(k.index)?'✓ ':'')+k.name+' · '+pointLabel(k)]),s.selected,v=>selectPoint(+v),'slim')
-    const undo=button('Undo point',()=>{if(history.length){s.pins=history.pop();changed();redraw()}},'Undo2','link')
-    const clear=button('Clear all',()=>changePins(()=>s.pins.clear()),'Trash2','link')
+    const pick=select('模板特征点',points.map(k=>[String(k.index),(s.pins.has(k.index)?'✓ ':'')+k.name+' · '+pointLabel(k)]),s.selected,v=>selectPoint(+v),'slim')
+    const undo=button('撤销点位',()=>{if(history.length){s.pins=history.pop();changed();redraw()}},'Undo2','link')
+    const clear=button('全部清除',()=>changePins(()=>s.pins.clear()),'Trash2','link')
     undo.disabled=!history.length;clear.disabled=!s.pins.size
     const coordinates=pos&&div('scan-coordinates',['X','Y','Z'].map((label,k)=>h('label','scan-axis',span('',label),
-      numeric(label+' point in cm',+pos[k].toFixed(4),v=>{const next=pos.slice();next[k]=v;setPin(p.index,next)},{min:-100000,max:100000}))))
-    const save=button('Save points',()=>download(JSON.stringify({unit:'cm',keypoints:pinList(s)},null,2),slug(ctx.s.name)+'-points.json','application/json'),'Download','link')
+      numeric(label+' 点位坐标（cm）',+pos[k].toFixed(4),v=>{const next=pos.slice();next[k]=v;setPin(p.index,next)},{min:-100000,max:100000}))))
+    const save=button('保存点位',()=>download(JSON.stringify({unit:'cm',keypoints:pinList(s)},null,2),slug(ctx.s.name)+'-points.json','application/json'),'Download','link')
     save.disabled=!s.pins.size
-    const load=button('Load points',async()=>{
+    const load=button('加载点位',async()=>{
       const file=await readFile('.json')
       if(!file)return
       try{
-        if(file.size>1e6)throw Error('Choose a key point JSON file.')
+        if(file.size>1e6)throw Error('请选择关键点 JSON 文件。')
         const keys=readPins(await file.text(),points)
         changePins(()=>s.pins=new Map(keys.map(p=>[p.index,p.position])))
       }catch(e){say(e.message,true)}
     },'Upload','link')
-    const align=button('Preview alignment',alignPreview,'ScanFace','secondary')
+    const align=button('预览对齐',alignPreview,'ScanFace','secondary')
     align.disabled=needsPoints()
-    const sample=s.file?.known&&onlyHead()?button('Load sample pairs',()=>changePins(assignSample),'Pin','link'):null
-    return [line('Paired landmarks',span('scan-meta',s.pins.size+' / '+points.length)),
-      div('scan-stepper',tool('ChevronLeft','Previous landmark',()=>move(-1)),pick,tool('ChevronRight','Next landmark',()=>move(1))),
-      div('scan-even',button('Frame point',()=>preview.focusIndex(p.index),'Focus','link'),
-        pos?button('Unpair',()=>changePins(()=>s.pins.delete(p.index)),'PinOff','link'):span('scan-meta','Unpaired')),
-      coordinates,info('The ring marks the template. Click its match on the scan. Drag a blue point to adjust it, or type coordinates in cm.'),
+    const sample=s.file?.known&&onlyHead()?button('加载示例点对',()=>changePins(assignSample),'Pin','link'):null
+    return [line('已配对特征点',span('scan-meta',s.pins.size+' / '+points.length)),
+      div('scan-stepper',tool('ChevronLeft','上一个特征点',()=>move(-1)),pick,tool('ChevronRight','下一个特征点',()=>move(1))),
+      div('scan-even',button('聚焦点位',()=>preview.focusIndex(p.index),'Focus','link'),
+        pos?button('取消配对',()=>changePins(()=>s.pins.delete(p.index)),'PinOff','link'):span('scan-meta','未配对')),
+      coordinates,info('圆环标记模板。在扫描模型上点击对应位置。拖动蓝点进行调整，或输入厘米坐标。'),
       sample,onlyHead()&&!s.align.aligned&&align,
-      onlyHead()&&info('Use points far apart, such as the nose tip, chin and both outer eye corners. Avoid three points in a line.'),
+      onlyHead()&&info('请使用相距较远的点，例如鼻尖、下巴和两侧外眼角。避免三个点共线。'),
       div('scan-even',undo,clear),div('scan-even',load,save),
       pointFields(s,invalidate),viewFields(s,invalidate)]
   }
   function reviewCameraPoints(){
     if(!hasHead()||(!onlyHead()&&!s.fitFace&&s.auto))return false
     const found=cameraSummary(s.viewports)
-    if(found.faces||found.curves)return button('Review '+found.faces+' points · '+found.curves+' contours',()=>{
+    if(found.faces||found.curves)return button('查看 '+found.faces+' 个点 · '+found.curves+' 条轮廓',()=>{
       s.space='2d';s.cameraIndex=s.viewports.findIndex(v=>v.landmarks.length||v.curves?.length)
       step('Points')
     },'ScanFace','link')
   }
   function solvePanel(){
-    if(onlyHead())return [choose('Solve mode',[['auto','Automatic'],['manual','Manual']],s.auto?'auto':'manual',id=>{
+    if(onlyHead())return [choose('求解模式',[['auto','自动'],['manual','手动']],s.auto?'auto':'manual',id=>{
       s.auto=id==='auto';changed();redraw()
-    }),cameras.solver(),info('Only the face is fitted. Your active body stays unchanged.'),
-    reviewCameraPoints(),toggle('Refine vertices during fit',s.refine,v=>{s.refine=v;changed()}),
+    }),cameras.solver(),info('仅贴合面部。当前身体保持不变。'),
+    reviewCameraPoints(),toggle('贴合时优化顶点',s.refine,v=>{s.refine=v;changed()}),
     !s.auto&&faceFields(s,changed,redraw),
     (!s.auto||s.fit)&&refinementFields(s,()=>changed('refine'),redraw),viewFields(s,invalidate)]
     const check=(label,key,draw=false)=>toggle(label,s[key],v=>{s[key]=v;changed();if(draw)redraw()})
-    return [choose('Solve mode',[['auto','Automatic'],['manual','Manual']],s.auto?'auto':'manual',id=>{
+    return [choose('求解模式',[['auto','自动'],['manual','手动']],s.auto?'auto':'manual',id=>{
       s.auto=id==='auto';s.refine=s.auto
       if(s.auto){s.fitFace=true;s.estimateJoints=false}
       changed();redraw()
     }),
-    hasHead()&&s.auto&&check('Fit the face','fitFace',true),reviewCameraPoints(),
-    !s.auto&&hasHead()&&choose('Manual pass',[['body','Body'],['face','Face'],['both','Both']],s.manualPass,id=>{
+    hasHead()&&s.auto&&check('贴合面部','fitFace',true),reviewCameraPoints(),
+    !s.auto&&hasHead()&&choose('手动轮次',[['body','身体'],['face','面部'],['both','两者']],s.manualPass,id=>{
       s.manualPass=id;changed();redraw()
     }),
-    cameras.solver(),check('Fit the target pose','fitPose',true),s.fitPose&&s.target.jointRotations&&check('Use GLB joint rotations','useRotations'),
-    !s.auto&&check('Estimate hand and foot joints','estimateJoints'),
-    check('Refine vertices during fit','refine'),
-    info(s.auto?'Use the Creator schedule for this mesh layout. The pose is removed before the body is saved.':'Tune each solver term, with a start and end value per pass. A fixed weight uses only its start value.'),
+    cameras.solver(),check('贴合目标姿势','fitPose',true),s.fitPose&&s.target.jointRotations&&check('使用 GLB 关节旋转','useRotations'),
+    !s.auto&&check('估计手部和足部关节','estimateJoints'),
+    check('贴合时优化顶点','refine'),
+    info(s.auto?'为此网格布局使用 Creator 调度方案。保存身体前会移除姿势。':'调整每个求解项，每轮包含起始值和结束值。固定权重仅使用起始值。'),
     !s.auto&&(!hasHead()||s.manualPass!=='face')&&manualFields(s,changed,redraw),
     !s.auto&&s.manualPass!=='body'&&hasHead()&&faceFields(s,changed,redraw),
-    fold('Alignment and constraints',!s.auto&&check('Align before fitting','alignFirst'),check('Lock scale','lockScale'),check('Lock translation','lockTranslation'),
-      check('Fit rotation','fitRotation'),check('Weld duplicated vertices','weld')),
+    fold('对齐与约束',!s.auto&&check('贴合前对齐','alignFirst'),check('锁定缩放','lockScale'),check('锁定平移','lockTranslation'),
+      check('贴合旋转','fitRotation'),check('焊接重复顶点','weld')),
     (!s.auto||s.fit)&&refinementFields(s,()=>changed('refine'),redraw),viewFields(s,invalidate)]
   }
   function reviewPanel(){
     const result=s.fit,d=result.diagnostics,q=s.distances
-    const report=button('Download fit report',()=>{
+    const report=button('下载贴合报告',()=>{
       const {mm,...errors}=q||{}
       const data={file:s.file.fileName||s.file.name,alignment:s.align,
         keypoints:pinList(s),...viewOptions(s),inputPoints:s.file.originalPoints,workingPoints:s.file.positions.length/3,
@@ -365,33 +365,33 @@ export async function customDialog(ctx,modal,first,example=false){
       download(JSON.stringify(data,null,2),slug(ctx.s.name)+'-custom-fit.json','application/json')
     },'Download','link')
     report.disabled=!!s.pending
-    if(s.pending)report.title='Update the fit before downloading a report.'
+    if(s.pending)report.title='下载报告前请先更新贴合结果。'
     const row=(name,value)=>line(name,span('scan-measure',fmt(value,2)+' mm'))
     const showErrors=()=>{changeMode('error');preview.focusGap(result.reconstructedPositionsCm,q.worst)}
     const showCoverage=()=>{changeMode('coverage');preview.focusGap(s.target.positionsCm,q.worstScanIndex)}
-    const stats=div('scan-stats',row('Initial RMS',d.initial.rmsMm),row('Fitted RMS',d.fit.rmsMm),
-      row('Final RMS',d.reconstructed.rmsMm),d.keypoints?row('Landmark RMS',d.reconstructed.pinRmsMm):null)
+    const stats=div('scan-stats',row('初始 RMS',d.initial.rmsMm),row('贴合 RMS',d.fit.rmsMm),
+      row('最终 RMS',d.reconstructed.rmsMm),d.keypoints?row('特征点 RMS',d.reconstructed.pinRmsMm):null)
     const reverse=q?.reverseGaps
-    const pointSection=q?div('scan-stack',h('h3','','Independent distance check'),
-      div('scan-stats',row('95th percentile',q.p95),row('Maximum',q.mm[q.worst]),
-        line('Over 5 mm',span('scan-measure',count(q.above5)+' / '+count(q.count)))),
-      button('Frame largest fit → scan gap',showErrors,'Focus','link'),
-      info('Unsigned gaps from the reconstructed fit to the nearest scan triangle. Internal surfaces can be far away even when the outline fits.'),
-      reverse&&div('scan-stats',row('Scan → fit · 95th percentile',reverse.p95Mm),row('Sample maximum',reverse.maxMm),
-        line('Over 5 mm',span('scan-measure',count(reverse.over5mm)+' / '+count(reverse.samples)))),
-      reverse&&button('Frame largest scan → fit gap',showCoverage,'Focus','link'),
-      reverse&&info('Sampled scan vertices can reveal missed limbs. Dense regions weigh more. Both gap checks use 100% Body delta. Apply keeps your slider value.')):null
-    const field=range('Body delta',s.delta,v=>{
+    const pointSection=q?div('scan-stack',h('h3','','独立距离检查'),
+      div('scan-stats',row('95 百分位',q.p95),row('最大值',q.mm[q.worst]),
+        line('超过 5 mm',span('scan-measure',count(q.above5)+' / '+count(q.count)))),
+      button('聚焦最大贴合→扫描间隙',showErrors,'Focus','link'),
+      info('重建贴合结果到最近扫描三角面的无符号间隙。即使轮廓贴合，内部表面也可能相距较远。'),
+      reverse&&div('scan-stats',row('扫描→贴合 · 95 百分位',reverse.p95Mm),row('采样最大值',reverse.maxMm),
+        line('超过 5 mm',span('scan-measure',count(reverse.over5mm)+' / '+count(reverse.samples)))),
+      reverse&&button('聚焦最大扫描→贴合间隙',showCoverage,'Focus','link'),
+      reverse&&info('对扫描顶点的采样可发现遗漏的肢体。密集区域权重更高。两项间隙检查均使用 100% 身体增量。应用时会保留你的滑块值。')):null
+    const field=range('身体增量',s.delta,v=>{
       s.delta=v
       if(s.mode==='coverage')changeMode('overlay')
       else if(!['overlay','result','neutral'].includes(s.mode))changeMode('result')
       else invalidate()
     })
-    return [line(onlyHead()?'Head fit':'Body fit',span('scan-meta',d.iterations+' iterations · '+fmt(d.elapsedMs/1000,2)+' s')),
-      stats,cameraReport(d),d.camera&&button('Edit camera points',()=>{s.space='2d';s.cameraIndex=Math.max(0,s.cameraIndex);step('Points')},'ScanFace','link'),d.faceSolved&&div('scan-stack',h('h3','','Face · '+d.face.regions+' regions'),
-        div('scan-stats',row('Initial RMS',d.face.initialMm),row('Fitted RMS',d.face.fitMm))),
-      onlyHead()?info('Applies the face to the current body. Pose and wardrobe stay in place.'):field,!onlyHead()&&info('Delta blends fitted and refined positions. '+(d.faceSolved?'Applies body and face.':'Keeps your existing face. Only the body is applied.')+' Pose and wardrobe stay in place.'),pointSection,
-      fold('Solver passes',d.passes.map(p=>line(p.stage,span('scan-meta',p.iterations+' steps')))),viewFields(s,invalidate),report]
+    return [line(onlyHead()?'头部贴合':'身体贴合',span('scan-meta',d.iterations+' 次迭代 · '+fmt(d.elapsedMs/1000,2)+' 秒')),
+      stats,cameraReport(d),d.camera&&button('编辑相机点位',()=>{s.space='2d';s.cameraIndex=Math.max(0,s.cameraIndex);step('Points')},'ScanFace','link'),d.faceSolved&&div('scan-stack',h('h3','','面部 · '+d.face.regions+' 个区域'),
+        div('scan-stats',row('初始 RMS',d.face.initialMm),row('贴合 RMS',d.face.fitMm))),
+      onlyHead()?info('将面部应用到当前身体。姿势和服装保持不变。'):field,!onlyHead()&&info('“增量”用于混合贴合位置与优化后位置。'+(d.faceSolved?'会应用身体和面部。':'保留现有面部，仅应用身体。')+'姿势和服装保持不变。'),pointSection,
+      fold('求解轮次',d.passes.map(p=>line(p.stage,span('scan-meta',p.iterations+' 步')))),viewFields(s,invalidate),report]
   }
   function redraw(){
     if(closed)return
@@ -408,14 +408,14 @@ export async function customDialog(ctx,modal,first,example=false){
     try{q=await measureScan(result.reconstructedPositionsCm,s.target,task.signal,b.triangles)}catch{}
     if(measurement!==task||closed||result!==s.fit)return
     measurement=null;s.distances=q
-    if(!q)say('The fit is ready. The independent distance check could not run.',true)
-    else if(!s.pending&&!s.busy)say('Ready for review. '+count(q.above5)+' points are over 5 mm from the scan.')
+    if(!q)say('贴合已就绪。无法运行独立距离检查。',true)
+    else if(!s.pending&&!s.busy)say('可以检查了。有 '+count(q.above5)+' 个点与扫描模型的距离超过 5 mm。')
     if(tab==='Review')redraw()
     else update()
   }
   async function run(onlyRefine){
     if(!s.target||onlyRefine&&!s.fit)return
-    await task(onlyRefine?'Refining vertices…':'Starting fit…',async signal=>{
+    await task(onlyRefine?'正在优化顶点…':'正在开始贴合…',async signal=>{
       const t=s.target,initial=s.fit
       const fitFace=!!hasHead()&&(onlyHead()||(s.auto?s.fitFace:s.manualPass!=='body'))
       const faceOnly=!s.auto&&hasHead()&&s.manualPass==='face'
@@ -426,7 +426,7 @@ export async function customDialog(ctx,modal,first,example=false){
         preview:true,signal,onProgress(e){
           if(signal.aborted)return
           bar.max=Math.max(1,e.total);bar.value=e.iteration
-          say(e.stage+'  ·  '+e.iteration+' / '+e.total+(e.count?'  ·  '+count(e.count)+' matches':''))
+          say(e.stage+'  ·  '+e.iteration+' / '+e.total+(e.count?'  ·  '+count(e.count)+' 个匹配':''))
           if(e.positionsCm)preview.live(e.positionsCm)
         }}
       if(onlyHead()){
@@ -442,17 +442,17 @@ export async function customDialog(ctx,modal,first,example=false){
       s.mode='overlay';update()
       const result=onlyRefine?await refineCustom(b,t.positionsCm,t.triangles,initial,options):await fitCustom(b,t.positionsCm,t.triangles,options)
       signal.throwIfAborted()
-      if(!result.reconstructedPositionsCm.every(Number.isFinite)||!result.positions.every(Number.isFinite))throw Error('Invalid fit. Check the input coordinates and pose.')
+      if(!result.reconstructedPositionsCm.every(Number.isFinite)||!result.positions.every(Number.isFinite))throw Error('贴合无效。请检查输入坐标和姿势。')
       clearFit();s.fit=result;s.points=false;s.step='Review';s.mode='result'
-      say('Fit complete. Measuring closest surface distances…')
+      say('贴合完成。正在测量最近表面距离…')
       measure()
     })
   }
   async function commit(){
     if(s.busy||!s.fit||s.pending)return
-    await task('Saving a reversible fitted identity…',async()=>{
+    await task('正在保存可逆的贴合身份…',async()=>{
       if(onlyHead()){
-        if(!s.fit.face)throw Error('The face pass did not produce an identity.')
+        if(!s.fit.face)throw Error('面部处理未生成身份特征。')
         await commitConform(ctx,{head:{customFace:s.fit.face}},{isolate:true},say)
         close();return
       }
@@ -460,7 +460,7 @@ export async function customDialog(ctx,modal,first,example=false){
       close()
     },false)
   }
-  say('Local processing. Your original file stays on this device.')
+  say('本地处理。原始文件保留在此设备上。')
   redraw()
   if(first||example)await open('file',first,example)
 }

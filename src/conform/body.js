@@ -9,7 +9,7 @@ export function rigFromFile(b,mesh){
   const jointsCm=new Float32Array(342*3),rotations=new Float32Array(342*4)
   for(const [i,id] of b.jointNames.entries()){
     const {position,rotation}=map.get(id)
-    if(!position?.every(Number.isFinite)||!rotation?.every(Number.isFinite))throw Error('Invalid joint transform on '+id)
+    if(!position?.every(Number.isFinite)||!rotation?.every(Number.isFinite))throw Error('关节变换无效：'+id)
     jointsCm.set(position.map(x=>100*x),3*i)
     rotations.set(rotation,4*i)
   }
@@ -29,11 +29,11 @@ export async function conformBody(b,part,options={}){
   const {fitPose=false,joints='fit'}=options
   const estimateJoints=!!options.estimateJoints&&joints==='fit'
   const rig=rigFromFile(b,part.mesh)
-  if(joints==='import'&&(!rig||fitPose))throw Error('Import joints requires a neutral GLB with the matching 342-joint rig.')
+  if(joints==='import'&&(!rig||fitPose))throw Error('导入关节需要带匹配 342 关节绑定的中性 GLB。')
   const state=await fitTemplate(b,part.positions,{ids:part.ids,fitPose,estimateJoints,signal:options.signal,
     jointRotations:fitPose&&options.useRotations&&rig?rig.rotations:null,
     jointsCm:joints==='import'?rig.jointsCm:null})
-  if(!(state.scale>.05&&state.scale<10)||!state.restPositionsCm.every(Number.isFinite))throw Error('The fit failed. Check the mesh units and choose the correct pose.')
+  if(!(state.scale>.05&&state.scale<10)||!state.restPositionsCm.every(Number.isFinite))throw Error('贴合失败。请检查网格单位并选择正确的姿势。')
   const {positions,joints:centres}=grounded(state,b,fitPose)
   if(joints==='import')centres.set(rig.jointsCm.map(x=>x*.01))
   return {...state,positions,centres,rotations:joints==='import'?rig.rotations:estimateJoints?state.restRotations:null,variant:part.slot}
@@ -55,6 +55,6 @@ export async function bakeBody(b,fit,name,current,options={}){
   if(keepMesh)state.head=structuredClone(options.head||faceSettings())
   const bytes=await writeDNA(b,variant,frame,state)
   const file=await readIdentity(b,'body',bytes)
-  if(!file.state)throw Error('The fitted control vector could not be saved. Check the pose or surface scale.')
+  if(!file.state)throw Error('无法保存贴合后的控制向量。请检查姿势或表面比例。')
   return {state:file.state,bytes,name,file}
 }

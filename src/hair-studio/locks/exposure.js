@@ -41,7 +41,7 @@ function grade(field,edge,size){
 export function exposureClassifier(input,rig,fiberLocks){
   const {ids,out:p,inner}=input
   const count=ids.length,points=count*N,sections=count*blocks
-  if(p.length!==3*points||fiberLocks.length!==count)throw Error('Invalid exposure paths')
+  if(p.length!==3*points||fiberLocks.length!==count)throw Error('无效的暴露路径')
   const px=new Float32Array(points),py=new Float32Array(points),pz=new Float32Array(points)
   const invR=new Float32Array(points),facing=new Float32Array(points)
   const priorities=new Float32Array(count)
@@ -49,7 +49,7 @@ export function exposureClassifier(input,rig,fiberLocks){
   const limit=Math.max(1024,Math.round(sectionFraction*sections))
   let extent2=0
   for(let i=0;i<count;i++){
-    if(fiberLocks[i]>=rig.parent.length)throw Error('Invalid exposure lock')
+    if(fiberLocks[i]>=rig.parent.length)throw Error('无效的暴露发束')
     priorities[i]=(.28+.72*priority(i))*(inner?.[i] ? .73 : 1)
   }
   for(let i=0,k=0;i<points;i++,k+=3){
@@ -109,7 +109,7 @@ export function exposureClassifier(input,rig,fiberLocks){
   }
 
   return function classify(right,up,view,out){
-    if(out.length!==sections)throw Error('Wrong exposure block count')
+    if(out.length!==sections)throw Error('暴露块数量错误')
     total.fill(0);front.fill(0);depth.fill(-Infinity)
     bounds.fill(-Infinity);extrema.fill(-1)
     const [rx,ry,rz]=right,[ux,uy,uz]=up,[vx,vy,vz]=view

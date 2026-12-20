@@ -7,18 +7,18 @@ import {step,folded} from '../solve/step.js'
 // relative to the eye centre. Only constrain axes the drawing describes.
 // Points on the outside outline are proxies, not the full 3D silhouette.
 export const groups={
-  eyeSpace:['Eye spacing','eyeSpace'],
-  noseWidth:['Nose width','alarSpan wingFlare'],
-  mouthWidth:['Mouth width','lipSpan cornerSpan'],
-  jawWidth:['Jaw width','jawWidth angleSpan jawFlare boneSpan'],
-  noseLength:['Nose base','nasalDrop septum tipBase tipLift'],
-  mouthHeight:['Lip line','lipLevel cornerRise sealArc'],
-  eyes:['Eyes & lids','eyeHeight eyeTilt innerCanthus outerCanthus canthalSpan lidUpper lidLower'],
-  brows:['Brow shape','browInnerY browPeakY browOuterY browSpan hairStart hairApex hairEnd hairHead hairBend hairPeak hairTail'],
-  thickness:['Brow thickness','hairInnerWidth hairMidWidth hairOuterWidth'],
-  lips:['Lip shape','upperEdge upperArc lowerEdge lowerPadLip bow'],
-  chin:['Chin & jaw','chinRise chinSquare chinPoint chinWidth jawSlope taper mandibleBow boneChinHeight jawHeight ramusHeight'],
-  cheeks:['Cheeks','upperWidth cheekPeak lateralPad middlePad lowerPad jowlPad']
+  eyeSpace:['眼距','eyeSpace'],
+  noseWidth:['鼻宽','alarSpan wingFlare'],
+  mouthWidth:['嘴宽','lipSpan cornerSpan'],
+  jawWidth:['下颌宽','jawWidth angleSpan jawFlare boneSpan'],
+  noseLength:['鼻底高度','nasalDrop septum tipBase tipLift'],
+  mouthHeight:['唇线高度','lipLevel cornerRise sealArc'],
+  eyes:['眼睛与眼睑','eyeHeight eyeTilt innerCanthus outerCanthus canthalSpan lidUpper lidLower'],
+  brows:['眉形','browInnerY browPeakY browOuterY browSpan hairStart hairApex hairEnd hairHead hairBend hairPeak hairTail'],
+  thickness:['眉毛粗细','hairInnerWidth hairMidWidth hairOuterWidth'],
+  lips:['唇形','upperEdge upperArc lowerEdge lowerPadLip bow'],
+  chin:['下巴与下颌','chinRise chinSquare chinPoint chinWidth jawSlope taper mandibleBow boneChinHeight jawHeight ramusHeight'],
+  cheeks:['脸颊','upperWidth cheekPeak lateralPad middlePad lowerPad jowlPad']
 }
 export const extra=Object.keys(groups).slice(6)
 const rows=[
@@ -194,6 +194,7 @@ function* solveRegion({rig,data,head,enabled,frame,look,check,hasBrow,offset}){
     x=trial;state=next;history.push(state.cost)
     if(gain<.0001||state.rms<.04)break
   }
-  const changes=params.flatMap((c,i)=>x[i]?[{label:(c.side?c.side+' · ':'')+c.label,key:c.key,side:c.side,delta:x[i],limit:x[i]===c.hi||x[i]===c.lo}]:[])
+  const sideNames={left:'左',right:'右'}
+  const changes=params.flatMap((c,i)=>x[i]?[{label:(c.side?(sideNames[c.side]??c.side)+' · ':'')+c.label,key:c.key,side:c.side,delta:x[i],limit:x[i]===c.hi||x[i]===c.lo}]:[])
   return {params,x,history,changes,blocked,head:state.h}
 }

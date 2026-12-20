@@ -3,24 +3,24 @@ const agreementKey='humanoit.export.character.2026-12-10'
 // Only fixed local text can enter the consent dialog. File names and project
 // metadata never become markup.
 const contents=new Map([
-  ['obj','This OBJ contains Epic character geometry. Fitting a custom mesh changes its shape and keeps the template topology.'],
-  ['glb','This GLB includes Epic character geometry, rig data and materials.'],
-  ['animation','This animation GLB includes Epic body and face geometry and rig data.'],
-  ['game','This game GLB uses Epic geometry and rig data, even with a reduced skeleton.'],
-  ['templates','These OBJ templates contain Epic geometry and UVs.'],
-  ['bodyState','This body record contains adjustments for the Epic body and skeleton.'],
-  ['faceState','This face record contains adjustments for the Epic face.'],
-  ['maps','These maps can include Epic face and body textures.'],
-  ['faceMaps','These maps can include Epic face textures.'],
-  ['assembly','This assembly includes Epic geometry, rig data and editing records.']
+  ['obj','此 OBJ 包含 Epic 角色几何体。适配自定义网格会改变其形状，并保留模板拓扑结构。'],
+  ['glb','此 GLB 包含 Epic 角色几何体、绑定数据与材质。'],
+  ['animation','此动画 GLB 包含 Epic 身体与面部几何体及绑定数据。'],
+  ['game','此游戏 GLB 使用 Epic 几何体与绑定数据，即使采用精简骨架也如此。'],
+  ['templates','这些 OBJ 模板包含 Epic 几何体与 UV。'],
+  ['bodyState','此身体记录包含针对 Epic 身体与骨架的调整。'],
+  ['faceState','此面部记录包含针对 Epic 面部的调整。'],
+  ['maps','这些贴图可能包含 Epic 面部与身体纹理。'],
+  ['faceMaps','这些贴图可能包含 Epic 面部纹理。'],
+  ['assembly','此装配体包含 Epic 几何体、绑定数据与编辑记录。']
 ])
 export function createExportConsent(){
-  return createExportNotice(agreementKey,'Character package terms',kind=>`
-      <p>${contents.get(kind)??'Character exports can include meshes, rig data, textures or hair from Epic Games.'}</p>
-      <p>Review the <a href="./licenses/Unreal-Engine.txt" target="_blank" rel="noopener">publisher agreement</a> (December 10, 2026).</p>
-      <p>By selecting “I agree and download”, I accept that agreement, including applicable royalty obligations,
-      for this and subsequent covered exports. I have authority to agree for any organization I represent.</p>
-      <p><a href="./licenses/index.html#exports" target="_blank" rel="noopener">Other asset terms and credits</a></p>`)
+  return createExportNotice(agreementKey,'角色资源包条款',kind=>`
+      <p>${contents.get(kind)??'角色导出可能包含来自 Epic Games 的网格、绑定数据、贴图或头发。'}</p>
+      <p>请查阅<a href="./licenses/Unreal-Engine.txt" target="_blank" rel="noopener">发布方协议</a>（December 10, 2026，2026 年 12 月 10 日）。</p>
+      <p>选择“同意并下载”即表示我接受该协议，包括适用的版税义务，
+      适用于本次及后续受该协议涵盖的导出。对于我所代表的任何组织，我拥有代表其同意的授权。</p>
+      <p><a href="./licenses/index.html#exports" target="_blank" rel="noopener">其他资源条款与致谢</a></p>`)
 }
 
 // Each notice uses its own versioned key and fixed, application-owned text.
@@ -37,8 +37,8 @@ export function createExportNotice(key,title,content){
       <h2>${title}</h2>
       ${typeof content==='function'?content(kind):content}
       <form method="dialog">
-        <button value="cancel" autofocus>Cancel</button>
-        <button value="agree">I agree and download</button>
+        <button value="cancel" autofocus>取消</button>
+        <button value="agree">同意并下载</button>
       </form>`
     document.body.append(dialog)
     dialog.showModal()

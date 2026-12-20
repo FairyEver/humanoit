@@ -6,24 +6,25 @@ import {donorsFor} from './app/studio-presets.js'
 import {loadEpic,groups,poses,presets} from './epic/index.js'
 import {createStage,keepFrame} from './studio/stage.js'
 import {defaultRanges} from './epic/ranges.js'
+import {tBodyGroup} from './i18n/zh-CN.js'
 const $=s=>document.querySelector(s)
 const title=s=>names[s]??s[0].toUpperCase()+s.slice(1)
 async function start(){
   const body=await loadEpic({native:true})
   $('#app').innerHTML=`
-  <header><img src="./humanoit.png" alt=""><b>Humanoit</b><i></i><span>Body Studio</span><div class="grow"></div><button id="reset">Reset</button><button id="save">Save body</button></header>
+  <header><img src="./humanoit.png" alt=""><b>Humanoit</b><i></i><span>体形工作室</span><div class="grow"></div><button id="reset">重置</button><button id="save">保存体形</button></header>
   <div id="stage"><div id="view"></div>
-    <div id="top"><select id="poses" aria-label="Pose">${poseChoices(poses).map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('')}</select><button id="fit">Fit view</button><label style="display:flex;align-items:center;background:white;padding:8px 12px;border-radius:9px;white-space:nowrap;gap:6px"><input type="checkbox" id="clothing">Show clothing</label></div>
+    <div id="top"><select id="poses" aria-label="姿势">${poseChoices(poses).map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('')}</select><button id="fit">适配视图</button><label style="display:flex;align-items:center;background:white;padding:8px 12px;border-radius:9px;white-space:nowrap;gap:6px"><input type="checkbox" id="clothing">显示服装</label></div>
     <div id="base">${donorsFor('epic').map(k=>'<button data-key="'+k+'">'+title(k)+'</button>').join('')}</div>
   </div>
-  <aside><div class="title"><h2>Body Params</h2><button id="pins">Clear pins</button></div>
+  <aside><div class="title"><h2>体形参数</h2><button id="pins">清除固定</button></div>
   <div id="options">
-  <label><input id="scale-ranges" type="checkbox"> Scale ranges by height</label>
-  <div><label><input id="unlock" type="checkbox"> Unlock body ranges</label><input type="number" id="multiple" min="1" max="5" step=".1" aria-label="Range multiplier"></div>
-  </div><div class="fields">${Object.entries(groups).map(([group,ids],i)=>`<details ${i<3?'open':''}><summary>${group}</summary>${ids.map(id=>{
+  <label><input id="scale-ranges" type="checkbox"> 按身高缩放范围</label>
+  <div><label><input id="unlock" type="checkbox"> 解锁体形范围</label><input type="number" id="multiple" min="1" max="5" step=".1" aria-label="范围倍率"></div>
+  </div><div class="fields">${Object.entries(groups).map(([group,ids],i)=>`<details ${i<3?'open':''}><summary>${tBodyGroup(group)}</summary>${ids.map(id=>{
     const c=body.controls.find(c=>c.id===id)
     const lock=c.diagnostic?'disabled':''
-    return `<div class="row" data-k="${id}"><div class="pair"><label for="c${id}">${c.label}</label><span class="actual"></span><input aria-label="${c.label} value" type="number" step="any" ${lock}>${c.diagnostic?'':`<button class="pin" title="Pin or release target" aria-label="Pin ${c.label}">◆</button>`}</div>${c.diagnostic?'':`<div class="track"><span></span><input id="c${id}" type="range" step="any"><span></span></div>`}</div>`
+    return `<div class="row" data-k="${id}"><div class="pair"><label for="c${id}">${c.label}</label><span class="actual"></span><input aria-label="${c.label} 数值" type="number" step="any" ${lock}>${c.diagnostic?'':`<button class="pin" title="固定或取消固定目标" aria-label="固定 ${c.label}">◆</button>`}</div>${c.diagnostic?'':`<div class="track"><span></span><input id="c${id}" type="range" step="any"><span></span></div>`}</div>`
   }).join('')}</details>`).join('')}</div></aside>`
   const v=await createStage($('#view'),body)
   const params=new URLSearchParams(location.search)
@@ -66,8 +67,8 @@ async function start(){
       const {min,max}=bounds[i]
       if(num!==document.activeElement||!live)num.value=value.toFixed(2)
       num.min=min;num.max=max
-      row.title='Creator '+m.creatorValues[i].toFixed(2)+(i<27?' cm':'')+(i<27&&Math.abs(m.values[i]-m.creatorValues[i])>.005?' · With sculpt '+m.values[i].toFixed(2)+' cm':'')
-      row.querySelector('.actual').textContent=fixed?m.creatorValues[i].toFixed(2)+' actual':''
+      row.title='Creator '+m.creatorValues[i].toFixed(2)+(i<27?' 厘米':'')+(i<27&&Math.abs(m.values[i]-m.creatorValues[i])>.005?' · 含雕刻 '+m.values[i].toFixed(2)+' 厘米':'')
+      row.querySelector('.actual').textContent=fixed?m.creatorValues[i].toFixed(2)+' 实际值':''
       if(!bar)continue
       bar.min=min;bar.max=max;bar.value=value
       bar.previousElementSibling.textContent=min.toFixed(2)
@@ -75,7 +76,7 @@ async function start(){
       row.classList.toggle('fixed',fixed)
       row.querySelector('button').setAttribute('aria-pressed',fixed)
     }
-    $('#pins').textContent='Clear pins · '+Object.keys(targets).length
+    $('#pins').textContent='清除固定 · '+Object.keys(targets).length
     $('#pins').disabled=!Object.keys(targets).length
     for(const b of document.querySelectorAll('[data-key]'))b.classList.toggle('chosen',b.dataset.key===current)
     localStorage.setItem('forma.preview.3',JSON.stringify({preset:current,look:skin.values,targets,pose,ranges:opts,clothing:$("#clothing").checked}))
@@ -114,7 +115,7 @@ async function start(){
     update(true)
     await v.compare(otherBody,{...lookFor(other,'epic'),clothing:$('#clothing').checked},title(other))
     const close=document.createElement('button')
-    close.innerText='Compare · '+title(other)+'   ×'
+    close.innerText='对比 · '+title(other)+'   ×'
     close.onclick=()=>{v.compare(null);close.remove()}
     $('#top').appendChild(close)
   }

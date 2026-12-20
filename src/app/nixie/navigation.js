@@ -1,16 +1,16 @@
 // DOM port of NixieFX's ViewportNavigationGizmo. Project the world basis
 // using the active Three camera whenever the stage renders.
 import {attr,button,div} from '../ui.js'
-import {views} from '../../studio/view.js'
+import {tView} from '../../i18n/zh-CN.js'
 const axes=[['x','#ee5a6b','left','right'],['y','#93d13f','top','bottom'],['z','#4a96ec','front','back']]
 function svg(tag,cls,props){
   const el=document.createElementNS('http://www.w3.org/2000/svg',tag)
   return attr(el,{class:'pg-nav-'+cls,...props})
 }
 export function navigation(ctx){
-  const disc=svg('svg','gizmo-sphere',{width:92,height:92,viewBox:'0 0 92 92','aria-label':'Orbit camera or snap to an axis'})
+  const disc=svg('svg','gizmo-sphere',{width:92,height:92,viewBox:'0 0 92 92','aria-label':'环绕相机或对齐到坐标轴'})
   const center=svg('circle','center',{cx:46,cy:46,r:3.4})
-  const mode=button('Persp',()=>ctx.toggleProjection(),'','pg-nav-mode','Toggle perspective / orthographic (5)')
+  const mode=button('透视',()=>ctx.toggleProjection(),'','pg-nav-mode','切换透视 / 正交投影 (5)')
   const root=div('pg-nav-gizmo',disc,mode)
   disc.append(svg('circle','disc',{cx:46,cy:46,r:42}))
   if(!ctx.toggleProjection){
@@ -23,7 +23,7 @@ export function navigation(ctx){
     disc.append(stem)
     for(const sign of [1,-1]){
       const plus=sign===1,r=plus?8.4:6.6,view=plus?positive:negative
-      const label=views[view]+' ('+(plus?'+':'−')+axis.toUpperCase()+')'
+      const label=tView(view)+' ('+(plus?'+':'−')+axis.toUpperCase()+')'
       const node=svg('g','axis',{'data-axis':axis,'data-sign':sign,'data-view':view,role:'button','aria-label':label,tabindex:0})
       const hit=svg('circle','axis-hit',{r:11}),title=svg('title','title')
       title.textContent=label
@@ -42,7 +42,7 @@ export function navigation(ctx){
   let order='',last=''
   function update(){
     const camera=ctx.stage.camera
-    const projection=camera.isOrthographicCamera?'Ortho':'Persp'
+    const projection=camera.isOrthographicCamera?'正交':'透视'
     if(mode.textContent!==projection)mode.textContent=projection
     const m=camera.matrixWorldInverse.elements
     const key=camera.quaternion.toArray().join()

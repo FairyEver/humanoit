@@ -12,22 +12,22 @@ const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"'
 function wardrobeNote({included,omitted}){
   const names=items=>items.map(({name,type,inactiveMarks:n})=>{
     const label=(name||type).replace(/[\r\n]/g,' ')
-    return n?label+' ('+n+' inactive damage '+(n===1?'mark':'marks')+')':label
+    return n?label+'（'+n+' 处未激活损伤）':label
   }).join(', ')
   const lines=[]
-  if(included.length)lines.push('Included '+names(included)+'.')
-  if(omitted.length)lines.push('Omitted '+names(omitted)+'. No visible mesh.')
+  if(included.length)lines.push('已包含 '+names(included)+'。')
+  if(omitted.length)lines.push('已省略 '+names(omitted)+'。没有可见网格。')
   return lines.join(' ')
 }
 export function measurements(ctx){
-  const rows=[['Group','Measurement','Unit','Target','Fitted','With sculpt','Minimum target','Maximum target','Read only']]
+  const rows=[['分组','测量项','单位','目标','拟合','含雕刻','最小目标','最大目标','只读']]
   for(const row of measurementRows(ctx))
     rows.push([row.group,row.label,row.unit,row.target,row.fitted,row.value,row.min,row.max,row.readOnly])
   return rows.map(r=>r.map(quote).join(',')).join('\r\n')+'\r\n'
 }
 export async function exportAsset(ctx,kind,save=download){
   if(!isCharacterFile(kind)&&!['glb','obj','assembly','animation','game','csv','maps','faceMaps'].includes(kind))
-    throw Error('Unsupported export format.')
+    throw Error('不支持的导出格式。')
   if(ctx.s.engine==='epic'&&kind!=='csv'&&!await confirmExport(kind))return false
   const studio=ctx.stage?.figure?.studio
   if(!await confirmHairExport(exportGroom(ctx.s.look,studio,kind),studio?.asset,studio?.assetId))return false
@@ -52,7 +52,7 @@ async function exportStill(ctx,kind,download){
     const {exportAnimation,exportGame}=await import('../rig/local.js')
     const write=kind==='game'?exportGame:exportAnimation
     const bytes=await write(ctx,name,animationReport)
-    if(clothing)ctx.notify(wardrobeNote(animation)+(animation.included.length?' Live cloth and skin response stay in Humanoit.':''))
+    if(clothing)ctx.notify(wardrobeNote(animation)+(animation.included.length?' 实时布料与皮肤响应仅保留在 Humanoit 中。':''))
     return download(bytes,name+'-'+kind+'.glb','model/gltf-binary')
   }
   if(isCharacterFile(kind)){
@@ -89,30 +89,30 @@ async function exportStill(ctx,kind,download){
     }
     files['README.txt']=strToU8([
         s.name,'',
-        files['project.json']?'Open this ZIP in Humanoit to edit the shape. Rebuild the animation rig in Pose if needed.':
-          'Keep the original Humanoit project to edit this imported identity. Its source files are excluded from this assembly.',
-        'character.glb is a Y-up rig in metres. The visible pose is its bind pose.',
-        'It has four influences per vertex and a texture atlas. Pose corrections are baked at the current pose.',
-        ...(clothing?['character.glb wardrobe · '+wardrobeNote(posed),
-          'Posed garments use the committed drape, approximate skin weights and standard materials.',
-          'Stocking maps carry committed damage. Live tears, fabric highlights, cloth motion and skin response stay in Humanoit.']:[]),
-        ...(isRigged(s)?['animation.glb uses a neutral bind and 1,185 joints. Use expression shapes separately from joint animation.',
-        ...(clothing?['animation.glb wardrobe · '+wardrobeNote(animation)]:[]),
-        ...(animation?.included.length?['Clothing shares the body skeleton. Extreme poses may need corrective shapes.']:[]),
-        s.rig.options?.multi?'Multi-weight GLB. Call enableFullSkin(gltf.scene) from three/influences.js after loading in Three.js.':'The portable GLB fits four influences per vertex.']:[]),
-        'state/ contains the two Creator records. Import them independently to transfer the body or face.',
-        'The preview image shows the studio camera at export time.',
+        files['project.json']?'在 Humanoit 中打开此 ZIP 以编辑造型。如有需要，可在“姿势”中重建动画绑定。':
+          '请保留原始 Humanoit 项目以编辑此导入的身份。其源文件不包含在此装配包中。',
+        'character.glb 是以米为单位、Y-up 坐标的绑定模型。可见姿势即其绑定姿势。',
+        '每个顶点包含四个权重影响和一张贴图图集。姿势修正已在当前姿势下烘焙。',
+        ...(clothing?['character.glb 服装 · '+wardrobeNote(posed),
+          '已摆姿势的服装使用已提交的垂坠结果、近似蒙皮权重与标准材质。',
+          '袜子贴图保留已提交的破损。实时撕裂、织物高光、布料运动与皮肤响应仅保留在 Humanoit 中。']:[]),
+        ...(isRigged(s)?['animation.glb 使用中性绑定与 1,185 个关节。请将表情形态与关节动画分开使用。',
+        ...(clothing?['animation.glb 服装 · '+wardrobeNote(animation)]:[]),
+        ...(animation?.included.length?['服装共用身体骨骼。极端姿势可能需要修正形态。']:[]),
+        s.rig.options?.multi?'多权重 GLB。在 Three.js 中加载后，从 three/influences.js 调用 enableFullSkin(gltf.scene)。':'便携 GLB 每个顶点支持四个权重影响。']:[]),
+        'state/ 包含两份 Creator 记录。可分别导入以传递体形或面部。',
+        '预览图为导出时的摄影棚相机画面。',
         ...epicExportNotice
       ].join('\n'))
     const records=await writeRecords(ctx)
     files['state/'+name+'.body']=records.body
     files['state/'+name+'.face']=records.face
     const saved=await download(zipSync(files,{level:0}),name+'-assembly.zip','application/zip')
-    if(saved&&!files['project.json'])ctx.notify('Assembly exported. Save the editable project separately to keep imported sources.')
+    if(saved&&!files['project.json'])ctx.notify('装配包已导出。请单独保存可编辑项目以保留导入的源文件。')
     return saved
   }
   const bytes=await glb(ctx.stage,name,ctx.resolution,null,posedOptions)
-  if(clothing)ctx.notify(wardrobeNote(posed)+' Posed bind. Live cloth and skin response stay in Humanoit.')
+  if(clothing)ctx.notify(wardrobeNote(posed)+' 已应用姿势绑定。实时布料与皮肤响应仅保留在 Humanoit 中。')
   return download(bytes,name+'.glb','model/gltf-binary',{covered:s.engine==='epic'})
   })
 }

@@ -15,7 +15,7 @@ const json=value=>JSON.stringify(value,null,2)+'\n'
 async function checkedSource(name){
   const path=join(root,name)
   if(!path.startsWith(root)||await realpath(path)!==path||!(await stat(path)).isFile())
-    throw Error('Unexpected companion source '+name)
+    throw Error('意外的伴侣服务源码：'+name)
   return path
 }
 const read=async name=>readFile(await checkedSource(name),'utf8')
@@ -73,13 +73,13 @@ async function bundleMcp(stage){
     banner:{js:"import {createRequire as createBundleRequire} from 'node:module';const require=createBundleRequire(import.meta.url);"}
   })
   for(const {imports} of Object.values(metafile.outputs)){
-    for(const {path} of imports)if(!isBuiltin(path))throw Error('Unbundled MCP dependency '+path)
+    for(const {path} of imports)if(!isBuiltin(path))throw Error('未打包的 MCP 依赖：'+path)
   }
   const packages=new Set()
   for(const path of Object.keys(metafile.inputs)){
     const dir=path.match(/^node_modules\/(?:.*\/node_modules\/)?(?:@[^/]+\/)?[^/]+/)?.[0]
     if(dir)packages.add(dir)
-    else if(!bundledSources.has(path))throw Error('Unexpected Companion bundle input '+path)
+    else if(!bundledSources.has(path))throw Error('意外的伴侣服务打包输入：'+path)
   }
   const lock=JSON.parse(await read('package-lock.json'))
   const notices=['Humanoit MCP and package converter dependencies']
@@ -87,17 +87,17 @@ async function bundleMcp(stage){
     const {name,version}=JSON.parse(await read(dir+'/package.json'))
     if(lock.packages[dir]?.version!==version)throw Error('Unexpected version for '+name)
     const files=(await readdir(join(root,dir))).filter(file=>/^(license|notice|copying)(\..+)?$/i.test(file))
-    if(!files.length)throw Error('Missing notices for '+name)
+    if(!files.length)throw Error('缺少许可声明：'+name)
     notices.push(name+' '+version)
     for(const file of files.sort()){
-      if(!/^(license|notice|copying)(\.(md|txt))?$/i.test(file))throw Error('Review unexpected notice file for '+name)
+      if(!/^(license|notice|copying)(\.(md|txt))?$/i.test(file))throw Error('请检查意外的许可声明文件：'+name)
       notices.push((await read(dir+'/'+file)).trim())
     }
     if(name==='pako'){
       // Preserve the zlib notice from the source as well as the MIT file.
       const text=await read(dir+'/lib/zlib/deflate.js')
       const notice=text.match(/\/\/ \(C\) 1995-[\s\S]*?from any source distribution\./)?.[0]
-      if(!notice)throw Error('Review the pako zlib notice.')
+      if(!notice)throw Error('请检查 pako 的 zlib 声明。')
       notices.push(notice.replace(/^\/\/ ?/gm,''))
     }
   }
@@ -106,7 +106,7 @@ async function bundleMcp(stage){
 
 export async function stageShared(stage,origin){
   if(origin&&!origin.startsWith('https://'))
-    throw Error('HUMANOIT_EDITOR_ORIGIN must be one exact HTTPS origin without a trailing slash.')
+    throw Error('HUMANOIT_EDITOR_ORIGIN 必须是一个精确的 HTTPS 来源，且末尾不带斜杠。')
   if(origin)editorOrigin(origin)
   await mkdir(stage)
   for(const name of sources){
@@ -128,8 +128,8 @@ export async function stageShared(stage,origin){
 
 export function selectTargets(args,host=process.platform){
   const selected=targets.filter(({platform,arch})=>args.length?args.includes(platform+'-'+arch):platform==='windows'||host==='darwin')
-  if(args.length&&selected.length!==args.length)throw Error('Choose unique targets from macos-arm64, macos-x64 and windows-x64.')
-  if(host!=='darwin'&&selected.some(t=>t.platform==='macos'))throw Error('The macOS launchers must be built on a Mac.')
+  if(args.length&&selected.length!==args.length)throw Error('请从 macos-arm64、macos-x64 和 windows-x64 中选择不重复的目标。')
+  if(host!=='darwin'&&selected.some(t=>t.platform==='macos'))throw Error('macOS 启动器必须在 Mac 上构建。')
   return selected
 }
 
@@ -143,7 +143,7 @@ async function packageCompanions(selected){
     for(const target of selected){
       const {platform,arch,label}=target
       const stage=join(work,platform+'-'+arch)
-      console.log('Packaging '+label)
+      console.log('正在打包 '+label)
       await cp(shared,stage,{recursive:true})
       await installRuntime(stage,target)
       const pack=platform==='macos'?buildMac:buildWindows
@@ -154,7 +154,7 @@ async function packageCompanions(selected){
     await writeFile(join(work,'manifest.json'),json({protocol:1,version:pkg.version,downloads}))
     for(const {file} of downloads)await rename(join(work,file),join(output,file))
     await rename(join(work,'manifest.json'),join(output,'manifest.json'))
-    console.log('Wrote '+join(output,'manifest.json'))
+    console.log('已写入 '+join(output,'manifest.json'))
   }finally{
     await rm(work,{recursive:true,force:true})
   }

@@ -98,8 +98,8 @@ test('actors share the resident clip and maps, with independent time, light, ren
   assert.deepEqual(u.sun.value.toArray(),[0,1,0])
   assert.equal(u.power.value,.88)
   assert.equal(w.power.value,1)
-  assert.throws(()=>x.setTime(Infinity),/time/)
-  assert.throws(()=>x.setTime(Number.MAX_VALUE),/time/)
+  assert.throws(()=>x.setTime(Infinity),/时间/)
+  assert.throws(()=>x.setTime(Number.MAX_VALUE),/时间/)
   assert.throws(()=>x.setLight(new Vector3()),/light/)
   x.dispose()
   assert.equal(released,0)
@@ -110,7 +110,7 @@ test('actors share the resident clip and maps, with independent time, light, ren
   clips.dispose()
   clips.dispose()
   assert.equal(released,1)
-  assert.throws(()=>clips.create(),/disposed/)
+  assert.throws(()=>clips.create(),/已被释放/)
 })
 
 test('static camera playback only changes time and views stay inside the baked section capacity',async()=>{
@@ -198,10 +198,10 @@ test('Dynamic only refuses to substitute a shake and rejects a different fitted 
   const studio={view:{},locks:bake,ensureLocks:async()=>bake}
   const ctx={stage:{figure:{studio}},s:{look},motion:{gameHairClip:async()=>null}}
   const run=params=>packageHair(ctx,'test',null,null,params)
-  await assert.rejects(run({target:'bad'}),/target/)
-  await assert.rejects(run({animation:'bad'}),/animation/)
-  await assert.rejects(run({animation:'dynamic',target:'console'}),/Dynamic/)
+  await assert.rejects(run({target:'bad'}),/游戏目标/)
+  await assert.rejects(run({animation:'bad'}),/动画/)
+  await assert.rejects(run({animation:'dynamic',target:'console'}),/动态/)
   ctx.motion.gameHairClip=async()=>{studio.view={};return options}
-  await assert.rejects(run({animation:'dynamic',target:'console'}),/hair changed/)
-  assert.throws(()=>portraitArchive(bake,fibers,look,{...options,support:support.slice(1)}),/support clip/)
+  await assert.rejects(run({animation:'dynamic',target:'console'}),/毛发发生了变化/)
+  assert.throws(()=>portraitArchive(bake,fibers,look,{...options,support:support.slice(1)}),/支撑片段/)
 })

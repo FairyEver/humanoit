@@ -17,7 +17,7 @@ export async function packageStatus(signal){
   if(web&&!currentCompanion().enabled('packages'))await currentCompanion().checkNative(signal??new AbortController().signal,['packages'])
   const response=await localFetch('packages',packageBase,{signal,cache:'no-store'},{interactive:false})
   if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))
-    throw Error('Update the local service and check again.')
+    throw Error('请更新本地服务后重试。')
   const {present,installed}=await response.json()
   return {groups:mounted&&!mounted.native?mounted.groups:inventory(present),installed}
 }

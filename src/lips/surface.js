@@ -24,11 +24,11 @@ export function unwrapLips({data,width,height},trace){
   const curves=fields.map(name=>trace[name])
   for(const curve of curves){
     if(!Array.isArray(curve)||curve.length<2||curve.some(([x,y],i)=>
-      !Number.isFinite(x+y)||i&&x<curve[i-1][0]))throw Error('Check the order of the lip marks.')
+      !Number.isFinite(x+y)||i&&x<curve[i-1][0]))throw Error('请检查嘴唇标记的顺序。')
   }
   const left=Math.max(0,...curves.map(line=>line[0][0]))
   const right=Math.min(width-1,...curves.map(line=>line.at(-1)[0]))
-  if(right-left<24)throw Error('Choose a larger mouth crop for surface detail.')
+  if(right-left<24)throw Error('请选择更大的嘴部裁剪图以获取表面细节。')
   const chart=new Uint8ClampedArray(N*4)
   const colors=[]
   for(let side=0;side<2;side++){
@@ -63,7 +63,7 @@ export function unwrapLips({data,width,height},trace){
           for(let c=0;c<3;c++)rgb[c].push(chart[i+c])
       }
     }
-    if(rgb[0].length<320)throw Error('Check the inner and outer edges. Both lips need visible surface.')
+    if(rgb[0].length<320)throw Error('请检查内外边缘。上下唇都需要可见的表面。')
     const color=rgb.map(median)
     colors.push(color)
     const fill=[...color,255]
@@ -178,7 +178,7 @@ export function estimateSurface({chart,colors},exposure=0){
 // Generate only the missing relief. Preserve the observed pigment, finish
 // and low frequencies. Reject a photograph, cutout, flat plate or empty band.
 export function addGeneratedHeight(look,rgba){
-  if(rgba.length!==4*N)throw Error('Expected a 512 × 256 lip height chart.')
+  if(rgba.length!==4*N)throw Error('需要 512 × 256 的嘴唇高度图表。')
   const values=new Float32Array(N)
   for(let side=0;side<2;side++){
     let tint=0,clipped=0,total=0
@@ -190,7 +190,7 @@ export function addGeneratedHeight(look,rgba){
       if(v>247||v<8||rgba[k+3]<240)clipped++
     }
     if(tint>4*N||clipped>.025*N||Math.abs(total*2/N-128)>52)
-      throw Error('Expected two opaque grayscale lip bands with a mid-gray base.')
+      throw Error('需要两条不透明的灰度唇带，并以中灰为基底。')
   }
   const fine=blur(values,1),broad=blur(values,7)
   const bytes=unpackLipMap(look.lipMap).bytes.slice()
@@ -199,7 +199,7 @@ export function addGeneratedHeight(look,rgba){
     let energy=0
     for(let i=start;i<start+N/2;i++)energy+=Math.abs(fine[i]-broad[i])*mask(i)
     const contrast=energy*2/N
-    if(contrast<.65||contrast>33)throw Error('Generated relief lacks usable detail. Keep the local surface or try another generation.')
+    if(contrast<.65||contrast>33)throw Error('生成的起伏缺少可用细节。请保留本地表面或尝试重新生成。')
     for(let i=start;i<start+N/2;i++){
       const k=i*4,signal=(fine[i]-broad[i])/Math.max(6,contrast*2)
       const confidence=clamp(Math.abs(bytes[k]-128)/70)
@@ -213,7 +213,7 @@ function canvas(width,height){
   const c=document.createElement('canvas')
   c.width=width;c.height=height
   const g=c.getContext('2d',{willReadFrequently:true})
-  if(!g)throw Error('Unable to allocate the lip texture.')
+  if(!g)throw Error('无法分配嘴唇贴图。')
   return g
 }
 export async function captureLips(image,trace,projection){
@@ -223,7 +223,7 @@ export async function captureLips(image,trace,projection){
   const xs=vertices.map(p=>p[0]),ys=vertices.map(p=>p[1])
   const x=Math.max(0,Math.floor(Math.min(...xs))-2),y=Math.max(0,Math.floor(Math.min(...ys))-2)
   const width=Math.min(w-x,Math.ceil(Math.max(...xs))+3-x),height=Math.min(h-y,Math.ceil(Math.max(...ys))+3-y)
-  if(!(width>0&&height>0&&width*height<=16000000))throw Error('Choose a closer mouth crop.')
+  if(!(width>0&&height>0&&width*height<=16000000))throw Error('请选择更近的嘴部裁剪图。')
   const src=canvas(width,height)
   src.drawImage(image,-x,-y)
   const local=Object.fromEntries(fields.map(key=>[key,trace[key].map(([u,v])=>[u-x,v-y])]))
@@ -242,12 +242,12 @@ export async function captureLips(image,trace,projection){
 }
 export async function blendGenerated(look,imageURL){
   if(typeof imageURL!=='string'||imageURL.length>26e6||!/^data:image\/(png|jpeg|webp);base64,/.test(imageURL))
-    throw Error('Expected a generated lip image.')
+    throw Error('需要生成的嘴唇图像。')
   const image=new Image()
   image.src=imageURL
   await image.decode()
   const {naturalWidth:w,naturalHeight:h}=image
-  if(w<256||h<128||w*h>16000000||Math.abs(w/h-2)>.05)throw Error('Expected a 2:1 lip texture.')
+  if(w<256||h<128||w*h>16000000||Math.abs(w/h-2)>.05)throw Error('需要 2:1 的嘴唇贴图。')
   const g=canvas(W,H)
   g.drawImage(image,0,0,W,H)
   return addGeneratedHeight(look,g.getImageData(0,0,W,H).data)

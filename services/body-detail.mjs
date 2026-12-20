@@ -10,7 +10,7 @@ const decompress=promisify(gunzip)
 
 async function decode(path,index){
   const packed=await readFile(path)
-  if(createHash('sha256').update(packed).digest('hex')!==sources.textures[index])throw Error('Unexpected body surface archive')
+  if(createHash('sha256').update(packed).digest('hex')!==sources.textures[index])throw Error('身体表面归档异常')
   return packBodyDetail(await decompress(packed,{maxOutputLength:12*2048*2048}),2048)
 }
 

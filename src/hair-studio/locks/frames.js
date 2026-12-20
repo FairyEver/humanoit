@@ -89,7 +89,7 @@ function trace(frame,rest,extraTwist){
       // Twist is absolute relative to the transported basis. Keep the
       // unrolled axis for the next station to avoid integrating it twice.
       const angle=(rest?.twist[i/3]??0)+(extraTwist?.[i/3]??0)
-      if(!Number.isFinite(p[i]+p[i+1]+p[i+2]+inv+angle))throw Error('Invalid lock station')
+      if(!Number.isFinite(p[i]+p[i+1]+p[i+2]+inv+angle))throw Error('无效的发束站点')
       const c=cos(angle),s=sin(angle)
       W[i]=c*nx+s*bx;W[i+1]=c*ny+s*by;W[i+2]=c*nz+s*bz
       B[i]=c*bx-s*nx;B[i+1]=c*by-s*ny;B[i+2]=c*bz-s*nz
@@ -102,9 +102,9 @@ function trace(frame,rest,extraTwist){
 // radians per station. Pass the prior result back as target to reuse arrays.
 export function transportFrames(rest,centers,target,extraTwist){
   if(centers.length!==rest.centers.length||extraTwist&&extraTwist.length!==centers.length/3)
-    throw Error('Mismatched moving lock stations')
+    throw Error('移动发束站点不匹配')
   if(target&&(target.tangents===rest.tangents||target.normals===rest.normals||target.binormals===rest.binormals))
-    throw Error('Cannot overwrite rest frames')
+    throw Error('无法覆盖静止帧')
   if(!target||target.tangents?.length!==centers.length)target=coordinates(centers)
   target.centers=centers
   return trace(target,rest,extraTwist)
@@ -174,7 +174,7 @@ function envelope(frame,lock,out,members){
       width[m]=Math.abs(q[0]);depth[m]=Math.abs(q[1])
     }
     width.sort();depth.sort()
-    if(!Number.isFinite(width[last]+depth[last]))throw Error('Invalid lock envelope')
+    if(!Number.isFinite(width[last]+depth[last]))throw Error('无效的发束包络')
     // One fine hair of clearance, independent of optical thickness.
     radii[2*s]=width[last]+.00005
     radii[2*s+1]=depth[last]+.00005
@@ -270,7 +270,7 @@ export function buildFrames(input,clusters){
     curvature:new Float32Array(stations),twist:new Float32Array(stations)}
   for(let i=0;i<count;i++){
     const rep=representatives[i],id=ids[rep]
-    if(!groups[i].includes(rep)||!Number.isFinite(holds[id]))throw Error('Invalid lock representative')
+    if(!groups[i].includes(rep)||!Number.isFinite(holds[id]))throw Error('无效的发束代表')
     frame.holds[i]=max(0,min(1,holds[id]))
     frame.zones[i]=zones[id]
     // Keep the fitted path and the original sample times. Averaging across

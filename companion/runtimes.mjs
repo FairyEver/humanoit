@@ -13,7 +13,7 @@ import {unzipSync} from 'fflate'
 const version='v24.24.0'
 const cache=fileURLToPath(new URL('../output/companion-runtimes/',import.meta.url))
 export const targets=[
-  {platform:'macos',arch:'arm64',label:'Mac · Apple silicon',sha256:'a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14'},
+  {platform:'macos',arch:'arm64',label:'Mac · Apple 芯片',sha256:'a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14'},
   {platform:'macos',arch:'x64',label:'Mac · Intel',sha256:'584e8ea7a28ae61bd74d550c23883026b6febf7c0def35588a0ff62128875272'},
   {platform:'windows',arch:'x64',label:'Windows · x64',sha256:'97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc'}
 ]
@@ -29,12 +29,12 @@ async function acquire(file,expected,work){
   try{
     if(await digest(archive)===expected)return archive
   }catch(e){if(e.code!=='ENOENT')throw e}
-  console.log('Downloading '+file)
+  console.log('正在下载 '+file)
   const response=await fetch('https://nodejs.org/dist/'+version+'/'+file,{redirect:'error',signal:AbortSignal.timeout(180000)})
-  if(!response.ok)throw Error('Could not download '+file+' (HTTP '+response.status+')')
+  if(!response.ok)throw Error('无法下载 '+file+'（HTTP '+response.status+'）')
   const temp=join(work,file)
   await pipeline(response.body,createWriteStream(temp))
-  if(await digest(temp)!==expected)throw Error('Node.js checksum mismatch for '+file)
+  if(await digest(temp)!==expected)throw Error('Node.js 校验和不匹配：'+file)
   await rename(temp,archive)
   return archive
 }

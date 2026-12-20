@@ -13,7 +13,7 @@ function luminance(rgb){
 
 export function readPortraitPigment(view,offset,count,steps){
   if(view.byteLength===offset)return
-  const invalid=()=>{throw Error('Invalid SAFE-Hair portrait colors.')}
+  const invalid=()=>{throw Error('无效的 SAFE-Hair 人像颜色。')}
   if(!Number.isSafeInteger(offset)||offset<0||!Number.isInteger(count)||count<480||count>32768||
      (steps!==48&&steps!==64)||view.byteLength!==offset+20+count*2||
      view.getUint32(offset,true)!==0x31474950||view.getUint16(offset+16,true)!==count)invalid()

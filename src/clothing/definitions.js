@@ -14,35 +14,46 @@ export const jewelry=Object.fromEntries(includedAccessories.designs.map(d=>[d.id
 // trim. Only pass types for which that transfer has been authored.
 export const usesPulloverGrid=type=>type==='knitCrew'||type==='hoodie'
 export const isPullover=type=>type==='sweater'||usesPulloverGrid(type)
+const jewelryNames={diamondCuff:'钻石脚链',railCuff:'轨道脚链',silverStack:'四环叠戴',silverRing:'银色戒环'}
+const hasCjk=text=>/[一-鿿]/.test(text??'')
+export const accessoryName=design=>hasCjk(design.name)?design.name:jewelryNames[design.id]??design.name
+const nightNames={
+  motoJacket:'黑曜机车夹克',knitCrew:'宽松针织衫',plaidMini:'花灰格纹短裙',checkShirt:'梅子色法兰绒衬衫',
+  slipDress:'蕾丝吊带连衣裙',hoodie:'水洗连帽卫衣',cutoff:'牛仔毛边短裤',longTee:'黑色长袖上装',
+  plaidDress:'手帕摆连衣裙',meshTop:'网纱长袖上装',tourTee:'巡演 T 恤',laceTie:'碎花系结上衣',
+  cargo:'工装牛仔裤',boots:'系带短靴',buckles:'双搭扣短靴',strider:'马具带长靴',highTops:'帆布高帮鞋',
+  beanie:'罗纹针织帽',glasses:'黑色镜框',choker:'环形颈链',velvetBand:'丝绒颈链',pendant:'垂坠吊坠',
+  crossChain:'十字链条项链',lockChain:'挂锁项链',hipChain:'链条腰链',eyeletBelt:'孔眼腰带'
+}
 const nightTemplates=nightPresets.filter(({id,type})=>id===type).map(({type,name,slot})=>{
   const coverage=slot==='top'||slot==='base'?'meshTop':slot==='bottom'?'meshShorts':slot==='dress'?'dress':undefined
   const cut=isPullover(type)?{fitted:true}:{stretchFit:true}
-  return [type,{name,slot,coverage,surface:'tailored',...cut,fabric:'woven'}]
+  return [type,{name:hasCjk(name)?name:nightNames[type]??name,slot,coverage,surface:'tailored',...cut,fabric:'woven'}]
 })
 export const templates={
   ...Object.fromEntries(nightTemplates),
   // Project geometry is loaded from wardrobe data, never a library card.
-  projectShoes:{name:'Project footwear',slot:'feet',surface:'tailored',stretchFit:true,fabric:'leather',geometry:true},
-  projectProp:{name:'Project object',slot:'object',surface:'tailored',stretchFit:true,fabric:'woven',geometry:true},
-  accessory:{name:'Accessory',surface:'jewelry',fabric:'woven'},
-  ...Object.fromEntries(Object.entries(jewelry).map(([key,design])=>[key,{...design,surface:'jewelry',fabric:'woven'}])),
-  sandTop:{name:'Sand crop top',fabric:'jersey',surface:'tailored',stretchFit:true,coverage:'meshTop'},
-  sandShorts:{name:'Sand track shorts',fabric:'jersey',surface:'tailored',stretchFit:true,coverage:'meshShorts'},
-  stocking:{name:'Sheer stockings',fabric:'hosiery',surface:'fitted',side:'both',coverage:'fittedStockings',
+  projectShoes:{name:'项目鞋履',slot:'feet',surface:'tailored',stretchFit:true,fabric:'leather',geometry:true},
+  projectProp:{name:'项目对象',slot:'object',surface:'tailored',stretchFit:true,fabric:'woven',geometry:true},
+  accessory:{name:'配饰',surface:'jewelry',fabric:'woven'},
+  ...Object.fromEntries(Object.entries(jewelry).map(([key,design])=>[key,{...design,name:accessoryName(design),surface:'jewelry',fabric:'woven'}])),
+  sandTop:{name:'沙色短款上衣',fabric:'jersey',surface:'tailored',stretchFit:true,coverage:'meshTop'},
+  sandShorts:{name:'沙色运动短裤',fabric:'jersey',surface:'tailored',stretchFit:true,coverage:'meshShorts'},
+  stocking:{name:'薄透丝袜',fabric:'hosiery',surface:'fitted',side:'both',coverage:'fittedStockings',
     contact:'band',damage:knitRegions},
-  ribbon:{name:'Satin ribbon',fabric:'satin',surface:'fitted',side:'left',contact:'band',slide:true},
-  skirt:{name:'Flared skirt',fabric:'woven',surface:'loose',color:'#49465a'},
-  shirt:{name:'Sleeveless top',fabric:'jersey',surface:'loose',color:'#c0b2a5'},
-  dress:{name:'Dress',fabric:'satin',surface:'loose',color:'#703e53'},
-  sweater:{name:'Foldover sweater',fabric:'wool',surface:'tailored',fitted:true,coverage:'meshTop'},
-  jacket:{name:'Ribbon jacket',fabric:'woven',surface:'tailored',fitted:true,coverage:'meshTop'},
-  suntunic:{name:'Sunburst tunic',fabric:'satin',surface:'couture',draped:true,contact:'belt'},
-  sunveil:{name:'Ruby veil & mantle',fabric:'satin',surface:'couture',draped:true},
-  custom:{name:'New pattern',fabric:'woven',surface:'loose'}
+  ribbon:{name:'缎带',fabric:'satin',surface:'fitted',side:'left',contact:'band',slide:true},
+  skirt:{name:'伞裙',fabric:'woven',surface:'loose',color:'#49465a'},
+  shirt:{name:'无袖上装',fabric:'jersey',surface:'loose',color:'#c0b2a5'},
+  dress:{name:'连衣裙',fabric:'satin',surface:'loose',color:'#703e53'},
+  sweater:{name:'翻领毛衣',fabric:'wool',surface:'tailored',fitted:true,coverage:'meshTop'},
+  jacket:{name:'缎带夹克',fabric:'woven',surface:'tailored',fitted:true,coverage:'meshTop'},
+  suntunic:{name:'日芒束腰长衫',fabric:'satin',surface:'couture',draped:true,contact:'belt'},
+  sunveil:{name:'红宝石面纱与披肩',fabric:'satin',surface:'couture',draped:true},
+  custom:{name:'新版型',fabric:'woven',surface:'loose'}
 }
 
 export const damageHold=Object.freeze({
-  key:'hold',label:'Hold time',type:'number',unit:'s',min:.1,max:10,step:.05,default:1
+  key:'hold',label:'保持时间',type:'number',unit:'s',min:.1,max:10,step:.05,default:1
 })
 
 function definition(item){

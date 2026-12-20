@@ -18,7 +18,7 @@ function distances(positionsCm,target){
   for(let i=first;i<n;i++){
     const bvh=head&&i<headVertices?head:body
     const match=bvh.closestPointToPoint(v.fromArray(positionsCm,i*3),hit)
-    if(!match)throw Error('Could not measure this scan.')
+    if(!match)throw Error('无法测量此扫描模型。')
     const d=mm[i]=10*match.distance
     ss+=d*d
     if(d>5)++above5

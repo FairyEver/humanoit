@@ -43,8 +43,8 @@ export function setFaceIdentity(s,id,recommendedFill=faceCards[id]?.recommendedF
 }
 
 export function captureFace(s){
-  if(s.engine!=='epic'||!s.head)throw Error('Choose an editable Creator face.')
-  if(s.attachments?.face)throw Error('This face depends on an imported DNA or face asset. Keep it in its original project.')
+  if(s.engine!=='epic'||!s.head)throw Error('请选择可编辑的 Creator 面部。')
+  if(s.attachments?.face)throw Error('此面部依赖导入的 DNA 或面部资产。请保留在其原始项目中。')
   const head=structuredClone(s.head)
   delete head.expression
   delete head.rawExpression

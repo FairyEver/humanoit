@@ -14,7 +14,7 @@ export function sequenceInfo(bodyId,faceId,custom){
 // the face. Sample both in seconds, without stretching one to fit the other.
 export async function sequencePair(bodyId,faceId,custom,get=loadClip){
   const info=sequenceInfo(bodyId,faceId,custom)
-  if(!info)throw Error('Select a body or face sequence.')
+  if(!info)throw Error('请选择身体或面部序列。')
   const read=id=>custom?.get(id)?.clip??get(id)
   const bodyJob=info.body&&read(bodyId)
   const [body,face]=await Promise.all([bodyJob,info.face&&(faceId===bodyId&&bodyJob?bodyJob:read(faceId))])
@@ -24,7 +24,7 @@ export async function sequencePair(bodyId,faceId,custom,get=loadClip){
     const zero=new Float32Array(263)
     const result={}
     return seconds=>{
-      if(!Number.isFinite(seconds))throw Error('Invalid preview time.')
+      if(!Number.isFinite(seconds))throw Error('预览时间无效。')
       const t=Math.max(0,Math.min(info.length,seconds))
       const a=readBody?.(t)
       const b=readFace===readBody?a:readFace?.(t)
@@ -37,32 +37,32 @@ export async function sequencePair(bodyId,faceId,custom,get=loadClip){
   }
   return {...info,id:'creator-sequence',external:!!body?.external,bind:body?.bind,planted:body?.planted,sampler}
 }
-export function faceCSV(text,names,file='Face curves'){
-  if(text.length>40e6)throw Error('Choose a CSV under 40 MB.')
+export function faceCSV(text,names,file='面部曲线'){
+  if(text.length>40e6)throw Error('请选择小于 40 MB 的 CSV 文件。')
   const rows=text.trim().replace(/^\uFEFF/,'').split(/\r?\n/)
-  if(rows.length<3||rows.length>100001)throw Error('Use 2 to 100,000 samples.')
+  if(rows.length<3||rows.length>100001)throw Error('请使用 2 到 100,000 个采样。')
   const fields=line=>line.split(',').map(v=>v.trim().replace(/^"([^"]*)"$/,'$1'))
   const [time,...columns]=fields(rows.shift())
-  if(!/^time$/i.test(time)||!columns.length)throw Error('First column must be time in seconds, followed by named facial channels.')
+  if(!/^time$/i.test(time)||!columns.length)throw Error('第一列必须是以秒为单位的时间，其后为命名的面部通道。')
   const ids=columns.map(n=>names.indexOf(n.replace(/^CTRL_expressions_/i,'')))
   const bad=ids.indexOf(-1)
-  if(bad>=0)throw Error('Unknown face channel '+columns[bad].slice(0,60))
-  if(new Set(ids).size!==ids.length)throw Error('Each face channel can occur once.')
+  if(bad>=0)throw Error('未知的面部通道 '+columns[bad].slice(0,60))
+  if(new Set(ids).size!==ids.length)throw Error('每个面部通道只能出现一次。')
   const n=rows.length,w=ids.length
   const data=new Float32Array(w*n),times=new Float64Array(n)
   for(let i=0;i<n;i++){
     const row=fields(rows[i])
-    if(row.length!==w+1||row.some(x=>!x.length||!Number.isFinite(Number(x))))throw Error('Missing or invalid sample on row '+(i+2))
+    if(row.length!==w+1||row.some(x=>!x.length||!Number.isFinite(Number(x))))throw Error('第 '+(i+2)+' 行的采样缺失或无效')
     const t=times[i]=Number(row[0])
-    if(i===0?t!==0:t<=times[i-1]||t>86400)throw Error('Time must start at zero and increase with each sample.')
+    if(i===0?t!==0:t<=times[i-1]||t>86400)throw Error('时间必须从零开始并随每个采样递增。')
     for(let j=0;j<w;j++){
       const value=Number(row[j+1])
-      if(value<0||value>1)throw Error('Use raw facial values between 0 and 1.')
+      if(value<0||value>1)throw Error('请使用 0 到 1 之间的原始面部数值。')
       data[w*i+j]=value
     }
   }
   const length=times[n-1],fps=(n-1)/length
-  if(!Number.isFinite(fps)||fps>1000)throw Error('The average sample rate exceeds 1,000 fps.')
+  if(!Number.isFinite(fps)||fps>1000)throw Error('平均采样率超过 1,000 fps。')
   const face={asset:file,length,fps,frames:n}
   return {face,clip:{face,sampler(){
     const raw=new Float32Array(263)

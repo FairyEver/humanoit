@@ -13,7 +13,7 @@ class Layer{
   take(length){
     const start=this.offset
     this.offset+=length
-    if(this.offset>this.data.length)throw Error('Body DNA section ended early.')
+    if(this.offset>this.data.length)throw Error('身体 DNA 分段提前结束。')
     return this.data.subarray(start,this.offset)
   }
   u16(){const n=this.data.readUInt16BE(this.offset);this.offset+=2;return n}
@@ -51,7 +51,7 @@ function descriptor(r){
     if(r.text()==='pca_model')return JSON.parse(r.text())
     r.skip(1)
   }
-  throw Error('Missing body model metadata.')
+  throw Error('缺少身体模型元数据。')
 }
 
 function definition(r){
@@ -102,7 +102,7 @@ function geometry(r){
   r.skip(4)
   const faces=new Uint32Array(4*r.u32())
   for(let i=0;i<faces.length;i+=4){
-    if(r.u32()!==4)throw Error('Body DNA requires quads.')
+    if(r.u32()!==4)throw Error('身体 DNA 需要四边形面。')
     for(let j=i;j<i+4;j++)faces[j]=r.u32()
   }
   const limit=r.u16(),vertexCount=r.u32()
@@ -125,7 +125,7 @@ function geometry(r){
 
 export function decodeBody(bytes){
   if(bytes.length!==bodyInput.bytes||createHash('sha256').update(bytes).digest('hex')!==bodyInput.sha256)
-    throw Error('This package requires the verified UE 5.9 body_model.dna.')
+    throw Error('此扩展包需要经过校验的 UE 5.9 body_model.dna。')
   const r=new Layer(bytes),layers={}
   r.take(7)
   for(let i=r.u32();i>0;i--){

@@ -9,7 +9,7 @@ function describe({id,mesh}){
   }
   const waleIndices=g.userData?.waleIndices
   if(!!waleIndices!==!!g.attributes.waleStrain||!!waleIndices!==!!g.attributes.knitMagnitude)
-    throw Error('Incomplete knit preview layout')
+    throw Error('针织预览布局不完整')
   // Preserve the actual material slots carrying a blended cloth dye.
   // A single continuous sheet can cross several garment regions.
   const dyed=attributes.color?mesh.material.filter(m=>m.vertexColors&&m.color.getHex()===0xffffff).map(m=>m.name):undefined

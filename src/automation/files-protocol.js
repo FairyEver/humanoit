@@ -10,21 +10,21 @@ const preset=z.enum(['rigged','animation','game'])
 const textureSize=z.literal([512,1024,2048,4096])
 export const commands={
   humanoit_list_projects:{
-    description:'List project filenames in the authorized Projects folder, 100 at a time. Requires project access.',
+    description:'列出已授权项目文件夹中的项目文件名，每次 100 个。需要项目访问权限。',
     inputSchema:z.strictObject({offset:z.int().nonnegative().optional()}),
     outputSchema:z.strictObject({files:z.array(project).max(100),nextOffset:z.int().nonnegative().nullable(),current:project.nullable()}),
     readOnly:true
   },
   humanoit_open_project:{
-    description:'Open a project or switch to its existing tab by filename including extension, in the authorized Projects folder. Leaves other tabs open.',
+    description:'在已授权项目文件夹中按包含扩展名的文件名打开项目，或切换到其已存在的标签页。其他标签页保持打开。',
     inputSchema:z.strictObject({name:project}),outputSchema:fileResult
   },
   humanoit_save_project:{
-    description:'Save the active .humanoit project in place, or supply a new name without extension for Save As. Set expectedFile to the exact current filename to guard against a project switch. Requires project access. Existing copies are never replaced by Save As.',
+    description:'就地保存当前 .humanoit 项目，或提供不含扩展名的新名称进行另存为。将 expectedFile 设为当前确切文件名以防项目切换。需要项目访问权限。另存为绝不会替换已有副本。',
     inputSchema:z.strictObject({name:basename.optional(),expectedFile:project.optional()}),outputSchema:fileResult
   },
   humanoit_export:{
-    description:'Export a new GLB to the authorized Projects folder. Supply a name without extension. Animation requires a built rig. Review any terms in the editor. Uses current editor texture size unless specified.',
+    description:'将新的 GLB 导出到已授权的项目文件夹。提供不含扩展名的名称。动画需要已构建的绑定。请在编辑器中查看任何条款。除非另行指定，否则使用当前编辑器的贴图尺寸。',
     inputSchema:z.strictObject({preset,name:basename.optional(),textureSize:textureSize.optional()}),
     outputSchema:z.strictObject({file:z.string().refine(validAsset),bytes:z.int().positive(),preset,textureSize})
   }

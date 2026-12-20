@@ -1,11 +1,12 @@
 @echo off
+chcp 65001 >nul
 setlocal EnableExtensions DisableDelayedExpansion
-title Humanoit Companion
+title Humanoit 伴侣服务
 pushd "%~dp0" || exit /b 1
 if not exist "bin\node.exe" goto incomplete
 if not exist "companion\main.mjs" goto incomplete
-echo Leave this window open while using Humanoit Companion.
-echo To stop, press Ctrl+C or close this window.
+echo 使用 Humanoit 伴侣服务期间请保持此窗口打开。
+echo 如需停止，请按 Ctrl+C 或关闭此窗口。
 echo.
 "bin\node.exe" "companion\main.mjs"
 set "code=%errorlevel%"
@@ -14,7 +15,7 @@ popd
 exit /b %code%
 
 :incomplete
-echo Select Extract All on the original ZIP, then start from the extracted folder.
+echo 请先在原始 ZIP 上选择“全部解压”，然后从解压后的文件夹启动。
 pause
 popd
 exit /b 1

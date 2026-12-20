@@ -101,12 +101,12 @@ export function readStyle(bytes){
   const files=unzipSync(new Uint8Array(bytes),{filter:f=>{
     if(!['style.json','wig.bin'].includes(f.name))return false
     total+=f.originalSize
-    if(total>archiveLimit||f.name==='style.json'&&f.originalSize>recipeLimit)throw Error('Hair archive too large')
+    if(total>archiveLimit||f.name==='style.json'&&f.originalSize>recipeLimit)throw Error('发型归档过大')
     return true
   }})
-  if(!files['style.json']||files['style.json'].length>recipeLimit)throw Error('Missing hair recipe.')
+  if(!files['style.json']||files['style.json'].length>recipeLimit)throw Error('缺少发型配方。')
   const data=JSON.parse(strFromU8(files['style.json']))
-  if(data.version!==1||typeof data.color!=='string'||!/^#[0-9a-f]{6}$/i.test(data.color)||!data.groom||data.groom.pending)throw Error('Invalid hairstyle')
+  if(data.version!==1||typeof data.color!=='string'||!/^#[0-9a-f]{6}$/i.test(data.color)||!data.groom||data.groom.pending)throw Error('发型无效')
   validateGroom(data.groom,!!files['wig.bin'])
   if(data.groom.cut==='custom')validateGroomAsset(data.groom,decodeAsset(files['wig.bin']))
   return {...data,asset:data.groom.cut==='custom'?files['wig.bin']:undefined}
@@ -116,20 +116,20 @@ export function readStyle(bytes){
 // intact, including spaces and Unicode, without using the character name.
 function workspaceName(groom){
   const title=typeof groom.title==='string'?groom.title.trim().replace(/\.hair$/i,'').trim():''
-  return title&&validHairstyle(title+'.hair')?title:slug('Hairstyle '+(title||groom.cut))
+  return title&&validHairstyle(title+'.hair')?title:slug('发型 '+(title||groom.cut))
 }
 
 // The old guide ribbons remain available through cards() for reference
 // tools. All user exports consume the actual cut paths and coverage bake.
 async function fittedCards(studio,look){
   const [bake,{staticMesh}]=await Promise.all([studio.ensureLocks(),import('./locks/game.js')])
-  if(studio.locks!==bake)throw Error('The hairstyle changed. Export the new fit again.')
+  if(studio.locks!==bake)throw Error('发型已更改，请重新导出新的贴合结果。')
   return staticMesh(bake,studio.view.fibers,look)
 }
 
 export async function bake(ctx,type,{onProgress,signal,target='mobile',animation='auto'}={}){
   const studio=ctx.stage.figure.studio,look=ctx.s.look,s=look.groom
-  if(retiredCut(s.cut))throw Error('Choose an available hairstyle before exporting.')
+  if(retiredCut(s.cut))throw Error('导出前请先选择可用的发型。')
   const cut=s.cut,asset=studio.asset
   const current=()=>!signal?.aborted&&ctx.s.look.groom===s&&s.cut===cut&&studio.asset===asset
   if(signal?.aborted||!await confirmHairExport(s,asset,studio.assetId)||!current())return
@@ -140,7 +140,7 @@ export async function bake(ctx,type,{onProgress,signal,target='mobile',animation
     const {packageHair}=await import('./locks/package.js')
     const result=await packageHair(ctx,name,onProgress,signal,{target,animation})
     if(!await save(result.bytes,(target==='mobile'?'-game':'-game-'+target)+'.zip','application/zip'))return
-    ctx.notify('Game hair exported · '+target+' · '+result.clipName)
+    ctx.notify('游戏毛发已导出 · '+target+' · '+result.clipName)
     return
   }
   if(type==='glb'){
@@ -181,14 +181,14 @@ export async function bake(ctx,type,{onProgress,signal,target='mobile',animation
   if(type==='live'){
     const view=studio.view
     const [locks,{runtimeZip}]=await Promise.all([studio.ensureLocks(),import('./locks/runtime.js')])
-    if(locks!==studio.locks||studio.view!==view)throw Error('The hairstyle changed. Export the new fit again.')
+    if(locks!==studio.locks||studio.view!==view)throw Error('发型已更改，请重新导出新的贴合结果。')
     const src={...view.fibers,...lockInput(studio.base,studio.styled,view.fibers)}
-    onProgress?.('Packing locks and textures')
+    onProgress?.('正在打包发束和贴图')
     return save(await runtimeZip(files,locks,src,{signal,scalp:studio.scalp}),'-live.zip','application/zip')
   }
   const recipeSize=files['style.json'].length
   if(type==='workspace'&&(recipeSize>recipeLimit||recipeSize+(files['wig.bin']?.length??0)>archiveLimit))
-    throw Error('Hair archive too large')
+    throw Error('发型归档过大')
   const archive=zipSync(files,{level:1})
   if(type!=='workspace')return save(archive,type==='style'?'.hair':'-'+type+'.zip')
 
@@ -196,7 +196,7 @@ export async function bake(ctx,type,{onProgress,signal,target='mobile',animation
   // are compressed already, so the outer ZIP only pairs them for download.
   const file=name+'.hair'
   const url=hairThumbnail(ctx.stage.renderer,studio,look.hairColor),prefix='data:image/jpeg;base64,'
-  if(!url.startsWith(prefix))throw Error('Could not create a JPEG hairstyle preview.')
+  if(!url.startsWith(prefix))throw Error('无法创建 JPEG 发型预览。')
   const jpg=Uint8Array.from(atob(url.slice(prefix.length)),c=>c.charCodeAt(0))
   const pair={[file]:hairstyleBytes(archive,false),[hairstylePreview(file)]:hairstyleBytes(jpg,true)}
   return save(zipSync(pair,{level:0}),'.zip','application/zip')

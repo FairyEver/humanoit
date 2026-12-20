@@ -22,7 +22,7 @@ const stage={accepted:z.boolean(),reason:z.string()}
 const fitId=z.uuidv4(),overviewId=z.uuidv4()
 export const commands={
   humanoit_head_overview:{
-    description:'Render an isolated head GLB or OBJ from Projects as the 900 × 900 Face Precision landmark image. Repeat with another turn until frontal. Include wizardId to publish this overview in Head and track its measured fit. Requires control, project files and captures.',
+    description:'将项目中的独立头部 GLB 或 OBJ 渲染为 900 × 900 的面部精调地标图像。使用另一个 turn 重复操作直到为正面。包含 wizardId 可将此概览发布到 Head 并跟踪其测量拟合。需要控制权限、项目文件权限和拍摄权限。',
     inputSchema:z.strictObject({file:z.string().max(255).refine(validAsset),turn:turn.default(0),wizardId:z.uuid().optional()}),
     outputSchema:z.strictObject({
       overviewId,turn,labels:z.array(z.string()).length(7),
@@ -30,7 +30,7 @@ export const commands={
     })
   },
   humanoit_fit_head:{
-    description:'Preview editable head changes. guardMotion attempts a bounded eye rollback, refine adds up to 64 safe precision points. Both default off. Every candidate is checked across 101 blink steps and 16 other poses. A null fitId means no safe change. Supply seven [x,y] pixel pairs from the latest head overview, origin top left. Mark four eye corners from screen left to right, nose tip, nose base and front of chin. Compare reserved surface distances in mm by region, including regressions. Keep fitBite off unless jaw and dental changes are intended. Requires control and project files.',
+    description:'预览可编辑的头部更改。guardMotion 会尝试受控的眼部回滚，refine 会添加最多 64 个安全的精调点。两者默认关闭。每个候选都会在 101 个眨眼步骤和 16 个其他姿势中检查。fitId 为 null 表示没有安全更改。请提供最新头部概览中的七组 [x,y] 像素对，原点在左上角。从屏幕左到右标记四个眼角，以及鼻尖、鼻底和下巴前缘。按区域比较以毫米计的保留表面距离，包括回退。除非有意更改下颌和牙齿，否则请保持 fitBite 关闭。需要控制权限和项目文件权限。',
     inputSchema:z.strictObject({
       overviewId,marks:z.array(z.tuple([pixel,pixel])).length(7),fitBite:z.boolean().default(false),
       guardMotion:z.boolean().default(false),refine:z.boolean().default(false)
@@ -45,7 +45,7 @@ export const commands={
     })
   },
   humanoit_apply_head_fit:{
-    description:'Apply the latest reviewed isolated head preview to the unchanged character. Undo restores the prior shape. Requires control and project files.',
+    description:'将最新审核过的独立头部预览应用到未更改的角色。撤销可恢复之前的形状。需要控制权限和项目文件权限。',
     inputSchema:z.strictObject({fitId}),outputSchema:z.strictObject({fitId,applied:z.literal(true)})
   }
 }

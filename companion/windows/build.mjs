@@ -8,17 +8,17 @@ function checkRuntime(node, arch) {
   const pe = node.length >= 64 && node.readUInt16LE() === 0x5a4d ? node.readUInt32LE(0x3c) : 0
   if (!pe || pe + 6 > node.length || node.readUInt32LE(pe) !== 0x4550 ||
       node.readUInt16LE(pe + 4) !== (arch === 'x64' ? 0x8664 : 0xaa64)) {
-    throw new Error(`Expected a Windows ${arch} executable at bin/node.exe`)
+    throw new Error(`bin/node.exe 应为 Windows ${arch} 可执行文件`)
   }
 }
 
 export async function buildWindows({stage, out, arch}) {
-  if (arch !== 'x64' && arch !== 'arm64') throw new Error(`Unsupported Windows architecture: ${arch}`)
+  if (arch !== 'x64' && arch !== 'arm64') throw new Error(`不支持的 Windows 架构：${arch}`)
   const files = Object.create(null)
   const seen = new Set()
   function add(name, data) {
     const key = name.toLowerCase()
-    if (seen.has(key)) throw new Error(`Duplicate Windows archive path: ${name}`)
+    if (seen.has(key)) throw new Error(`重复的 Windows 压缩包路径：${name}`)
     seen.add(key)
     files[name] = data
   }
@@ -27,16 +27,16 @@ export async function buildWindows({stage, out, arch}) {
       const path = join(dir, entry.name)
       const name = prefix + entry.name
       if (/[<>:"\\|?*]|[. ]$/.test(entry.name) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(entry.name)) {
-        throw new Error(`Invalid Windows archive path: ${name}`)
+        throw new Error(`无效的 Windows 压缩包路径：${name}`)
       }
       if (entry.isDirectory()) await collect(path, name + '/')
       else if (entry.isFile()) add(name, await readFile(path))
-      else throw new Error(`Expected a regular file or directory: ${name}`)
+      else throw new Error(`应为普通文件或目录：${name}`)
     }
   }
   await collect(stage)
   for (const name of ['bin/node.exe', 'companion/main.mjs', 'companion/native.mjs', 'scripts/cloth-bake/solve.py', 'scripts/cloth-bake/garment.py']) {
-    if (!files[name]?.length) throw new Error(`Missing staged file: ${name}`)
+    if (!files[name]?.length) throw new Error(`缺少暂存文件：${name}`)
   }
   checkRuntime(files['bin/node.exe'], arch)
   add('companion/windows/setup.mjs', await readFile(new URL('setup.mjs', import.meta.url)))

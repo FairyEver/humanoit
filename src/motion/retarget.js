@@ -12,7 +12,7 @@ function parameters(chain,key){
   for(let i=1;i<chain.length;i++)
     lengths.push(f(lengths[i-1]+f(chain[i][key].distanceTo(chain[i-1][key]))))
   const total=lengths.at(-1)
-  if(!(total>1e-4))throw new RangeError('Degenerate retarget chain at '+chain[0].name)
+  if(!(total>1e-4))throw new RangeError('重定向链退化：'+chain[0].name)
   return lengths.map(d=>f(d/total))
 }
 
@@ -48,11 +48,11 @@ function prepareSkeleton(body,rest){
   const byName=Object.create(null),count=body.jointNames.length
   if(joints.length!==count*3||rotations.length!==count*4||
     body.jointBase?.length!==count*3||body.jointRotation?.length!==count*4)
-    throw new RangeError('Retarget skeleton dimensions')
+    throw new RangeError('重定向骨骼尺寸不匹配')
   const bones=profile.source.map(([name,parentName])=>{
     const parent=byName[parentName]
     const i=body.jointNames.indexOf(name)
-    if(i<0||body.parents[i]!== (parent?.i??-1))throw new RangeError('Invalid retarget hierarchy at '+name)
+    if(i<0||body.parents[i]!== (parent?.i??-1))throw new RangeError('重定向层级无效：'+name)
     // The body model already contains world-space neutral joints in cm.
     const sourceBindT=v().fromArray(body.jointBase,3*i)
     const sourceBindQ=q().fromArray(body.jointRotation,4*i).normalize()
@@ -122,14 +122,14 @@ export function prepareRetargetPass(body,rest){
   const chains=profile.chains.map(names=>prepareChain(names.map(n=>byName[n])))
   const pelvis=byName.pelvis
   if(!(pelvis.refT.y>1e-4&&pelvis.sourceBindT.y>1e-4))
-    throw new RangeError('Pelvis must be above the ground')
+    throw new RangeError('骨盆必须位于地面之上')
   const heightRatio=pelvis.refT.y/pelvis.sourceBindT.y
   const hipRotation=pelvis.sourceBindQ.clone().conjugate().multiply(pelvis.refQ)
   const goals=profile.pins.map(names=>{
     const start=byName[names[0]],end=byName[names.at(-1)]
     const sourceLength=f(start.sourceBindT.distanceTo(end.sourceBindT))
     const targetLength=f(start.refT.distanceTo(end.refT))
-    if(!(sourceLength>1e-4&&targetLength>1e-4))throw new RangeError('Invalid IK reach at '+end.name)
+    if(!(sourceLength>1e-4&&targetLength>1e-4))throw new RangeError('IK 可达长度无效：'+end.name)
     end.goalT=v();end.goalQ=q()
     const ratio=targetLength/sourceLength
     const correction=v().subVectors(end.refT,start.refT)
@@ -144,7 +144,7 @@ export function prepareRetargetPass(body,rest){
   const tmp=q(),align=q()
   function fk(localRotations,localTranslations){
     if(localRotations.length!==4*count||localTranslations.length!==3*count)
-      throw new RangeError('Unexpected preview track length')
+      throw new RangeError('预览轨道长度异常')
     for(let j=0;j<bones.length;j++){
       const {i,sourceT,sourceQ,parent,sourceOffset,sourceLocal}=bones[j]
       sourceQ.fromArray(localRotations,4*i).normalize().premultiply(sourceLocal)
@@ -222,7 +222,7 @@ export function createRetargeter(body,rest){
   const {bones,byName,count,fk,ik}=prepareRetargetPass(body,rest)
   const {pelvis}=byName,inv=q(),delta=v()
   return function retarget(localRotations,localTranslations,d){
-    if(d.length!==9*count)throw new RangeError('Unexpected poser output length')
+    if(d.length!==9*count)throw new RangeError('姿势输出长度异常')
     fk(localRotations,localTranslations)
     ik()
     // None translation mode and PBIK's final removal of stretch preserve

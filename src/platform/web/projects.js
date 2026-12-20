@@ -7,7 +7,7 @@ export async function digest(bytes){
 
 async function readHandle(handle){
   const file=await handle.getFile()
-  if(file.size>limit)throw problem(413,'Choose a project under 256 MB.')
+  if(file.size>limit)throw problem(413,'请选择小于 256 MB 的项目。')
   const bytes=new Uint8Array(await file.arrayBuffer())
   return {bytes,version:await digest(bytes),updated:file.lastModified}
 }
@@ -18,7 +18,7 @@ export function browserProjects(dir,id){
   const permission={mode:'readwrite'}
   async function authorize(){
     if(await dir.queryPermission(permission)!=='granted'&&await dir.requestPermission(permission)!=='granted')
-      throw Error('Allow read and write access to the Projects folder to save.')
+      throw Error('请允许对项目文件夹的读写访问以保存。')
   }
   async function list(){
     const rows=[]
@@ -31,18 +31,18 @@ export function browserProjects(dir,id){
     return rows
   }
   async function read(file){
-    if(!valid(file))throw problem(400,'Choose a valid project filename.')
+    if(!valid(file))throw problem(400,'请选择有效的项目文件名。')
     return readHandle(await dir.getFileHandle(file))
   }
   async function readMesh(file){
-    if(!validAsset(file))throw problem(400,'Choose an OBJ or GLB filename.')
+    if(!validAsset(file))throw problem(400,'请选择 OBJ 或 GLB 文件名。')
     const mesh=await (await dir.getFileHandle(file)).getFile()
-    if(mesh.size>limit)throw problem(413,'Choose a mesh under 256 MB.')
+    if(mesh.size>limit)throw problem(413,'请选择小于 256 MB 的网格。')
     return mesh
   }
   async function save(file,bytes,expected,signal){
-    if(!valid(file)||!file.endsWith('.humanoit'))throw problem(400,'Save as a .humanoit project.')
-    if(bytes.byteLength>limit)throw problem(413,'Project exceeds the 256 MB limit.')
+    if(!valid(file)||!file.endsWith('.humanoit'))throw problem(400,'请保存为 .humanoit 项目。')
+    if(bytes.byteLength>limit)throw problem(413,'项目超过 256 MB 上限。')
     await validate(bytes,digest)
     return write(file,bytes,expected,signal)
   }
@@ -55,7 +55,7 @@ export function browserProjects(dir,id){
     let handle
     try{handle=await dir.getFileHandle(file)}
     catch(e){if(e.name!=='NotFoundError')throw e}
-    if(!expected&&handle)throw problem(409,'That project name is already in use. Choose a different name.')
+    if(!expected&&handle)throw problem(409,'该项目名称已被使用。请选择其他名称。')
     if(expected&&!handle)throw conflict()
     signal?.throwIfAborted()
     handle??=await dir.getFileHandle(file,{create:true})

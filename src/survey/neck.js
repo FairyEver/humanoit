@@ -3,17 +3,17 @@ import {smooth} from '../math/mesh.js'
 // Profile offsets are in mm. Optional fifth entry sets the minimum. Each row names
 // the measurement whose pin disables its automatic adjustment.
 export const neckSections=[
-  ['throatTop','Under the jaw',10,10],
-  ['throatBase','Lower throat',12,9],
-  ['neckChest','Throat to collarbone',14,9],
-  ['collarChest','Collarbone to chest',12,9],
-  ['napeTop','Skull to nape',10,10],
-  ['napeMid','Middle nape',12,10],
-  ['napeBase','Nape to shoulders',14,9],
-  ['neckBack','Shoulders to upper back',14,9],
-  ['napeSlope','Nape slope',15,9,0],
-  ['trapezius','Trapezius height',22,23,-6],
-  ['shoulderBlade','Shoulder blade depth',12,21]
+  ['throatTop','下颌下方',10,10],
+  ['throatBase','喉部下方',12,9],
+  ['neckChest','喉部至锁骨',14,9],
+  ['collarChest','锁骨至胸部',12,9],
+  ['napeTop','颅骨至后颈',10,10],
+  ['napeMid','后颈中部',12,10],
+  ['napeBase','后颈至肩部',14,9],
+  ['neckBack','肩部至上背部',14,9],
+  ['napeSlope','后颈斜度',15,9,0],
+  ['trapezius','斜方肌高度',22,23,-6],
+  ['shoulderBlade','肩胛骨深度',12,21]
 ]
 
 // Smooth, overlapping cubic basis functions in template space. Moving
@@ -60,13 +60,13 @@ export function shapeNeck(anchor,p,config){
 // Face presets can change the head's seat without overwriting the body's
 // landmark offsets. Length is in mm, width in percent of the local span.
 export const neckFitControls=[
-  {id:'length',label:'Neck length',min:-32,max:20,unit:'mm'},
-  {id:'width',label:'Neck width',min:-18,max:18,unit:'%'}
+  {id:'length',label:'颈部长度',min:-32,max:20,unit:'mm'},
+  {id:'width',label:'颈部宽度',min:-18,max:18,unit:'%'}
 ]
 
 export function checkNeckFit(fit){
   if(fit===undefined)return
   if(!fit||typeof fit!=='object'||Array.isArray(fit)||Object.entries(fit).some(([key,v])=>
     !Number.isFinite(v)||!neckFitControls.some(({id,min,max})=>key===id&&v>=min&&v<=max)))
-    throw Error('Invalid face neck fit')
+    throw Error('无效的面部颈部贴合')
 }

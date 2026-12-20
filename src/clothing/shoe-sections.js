@@ -4,15 +4,15 @@
 export function readShoe({sections,heel}={}){
   const within=(x,min,max)=>Number.isFinite(x)&&x>=min&&x<=max
   if(!Array.isArray(sections)||sections.length<3||sections.length>64)
-    throw Error('Use 3–64 shoe sections from heel to toe.')
+    throw Error('请使用 3–64 个鞋履截面，按从后跟到脚尖的顺序排列。')
   let previous=-Infinity
   const rows=sections.map((row,i)=>{
-    if(!Array.isArray(row)||![5,6].includes(row.length))throw Error('Use [z, half width, height, opening, sole bottom, optional centre] in mm.')
+    if(!Array.isArray(row)||![5,6].includes(row.length))throw Error('请按毫米填写 [z, 半宽, 高度, 开口, 鞋底底部, 可选中心]。')
     const [z,w,h,gap,bottom,x=0]=row
     if(!within(z,-180,480)||z-previous<.5||!within(w,1,180)||!within(h,2,600)||
        !within(gap,0,w-.25)||!within(bottom,-180,-.5)||!within(x,-120,120))
-      throw Error('Check shoe section '+(i+1)+' dimensions, opening and heel-to-toe order.')
-    if((!i||i===sections.length-1)&&gap!==0)throw Error('Close the first and last shoe section at the centre.')
+      throw Error('请检查第 '+(i+1)+' 个鞋履截面的尺寸、开口和从后跟到脚尖的顺序。')
+    if((!i||i===sections.length-1)&&gap!==0)throw Error('请将首尾两个鞋履截面在中心处闭合。')
     previous=z
     return row.slice()
   })
@@ -21,7 +21,7 @@ export function readShoe({sections,heel}={}){
     const {from,to,bottom,taper=.75}=heel??{}
     if(!within(from,rows[0][0],rows.at(-1)[0])||!within(to,from+1,rows.at(-1)[0])||
        !within(bottom,-180,-1)||!within(taper,.08,1.25))
-      throw Error('Check the heel span, bottom and taper.')
+      throw Error('请检查鞋跟跨度、底部和锥度。')
     shoe.heel={from,to,bottom,taper}
   }
   return shoe
@@ -160,7 +160,7 @@ function addHeel({from,to,bottom,taper},at,heel){
     return points
   }
   const seat=ring(1,true),tip=ring(taper,false)
-  if(seat.some(([,y])=>y<=bottom))throw Error('Place the heel bottom below the sole at its seat.')
+  if(seat.some(([,y])=>y<=bottom))throw Error('请将鞋跟底部置于其座位的鞋底之下。')
   const side=path=>path.map(([x,y,z],i)=>heel.vertex(x,y,z,i*radius*Math.PI/16,y))
   heel.strip(side(seat),side(tip))
   const c=heel.vertex(middle.x,bottom,centre,middle.x,centre)

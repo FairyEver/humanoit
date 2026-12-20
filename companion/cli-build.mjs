@@ -19,14 +19,14 @@ export async function buildCli(emit,origin){
     await mkdir(join(stage,'companion/windows'))
     for(const name of ['install.mjs','windows/setup.mjs']){
       const path=fileURLToPath(new URL(name,import.meta.url))
-      if(await realpath(path)!==path)throw Error('Unexpected CLI source '+name)
+      if(await realpath(path)!==path)throw Error('意外的 CLI 源码：'+name)
       await copyFile(path,join(stage,name==='install.mjs'?name:'companion/'+name))
     }
     const files={}
     const paths=[]
     for(const entry of await readdir(stage,{recursive:true,withFileTypes:true})){
       if(entry.isDirectory())continue
-      if(!entry.isFile())throw Error('Unexpected Companion entry '+entry.name)
+      if(!entry.isFile())throw Error('意外的伴侣服务条目：'+entry.name)
       paths.push(relative(temp,join(entry.parentPath,entry.name)).split(sep).join('/'))
     }
     // Sort ZIP names rather than OS paths and give each file the same timestamp.
@@ -42,7 +42,7 @@ export async function buildCli(emit,origin){
     files[installer]=Buffer.concat([Buffer.from('const releaseFiles='+JSON.stringify(inventory)+'\n'),files[installer]])
     const installerSha256=digest(files[installer])
     const source=Buffer.from(zipSync(files,{level:6,mtime:new Date(2020,0,1)}))
-    if(source.length>maxCompanionBytes)throw Error('Companion ZIP exceeds the installer download limit.')
+    if(source.length>maxCompanionBytes)throw Error('伴侣服务 ZIP 超出安装器下载限制。')
     const sha256=digest(source)
     const file='humanoit-companion-cli-'+sha256.slice(0,16)+'.zip'
     const item={platform:'cli',arch:'any',label:'Node.js',file,size:source.length,sha256,installerSha256}

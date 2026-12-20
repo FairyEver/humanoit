@@ -24,13 +24,13 @@ export function skinValues(look){
 export function readSkinFile({format,skin}){
   if(!['humanoit-skin-1','forma-skin-1'].includes(format)||!skin||!validTone(skin.skin)||!skinControls.every(({id})=>
     Number.isFinite(skin[id])||!(id in skin)&&/^(skinTile|skinPatch|skinBodyDefinition|skinBodyTexture|skinMap|skinClusters|skinCheekOil|skinOilBreak|skinGrain|skinPoreZone)/.test(id)))
-    throw Error('Invalid skin file')
+    throw Error('无效的皮肤文件')
   if(skin.faceMap!=null)unpackFaceMap(skin.faceMap)
   validateLipLook(skin)
   const values=skinValues(skin)
   if(values.lipMap)for(const c of lipControls){
     const v=values[c.id]
-    if(c.type==='color'?!validTone(v):!Number.isFinite(v)||v<0||v>100)throw Error('Invalid lip finish')
+    if(c.type==='color'?!validTone(v):!Number.isFinite(v)||v<0||v>100)throw Error('无效的唇部妆效')
   }
   return values
 }

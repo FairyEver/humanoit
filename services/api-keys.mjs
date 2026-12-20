@@ -21,7 +21,7 @@ export function keyStore(dir=dataDir()){
       return keys
     }catch(e){
       if(e.code==='ENOENT')return {}
-      throw Error('Could not read Humanoit API keys.')
+      throw Error('无法读取 Humanoit API 密钥。')
     }
   }
   function status(){
@@ -31,7 +31,7 @@ export function keyStore(dir=dataDir()){
     return result
   }
   function save(changes){
-    if(!valid(changes)||!Object.keys(changes).length)throw Error('Invalid API keys.')
+    if(!valid(changes)||!Object.keys(changes).length)throw Error('无效的 API 密钥。')
     const keys={...read(),...changes}
     for(const id of Object.keys(keys))if(keys[id]===null)delete keys[id]
     mkdirSync(dir,{recursive:true,mode:0o700})
@@ -71,24 +71,24 @@ export function keysMiddleware(store=keyStore()){
       ['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
     const sameOrigin=origin===(req.socket.encrypted?'https://':'http://')+host
     if(!local||req.headers['x-humanoit']!=='settings'||(!sameOrigin&&(origin||req.method!=='GET')))
-      return fail(403,'Local editor access only.')
+      return fail(403,'仅允许本地编辑器访问。')
     try{
-      if(req.url!=='/')return fail(404,'Unknown settings request.')
+      if(req.url!=='/')return fail(404,'未知的设置请求。')
       if(req.method==='GET')return res.end(JSON.stringify(store.status()))
-      if(req.method!=='POST'||!/^application\/json(?:;|$)/i.test(req.headers['content-type']))return fail(400,'Expected JSON.')
+      if(req.method!=='POST'||!/^application\/json(?:;|$)/i.test(req.headers['content-type']))return fail(400,'需要 JSON。')
       const chunks=[]
       let size=0
       for await(const chunk of req){
         size+=chunk.length
-        if(size>4096)return fail(413,'Request too large.')
+        if(size>4096)return fail(413,'请求过大。')
         chunks.push(chunk)
       }
       let changes
-      try{changes=JSON.parse(Buffer.concat(chunks))}catch{return fail(400,'Invalid settings.')}
-      if(!valid(changes)||!Object.keys(changes).length)return fail(400,'Check the integration settings and API keys.')
+      try{changes=JSON.parse(Buffer.concat(chunks))}catch{return fail(400,'无效的设置。')}
+      if(!valid(changes)||!Object.keys(changes).length)return fail(400,'请检查集成设置和 API 密钥。')
       res.end(JSON.stringify(store.save(changes)))
     }catch{
-      fail(500,'Cannot access your local Humanoit settings. Check file permissions.')
+      fail(500,'无法访问本地 Humanoit 设置。请检查文件权限。')
     }
   }
 }

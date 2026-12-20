@@ -27,10 +27,10 @@ export async function transferPackage(model,route,signal,report){
     (model===characterPackages.head||model===characterPackages.rig)){
     const data=await result.json().catch(()=>null)
     if(data?.error==='Review the current package terms first.')
-      throw new CompanionUpdateRequired('Update Companion to install “'+model.title+'”.')
+      throw new CompanionUpdateRequired('请更新伴侣服务以安装“'+model.title+'”。')
   }
   if(!result.ok||!type.includes('application/x-ndjson'))
-    throw Error(result.status===409?'Already installing. Check again shortly.':'Could not start the download. Check your connection and try again.')
+    throw Error(result.status===409?'正在安装中，请稍后重新检查。':'无法开始下载。请检查网络连接后重试。')
   const reader=result.body.pipeThrough(new TextDecoderStream()).getReader()
   let buffer='',verified=false
   while(true){
@@ -45,13 +45,13 @@ export async function transferPackage(model,route,signal,report){
       verified=event.verified===true&&event.bytes===model.bytes
     }
   }
-  if(!verified||buffer)throw Error('Installation interrupted. Check again to verify the files.')
+  if(!verified||buffer)throw Error('安装已中断。请重新检查以校验文件。')
   if(route===libraryRoute)window.dispatchEvent(new CustomEvent('humanoit-library-installed',{detail:model.id}))
 }
 
 const jobs=new Map()
 export function ensureModel(id){
-  if(!Object.hasOwn(managed,id))throw Error('Unknown package.')
+  if(!Object.hasOwn(managed,id))throw Error('未知扩展包。')
   if(!jobs.has(id))jobs.set(id,(async()=>{
     // Deliberate feature use may open Companion. Merely viewing Settings
     // never pairs, installs software or contacts a publisher.
@@ -66,12 +66,12 @@ export function ensureModel(id){
 }
 
 export async function modelBytes(id){
-  if(!await ensureModel(id))throw new DOMException('Package installation cancelled.','AbortError')
+  if(!await ensureModel(id))throw new DOMException('扩展包安装已取消。','AbortError')
   const response=await localFetch('packages',modelRoute(id),{cache:'no-store'},{interactive:false})
-  if(!response.ok)throw Error('Package unavailable. Check Settings → Packages.')
+  if(!response.ok)throw Error('扩展包不可用。请检查“设置 → 扩展包”。')
   const bytes=await response.arrayBuffer()
   const item=managed[id],expected=item.key?files[item.key]:item
   if(!matchesHash(expected,bytes.byteLength,await digest(bytes)))
-    throw Error('The package failed verification. Check Settings → Packages.')
+    throw Error('扩展包校验失败。请检查“设置 → 扩展包”。')
   return new Uint8Array(bytes)
 }

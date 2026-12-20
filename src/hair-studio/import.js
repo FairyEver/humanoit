@@ -8,7 +8,7 @@ import {compressSolve,N,stride,guides,hasLockIds} from './curves.js'
 import {meshSolve} from './mesh-solve.js'
 
 export async function readWig(file){
-  if(file.size>96e6)throw Error('Use a wig under 96 MB.')
+  if(file.size>96e6)throw Error('请使用小于 96 MB 的假发模型。')
   let root
   const obj=/\.obj$/i.test(file.name)
   if(obj){
@@ -24,7 +24,7 @@ export async function readWig(file){
     n+=o.geometry.attributes.position.count
     m+=o.geometry.index?.count??o.geometry.attributes.position.count
   })
-  if(!n||m%3||m>6000000||n>6000000)throw Error('Choose a triangulated hair-only mesh under 2M triangles.')
+  if(!n||m%3||m>6000000||n>6000000)throw Error('请选择少于 200 万三角面的三角化纯头发网格。')
   const positions=new Float32Array(n*3),indices=new Uint32Array(m)
   const p=new T.Vector3(),texel=new T.Vector2()
   const coords=map?.image?.width&&map.image.height&&m<=600000?new Float32Array(m*2):null
@@ -75,17 +75,17 @@ function strandFields(locked){
 }
 const strandSize=fields=>fields.reduce((n,[,type,count])=>n+type.BYTES_PER_ELEMENT*count,20)
 function checkStrands({src,fibers,links}){
-  if(links.some(id=>id>=guides))throw Error('Invalid hair guide reference.')
+  if(links.some(id=>id>=guides))throw Error('无效的发丝引导线引用。')
   // Apply the same metre bounds as resample() to directly authored curves.
   for(const paths of [src,fibers])for(let i=0;i<paths.length;i++)
-    if(!(Math.abs(paths[i])<=5))throw Error('Invalid curve coordinates.')
+    if(!(Math.abs(paths[i])<=5))throw Error('无效的曲线坐标。')
 }
 function encodeStrands(obj){
   if(obj.positions!==undefined||obj.indices!==undefined||obj.flowMap!==undefined||obj.widths!==undefined)
-    throw Error('A strand-only asset cannot contain a wig mesh, flow map or width samples.')
+    throw Error('仅发丝资源不能包含假发网格、流向图或宽度采样。')
   const locked=hasLockIds(obj,guides,followers),fields=strandFields(locked)
   for(const [name,type,count] of fields)if(!(obj[name] instanceof type)||obj[name].length!==count)
-    throw Error('Invalid strand-only hair '+name+'.')
+    throw Error('无效的仅发丝毛发字段 '+name+'。')
   checkStrands(obj)
   const buf=new ArrayBuffer(strandSize(fields))
   new Uint32Array(buf,0,5).set([HAI5,N,guides,followers,Number(locked)])
@@ -100,7 +100,7 @@ function decodeStrands(buf){
   const [,samples,n,m,flag]=new Uint32Array(buf,0,5)
   const fields=strandFields(flag)
   if(samples!==N||n!==guides||m!==followers||flag>1||buf.byteLength!==strandSize(fields))
-    throw Error('Invalid strand-only hair file.')
+    throw Error('无效的仅发丝毛发文件。')
   const obj={strandOnly:true}
   let pos=20
   for(const [name,type,count] of fields){
@@ -114,15 +114,15 @@ function decodeStrands(buf){
 // Pair the decoded geometry with the recipe before installing either one.
 export function validateGroomAsset(g,asset){
   if((g.cut==='custom')!==!!asset||!!g.strandOnly!==!!asset?.strandOnly||g.strandOnly&&g.pending)
-    throw Error('The hairstyle and its source asset do not match.')
-  if(asset&&!g.pending&&!asset.src)throw Error('The hairstyle has no solved strands.')
+    throw Error('发型与其源资源不匹配。')
+  if(asset&&!g.pending&&!asset.src)throw Error('该发型没有已解算的发丝。')
   // Older solved meshes can contain fewer guides than the recipe limit.
   if(asset?.src&&asset.src.length<guides*stride){
     const count=asset.src.length/stride,missing=([id])=>id>=count
     if(g.lockGroups?.some(group=>group.guides.some(id=>id>=count))||
        g.guideWidths?.some((v,i)=>i>=count&&v!==100)||
        g.edits?.some(e=>e.op==='Shape'&&e.hits.some(missing)||e.op==='Refine'&&e.locks.some(missing)))
-      throw Error('The hairstyle references a missing hair guide.')
+      throw Error('该发型引用了缺失的引导线。')
   }
 }
 
@@ -131,15 +131,15 @@ function assetSize(v,f,n,m,locked){
 }
 export function encodeAsset(obj){
   if(obj.strandOnly===true)return encodeStrands(obj)
-  if(obj.strandOnly||obj.follicleIds!==undefined)throw Error('Invalid strand-only hair asset.')
+  if(obj.strandOnly||obj.follicleIds!==undefined)throw Error('无效的仅发丝毛发资源。')
   const n=obj.src?.length||0,m=obj.links?.length||0
   const locked=hasLockIds(obj,n/stride,m)
   if(n%stride||n>guides*stride||m>20000||!!m!==!!n||(obj.fibers?.length??0)!==m*stride)
-    throw Error('Invalid hair curve counts.')
+    throw Error('无效的毛发曲线数量。')
   const map=obj.flowMap
-  if(map&&!validFlowMap(map,obj.indices.length))throw Error('Invalid hair flow map.')
+  if(map&&!validFlowMap(map,obj.indices.length))throw Error('无效的毛发流向图。')
   if(obj.widths!==undefined&&(!map?.coverage||!m||!(obj.widths instanceof Uint8Array)||obj.widths.length!==m*N))
-    throw Error('Invalid hair width samples.')
+    throw Error('无效的毛发宽度采样。')
   const extra=map?12+map.uv.byteLength+map.gray.byteLength+(map.coverage?.length??0)+(obj.widths?.length??0):0
   const buf=new ArrayBuffer(assetSize(obj.positions.length,obj.indices.length,n,m,locked)+extra)
   new Uint32Array(buf,0,5).set([map?.coverage?HAI4:map?HAI3:locked?HAI2:HAI1,obj.positions.length,obj.indices.length,n,m])
@@ -155,17 +155,17 @@ export function encodeAsset(obj){
 }
 export function decodeAsset(bytes){
   const buf=bytes instanceof ArrayBuffer?bytes:bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)
-  if(buf.byteLength<20)throw Error('Invalid wig file.')
+  if(buf.byteLength<20)throw Error('无效的假发文件。')
   const [magic,v,f,n,m]=new Uint32Array(buf,0,5)
   if(magic===HAI5)return decodeStrands(buf)
   const mapped=magic===HAI3||magic===HAI4
-  if(mapped&&buf.byteLength<32)throw Error('Invalid hair flow map.')
+  if(mapped&&buf.byteLength<32)throw Error('无效的毛发流向图。')
   const [width,height,flag]=mapped?new Uint32Array(buf,20,3):[0,0,0]
-  if(mapped&&(!width||!height||width>1024||height>1024||flag>(magic===HAI4?3:1)||(!m&&flag)))throw Error('Invalid hair flow map.')
+  if(mapped&&(!width||!height||width>1024||height>1024||flag>(magic===HAI4?3:1)||(!m&&flag)))throw Error('无效的毛发流向图。')
   const locked=magic===HAI2||!!(flag&1)
   const extra=mapped?12+f*4+width*height+(magic===HAI4?f/3+((flag&2)?N*m:0):0):0
   if((magic!==HAI1&&!mapped&&!locked)||(locked&&!n)||!v||!f||v%3||f%3||v>18e6||f>6e6||n%stride||n>guides*stride||m>20000||!!m!==!!n||
-    buf.byteLength!==assetSize(v,f,n,m,locked)+extra)throw Error('Invalid wig file.')
+    buf.byteLength!==assetSize(v,f,n,m,locked)+extra)throw Error('无效的假发文件。')
   let pos=mapped?32:20
   function read(type,count){const arr=new type(buf,pos,count);pos+=arr.byteLength;return arr}
   const obj={positions:read(Float32Array,v),indices:read(Uint32Array,f)}
@@ -181,7 +181,7 @@ export function decodeAsset(bytes){
   if(mapped)obj.flowMap={width,height,uv:read(Uint16Array,2*f),gray:read(Uint8Array,width*height)}
   if(magic===HAI4)obj.flowMap.coverage=read(Uint8Array,f/3)
   if(flag&2)obj.widths=read(Uint8Array,m*N)
-  if(obj.indices.some(i=>i>=v/3)||obj.links?.some(i=>i>=n/stride)||[obj.positions,obj.src,obj.fibers].some(a=>a?.some(x=>!Number.isFinite(x))))throw Error('Corrupt hair geometry.')
+  if(obj.indices.some(i=>i>=v/3)||obj.links?.some(i=>i>=n/stride)||[obj.positions,obj.src,obj.fibers].some(a=>a?.some(x=>!Number.isFinite(x))))throw Error('毛发几何数据已损坏。')
   return obj
 }
 
@@ -192,7 +192,7 @@ export function fittedGeometry(data,s){
   geo.rotateX((s.pitch-(s.up==='z'?90:0))*Math.PI/180);geo.rotateY(s.yaw*Math.PI/180)
   geo.computeBoundingBox()
   const box=geo.boundingBox,center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3())
-  if(size.x<1e-7||size.y<1e-7||size.z<1e-7)throw Error('The wig needs three-dimensional volume.')
+  if(size.x<1e-7||size.y<1e-7||size.z<1e-7)throw Error('假发需要具有三维体积。')
   const scale=.22/size.x*s.scale*.01
   geo.translate(-center.x,-box.max.y,-center.z)
   geo.scale(scale,scale*s.height*.01,scale*s.depth*.01)

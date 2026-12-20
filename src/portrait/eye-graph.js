@@ -19,13 +19,23 @@ export function parameters(key,source,edits){
   if(edits)for(const name of Object.keys(edits))if(typeof p[name]==='number')p[name]=edits[name]
   return p
 }
+const edgeNames={Outer:'外侧',Top:'上侧',Inner:'内侧',Bottom:'下侧'}
+const effectNames={Blur:'模糊',BlurBorder:'模糊边界',Shadow:'阴影',ShadowBorder:'阴影边界'}
+const fieldNames={
+  'Blur Size':'模糊大小',ShadowMultiply:'阴影强度',
+  Opacity:'不透明度',FadeStart:'渐隐起点',FadeEnd:'渐隐终点',DepthOffset:'深度偏移'
+}
+for(const [edge,name] of Object.entries(edgeNames))for(const [effect,label] of Object.entries(effectNames)){
+  fieldNames[edge+effect+'_Radius']=name+label+'半径'
+  fieldNames[edge+effect+'_Hardness']=name+label+'硬度'
+}
 export function graphFields(key,source){
   const defaults=eyeGraph(key,source)
   if(!defaults)return []
   const p=parameters(key,source)
   return Object.entries(p).filter(([k,v])=>typeof v==='number'&&k!=='Metallic').map(([id,value])=>({
-    id,label:id.replace(/([a-z])([A-Z])/g,'$1 $2').replace('_',' '),step:id==='Opacity'?.001:.01,
-    min:id==='DepthOffset'?-1:0,max:1,unit:id==='DepthOffset'?' cm':'',default:value
+    id,label:fieldNames[id]??id.replace(/([a-z])([A-Z])/g,'$1 $2').replace('_',' '),step:id==='Opacity'?.001:.01,
+    min:id==='DepthOffset'?-1:0,max:1,unit:id==='DepthOffset'?' 厘米':'',default:value
   }))
 }
 // Match the shader's edge distances in UV space (outer, top, inner, bottom).

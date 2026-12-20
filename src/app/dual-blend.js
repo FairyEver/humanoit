@@ -14,7 +14,7 @@ export const defaultKeys=ctx=>(ctx.blendChoices?.()??ctx.presetChoices()).map(([
 function prepare(state,keys,origin,pair,region,symmetry){
   const layers=clone(state.layers),last=layers.at(-1)
   if(origin==='body'){
-    if(last?.sealed||last?.region!=='Whole')throw Error('Choose Whole to blend head and body together.')
+    if(last?.sealed||last?.region!=='Whole')throw Error('请选择“全身”以同时混合头部和身体。')
     last.pair=pair;last.sealed=true
     return layers
   }
@@ -57,7 +57,7 @@ function begin(ctx,keys,origin,region){
   if(!keys?.length)keys=defaultKeys(ctx)
   if(!keys.length)return null
   if((dual&&!canPair(ctx,keys))||ctx.fixed||isRigged(ctx.s)){
-    ctx.notify(ctx.fixed?'Convert the fixed body before blending.':'Blend the head and body separately.')
+    ctx.notify(ctx.fixed?'混合前请先转换固定身体。':'请分别混合头部和身体。')
     return null
   }
   const before=ctx.snapshot(),old=ctx.layers,pair=dual?crypto.randomUUID():null
@@ -95,7 +95,7 @@ function begin(ctx,keys,origin,region){
     changed=true
     if(released){
       finished=true
-      if(active&&dual)ctx.notify('Head and body blended · Undo restores both')
+      if(active&&dual)ctx.notify('头部与身体已混合 · 撤销可同时恢复两者')
     }
   }
   function schedule(){
@@ -109,7 +109,7 @@ function begin(ctx,keys,origin,region){
   }
   async function load(){
     busy=true
-    ready=await ctx.task(dual?'Preparing head and body…':'Preparing body sources…',async()=>{
+    ready=await ctx.task(dual?'正在准备头部与身体…':'正在准备身体来源…',async()=>{
       const [plan]=await Promise.all([ctx.planBlend({...before,layers}),ctx.body.head.enableCreator()])
       return plan
     })
@@ -134,7 +134,7 @@ function begin(ctx,keys,origin,region){
 }
 export function pairedButton(ctx,keys,origin,read){
   if(!canPair(ctx,keys))return null
-  const control=button('Blend head and body',()=>pairedDrag(ctx,keys,origin)?.apply(read(),'end'),'Blend','secondary fill')
+  const control=button('混合头部与身体',()=>pairedDrag(ctx,keys,origin)?.apply(read(),'end'),'Blend','secondary fill')
   ctx.watch(()=>control.disabled=!read().some(x=>x>0))
   return control
 }

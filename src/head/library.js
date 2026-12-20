@@ -30,7 +30,7 @@ export function readLibrary(db){
     identities.set(id,{id,name,patches,markers})
     catalog[id]={id,name,label:name,faceId:name}
   }
-  if(a!==(values?.length||0)||b!==(deltas?.length||0))throw Error('Mismatched face library tables')
+  if(a!==(values?.length||0)||b!==(deltas?.length||0))throw Error('面部库数据表不匹配')
   db.identities=identities
   return catalog
 }
@@ -39,11 +39,11 @@ export function readLibrary(db){
 // of every overlapping patch. Its original detail therefore rotates with a
 // gizmo and participates in the same regional blend as a template.
 export function registerNeutral(db,id,snapshot){
-  if(typeof id!=='string'||!/^dna:[A-Za-z0-9_-]{1,128}$/.test(id))throw Error('Expected a dna: identity ID')
+  if(typeof id!=='string'||!/^dna:[A-Za-z0-9_-]{1,128}$/.test(id))throw Error('需要 dna: 格式的身份 ID')
   if(db.identities.has(id))return db.identities.get(id)
   const input=(name,length)=>{
     const data=snapshot?.[name]
-    if(!data||data.length!==length||!data.every(x=>Number.isFinite(x)&&Math.abs(x)<1e4))throw Error('Invalid neutral '+name)
+    if(!data||data.length!==length||!data.every(x=>Number.isFinite(x)&&Math.abs(x)<1e4))throw Error('无效的中性模板 '+name)
     return Float32Array.from(data)
   }
   const joints=input('joints',db.bindOrigin.length)

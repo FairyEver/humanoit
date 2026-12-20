@@ -23,7 +23,7 @@ test('package target selection and runtime pins',()=>{
 
 test('reject invalid hosted origins before staging any files',async()=>{
   for(const origin of ['http://app.example','https://*.example','https://app.example/','https://user:pass@app.example']){
-    await assert.rejects(stageShared(null,origin),/origin/i)
+    await assert.rejects(stageShared(null,origin),/编辑器来源|HUMANOIT_EDITOR_ORIGIN/)
   }
 })
 

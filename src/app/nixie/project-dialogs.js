@@ -25,7 +25,7 @@ export function projectModal(name,ic){
   const dialog=attr(h('dialog','pg-project-modal'),{'aria-label':name})
   const close=()=>dialog.close()
   dialog.append(div('pg-modal-head',span('pg-modal-title',span('pg-modal-title-icon',icon(ic)),name),
-    tool('X','Close dialog',close,'pg-modal-close')))
+    tool('X','关闭对话框',close,'pg-modal-close')))
   document.body.append(dialog)
   dialog.onclose=()=>dialog.remove()
   return dialog
@@ -37,7 +37,7 @@ function folderControls(dialog,error,onChange){
   if(!projectStore.choose)return null
   const panel=div('pg-project-folder')
   const location=span('pg-project-location')
-  const allow=button('Allow access',()=>run(projectStore.authorize),'','pg-btn')
+  const allow=button('允许访问',()=>run(projectStore.authorize),'','pg-btn')
   const choose=button('',()=>run(projectStore.choose),'FolderOpen','pg-btn')
   const label=span('')
   choose.append(label)
@@ -51,12 +51,12 @@ function folderControls(dialog,error,onChange){
   }
   function update(){
     const {projectsName:name,connected,sessionOnly}=projectStore
-    location.textContent=name||'No Projects folder selected'
+    location.textContent=name||'未选择项目文件夹'
     location.title=location.textContent
-    if(sessionOnly)location.append(h('small','','Folder access lasts for this tab only.'))
-    else if(name&&!connected)location.append(h('small','','Access required'))
+    if(sessionOnly)location.append(h('small','','文件夹访问权限仅在当前标签页有效。'))
+    else if(name&&!connected)location.append(h('small','','需要访问权限'))
     allow.hidden=!name||connected
-    label.textContent=name?'Change Projects folder':'Choose Projects folder'
+    label.textContent=name?'更改项目文件夹':'选择项目文件夹'
   }
   const sync=()=>{update();onChange()}
   window.addEventListener('humanoit-projects-changed',sync)
@@ -66,10 +66,10 @@ function folderControls(dialog,error,onChange){
 }
 
 export function unsavedChanges(name){
-  const dialog=projectModal('Unsaved changes','TriangleAlert')
+  const dialog=projectModal('未保存的更改','TriangleAlert')
   const action=(label,value,cls='')=>button(label,()=>dialog.close(value),'','pg-btn '+cls)
-  dialog.append(div('pg-project-form',h('p','pg-project-hint','Save changes to “'+name+'” before continuing?'),
-    div('pg-project-form-actions',action('Cancel',''),action('Discard','discard'),action('Save','save','primary'))))
+  dialog.append(div('pg-project-form',h('p','pg-project-hint','继续前是否保存“'+name+'”的更改？'),
+    div('pg-project-form-actions',action('取消',''),action('不保存','discard'),action('保存','save','primary'))))
   return new Promise(resolve=>{
     dialog.addEventListener('close',()=>resolve(dialog.returnValue))
     dialog.showModal()
@@ -77,25 +77,25 @@ export function unsavedChanges(name){
 }
 
 export function saveAs(name,submit,message=''){
-  const dialog=projectModal('Save project as','Save')
+  const dialog=projectModal('项目另存为','Save')
   const form=attr(h('form','pg-project-form'),{autocomplete:'off'})
-  const field=attr(h('input','pg-field-input'),{type:'text','aria-label':'File name',maxlength:80,required:true,spellcheck:false})
+  const field=attr(h('input','pg-field-input'),{type:'text','aria-label':'文件名',maxlength:80,required:true,spellcheck:false})
   const error=attr(div('pg-project-error',message),{role:'alert'})
   const path=h('p','pg-project-hint')
-  const save=button('Save',null,'Save','pg-btn primary')
-  const cancel=button('Cancel',()=>dialog.close(),'','pg-btn')
+  const save=button('保存',null,'Save','pg-btn primary')
+  const cancel=button('取消',()=>dialog.close(),'','pg-btn')
   save.type='submit'
   field.value=name
   const basename=()=>field.value.trim().replace(/\.humanoit$/i,'').trim()
   field.oninput=()=>{
     const filename=basename()
-    path.textContent=projectStore.folder?projectStore.folder+(filename||'Untitled')+'.humanoit':'Choose where to save this project.'
+    path.textContent=projectStore.folder?projectStore.folder+(filename||'未命名')+'.humanoit':'选择此项目的保存位置。'
     save.disabled=!filename||projectStore.connected===false
   }
   field.oninput()
   const folder=folderControls(dialog,error,field.oninput)
   if(folder)form.append(folder)
-  form.append(h('label','pg-project-field',span('','File name'),field),path,error,div('pg-project-form-actions',cancel,save))
+  form.append(h('label','pg-project-field',span('','文件名'),field),path,error,div('pg-project-form-actions',cancel,save))
   dialog.append(form)
   form.onsubmit=async event=>{
     event.preventDefault()
@@ -127,15 +127,15 @@ export function launcher({closed=false,open}){
     const external=await readFile('.humanoit,.ultrahuman,.forma,.zip,.json')
     return external&&open({external})
   }
-  const dialog=attr(h('dialog','pg-project-launcher'),{'aria-label':'Project launcher'})
+  const dialog=attr(h('dialog','pg-project-launcher'),{'aria-label':'项目启动器'})
   const title=span('pg-welcome-main-title')
   const body=div('pg-welcome-main-body')
-  const input=attr(h('input'),{type:'text',autocomplete:'off',placeholder:'Search projects…','aria-label':'Search projects'})
-  const clear=tool('X','Clear search',()=>{input.value='';render();input.focus()},'pg-welcome-clear')
+  const input=attr(h('input'),{type:'text',autocomplete:'off',placeholder:'搜索项目…','aria-label':'搜索项目'})
+  const clear=tool('X','清除搜索',()=>{input.value='';render();input.focus()},'pg-welcome-clear')
   const search=h('label','pg-welcome-search',icon('Search'),input,clear)
   let source='recent',projects=[],request=0
   const error=attr(div('pg-project-error'),{role:'alert'})
-  const status=span('','Local workspace')
+  const status=span('','本地工作区')
   const panel=div('pg-welcome-panel')
   const close=()=>{if(!closed&&!panel.inert)dialog.close()}
   async function run(action){
@@ -143,7 +143,7 @@ export function launcher({closed=false,open}){
     panel.inert=true
     error.textContent=''
     const previous=status.textContent
-    status.textContent='Opening…'
+    status.textContent='正在打开…'
     try{
       if(await action())dialog.close()
     }catch(e){error.textContent=e.message}
@@ -160,28 +160,28 @@ export function launcher({closed=false,open}){
     el.onclick=action
     return el
   }
-  const importLabel=projectStore.choose?'Import folder':'Open Folder'
+  const importLabel=projectStore.choose?'导入文件夹':'打开文件夹'
   const views={
-    recent:['Recent Projects','Clock'],
-    templates:['Explore Templates','Image'],
-    browser:['Browser saves','Library'],
+    recent:['最近的项目','Clock'],
+    templates:['浏览模板','Image'],
+    browser:['浏览器存档','Library'],
     folder:[importLabel,'FolderOpen']
   }
-  const wizard=start('Open wizard','Build from reference images','Waypoints',()=>run(()=>open({fresh:true,wizard:true})))
+  const wizard=start('打开新建角色向导','从参考图创建角色','Waypoints',()=>run(()=>open({fresh:true,wizard:true})))
   wizard.classList.add('pg-open-wizard')
-  const recent=start('Recent Projects','Local files and browser saves','Clock',()=>refresh('recent'))
-  const templates=start('Explore Templates','Start from a character template','Image',()=>refresh('templates'))
-  const directory=start(importLabel,'Open copies from another folder','FolderOpen',()=>refresh('folder'))
-  const library=button('Browser saves',()=>refresh('browser'),'Library','link')
+  const recent=start('最近的项目','本地文件和浏览器存档','Clock',()=>refresh('recent'))
+  const templates=start('浏览模板','从角色模板开始','Image',()=>refresh('templates'))
+  const directory=start(importLabel,'从其他文件夹打开副本','FolderOpen',()=>refresh('folder'))
+  const library=button('浏览器存档',()=>refresh('browser'),'Library','link')
   const actions={recent,templates,browser:library,folder:directory}
   const aside=h('aside','pg-welcome-aside',
     div('pg-welcome-brand',attr(h('img'),{src:'./humanoit.png',alt:'',width:44,height:44}),
-      span('pg-welcome-brand-text',span('pg-welcome-brand-name','Humanoit',versionLabel()),span('pg-welcome-brand-sub','Character editor'))),
-    button('About Humanoit',showAbout,'Info','link about-link'),
-    div('pg-welcome-start',span('pg-welcome-section-label','Start'),
-      start('New Project','Start with a fresh character','FilePlus2',()=>run(create),true),
+      span('pg-welcome-brand-text',span('pg-welcome-brand-name','Humanoit',versionLabel()),span('pg-welcome-brand-sub','角色编辑器'))),
+    /* About Humanoit */ button('关于 Humanoit',showAbout,'Info','link about-link'),
+    div('pg-welcome-start',span('pg-welcome-section-label','开始'),
+      start('新建项目','从全新角色开始','FilePlus2',()=>run(create),true),
       wizard,directory,templates,recent),
-    div('pg-welcome-more',button('Import file',()=>run(importFile),'FileUp','link'),library),
+    div('pg-welcome-more',button('导入文件',()=>run(importFile),'FileUp','link'),library),
     div('pg-welcome-foot',span('pg-welcome-foot-dot'),status))
   const folder=folderControls(dialog,error,()=>{
     // A folder change invalidates every displayed file before the next
@@ -191,7 +191,7 @@ export function launcher({closed=false,open}){
     refresh('recent')
   })
   panel.append(aside,div('pg-welcome-main',div('pg-welcome-main-head',title,search,
-    tool('RefreshCw','Refresh projects',()=>refresh(source)),!closed&&tool('X','Close dialog',close)),folder,error,body))
+    tool('RefreshCw','刷新项目',()=>refresh(source)),!closed&&tool('X','关闭对话框',close)),folder,error,body))
   dialog.append(panel)
   document.body.append(dialog)
   dialog.oncancel=e=>{if(closed||panel.inert)e.preventDefault()}
@@ -208,7 +208,7 @@ export function launcher({closed=false,open}){
       const time=row.updated&&new Date(row.updated).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})
       const entry=attr(h('button','pg-welcome-project-row',projectIcon(row),
         span('pg-welcome-project-copy',span('pg-welcome-project-name',row.name),span('pg-welcome-project-path',path)),
-        span('pg-welcome-project-open','Open',icon('ChevronRight'))),{title:time?path+' · '+time:path})
+        span('pg-welcome-project-open','打开',icon('ChevronRight'))),{title:time?path+' · '+time:path})
       entry.onclick=()=>run(()=>open(row))
       const select=()=>{selected?.classList.remove('selected');selected=entry;entry.classList.add('selected')}
       entry.onmouseenter=entry.onfocus=select
@@ -216,10 +216,10 @@ export function launcher({closed=false,open}){
       list.append(h('li','',entry))
     }
     if(!projects.length)body.replaceChildren(div('pg-welcome-empty',span('pg-welcome-empty-icon',icon('FolderOpen')),
-      span('pg-welcome-empty-title',source==='browser'?'No browser saves':source==='folder'?'No projects in this folder':'No projects yet'),
-      span('pg-welcome-empty-desc',source==='folder'?'Choose a folder containing .humanoit, .ultrahuman or .forma files.':source==='browser'?'Save a preset in the editor to keep a copy here.':'Create a project or import a file, then save it to your workspace.')))
-    else if(!selected)body.replaceChildren(div('pg-welcome-nomatch',icon('Search'),'No matching projects',
-      button('Clear search',()=>clear.click(),'','pg-btn')))
+      span('pg-welcome-empty-title',source==='browser'?'暂无浏览器存档':source==='folder'?'此文件夹中没有项目':'还没有项目'),
+      span('pg-welcome-empty-desc',source==='folder'?'选择包含 .humanoit、.ultrahuman 或 .forma 文件的文件夹。':source==='browser'?'在编辑器中保存预设即可在此保留一份副本。':'创建一个项目或导入文件，然后保存到你的工作区。')))
+    else if(!selected)body.replaceChildren(div('pg-welcome-nomatch',icon('Search'),'没有匹配的项目',
+      button('清除搜索',()=>clear.click(),'','pg-btn')))
     else body.replaceChildren(list)
   }
   input.oninput=render
@@ -248,7 +248,7 @@ export function launcher({closed=false,open}){
       input.value='';input.disabled=!projects.length
       const [label,ic]=views[source]
       title.replaceChildren(icon(ic),label,span('pg-welcome-count',projects.length))
-      status.textContent=source==='folder'?'External projects open as copies':'Local workspace'
+      status.textContent=source==='folder'?'外部项目以副本形式打开':'本地工作区'
       body.scrollTop=0
       render()
       if(!input.disabled&&!matchMedia('(pointer: coarse)').matches)input.focus()

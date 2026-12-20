@@ -2,7 +2,7 @@ const V=54412,B=342
 export function packModel(b){
   if(b?.engine!=='epic'||b.vertexCount!==V||b.jointNames.length!==B||b.rawNames.length!==429||
      b.globalCount!==15||b.shapeCount!==379||b.triangles.length!==326460)
-    throw Error('Template fitting requires the matching 5.9 body archive.')
+    throw Error('模板贴合需要匹配的 5.9 身体档案。')
   // Copy only the rig fields used by this worker. Typed array views into
   // a character archive must never transfer their shared backing store.
   const model={vertexCount:V,jointNames:b.jointNames,rawNames:b.rawNames,surface:b.surface,dependent:b.dependent,

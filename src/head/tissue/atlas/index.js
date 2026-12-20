@@ -17,7 +17,7 @@ export const skullLandmarks={
 
 export function skullAtlas(){
   const data=tables['Addons/anatomy/atlas.json']
-  if(!data)throw Error('Tissue simulation needs the Facial anatomy package. See Settings → Packages.')
+  if(!data)throw Error('组织模拟需要面部解剖资源包。请前往 设置 → 资源包。')
   const packed=JSON.parse(data)
   const bones={}
   for(const [name,[count,encoded]] of Object.entries(packed)){

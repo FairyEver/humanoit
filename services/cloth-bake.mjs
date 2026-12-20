@@ -20,19 +20,19 @@ export function runBake(input,signal,device,write,optimizer){
       failure=error
       child.kill('SIGKILL')
     }
-    const cancel=()=>stop(fail(499,'Bake cancelled.'))
+    const cancel=()=>stop(fail(499,'烘焙已取消。'))
     // Garments report progress every 15 substeps. A five-second garment
     // trajectory may take longer than a still when the GPU is shared.
-    const timeout=()=>stop(fail(504,'The local cloth bake timed out.'))
+    const timeout=()=>stop(fail(504,'本地布料烘焙超时。'))
     const timer=setTimeout(timeout,180000)
     const deadline=device?setTimeout(timeout,600000):null
     signal?.addEventListener('abort',cancel,{once:true})
     if(signal?.aborted)cancel()
-    child.on('error',()=>{failure=fail(503,'Install the local NeDO solver with the cloth setup tool.')})
+    child.on('error',()=>{failure=fail(503,'请使用布料设置工具安装本地 NeDO 求解器。')})
     child.stderr.on('data',chunk=>{log=(log+chunk).slice(-1024)})
     child.stdout.on('data',chunk=>{
       if(device)timer.refresh()
-      if((bytes+=chunk.length)>limit)return stop(fail(500,'NeDO returned too much data.'))
+      if((bytes+=chunk.length)>limit)return stop(fail(500,'NeDO 返回的数据过多。'))
       if(write)write(chunk)
       else output+=chunk
     })
@@ -42,10 +42,10 @@ export function runBake(input,signal,device,write,optimizer){
       clearTimeout(deadline)
       signal?.removeEventListener('abort',cancel)
       if(failure)return reject(failure)
-      if(code!==0)return reject(fail(422,log.trim().split('\n').at(-1).slice(0,220)||'The local cloth solve failed.'))
+      if(code!==0)return reject(fail(422,log.trim().split('\n').at(-1).slice(0,220)||'本地布料求解失败。'))
       if(write)return accept()
       try{accept(JSON.parse(output))}
-      catch{reject(fail(500,'Invalid result from NeDO.'))}
+      catch{reject(fail(500,'NeDO 返回的结果无效。'))}
     })
     child.stdin.end(input)
   })
@@ -75,8 +75,8 @@ function install(server){
     }
     const {host,origin}=req.headers
     if(!local.test(host)||!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)||
-       (origin&&origin!=='http://'+host&&origin!=='https://'+host))return reply(403,{error:'Local requests only.'})
-    if(req.method!=='POST'||req.headers['content-type']!=='application/json')return reply(400,{error:'POST application/json required.'})
+       (origin&&origin!=='http://'+host&&origin!=='https://'+host))return reply(403,{error:'仅允许本地请求。'})
+    if(req.method!=='POST'||req.headers['content-type']!=='application/json')return reply(400,{error:'需要 POST application/json 请求。'})
     const job=new AbortController()
     jobs.add(job)
     res.once('close',()=>job.abort())
@@ -85,11 +85,11 @@ function install(server){
       let size=0
       const chunks=[]
       for await(const chunk of req){
-        if((size+=chunk.length)>limit)throw fail(413,'The mesh exceeds the 64 MiB bake limit.')
+        if((size+=chunk.length)>limit)throw fail(413,'网格超出 64 MiB 烘焙上限。')
         chunks.push(chunk)
       }
       const data=Buffer.concat(chunks)
-      if(!data.length)throw fail(400,'A garment and a body are required.')
+      if(!data.length)throw fail(400,'需要提供服装和身体。')
       // An aborted fetch can overlap the next request while the native
       // process exits. Hold its slot until close, including across tabs.
       const lane=pattern?'garment':'cloth'

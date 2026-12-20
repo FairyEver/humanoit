@@ -39,6 +39,7 @@ import {bindDialogs} from './dialogs.js'
 import {h,span,button,$,readFile,download,slug} from './ui.js'
 import {preference} from './preferences.js'
 import {capture,thumbnail} from './photo.js'
+import {tTab,tSub,tResetLabel} from '../i18n/zh-CN.js'
 
 const clone=structuredClone
 const query=new URLSearchParams(location.search)
@@ -57,7 +58,7 @@ const ctx={
   undo:[],redo:[],pending:null,open:new Map(),watchers:[],saved:[],origin:null,
   get saveId(){return ctx.origin?.id},
   get isolatedHands(){return ctx.crop==='handPair'&&ctx.stage?.cropDepth>0},
-  get resetLabel(){return ctx.saveId||ctx.origin?.file?'last save':'starting point'},
+  get resetLabel(){return tResetLabel(!!(ctx.saveId||ctx.origin?.file))},
   gluteTab:params.get('hips')==='glutes'?'shape':'measure',
   breastTab:params.get('chest')==='breasts'?'shape':'measure',
   collection:'studio',prevCollection:'studio',query:'',compareKey:null,comparing:false,
@@ -83,7 +84,7 @@ const ctx={
     return ctx.files.remember()
   },
   async recoverDraft(){
-    return ctx.task('Opening prior draft…',async()=>{
+    return ctx.task('正在打开先前草稿…',async()=>{
       const draft=legacyDraft()
       delete draft.resetPoint
       const state=normalizeProject(draft,(await engineFor(draft.engine)).library)
@@ -288,7 +289,7 @@ const ctx={
     if(isRigged(state))await checkRig(state,getAsset)
     if(state.engine==='epic'){
       const {usesFootProfile,loadFootProfile}=await import('./footsie-profile.js')
-      if(usesFootProfile(state))await loadFootProfile().catch(()=>ctx.notify('Fitted foot details unavailable. Check Settings → Integrations → Packages.'))
+      if(usesFootProfile(state))await loadFootProfile().catch(()=>ctx.notify('已贴合足部细节不可用。请检查 设置 → 集成 → 扩展包。'))
     }
     await ctx.openIdentity(state)
     if(state.engine==='epic')ctx.measurements.warm()
@@ -369,7 +370,7 @@ const ctx={
   travel(dir){
     const from=dir<0?ctx.undo:ctx.redo,to=dir<0?ctx.redo:ctx.undo
     if(!from.length||ctx.loading)return
-    return ctx.task(dir<0?'Undoing…':'Redoing…',async()=>{
+    return ctx.task(dir<0?'正在撤销…':'正在重做…',async()=>{
       const next=from.at(-1)
       if(!ctx.clothing.confirmReplace(next.s.wardrobe))return
       const last=ctx.checkpoint()
@@ -392,7 +393,7 @@ const ctx={
   async loadCard(id,saved){
     if(saved)return ctx.files.open({id,name:saved.state.name})
     if(isRigged(ctx.s))return ctx.notify(lockMessage)
-    return ctx.task('Opening '+labelOf(id)+'…',async()=>{
+    return ctx.task('正在打开 '+labelOf(id)+'…',async()=>{
       const s=await openPreset(id,ctx.s.engine,ctx.library,{previous:ctx.s,onWarning:message=>ctx.notify(message,true)})
       if(hasClothing(ctx.s))s.look.clothing=ctx.s.look.clothing
       // Keep the editor's range options without revealing the preset's fit tapes.
@@ -408,8 +409,8 @@ const ctx={
     cacheClothPreview(row,id,drape).catch(e=>console.warn('Could not cache the cloth preview.',e))
   },
   save(asNew=false){
-    if(ctx.hairPreview)return ctx.notify('Apply or leave the hairstyle preview before saving the project.')
-    return ctx.task('Saving locally…',async()=>{
+    if(ctx.hairPreview)return ctx.notify('保存项目前请先应用或退出当前发型预览。')
+    return ctx.task('正在保存到本地…',async()=>{
       const scope=ctx.s.hairHistoryId
       const id=asNew?undefined:ctx.saveId
       // An imported project can open detached from an existing saved project.
@@ -424,7 +425,7 @@ const ctx={
         ctx.saved=await listProjects()
         ctx.collection='saved';ctx.query=''
         ctx.dom.library()
-        ctx.notify('Saved a browser preset. The workspace file stays open.')
+        ctx.notify('已保存浏览器预设。工作区文件保持打开。')
         return
       }
       if(fork)ctx.s.hairHistoryId=snapshot.hairHistoryId=savedId
@@ -446,11 +447,11 @@ const ctx={
       }
       ctx.repaint()
       if(asNew){ctx.collection='saved';ctx.query=''}
-      ctx.dom.library();await ctx.rememberSelection();ctx.notify(recentError?'Project saved. Could not update recent outfits.':'Saved locally · Reset now returns to this save',recentError)
+      ctx.dom.library();await ctx.rememberSelection();ctx.notify(recentError?'项目已保存，但无法更新最近穿搭。':'已保存到本地 · 重置现在会返回此保存点',recentError)
     })
   },
   deleteSaved(item){
-    return ctx.task('Removing saved copy…',async()=>{
+    return ctx.task('正在移除已保存副本…',async()=>{
       await removeProject(item.id)
       ctx.files.forget(item.id)
       if(lastSavedProject(ctx.saved)?.id===item.id)rememberSavedProject(null)
@@ -459,15 +460,15 @@ const ctx={
       }
       ctx.repaint()
       ctx.saved=await listProjects();ctx.dom.library()
-      ctx.notify('Removed saved copy')
+      ctx.notify('已移除已保存副本')
     })
   },
   async downloadProject(state=ctx.snapshot(true)){
     if(!await confirmHairExport(state.look?.groom,undefined,state.attachments?.groom?.id).catch(e=>{ctx.error(e);return false}))return false
-    return ctx.task('Packing project…',async()=>download(await bundle(state),projectFilename(state),'application/zip'))
+    return ctx.task('正在打包项目…',async()=>download(await bundle(state),projectFilename(state),'application/zip'))
   },
   async importDocument(file){
-    return ctx.task('Importing '+file.name+'…',async()=>{
+    return ctx.task('正在导入 '+file.name+'…',async()=>{
       const bytes=new Uint8Array(await file.arrayBuffer())
       const kind=stateType(bytes)
       if(kind){
@@ -475,7 +476,7 @@ const ctx={
         const result=await ctx.importCreatorState(file,bytes,kind)
         if(!await ctx.replace(result.state,{id:ctx.saveId,tab:result.tab,sub:kind==='body'?'Params':'Sculpt'}))return false
         ctx.notify(result.message)
-      }else if(/\.(face|body|bin)$/i.test(file.name))throw Error('Choose a Creator body or face state for the current template.')
+      }else if(/\.(face|body|bin)$/i.test(file.name))throw Error('请为当前模板选择 Creator 体形或面部状态。')
       else if(/\.dna$/i.test(file.name)){
         const result=await ctx.importDNA(file,bytes,await saveAsset(bytes,file.name))
         if(!await ctx.replace(result.state,{newProject:true,tab:result.tab,sub:result.tab==='Body'?'Params':'Shape'}))return false
@@ -489,37 +490,37 @@ const ctx={
         }
         state=await readProject(bytes,library)
         if(!await ctx.replace(state,{newProject:true}))return false
-        ctx.notify('Opened '+state.name)
+        ctx.notify('已打开 '+state.name)
       }
       ctx.drawer(null)
       return true
     })
   },
   async addGarment(slot,file,fit){
-    if(ctx.s.engine!=='epic')return ctx.notify('Switch to the MetaHuman body to fit a garment.')
+    if(ctx.s.engine!=='epic')return ctx.notify('请切换到 MetaHuman 体形以贴合服装。')
     file??=await readFile('.glb')
     if(!file)return
     if(!fit)return ctx.chooseGarment(file,slot)
-    if(file.size>128e6)return ctx.notify('Choose an embedded GLB under 128 MB',true)
-    return ctx.task('Fitting garment…',async()=>{
+    if(file.size>128e6)return ctx.notify('请选择小于 128 MB 的内嵌 GLB 文件',true)
+    return ctx.task('正在贴合服装…',async()=>{
       const s=ctx.snapshot()
       s.attachments[slot]=await saveAsset(await file.arrayBuffer(),file.name,{fit})
       s.look[slot]='custom';s.look.clothing=true;s.look.shade='studio'
       await ctx.replace(s,{fit:false,tab:'Clothing',sub:'Outfit',keep:true})
-      ctx.notify('Fitted '+file.name)
+      ctx.notify('已贴合 '+file.name)
     })
   },
   removeGarment(slot){
-    return ctx.task('Removing garment…',async()=>{
+    return ctx.task('正在移除服装…',async()=>{
       const s=ctx.snapshot()
       delete s.attachments[slot];s.look[slot]='none'
       await ctx.replace(s,{fit:false,keep:true})
     })
   },
-  capture(){return ctx.task('Capturing…',async()=>download(await capture(ctx),slug(ctx.s.name)+'.png','image/png',{covered:false}))},
+  capture(){return ctx.task('正在截取…',async()=>download(await capture(ctx),slug(ctx.s.name)+'.png','image/png',{covered:false}))},
   compare(id){
     if(id&&ctx.dom.references.active)ctx.dom.references.close()
-    return ctx.task(id?'Opening comparison…':'Closing comparison…',async()=>{
+    return ctx.task(id?'正在打开对比…':'正在关闭对比…',async()=>{
       ctx.motion.stop()
       ctx.view.stop()
       if(id){
@@ -618,7 +619,7 @@ const ctx={
   prepareSculpt(){
     const head=ctx.body.head
     if(ctx.tab==='Face'&&['Sculpt','Transform','Blend'].includes(ctx.sub)&&head&&(!head.direct||!head.picker)){
-      return ctx.task('Preparing Creator landmarks…',async()=>{
+      return ctx.task('正在准备 Creator 标记…',async()=>{
         await Promise.all([head.enableCreator(),head.enablePicking()])
         ctx.panel(true);ctx.repaint()
       })
@@ -711,23 +712,23 @@ const ctx={
     ctx.body.head.editRegion(h,ctx.pending.s.head,mark,field,value,soft)
   },
   convertFixed(){
-    return ctx.task('Converting fixed body…',async()=>{
+    return ctx.task('正在转换固定体形…',async()=>{
       const {convertFixed}=await import('./conform-dialog.js')
       await convertFixed(ctx)
     })
   },
   resetParametricBody(){
-    return ctx.task('Restoring Creator body…',async()=>{
+    return ctx.task('正在恢复 Creator 体形…',async()=>{
       const state=ctx.snapshot(),neutral=project('neutral')
       for(const field of ['preset','scale','prior','targets','solved','parametric','bodyDelta','sourceRaw','blend','layers','clean','custom','detail'])
         state[field]=neutral[field]
       delete state.attachments.body
       await ctx.replace(state,{keep:true,fit:true,id:ctx.saveId})
-      ctx.notify('Neutral body restored. Undo brings back the previous shape.')
+      ctx.notify('已恢复中性体形。撤销可找回先前的形态。')
     })
   },
   changeLayers(write,keep=true){
-    return ctx.task('Loading blend sources…',async()=>{
+    return ctx.task('正在加载混合来源…',async()=>{
       const state=ctx.snapshot()
       const before=state.layers.slice(),last=before.at(-1)
       write(state.layers,state)
@@ -751,15 +752,15 @@ const ctx={
     },'commit',{measure:true,panel:true,resetFit:true})
   },
   resetPart(all=false){
-    if(ctx.hairPreview)return ctx.notify('Apply or leave the hairstyle preview before resetting.')
+    if(ctx.hairPreview)return ctx.notify('重置前请先应用或退出当前发型预览。')
     const tab=ctx.tab,base=ctx.origin.state
-    const label=all?'Project':tab==='Hair'?ctx.sub:tab
-    return ctx.task('Resetting '+label+'…',async()=>{
+    const label=all?'项目':tab==='Hair'?tSub(ctx.sub):tTab(tab)
+    return ctx.task('正在重置'+label+'…',async()=>{
       const current=ctx.snapshot()
       const state=all?clone(base):restoreTab(clone(current),base,tab,ctx.sub,ctx.body.head)
-      if(JSON.stringify(current)===JSON.stringify(state))return ctx.notify(label+' already matches the '+ctx.resetLabel)
+      if(JSON.stringify(current)===JSON.stringify(state))return ctx.notify(label+'已与'+ctx.resetLabel+'一致')
       if(!await ctx.replace(state,{id:ctx.saveId,fit:false,keep:true,restore:true,resetFace:all||tab==='Face'}))return
-      ctx.notify(label+' restored to '+ctx.resetLabel+' · Undo to bring back edits')
+      ctx.notify(label+'已恢复为'+ctx.resetLabel+' · 撤销可找回修改')
     })
   }
 }
@@ -807,8 +808,8 @@ export async function start(choice){
     const key=params.get('source')==='creator'?'neutral':params.get('preset')||choice?.preset||preview?.key
     const engine=(params.get('engine')||choice?.engine||preview?.engine||(!key&&(workspace?.engine||prev?.engine)))==='momentum'?'momentum':'epic'
     // Engine progress ends before the project, materials and viewport are ready.
-    const data=await engineFor(engine,f=>advance(Math.round(5+70*f),f>.59?'Preparing face and rig…':'Reading body model…'))
-    advance(80,'Opening project…')
+    const data=await engineFor(engine,f=>advance(Math.round(5+70*f),f>.59?'正在准备面部与绑定…':'正在读取体形模型…'))
+    advance(80,'正在打开项目…')
     const restoreWorkspace=!key&&!params.has('engine')
     const draft=restoreWorkspace&&workspace?.draft?workspace:null
     // Older draft selections only stored the preset and engine.
@@ -818,7 +819,7 @@ export async function start(choice){
     const skin=params.get('skin')??preview?.skin
     if(key&&Object.hasOwn(skinLibrary,skin))state.look.skinLibrary=skin
     params.delete('skin')
-    if(fresh)state.name=draft?.name||'Untitled'
+    if(fresh)state.name=draft?.name||'未命名'
     // A study is a new, editable starter scene. File and saved-project
     // links retain their own identity, gesture, optics and lighting.
     const study=engine==='epic'&&key==='asian'&&!choice&&!requestedFile&&
@@ -830,7 +831,7 @@ export async function start(choice){
       (params.has('preset')?params.get('study'):preview?.study??draft?.study)==='footsie'
     if(footStudy){
       try{await (await import('./footsie-profile.js')).footsieStudy(state)}
-      catch{warning='Footsie 2 needs the local foot profile in Settings → Integrations → Packages.'}
+      catch{warning='Footsie 2 需要本地足部配置，请前往 设置 → 集成 → 扩展包。'}
     }
     const tryOn=!footStudy&&!study&&!choice&&!requestedFile&&engine==='epic'&&
       starter.bodies.some(body=>body.id===key)&&starter.garments.some(g=>g.id===garment)
@@ -838,10 +839,10 @@ export async function start(choice){
     params.delete('garment')
     if(study)crossedHands(state)
     params.delete('study')
-    if(workspace?.id&&!record)warning='This browser save is no longer available.'
+    if(workspace?.id&&!record)warning='此浏览器保存已不可用。'
     if(choice?.external){
       try{
-        if(choice.external.size>256e6)throw Error('Choose a file under 256 MB.')
+        if(choice.external.size>256e6)throw Error('请选择小于 256 MB 的文件。')
         state=await readProject(new Uint8Array(await choice.external.arrayBuffer()),data.library)
       }catch(e){warning=e.message}
     }
@@ -849,13 +850,13 @@ export async function start(choice){
       try{
         const opened=await readWorkspaceProject(workspace.file,data.library)
         state=opened.state;origin=opened.origin;origin.updated??=workspace.updated
-      }catch{warning='Could not reopen '+workspace.file+'. Open a project from the project menu.'}
+      }catch{warning='无法重新打开 '+workspace.file+'。请从项目菜单中打开项目。'}
     }
     if(!key&&!params.has('engine')&&prev){
       try{
         state=normalizeProject(prev,data.library)
         origin=resetPoint(state,record)
-      }catch{warning='Could not reopen the saved project. Its stored copy was retained.'}
+      }catch{warning='无法重新打开已保存的项目，其存储副本已保留。'}
     }
     const fitMode=params.get('fit')||(params.get('source')==='creator'?'creator':!params.has('preset')&&preview?.fitMode)
     if(engine==='epic'&&key&&['creator','stable'].includes(fitMode)&&!isRigged(state)){
@@ -892,7 +893,7 @@ export async function start(choice){
     }
     params.delete('expression');params.delete('wm')
     ctx.s=state
-    advance(85,'Preparing viewport…')
+    advance(85,'正在准备视口…')
     // Keep the loader mounted outside the shell while it replaces the preview.
     document.body.append(loading)
     ctx.newHuman=()=>import('../wizard/Wizard.jsx').then(({showWizard})=>showWizard(ctx))
@@ -913,25 +914,25 @@ export async function start(choice){
         const edits=normalizeProject(row.state,data.library)
         if(row.conflict){
           copy=edits
-          notice='The saved project changed. Choose Download recovered copy in the project menu to keep your earlier edits.'
+          notice='已保存的项目发生了变化。请在项目菜单中选择“下载恢复副本”以保留你之前的修改。'
         }else{
           const base=origin??resetPoint(normalizeProject(row.base,data.library))
           await ctx.setup(edits,{origin:base,fresh,...page})
           recovered=row.key
-          notice='Restored your unsaved changes. Save to keep them in the project file.'
+          notice='已恢复未保存的更改。保存后可将其保留在项目文件中。'
         }
       }catch{
-        notice='Could not restore the unsaved changes for this project version. Check the last save before continuing.'
+        notice='无法恢复此项目版本的未保存更改。请先检查上次保存点再继续。'
       }
     }
     try{if(!recovered)await ctx.setup(state,{origin,fresh,...page})}
     catch(e){
       console.error(e)
-      warning='Project unavailable. Open a saved project or import a bundled copy.'
+      warning='项目不可用。请打开已保存的项目或导入捆绑副本。'
       await ctx.setup(stateFor(undefined,'epic'))
     }
     if(footStudy&&!warning)ctx.origin.study='footsie'
-    advance(95,'Finishing setup…')
+    advance(95,'正在完成设置…')
     if(params.has('view'))ctx.view.orient(params.get('view'),false)
     const compare=params.get('compare')
     if(compare&&ctx.presetChoices().some(a=>a[0]===compare))await ctx.compare(compare)
@@ -979,7 +980,7 @@ export async function start(choice){
     history.replaceState(recovered||copy?{...entry,assistantRecovery:recover}:entry,'',location.pathname+(params.size?'?'+params:'')+location.hash)
     ctx.files.mark(recovered?ctx.origin.state:ctx.s)
     if(recovered)ctx.files.recovery.resume(recovered)
-    if(copy)ctx.files.recovery.keepCopy(recover,{...copy,name:copy.name+' recovered'})
+    if(copy)ctx.files.recovery.keepCopy(recover,{...copy,name:copy.name+' 已恢复'})
     if(!warning&&(choice||requestedFile))ctx.files.remember()
     ctx.events()
     if(warning&&(choice||requestedFile)&&!custom)ctx.files.show(true)
@@ -995,6 +996,6 @@ export async function start(choice){
     if(custom)ctx.customMesh(null,example).catch(e=>ctx.notify(e.message,true))
   }catch(err){
     console.error(err)
-    loading.replaceChildren(h('h2','','The studio could not open'),span('',err.message),button('Retry',()=>location.reload(),'RefreshCw','primary'))
+    loading.replaceChildren(h('h2','','工作室无法打开'),span('',err.message),button('重试',()=>location.reload(),'RefreshCw','primary'))
   }
 }

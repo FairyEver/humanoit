@@ -26,11 +26,11 @@ export function accessoryLibrary(storage){
         const id=key.slice(local.length)
         try{
           const pack=parseAccessories(storage.getItem(key))
-          if(id!==pack.id||reserved.has(id))throw Error('Reserved or mismatched ID.')
+          if(id!==pack.id||reserved.has(id))throw Error('ID 已被保留或与扩展包不匹配。')
           entries.push({id,pack})
         }catch(error){entries.push({id,error:error.message})}
       }
-    }catch{entries.push({error:'Browser storage is unavailable.'})}
+    }catch{entries.push({error:'浏览器存储不可用。'})}
     return entries
   }
   function install(input){
@@ -39,10 +39,10 @@ export function accessoryLibrary(storage){
       showIncluded(true)
       return pack
     }
-    if(reserved.has(pack.id))throw Error('This ID belongs to the editor catalog. Choose a new package ID.')
-    if(!storage)throw Error('Enable browser storage to install packages.')
+    if(reserved.has(pack.id))throw Error('该 ID 属于编辑器目录，请选择新的扩展包 ID。')
+    if(!storage)throw Error('请启用浏览器存储以安装扩展包。')
     const previous=list().find(row=>row.id===pack.id)?.pack
-    if(previous&&previous.version>=pack.version)throw Error('Already installed. Increase the package version to update it.')
+    if(previous&&previous.version>=pack.version)throw Error('已安装。请提高扩展包版本后再更新。')
     storage.setItem(local+pack.id,JSON.stringify(pack))
     return pack
   }
@@ -69,10 +69,10 @@ export function browserAccessories(){
 // as material packs. Folder mode reads through the checked service worker.
 export async function verifiedAccessories(item,bytes){
   if(item.keys.length!==1||!matchesHash(files[item.keys[0]],bytes.byteLength,await digest(bytes)))
-    throw Error('Accessory package failed verification.')
+    throw Error('配饰扩展包校验失败。')
   const pack=parseAccessories(new TextDecoder('utf-8',{fatal:true}).decode(bytes))
   if(pack.id!==item.id||pack.version!==item.version||pack.title!==item.title)
-    throw Error('Accessory package does not match the catalog.')
+    throw Error('配饰扩展包与目录不匹配。')
   return pack
 }
 
@@ -81,7 +81,7 @@ export async function loadAccessories(item,signal){
   const response=web&&!nativePack()?
     await fetch((import.meta.env.BASE_URL||'./')+key.slice('Addons/'.length),{mode:'same-origin',redirect:'error',cache:'no-store',signal}):
     await requestContentFile(key,signal)
-  if(!response.ok)throw Error('Missing accessory package. Check Packages.')
+  if(!response.ok)throw Error('缺少配饰扩展包。请在 设置 → 集成 → 扩展包 中检查。')
   return verifiedAccessories(item,await response.arrayBuffer())
 }
 

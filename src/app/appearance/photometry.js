@@ -69,21 +69,21 @@ export async function searchLight(state,read,valid,progress,elevation,lightingOn
   )
   const start=await read(state)
   let best=state,end=start
-  if(!Number.isFinite(start))return {state,info:{changed:0,reason:'Too little visible skin to measure lighting.'}}
+  if(!Number.isFinite(start))return {state,info:{changed:0,reason:'可见皮肤过少，无法测量光照。'}}
   // A broad initial pass can recover the opposite key direction without
   // fitting the gradient by changing tissue or pigment.
   if(lightingOnly){
     // A local search from a strong rim-lit portrait may never find a
     // frontal key. Include each studio rig at its unmodified lamp levels.
     for(const rig of rigs){
-      await progress('Comparing studio lights')
+      await progress('正在比较摄影棚灯光')
       const trial={...state,look:{...state.look,...rig}}
       const error=await read(trial)
       if(error<end-.01){best=trial;end=error}
     }
     const source=best
     for(const turn of [45,-45,90,-90]){
-      await progress('Checking light direction')
+      await progress('正在检查光照方向')
       const lightAngle=((source.look.lightAngle??0)+turn+540)%360-180
       const trial={...source,look:{...source.look,lightAngle}}
       const error=await read(trial)
@@ -97,7 +97,7 @@ export async function searchLight(state,read,valid,progress,elevation,lightingOn
       for(const sign of [-1,1]){
         const next=clamp(value+Math.round(scale*step)*sign,min,max)
         if(next===value)continue
-        await progress(side?'Checking cheek curvature':lightingOnly?'Matching light':'Matching skin and light')
+        await progress(side?'正在检查脸颊曲率':lightingOnly?'正在匹配光照':'正在匹配皮肤与光照')
         const trial={...source}
         if(side){
           const anatomy=source.head.anatomy
@@ -108,6 +108,6 @@ export async function searchLight(state,read,valid,progress,elevation,lightingOn
       }
     }
   }
-  if(start-end<Math.max(.08,.015*start))return {state,info:{changed:0,reason:lightingOnly?'No reliable improvement in lighting.':'No reliable improvement in lighting or curvature.'}}
+  if(start-end<Math.max(.08,.015*start))return {state,info:{changed:0,reason:lightingOnly?'光照没有可靠改善。':'光照或曲率没有可靠改善。'}}
   return {state:best,info:{changed:1,start,end,units:'weighted brightness and gradient error'}}
 }

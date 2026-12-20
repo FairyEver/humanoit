@@ -2,7 +2,7 @@ import {attr,button,clamp,div,h,pressed,span,tool} from '../app/ui.js'
 import './trace-editor.css'
 
 const keys=['upper','innerUpper','innerLower','lower']
-const names=['Upper border','Upper opening','Lower opening','Lower border']
+const names=['上唇外缘','上唇内缘','下唇内缘','下唇外缘']
 const traceColor='#ffcf68',fitColor='#67fff1'
 const minWidth=24 // same minimum span as the chart sampler
 const copy=t=>t&&structuredClone(t)
@@ -26,19 +26,19 @@ function template(a,b,height){
 
 export function createTraceEditor(image,onChange=()=>{}){
   const iw=image.naturalWidth,ih=image.naturalHeight
-  const canvas=attr(h('canvas'),{tabindex:0,'aria-label':'Edit lip trace. Select an anchor with brackets. Move it with arrow keys.'})
+  const canvas=attr(h('canvas'),{tabindex:0,'aria-label':'编辑嘴唇描迹。使用方括号选择锚点，使用方向键移动。'})
   const g=canvas.getContext('2d')
   const status=attr(span('lip-trace-status'),{'aria-live':'polite'})
-  const undoButton=tool('Undo2','Undo trace edit',undo)
-  const reset=tool('RotateCcw','Reset trace',()=>replace(copy(original)))
-  const photo=tool('Maximize','Show full photo',()=>frame(false))
-  const focus=tool('Focus','Frame mouth',()=>frame(true))
-  const minus=tool('ZoomOut','Zoom out',()=>zoom(.75))
-  const plus=tool('ZoomIn','Zoom in',()=>zoom(4/3))
-  const traceButton=button('Trace',()=>{show=!show;refresh()},'','secondary small lip-trace-line','Show traced contours')
-  const fitButton=button('Fit',()=>{overlay=!overlay;refresh()},'','secondary small lip-trace-fit','Show projected fit')
-  const mark=button('Mark corners',()=>replace(null),'','secondary small')
-  const close=button('Closed',toggleSeal,'','secondary small','Join or separate the inner borders')
+  const undoButton=tool('Undo2','撤销描迹编辑',undo)
+  const reset=tool('RotateCcw','重置描迹',()=>replace(copy(original)))
+  const photo=tool('Maximize','显示完整照片',()=>frame(false))
+  const focus=tool('Focus','将嘴部框入视图',()=>frame(true))
+  const minus=tool('ZoomOut','缩小',()=>zoom(.75))
+  const plus=tool('ZoomIn','放大',()=>zoom(4/3))
+  const traceButton=button('描迹',()=>{show=!show;refresh()},'','secondary small lip-trace-line','显示描迹轮廓')
+  const fitButton=button('贴合',()=>{overlay=!overlay;refresh()},'','secondary small lip-trace-fit','显示投影贴合')
+  const mark=button('标记嘴角',()=>replace(null),'','secondary small')
+  const close=button('闭合',toggleSeal,'','secondary small','连接或分开内侧边界')
   const root=div('lip-trace-editor',
     div('lip-trace-bar',traceButton,fitButton,span('lip-trace-spacer'),minus,plus,photo,focus),
     canvas,
@@ -95,8 +95,8 @@ export function createTraceEditor(image,onChange=()=>{}){
     reset.disabled=disabled||!history.length&&!first
     undoButton.disabled=disabled||!history.length&&!first
     canvas.style.cursor=trace?'grab':'crosshair'
-    status.textContent=!trace?(first?'Mark the right corner of the mouth.':'Mark the left corner of the mouth, then the right.'):
-      show?'Drag points to refine the edges. Drag the photo to pan, scroll to zoom.':'Drag to pan, scroll to zoom. Show Trace to edit.'
+    status.textContent=!trace?(first?'标记右侧嘴角。':'先标记左侧嘴角，再标记右侧。'):
+      show?'拖动控制点微调边缘。拖动照片可平移，滚动可缩放。':'拖动可平移，滚动可缩放。显示“描迹”以编辑。'
     draw()
   }
   function frame(mouth){
@@ -175,7 +175,7 @@ export function createTraceEditor(image,onChange=()=>{}){
     p=[Math.min(p[0],iw-1),Math.min(p[1],ih-1)]
     if(!first){first=p;refresh();return}
     if(p[0]-first[0]<minWidth){
-      status.textContent='Place the right corner at least '+minWidth+' image pixels to the right of the first.'
+      status.textContent='请将右侧嘴角放在第一个点右侧至少 '+minWidth+' 个图像像素处。'
       return
     }
     const t=template(first,p,ih-1)
@@ -268,7 +268,7 @@ export function createTraceEditor(image,onChange=()=>{}){
       const n=trace.upper.length,total=4*n,delta=e.key==='['?-1:1
       const j=((selected?selected.k*n+selected.i:-1)+delta+total)%total
       selected={k:Math.floor(j/n),i:j%n}
-      status.textContent=names[selected.k]+' · point '+(selected.i+1)+' of '+n+'. Use arrows to adjust.'
+      status.textContent=names[selected.k]+' · 第 '+(selected.i+1)+' / '+n+' 个点。使用方向键调整。'
       draw()
     }else{
       const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]

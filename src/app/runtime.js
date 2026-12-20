@@ -22,7 +22,7 @@ const slots=['outer','bottom','head']
 const creatorSource=(file,s)=>s.engine==='epic'&&(file?.kind==='preset'||file?.kind==='archive'||
   file?.kind==='blend'||s.attachments?.body?.format==='creator-body'||s.layers?.length>0)
 const adapt=(body,file)=>file?{...body,evaluate:file.evaluate}:body
-const missingAthletic='This project needs Athletic shape. Restore your licensed Athletic.body file in ~/Humanoit/PrivateAssets/Epic/BodySources/ and reload the editor.'
+const missingAthletic='此项目需要 Athletic 体形。请在 ~/Humanoit/PrivateAssets/Epic/BodySources/ 中恢复已获授权的 Athletic.body 文件，然后重新加载编辑器。'
 const engineData={}
 export async function engineFor(key,progress){
   if(!engineData[key])engineData[key]=(async()=>{
@@ -69,7 +69,7 @@ export async function openPreset(id,engine,library,{previous,onWarning}={}){
       const {applyPresetHair}=await import('../hair-studio/preset-hair.js')
       await applyPresetHair(state,hair.packageId)
     }catch(error){
-      onWarning?.('Using the built-in hairstyle. '+error.message)
+      onWarning?.('已使用内置发型。'+error.message)
     }
   }
   return state
@@ -106,7 +106,7 @@ export function bindRuntime(ctx){
       return {...file,id,name}
     })
     if(id.startsWith('ue:'))return asset(id,()=>engine.library.load(id))
-    if(id!=='neutral'&&!presetsFor('epic').includes(id))throw Error('Unknown blend source')
+    if(id!=='neutral'&&!presetsFor('epic').includes(id))throw Error('未知的混合来源')
     return asset(designKey(id,sourceRaw),()=>{
       const {raw,x,positions,joints,rotations}=engine.root.designRest(id,sourceRaw)
       // Generated designs have no archive scale, seam or residual edits.
@@ -135,17 +135,17 @@ export function bindRuntime(ctx){
   async function planBlend(s=ctx.s){
     const e=ctx.runtime
     if(s.engine!=='epic'||!s.layers?.length)return null
-    if(s.layers.length>40)throw Error('Too many body blend layers')
+    if(s.layers.length>40)throw Error('体形混合图层过多')
     const source=ctx.file&&(!s.attachments.body||ctx.file.creatorState)?ctx.file:
       !ctx.file&&!s.prior?await baseFile(s.preset,e,s.sourceRaw):e.library.fromFrame(calculate(adapt(e.root,ctx.file),{...s,solved:null,targets:{},blend:{amount:0}},{detail:{},clean:false,digits:null}),{id:s.preset,name:s.name,head:s.head})
     const masks=[...e.library.groups,...e.library.regions]
     const layers=[]
     for(const item of s.layers){
       if(!masks.includes(item.region)||!['Both','Shape','Skeleton'].includes(item.type)||!item.sources?.length||item.sources.length>3)
-        throw Error('Unrecognized regional blend')
+        throw Error('未识别的区域混合')
       const files=[]
       for(const row of item.sources){
-        if(!Number.isFinite(row.weight)||row.weight<0||row.weight>1)throw Error('Invalid blend weight')
+        if(!Number.isFinite(row.weight)||row.weight<0||row.weight>1)throw Error('无效的混合权重')
         files.push(await baseFile(row.key,e))
       }
       layers.push(files)
@@ -302,7 +302,7 @@ export function bindRuntime(ctx){
     source.attachments[kind]=await saveAsset(bytes,file.name,{format:'creator-'+kind})
     const state=applyParts(previous,source,face?'head':'body')
     const count=face?b.head.markers(source.head).length:Object.keys(source.targets).length
-    return {state,tab:face?'Face':'Body',message:result.name+' · '+count+(face?' landmarks':' pinned targets')}
+    return {state,tab:face?'Face':'Body',message:result.name+' · '+count+(face?' 个标记点':' 个已固定目标')}
   }
   ctx.importDNA=async(file,bytes,metadata)=>{
     const {root:b,library}=await engineFor('epic')
@@ -313,7 +313,7 @@ export function bindRuntime(ctx){
       state.head={...faceSettings(),...result.head}
       delete state.look.animeFace
       state.attachments.face=metadata
-      return {state,tab:'Face',message:'Face loaded · '+result.name}
+      return {state,tab:'Face',message:'面部已加载 · '+result.name}
     }
     const state=result.state?normalizeProject(result.state,library):project('neutral')
     if(!result.state){
@@ -324,6 +324,6 @@ export function bindRuntime(ctx){
     }
     state.attachments.body=metadata
     for(const slot of slots)if(state.look[slot]==='custom')state.look[slot]='none'
-    return {state,tab:'Body',message:result.info.posed?'Posed DNA loaded · scan pose is the bind pose':'Body loaded · '+result.info.lods+' LODs'}
+    return {state,tab:'Body',message:result.info.posed?'已加载带姿势的 DNA · 扫描姿势即绑定姿势':'体形已加载 · '+result.info.lods+' 个 LOD'}
   }
 }

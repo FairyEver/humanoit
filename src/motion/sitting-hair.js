@@ -5,7 +5,7 @@ import {previewHair} from '../hair-studio/preview.js'
 export function streamHair({body,model,groom},fps,length,create=previewHair){
   let advance,initial,current,queue=Promise.resolve()
   async function integrate({samples,layouts},start,prior,playing){
-    if(prior&&prior.index!==start)throw Error('Hair checkpoint does not match the section boundary')
+    if(prior&&prior.index!==start)throw Error('头发检查点与分段边界不匹配')
     if(!advance){
       advance=create(body,model.head,groom,fps)
       initial=advance.snapshot()

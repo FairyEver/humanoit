@@ -8,9 +8,9 @@ import {refinementRows,validRefinement,refineFollowers} from './lock-refine.js'
 export const N=24, stride=N*3, guides=480
 // Scalp solves store the surface first and the residual fill last.
 export const surfaceCount=count=>Math.floor(count*.65)
-export const cuts={silk:'Silk',bob:'Bob',waves:'Waves',coils:'Curls',tail:'Ponytail',braid:'Braid',cascade:'Cascade'}
+export const cuts={silk:'丝滑',bob:'波波头',waves:'波浪',coils:'卷发',tail:'马尾',braid:'麻花辫',cascade:'层次'}
 export const knownCut=cut=>Object.hasOwn(cuts,cut)||cut==='custom'
-export const regions=['All','Fringe','Sides','Back']
+export const regions=['全部','刘海','两侧','后部']
 const {sin,cos,PI,abs,max,min}=Math
 export function settings(cut='waves'){
   return {cut,coverage:100,renderMode:'hybrid',density:cut==='cascade'?8000:12000,width:cut==='cascade'?132:100,length:100,volume:0,part:0,curl:0,clump:35,frizz:cut==='cascade'?7:14,
@@ -24,8 +24,8 @@ export const validLockGroupName=name=>typeof name==='string'&&name.length>0&&nam
 // without trying to fit those strand IDs to another hairstyle.
 export const retiredCut=cut=>cut==='Hair_M_BobStraight'||cut==='Hair_S_Casual'
 export function validateGroom(g,hasWig,{project=false}={}){
-  if(!project&&retiredCut(g?.cut))throw Error('This hairstyle is no longer available. Choose a different hairstyle.')
-  const check=ok=>{if(!ok)throw Error('Invalid hairstyle data. Open a complete .hair style or bundled project.')}
+  if(!project&&retiredCut(g?.cut))throw Error('此发型已不可用，请选择其他发型。')
+  const check=ok=>{if(!ok)throw Error('发型数据无效，请打开完整的 .hair 发型或随附项目。')}
   const num=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b
   const limits={length:[35,160],curl:[0,100],part:[-100,100],volume:[-30,100],hold:[0,98]}
   check(g&&typeof g.cut==='string'&&(knownCut(g.cut)||project&&retiredCut(g.cut)))
@@ -164,7 +164,7 @@ function gatherOverCrown(src,start,curve,depth,azimuth){
 // Sweep from an off-center sagittal part over the crown, then fall toward the shoulders.
 // A guide is a bundle. Children have deterministic individual offsets along its length.
 export function preset(cut){
-  if(!Object.hasOwn(cuts,cut))throw Error('Unknown hair preset.')
+  if(!Object.hasOwn(cuts,cut))throw Error('未知的发型预设。')
   if(cut==='cascade')return cascade(guides,N)
   const src=new Float32Array(guides*stride),rng=random(20261213)
   for(let i=0;i<guides;i++){
@@ -249,7 +249,7 @@ export function resample(positions,offsets,count){
       }
     }
   }
-  if(result.some(x=>!Number.isFinite(x)||abs(x)>5))throw Error('Invalid curve coordinates')
+  if(result.some(x=>!Number.isFinite(x)||abs(x)>5))throw Error('曲线坐标无效')
   return result
 }
 
@@ -405,7 +405,7 @@ export function hasLockIds({guideLockId,renderLockId},guideCount,renderCount){
   if(guideLockId===undefined&&renderLockId===undefined)return false
   if(!(guideLockId instanceof Int32Array)||!(renderLockId instanceof Int32Array)||
     !guideCount||!renderCount||guideLockId.length!==guideCount||renderLockId.length!==renderCount)
-    throw Error('Invalid hair lock IDs.')
+    throw Error('发束 ID 无效。')
   return true
 }
 
@@ -414,9 +414,9 @@ function sampleLockIds(ids,count){
 }
 
 export function sampleFibers(groom){
-  if(!groom.renderCount||!groom.guideCount)throw Error('No strands found. Check orientation and remove all non-hair geometry.')
+  if(!groom.renderCount||!groom.guideCount)throw Error('未找到发丝，请检查朝向并移除所有非头发几何体。')
   if(groom.guideOffsets.length!==groom.guideCount+1||groom.renderOffsets.length!==groom.renderCount+1)
-    throw Error('Invalid hair curve counts.')
+    throw Error('发丝曲线数量无效。')
   const locked=hasLockIds(groom,groom.guideCount,groom.renderCount)
   const m=min(20000,groom.renderCount)
   const fibers=resample(groom.renderPositions,groom.renderOffsets,m)

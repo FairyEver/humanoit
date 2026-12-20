@@ -6,9 +6,9 @@ const cloth=(name,fit={})=>({
     stripeColor:'#c9c0b6',stripeWidth:5,mapScale:12.5}
 })
 export const regions={
-  whole:cloth('Whole',{length:100,ease:0}),
-  pleats:cloth('Knife pleats',{roundness:55}),
-  waistband:cloth('Waistband',{height:50})
+  whole:cloth('整体',{length:100,ease:0}),
+  pleats:cloth('刀褶',{roundness:55}),
+  waistband:cloth('腰头',{height:50})
 }
 
 export function inkPlaid(item){

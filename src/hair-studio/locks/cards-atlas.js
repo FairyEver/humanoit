@@ -257,7 +257,7 @@ export function bakeAtlas(input,strips,size,options){
   const pad=layout(strips,size,hybrid)
   const children=options.children??4,diameter=options.diameter??.00012
   if(!Number.isInteger(children)||children<1||children>16||!(diameter>0&&diameter<=.005))
-    throw Error('Invalid hair coverage parameters')
+    throw Error('无效的毛发覆盖参数')
   for(const strip of strips){
     raster(input,strip,atlas,children,diameter,hybrid)
     const {x,y,w,h}=strip.tile

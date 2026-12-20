@@ -11,14 +11,18 @@ import {gluteControls} from '../epic/glutes.js'
 import {breastControls} from '../epic/breasts.js'
 import {isRigged} from '../rig/schema.js'
 
+const angleNames={Front:'正面',Side:'侧面',Back:'背面',Left:'左侧',Right:'右侧'}
+const angleName=a=>angleNames[a]??a
+const regionNames={'Upper arm':'上臂',Forearm:'前臂','Upper thigh':'大腿上部',Seat:'臀部',Waist:'腰部',Chest:'胸部',Shoulder:'肩部',Neck:'颈部',Arm:'手臂',Fingers:'手指',Legs:'腿部',Feet:'足部',Head:'头部',Pelvis:'骨盆'}
+const regionName=r=>regionNames[r]??r
 const color=e=>e.gap==null?'#adafb5':Math.abs(e.gap)<=4?'#51dfac':e.gap>0?'#ff695c':'#50bbff'
 const percent=x=>Number.isFinite(x)?(100*x).toFixed(1)+'%':'—'
 const signature=s=>JSON.stringify([s.detail,s.angles,s.targets,s.pose,s.fittedArms,s.translations,s.amount,s.custom,s.look.renderStyle,s.look.animeFace,s.look.shade,s.look.sideArmPose,s.head?.expression,s.digits,s.sourceRaw,s.correctives,s.blend])
 
 function overlapTable(columns){
-  const head=attr(h('th','','Overlap'),{scope:'col'})
+  const head=attr(h('th','','重叠度'),{scope:'col'})
   const headers=columns.map(c=>{
-    const th=attr(h('th','',c.angle,c.pose&&span('',c.pose)),{scope:'col'})
+    const th=attr(h('th','',angleName(c.angle),c.pose&&span('',c.pose)),{scope:'col'})
     if(c.active)th.setAttribute('aria-current','true')
     return th
   })
@@ -26,24 +30,24 @@ function overlapTable(columns){
   function add(label,value,cls='',part){
     const cells=columns.map(c=>{
       const cell=h('td','',percent(value(c)))
-      if(part&&c.angle!=='Side')cell.title='Left '+percent(c['left'+part])+' · Right '+percent(c['right'+part])
+      if(part&&c.angle!=='Side')cell.title='左侧 '+percent(c['left'+part])+' · 右侧 '+percent(c['right'+part])
       return cell
     })
     rows.append(h('tr',cls,attr(h('th','',label),{scope:'row'}),cells))
   }
-  if(columns.some(c=>Number.isFinite(c.before)))add('Before fit',c=>c.before)
-  add('Full body',c=>c.full,'outline-total')
-  const bands=['Head','Neck','Chest','Pelvis','Legs','Feet']
+  if(columns.some(c=>Number.isFinite(c.before)))add('拟合前',c=>c.before)
+  add('全身',c=>c.full,'outline-total')
+  const bands=['头部','颈部','胸部','骨盆','腿部','足部']
   bands.forEach((name,i)=>add(name,c=>c.bands[i]))
-  add('Hand',c=>c.hand,'outline-crop','Hand')
-  add('Fingers',c=>{
+  add('手部',c=>c.hand,'outline-crop','Hand')
+  add('手指',c=>{
     if(c.angle==='Side')return c.fingers
     const sides=[c.leftFingers,c.rightFingers].filter(Number.isFinite)
     return sides.length?sides.reduce((a,b)=>a+b)/sides.length:null
   },'','Fingers')
-  if(columns.some(c=>Number.isFinite(c.wrist)))add('Wrist',c=>c.wrist)
+  if(columns.some(c=>Number.isFinite(c.wrist)))add('手腕',c=>c.wrist)
   return attr(h('table','outline-quality',h('thead','',h('tr','',head,headers)),rows),
-    {'aria-label':'Silhouette overlap by view and region'})
+    {'aria-label':'按视图与区域统计的剪影重叠度'})
 }
 
 function limits(detail){
@@ -55,21 +59,21 @@ function limits(detail){
   }
   for(const [region,controls] of [['glutes',gluteControls],['breasts',breastControls]]){
     for(const c of controls)if(['left','right'].some(side=>[c.min,c.max].includes(detail[region]?.[side]?.[c.id])))
-      list.push(region+' '+c.label.toLowerCase())
+      list.push(({glutes:'臀部',breasts:'胸部'}[region]??region)+' '+c.label)
   }
   return list
 }
 
 export function referenceOutline(ctx,pairs,inspect){
   let views,rows,edges,preview,drag,project,refs,bodyKey,skipped,first,release,alternate,style,pose
-  const toggle=button('Outline',()=>views?clear():inspect(),'Activity','secondary small ref-auto','Measure the aligned photos without changing the body')
+  const toggle=button('轮廓',()=>views?clear():inspect(),'Activity','secondary small ref-auto','测量已对齐的照片，不更改体形')
   const status=span('outline-message'),summary=span('outline-summary')
-  const accept=button('Apply',apply,'Check','primary small')
-  const reject=button('Discard',discard,'X','secondary small')
+  const accept=button('应用',apply,'Check','primary small')
+  const reject=button('放弃',discard,'X','secondary small')
   const details=document.createElement('details')
   const title=document.createElement('summary')
-  title.textContent='Fit details'
-  const info=attr(div('outline-info'),{tabindex:0,'aria-label':'Fit measurements',role:'region'})
+  title.textContent='拟合详情'
+  const info=attr(div('outline-info'),{tabindex:0,'aria-label':'拟合测量数据',role:'region'})
   details.append(title,info)
   let renderInfo
   function fillDetails(){
@@ -79,7 +83,7 @@ export function referenceOutline(ctx,pairs,inspect){
   }
   details.ontoggle=fillDetails
   const line=div('outline-toolbar',summary,details)
-  const legend=div('outline-legend',...['Match','Outside','Inside','Uncertain'].map((name,i)=>{
+  const legend=div('outline-legend',...['匹配','偏外','偏内','不确定'].map((name,i)=>{
     const el=span('',name)
     el.style.setProperty('--dot',color({gap:[0,10,-10,null][i]}))
     return el
@@ -128,53 +132,53 @@ export function referenceOutline(ctx,pairs,inspect){
     edges=edgeSamples(rows)
     bodyKey=signature(ctx.s)
     const scores=views.map(v=>v.score(ctx.model))
-    const labels=views.map((v,i)=>v.angle+(v===side&&alternate?' (posed)':'')+' '+(first?.[i]!=null?percent(first[i])+' → ':'')+percent(scores[i]))
+    const labels=views.map((v,i)=>angleName(v.angle)+(v===side&&alternate?'（按姿势）':'')+' '+(first?.[i]!=null?percent(first[i])+' → ':'')+percent(scores[i]))
     summary.textContent=labels.join('  ·  ')
     const blocked=ctx.body.controls.filter(c=>pinned(ctx.s,c.id)).map(c=>c.label)
     const bounds=limits(ctx.s.detail)
     const warnings=[...skipped]
     const drawings=views.some(v=>v.cuts)
     if(drawings){
-      warnings.push('One body is fitted across all drawings. Overlapping limbs can hide an edge.')
-      if(side&&alternate!=null)warnings.push(alternate?'Side shows the fitted arm and finger pose.':'Side shows the shared pose.')
-      if(views.some(v=>v.camera?.animeFit))warnings.push('Estimated camera angles affect the silhouette scores. Use the reference camera controls to inspect or reset them.')
+      warnings.push('所有绘图使用同一个体形进行拟合。重叠的肢体可能遮挡边缘。')
+      if(side&&alternate!=null)warnings.push(alternate?'侧面显示拟合的手臂与手指姿势。':'侧面显示共享姿势。')
+      if(views.some(v=>v.camera?.animeFit))warnings.push('估算的相机角度会影响剪影得分。请使用参考图相机控件检查或重置。')
     }
-    if(!views.some(v=>v.angle==='Side'))warnings.push('Add Side to measure depth.')
+    if(!views.some(v=>v.angle==='Side'))warnings.push('添加侧面以测量深度。')
     const rejected=views.reduce((sum,v)=>sum+v.rejected.length,0)
-    if(rejected)warnings.push('Excluded '+rejected+' arm sections that crossed other body regions.')
-    if(!ctx.s.custom&&!drawings)warnings.push('Enable Humanoit sculpt to adjust the body profile.')
-    if(views.length<2)warnings.push('Only one view is checked.')
+    if(rejected)warnings.push('已排除 '+rejected+' 个穿过其他身体区域的手臂截面。')
+    if(!ctx.s.custom&&!drawings)warnings.push('启用 Humanoit 雕刻以调整身体轮廓。')
+    if(views.length<2)warnings.push('仅检查了一个视图。')
     const pitch=views.map(v=>v.lens?.pitch??0)
-    if(Math.max(...pitch)-Math.min(...pitch)>8)warnings.push('Camera pitch differs by over 8°. Check alignment before shaping.')
-    if(bounds.length)warnings.push('At limit · '+bounds.join(', '))
-    if(blocked.length)warnings.push('Pinned · '+blocked.join(', '))
-    title.textContent='Fit details'+(warnings.length?' ('+warnings.length+')':'')
+    if(Math.max(...pitch)-Math.min(...pitch)>8)warnings.push('相机俯仰角差异超过 8°。塑形前请检查对齐。')
+    if(bounds.length)warnings.push('已达上限 · '+bounds.join(', '))
+    if(blocked.length)warnings.push('已固定 · '+blocked.join(', '))
+    title.textContent='拟合详情'+(warnings.length?' ('+warnings.length+')':'')
     // Regional rasterization and hand tracing are intentionally lazy. A
     // closed panel can skip many updates and only measures the latest one.
     renderInfo=()=>{
       const notes=div('outline-notes',...views.map((v,i)=>{
         const sample=edges.filter(e=>e.view===v&&e.gap!=null)
-        const gap=sample.length?(sample.reduce((a,e)=>a+Math.abs(e.gap),0)/sample.length).toFixed(1)+' mm':'Unknown'
-        const camera=!drawings?'':v.camera?.animeFit?'Calibrated camera · ':v.camera?'Manual camera · ':'Original camera · '
-        return div('',v.angle+' · '+gap+' mean gap · '+sample.length+' edges · '+camera+(v.lens?.ortho===false?v.lens.focal+' mm':'Ortho')+' · pitch '+pitch[i]+'°')
+        const gap=sample.length?(sample.reduce((a,e)=>a+Math.abs(e.gap),0)/sample.length).toFixed(1)+' mm':'未知'
+        const camera=!drawings?'':v.camera?.animeFit?'已校准相机 · ':v.camera?'手动相机 · ':'原始相机 · '
+        return div('',angleName(v.angle)+' · '+gap+' 平均间隙 · '+sample.length+' 条边 · '+camera+(v.lens?.ortho===false?v.lens.focal+' mm':'正交')+' · 俯仰 '+pitch[i]+'°')
       }))
       if(drawings){
         const columns=drawingQuality(ctx.body,views,ctx.model)
         columns.forEach((c,i)=>{c.before=first?.[i]})
         if(side&&alternate!=null){
           const i=views.indexOf(side)
-          Object.assign(columns[i],{pose:'Shared',active:!alternate})
+          Object.assign(columns[i],{pose:'共享',active:!alternate})
           pose??=createReferenceArmPoser(ctx.body)
           const state=alternate?ctx.s:{...ctx.s,look:{...ctx.s.look,sideArmPose:true}}
           const [fitted]=drawingQuality(ctx.body,[side],pose(state,ctx.model))
-          columns.splice(i+1,0,{...fitted,pose:'Fitted',active:alternate})
+          columns.splice(i+1,0,{...fitted,pose:'拟合',active:alternate})
         }
-        notes.append(div('','Overlap is the intersection divided by the union of both silhouettes. Head through feet use horizontal bands.'),
-          div('','Hand and finger scores use local crops. Front and back average the measured sides. A dash means no measurement.'))
-        if(first)notes.append(div('','Before fit shows the original full-body overlap with the shared pose.'))
+        notes.append(div('','重叠度是两个剪影交集与并集的比值。头部到足部按水平分段统计。'),
+          div('','手部与手指得分使用局部裁剪。正面与背面取所测两侧的平均值。横线表示无测量结果。'))
+        if(first)notes.append(div('','拟合前显示使用共享姿势时的原始全身重叠度。'))
         info.replaceChildren(overlapTable(columns),notes)
       }else info.replaceChildren(notes)
-      notes.append(...warnings.map(s=>div('',s)),div('',drawings?'Check finger spacing and palm depth in Hands.':'Check Palm thickness under Body → Sculpt → Landmark offsets.'),div('','Gaps compare silhouettes. Fabric and hidden edges can mislead the fit.'))
+      notes.append(...warnings.map(s=>div('',s)),div('',drawings?'请在“手部”中检查手指间距与手掌深度。':'请在“体形 → 雕刻 → 标志点偏移”中检查手掌厚度。'),div('','间隙用于比较剪影。织物与隐藏边缘可能误导拟合。'))
     }
     fillDetails()
     discard()
@@ -190,7 +194,7 @@ export function referenceOutline(ctx,pairs,inspect){
     tuning.replaceChildren()
     accept.hidden=reject.hidden=true
     legend.hidden=false
-    status.textContent='Drag a dot to preview a change'
+    status.textContent='拖动圆点以预览更改'
     ctx.stage.render()
   }
   function apply(){
@@ -242,8 +246,8 @@ export function referenceOutline(ctx,pairs,inspect){
         const loss=views.filter((v,i)=>after[i]!=null&&after[i]<before[i]-.002)
         const invalid=!support.valid(m)||loss.length>0
         preview={detail:candidate.detail,edges:edgeSamples(outlineRows(ctx.body,m,views))}
-        status.textContent=invalid?(loss.length?'Check '+loss.map(v=>v.angle).join(' and ')+' · Outline loss exceeds 0.2 points':'Check foot contact'):
-          edge.region+' · White preview · '+after.map((n,i)=>views[i].angle+' '+percent(n)).join('  ')
+        status.textContent=invalid?(loss.length?'检查 '+loss.map(v=>angleName(v.angle)).join(' 与 ')+' · 轮廓损失超过 0.2 分':'请检查足部接触'):
+          regionName(edge.region)+' · 白色预览 · '+after.map((n,i)=>angleName(views[i].angle)+' '+percent(n)).join('  ')
         accept.disabled=invalid||!values.some(Boolean)
       }catch(error){
         accept.disabled=true
@@ -251,7 +255,7 @@ export function referenceOutline(ctx,pairs,inspect){
       }finally{ctx.draw()}
     }
     tuning.replaceChildren(...controls.params.map((c,i)=>{
-      const input=attr(h('input'),{type:'range',min:c.min,max:c.max,step:c.step,'aria-label':c.label+' adjustment'})
+      const input=attr(h('input'),{type:'range',min:c.min,max:c.max,step:c.step,'aria-label':c.label+' 调整'})
       const label=span('outline-delta')
       input.value=values[i]
       function read(){
@@ -264,7 +268,7 @@ export function referenceOutline(ctx,pairs,inspect){
       input.onchange=check
       return h('label','',span('',c.label),input,label)
     }))
-    status.textContent=edge.region+(fit?' · White preview · Adjust or apply':' · Adjust a slider to preview')
+    status.textContent=regionName(edge.region)+(fit?' · 白色预览 · 调整或应用':' · 调整滑块以预览')
     accept.hidden=reject.hidden=false
     accept.disabled=!fit
     preview=fit??{detail:state.detail,edges:[]}
@@ -280,13 +284,13 @@ export function referenceOutline(ctx,pairs,inspect){
       if(!edge||e.button!==0||!e.isPrimary||ctx.pending||ctx.loading)return
       e.stopPropagation();e.preventDefault()
       if(preview)return
-      if(edge.gap==null){status.textContent='Uncertain edge · Check photo coverage and camera';return}
+      if(edge.gap==null){status.textContent='边缘不确定 · 请检查照片覆盖范围与相机';return}
       const controls=profileControls(ctx.s,edges,edge)
       const names=controls.params.map(p=>p.label)
       legend.hidden=true
-      status.textContent=edge.region+' · '+Math.abs(edge.gap).toFixed(1)+' mm '+(edge.gap<0?'inside':'outside')+' · '+names.join(', ')
+      status.textContent=regionName(edge.region)+' · '+Math.abs(edge.gap).toFixed(1)+' mm '+(edge.gap<0?'偏内':'偏外')+' · '+names.join(', ')
       if(!names.length){
-        status.textContent=edge.region+(ctx.s.custom?' · No supported adjustment here. Check Side coverage and control limits.':' · Enable Body → Sculpt to adjust this region.')
+        status.textContent=regionName(edge.region)+(ctx.s.custom?' · 此处没有受支持的调整项。请检查侧面覆盖范围与控制限制。':' · 启用“体形 → 雕刻”以调整此区域。')
         return
       }
       svg.setPointerCapture(e.pointerId)
@@ -305,7 +309,7 @@ export function referenceOutline(ctx,pairs,inspect){
       drag=null
       if(Math.abs(distance)<.001)return tune(edge)
       const source=views
-      const result=await ctx.task('Checking '+edge.region.toLowerCase()+' across views…',async()=>{
+      const result=await ctx.task('正在跨视图检查'+regionName(edge.region)+'…',async()=>{
         const state=ctx.snapshot(),support=supportFeet(ctx.body,ctx.model,source)
         const baseline=source.map(v=>v.score(ctx.model))
         try{
@@ -318,7 +322,7 @@ export function referenceOutline(ctx,pairs,inspect){
       })
       if(source!==views)return
       tune(edge,result)
-      if(!result)status.textContent='No safe change · Try a smaller adjustment'
+      if(!result)status.textContent='无安全更改 · 请尝试更小的调整'
     }
   }
   for(const p of pairs)bind(p)

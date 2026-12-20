@@ -19,7 +19,7 @@ function baseColor({colors},{mask}){
 }
 
 export async function cleanBust(file,key,signal,generated=false,radius){
-  if(file.size>96e6)throw Error('Use a textured GLB under 96 MB.')
+  if(file.size>96e6)throw Error('请使用不超过 96 MB 的带贴图 GLB 文件。')
   const root=await readLocalGLB(file)
   // P2 exports +X forward. Humanoit looks down -Z at the front of the head.
   if(generated)root.rotateY(-Math.PI/2)
@@ -41,7 +41,7 @@ export async function cleanBust(file,key,signal,generated=false,radius){
     renderer.setClearColor(0x999999)
     const camera=new T.PerspectiveCamera(34,1,.0001,10000)
     const scene=new T.Scene(),box=new T.Box3().setFromObject(root),size=box.getSize(new T.Vector3()).length()
-    if(!size||!Number.isFinite(size))throw Error('Invalid mannequin bounds.')
+    if(!size||!Number.isFinite(size))throw Error('头模边界无效。')
     orbit=new OrbitControls(camera,renderer.domElement)
     box.getCenter(orbit.target)
     camera.position.copy(orbit.target);camera.position.z+=size*1.46
@@ -52,10 +52,10 @@ export async function cleanBust(file,key,signal,generated=false,radius){
     sun.position.set(2,3,3)
     scene.add(root,mesh,new T.AmbientLight(0xffffff,2),sun)
     let result,mode='Hair'
-    const threshold=attr(h('input'),{type:'range',min:3,max:75,value:defaultThreshold*100,'aria-label':'Color threshold'})
+    const threshold=attr(h('input'),{type:'range',min:3,max:75,value:defaultThreshold*100,'aria-label':'颜色阈值'})
     const message=info('')
-    const accept=button('Fit cleaned hair',()=>dialog.close('fit'),'Scan','primary fill')
-    const modes=['Raw','Mask','Hair'].map(label=>button(label,()=>{mode=label;refresh()},'','secondary'))
+    const accept=button('贴合清理后的毛发',()=>dialog.close('fit'),'Scan','primary fill')
+    const modes=[['Raw','原始'],['Mask','遮罩'],['Hair','毛发']].map(([id,label])=>attr(button(label,()=>{mode=id;refresh()},'','secondary'),{'data-mode':id}))
     function refresh(){
       result=isolateHair(samples,key,+threshold.value/100)
       if(!oriented&&!result.error){
@@ -70,7 +70,7 @@ export async function cleanBust(file,key,signal,generated=false,radius){
         }
         oriented=true
       }
-      modes.forEach(btn=>btn.setAttribute('aria-pressed',btn.textContent===mode))
+      modes.forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.mode===mode))
       mesh.geometry.dispose()
       const geo=mesh.geometry=new T.BufferGeometry()
       root.visible=mode==='Raw'
@@ -88,16 +88,16 @@ export async function cleanBust(file,key,signal,generated=false,radius){
         geo.computeVertexNormals()
         mesh.material=new T.MeshStandardMaterial({color:0x453e3c,side:T.DoubleSide})
       }
-      message.textContent=result.error||Math.round(result.ratio*100)+'% removed · '+(result.indices.length/3).toLocaleString()+' triangles kept. '+
-        (result.warning||'Check the ears, shoulders and tips.')
+      message.textContent=result.error||Math.round(result.ratio*100)+'% 已移除 · 保留 '+(result.indices.length/3).toLocaleString()+' 个三角面。'+
+        (result.warning||'请检查耳朵、肩膀和发梢。')
       accept.disabled=!!result.error
       render()
     }
     threshold.oninput=refresh
-    dialog=h('dialog','groom-clean stack',titleRow('Remove mannequin'),renderer.domElement,
-      div('groom-row',...modes),row('Key',select('Mannequin color',[['lime','Green'],['magenta','Magenta']],key,v=>{key=v;refresh()})),
-      row('Threshold',threshold),message,div('groom-row',button('Cancel',()=>dialog.close(),'X','secondary'),accept))
-    dialog.setAttribute('aria-label','Remove mannequin')
+    dialog=h('dialog','groom-clean stack',titleRow('移除头模'),renderer.domElement,
+      div('groom-row',...modes),row('颜色键',select('头模颜色',[['lime','绿色'],['magenta','品红']],key,v=>{key=v;refresh()})),
+      row('阈值',threshold),message,div('groom-row',button('取消',()=>dialog.close(),'X','secondary'),accept))
+    dialog.setAttribute('aria-label','移除头模')
     document.body.append(dialog)
     refresh()
     const selected=await new Promise(resolve=>{

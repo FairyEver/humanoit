@@ -4,13 +4,13 @@ import {Matrix3,Vector3} from 'three'
 import {HEAD,JOINTS,LEFT,RIGHT,LIDS} from './archive.js'
 
 export const ocularControls=[
-  ['globeOut','Globe spacing'],['globeUp','Globe height'],['globeDepth','Globe depth'],
-  ['irisHeight','Iris vertical position'],
-  ['lidUpper','Upper lid lift'],['lidLower','Lower lid lift'],
-  ['lidFoldHeight','Crease height'],['lidFold','Crease depth'],['lidHood','Upper lid hood'],['lidPad','Lower lid roll'],
-  ['orbitalFullness','Under-eye volume'],['tearTrough','Tear trough'],['cornerFold','Inner corner fold'],
-  ['innerCanthus','Inner corner height'],['outerCanthus','Outer corner height'],
-  ['canthalSpan','Eye corner width']
+  ['globeOut','眼球间距'],['globeUp','眼球高度'],['globeDepth','眼球深度'],
+  ['irisHeight','虹膜垂直位置'],
+  ['lidUpper','上眼睑提升'],['lidLower','下眼睑提升'],
+  ['lidFoldHeight','双眼皮高度'],['lidFold','双眼皮深度'],['lidHood','上眼睑遮盖'],['lidPad','下眼睑卷度'],
+  ['orbitalFullness','眼下体积'],['tearTrough','泪沟'],['cornerFold','内眼角褶皱'],
+  ['innerCanthus','内眼角高度'],['outerCanthus','外眼角高度'],
+  ['canthalSpan','眼角宽度']
 ].map(([id,label])=>({id,label}))
 
 const sat=x=>Math.max(0,Math.min(1,x))

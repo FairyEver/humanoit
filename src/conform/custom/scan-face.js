@@ -12,7 +12,7 @@ function startRegions(patches,seed){
     const quaternion=new Quaternion(),translation=[0,0,0],weights=new Float64Array(modes)
     let scale=1
     if(seed){
-      if(seed[cursor+8]!==modes)throw Error('Saved region does not match the facial model.')
+      if(seed[cursor+8]!==modes)throw Error('已保存的区域与面部模型不匹配。')
       scale=seed[cursor]
       for(let c=0;c<3;c++)translation[c]=seed[cursor+1+c]
       quaternion.fromArray(seed,cursor+4).normalize()
@@ -45,7 +45,7 @@ function solve(a,b,damping){
     for(let j=i+1;j<n;j++)b[i]-=a[j*n+i]*b[j]
     b[i]/=a[n*i+i]
   }
-  if(!b.every(Number.isFinite))throw Error('The face constraints do not determine a stable fit.')
+  if(!b.every(Number.isFinite))throw Error('面部约束无法确定稳定的贴合结果。')
 }
 
 // Each overlapping patch sees the same residual at a blended point.

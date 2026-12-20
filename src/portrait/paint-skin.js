@@ -79,7 +79,7 @@ function foundation(data,size){
 
 export async function skinMask(id){
   const skin=id==='Foundation'
-  if(!skin&&!Object.hasOwn(strokes,id))throw Error('Unknown skin makeup mask.')
+  if(!skin&&!Object.hasOwn(strokes,id))throw Error('未知的皮肤妆容遮罩。')
   const size=skin?1024:2048,channels=skin?2:1
   const data=new Uint8Array(size*size*channels)
   if(skin)foundation(data,size)

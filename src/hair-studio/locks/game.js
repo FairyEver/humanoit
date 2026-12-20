@@ -120,10 +120,10 @@ function contours(fibers,bake,look,vertexBudget,size){
 // Use fixed entry names. Project titles are data, never paths.
 export async function gamePackage(bake,fibers,look,name,options={}){
   const {target='mobile',progress=()=>{}}=options
-  if(!['mobile','portable','console'].includes(target))throw Error('Invalid game export target.')
+  if(!['mobile','portable','console'].includes(target))throw Error('无效的游戏导出目标。')
   const locks=bake.clusters.groups.length
   if(!locks||bake.rig.frames.centers.length!==locks*3*N||fibers.out.length!==fibers.ids.length*N*3||
-    bake.fiberLocks.length!==fibers.ids.length)throw Error('Rebuild the locks for this hairstyle before exporting.')
+    bake.fiberLocks.length!==fibers.ids.length)throw Error('导出前请先为此发型重建发束。')
   const clip=clipFor(locks,options)
   const manifest={version:1,name:String(name),units:'metres',up:'+Y',forward:'+Z',pivot:'scalp centre',
     originInPortrait:scalpOrigin,attachment:'whole scene to head socket',motion:{name:clip.name,
@@ -133,7 +133,7 @@ export async function gamePackage(bake,fibers,look,name,options={}){
   includeHairNotice(files,look.groom,undefined,look.assetId)
   if(target!=='mobile'){
     const {portraitGlb}=await import('./game-portrait.js')
-    progress('Baking high-detail cards and fine hairs')
+    progress('正在烘焙高精度面片与细发丝')
     const {level,bytes}=await portraitGlb(bake,fibers,look,clip)
     manifest.version=2
     manifest.target=target
@@ -147,9 +147,9 @@ The Near, Mid and Crowd levels below target smaller projected heads.
 `
     let native=''
     if(target==='console'){
-      if(!options.playerLicense)throw Error('The playback module license is unavailable.')
+      if(!options.playerLicense)throw Error('播放模块许可证不可用。')
       const {portraitArchive}=await import('./portrait-bake.js')
-      progress('Baking lock movement, contact and surface detail')
+      progress('正在烘焙发束运动、接触与表面细节')
       const result=portraitArchive(bake,fibers,look,{...options,clipName:clip.name,fps:clip.fps,loop:clip.loop})
       manifest.portrait=result.info
       Object.assign(files,result.files)
@@ -164,7 +164,7 @@ assets retain their own terms.
 `
     }
     files['README.txt']=strToU8(native+about+'\n'+readme)
-    progress('Preparing the three smaller game levels')
+    progress('正在准备三个较小的游戏级别')
   }
   const cores=await gameCores(fibers,bake.rig.frames)
   for(const {name:id,minHeadPixels,budget,size} of levels){
@@ -175,7 +175,7 @@ assets retain their own terms.
     const rig=size?gameRig(bake,clip,id==='near'):null
     const coreTextureSize=size?size/2:128,directionSize=cards?.atlas.mips[0]?.size??size
     const file=id+'.glb',vertices=core.lockIds.length+(cards?.lockIds.length??0)
-    if(vertices>budget)throw Error('Exceeded game hair vertex budget')
+    if(vertices>budget)throw Error('超出游戏毛发顶点预算')
     const glb=gameGlb({bake,fibers,look,core,cards,rig})
     files[file]=glb
     manifest.levels.push({id,file,minHeadPixels,budget,vertices,triangles:(core.indices.length+(cards?.indices.length??0))/3,
@@ -184,9 +184,9 @@ assets retain their own terms.
       textureBytesRGBA8BaseLevel:4*(size*size+directionSize**2+coreTextureSize**2),bytes:glb.length})
   }
   files['manifest.json']=strToU8(JSON.stringify(manifest,null,2))
-  progress('Packing the game files')
+  progress('正在打包游戏文件')
   const bytes=zipSync(files,{level:1})
   if(bytes.length>(target==='mobile'?32:64)*1024*1024)
-    throw Error('Game pack exceeds the viewer size limit. Choose a shorter animation or a smaller export target.')
+    throw Error('游戏包超出查看器大小限制。请选择更短的动画或更小的导出目标。')
   return bytes
 }

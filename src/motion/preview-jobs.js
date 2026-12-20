@@ -37,8 +37,8 @@ export function previewJobs(spawn,{parallel=2,warm=2,queued=3,canReuse=()=>true}
     job.controller=new AbortController()
     const worker=job.worker=spawn({signal:job.controller.signal,interactive:()=>!!job.client?.interactive})
     running++
-    worker.onerror=e=>{if(job.worker)fail(job,Error(e.message||'Dynamic worker failed'))}
-    worker.onmessageerror=()=>{if(job.worker)fail(job,Error('Could not read dynamic preview data'))}
+    worker.onerror=e=>{if(job.worker)fail(job,Error(e.message||'动态预览工作线程失败'))}
+    worker.onmessageerror=()=>{if(job.worker)fail(job,Error('无法读取动态预览数据'))}
     worker.onmessage=({data})=>{
       if(!job.worker)return
       if(data.error)return fail(job,data.name==='AbortError'?new DOMException(data.error,'AbortError'):Error(data.error))

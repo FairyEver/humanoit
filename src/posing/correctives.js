@@ -51,7 +51,7 @@ function inverse(input){
       const score=f(scale[i]*Math.abs(sum))
       if(score>=top){top=score;pivot=i}
     }
-    if(!Number.isFinite(top)||top<1e-12)throw Error('Degenerate pose regression')
+    if(!Number.isFinite(top)||top<1e-12)throw Error('姿势回归退化')
     if(pivot!==j){
       const swap=m[pivot];m[pivot]=m[j];m[j]=swap
       scale[pivot]=scale[j]

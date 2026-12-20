@@ -56,7 +56,7 @@ export function edgeParameter(panel,i,mouse) {
 export function setLength(panel,index,length) {
   const a=panel.points[index],b=panel.points[(index+1)%panel.points.length]
   const scale=length/edgeLength(panel,index)
-  if(!Number.isFinite(scale)||scale<=0)throw Error('Choose a positive length.')
+  if(!Number.isFinite(scale)||scale<=0)throw Error('请选择正的长度。')
   b.x=a.x+(b.x-a.x)*scale;b.y=a.y+(b.y-a.y)*scale
   if(a.cx!=null){a.cx=a.x+(a.cx-a.x)*scale;a.cy=a.y+(a.cy-a.y)*scale}
 }
@@ -74,7 +74,7 @@ export function nextPanelId(pattern,base='panel') {
 }
 
 export function dropPanel(pattern,id) {
-  if(pattern.panels.length<2)throw Error('A garment needs at least one panel.')
+  if(pattern.panels.length<2)throw Error('服装至少需要一个裁片。')
   pattern.panels=pattern.panels.filter(p=>p.id!==id)
   pattern.seams=pattern.seams.filter(s=>s.a.panel!==id&&s.b.panel!==id)
   pattern.pins=(pattern.pins||[]).filter(p=>p.panel!==id)

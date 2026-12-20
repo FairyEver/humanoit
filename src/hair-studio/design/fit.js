@@ -109,7 +109,7 @@ export function designHair(input){
   const {name=spec.family,seed=17,color='#694636',rootColor='#30201d',accent='#a37352',omit=[],locks:custom=[]}=spec
   const fixed=new Set(custom.map(l=>l.name))
   const base=spec.family==='reference'?[]:library(spec)
-  if(omit.some(k=>!base.some(l=>l.name===k)))throw Error('Unknown omitted lock. Inspect the group list first.')
+  if(omit.some(k=>!base.some(l=>l.name===k)))throw Error('未知的省略发束，请先检查分组列表。')
   const locks=base.filter(l=>!omit.includes(l.name)&&!fixed.has(l.name)).concat(custom)
   const straight=['bob','straight'].includes(spec.family)&&(spec.wave??1)<=4
   // Deform the inner sweep before fitting, so the slope constraint
@@ -127,14 +127,14 @@ export function designHair(input){
   const profile=fitAxis(locks,spec.profile??[],2,fixed)
   const warnings=[]
   if(spec.family==='reference')
-    warnings.push('Reference paths only. Check the part, fringe, turns and tips in both settled views. Shape settings and edge rows do not move these locks.')
+    warnings.push('仅使用参考路径。请在两个自然垂落视图中检查发缝、刘海、转弯和发梢。形状设置与边缘行不会移动这些发束。')
   else if(fixed.size===locks.length)
-    warnings.push('All locks are explicit. Family, wave, period, turnIn and outline fitting cannot change them. Use curl or edit the named paths.')
+    warnings.push('所有发束均为显式定义，family、wave、period、turnIn 和轮廓贴合无法改变它们。请使用 curl 或编辑指定名称的路径。')
   const curls=spec.curl?curlPaths(locks,spec.curl):{changed:0,limited:0}
   if(curls.changed){
     front.after=summary(errors(locks,spec.front??[],0))
     profile.after=summary(errors(locks,spec.profile??[],2))
-    if(curls.limited)warnings.push('Curl pitch increased on long locks to stay within the strand resolution.')
+    if(curls.limited)warnings.push('已增大长发束的卷曲间距，以保持在发丝分辨率范围内。')
   }
   return {recipe:{name,seed,color,rootColor,accent,version:1,locks},front,profile,warnings,curls}
 }

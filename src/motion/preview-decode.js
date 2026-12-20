@@ -85,10 +85,10 @@ export function previewDecoder(body,samples,layouts,stride,track,first=0,items){
     const join=boundary&&boundary.id===id&&key===samples.length-2&&step
     const last=join?boundary:next,t=join?step/stride:blend
     if((a.knit?.length??0)!==knitSize||(next.knit?.length??0)!==knitSize||(last.knit?.length??0)!==knitSize)
-      throw Error('Mismatched knit samples in garment preview')
+      throw Error('服装预览中的针织采样不匹配')
     if((a.fan!==undefined||last.fan!==undefined)&&
        (!validFan(a.fan,a.motion?.length)||!validFan(last.fan,a.motion.length)||last.motion?.length!==a.motion.length))
-      throw Error('Mismatched lock fan in hair preview')
+      throw Error('发型预览中的发束扇形数据不匹配')
     const supportOffset=size*4+(a.contactSize??0)
     const fanOffset=supportOffset+2*(a.support?.byteLength??0)
     const lightOffset=fanOffset+(a.fan?.byteLength??0)
@@ -122,7 +122,7 @@ export function previewDecoder(body,samples,layouts,stride,track,first=0,items){
       // Keep both 16-bit depths and their empty-column sentinels intact.
       // The shader blends in metres, at exactly the cloth's time and seam.
       const n=a.support.byteLength
-      if(last.support?.byteLength!==n)throw Error('Mismatched garment support in hair preview')
+      if(last.support?.byteLength!==n)throw Error('发型预览中的服装支撑数据不匹配')
       out.supportA=new Uint8Array(buffer,supportOffset,n)
       out.supportB=new Uint8Array(buffer,supportOffset+n,n)
       out.supportA.set(a.support)

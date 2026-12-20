@@ -81,7 +81,7 @@ test('remembered access is queried silently, then retried only on explicit autho
   assert.equal(store.connected,false)
   assert.deepEqual(await store.list(),[])
   assert.equal(dir.requests+dir.reads+env.picks,0)
-  await assert.rejects(store.authorize(),/Allow read/)
+  await assert.rejects(store.authorize(),/请允许对项目文件夹的读写访问/)
   dir.grant=true
   await store.authorize()
   assert.equal(dir.requests,2)
@@ -89,7 +89,7 @@ test('remembered access is queried silently, then retried only on explicit autho
   assert.equal(store.id,'retained')
   assert.equal((await store.list())[0].file,file)
   dir.permission='denied'
-  await assert.rejects(store.list(),/access was denied/)
+  await assert.rejects(store.list(),/文件夹访问被拒绝/)
   assert.equal(store.connected,false)
   assert.equal(env.events,2)
   assert.equal(dir.requests,2)
@@ -131,7 +131,7 @@ test('cross-folder and stale tab writes are rejected even for identical filename
 test('denied and cancelled replacements leave the existing choice intact',async()=>{
   const original=directory(),env=fixture(original),store=await env.open()
   env.next=directory('Other','denied')
-  await assert.rejects(store.choose(),/Allow read/)
+  await assert.rejects(store.choose(),/请允许读写访问/)
   env.next=null
   assert.equal(await store.choose(),false)
   assert.equal(store.id,'retained')

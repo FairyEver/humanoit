@@ -2,11 +2,11 @@ import {attr,clamp,div,icon,h} from '../ui.js'
 import {pref,setPref} from '../preferences.js'
 
 export function handle(root,panel,left,scope=''){
-  const side=left?'left':'right',label=left?'character editor':'inspector',key=scope+side+'Width'
+  const side=left?'left':'right',label=left?'角色编辑器':'属性检查器',key=scope+side+'Width'
   const min=left?390:scope==='properties'?280:326,max=left?720:640
   const grip=attr(div('pg-resize-handle vertical '+side+'-grip'),{
-    role:'separator',tabindex:0,'aria-orientation':'vertical','aria-label':'Resize '+label,
-    'aria-valuemin':min,'aria-valuemax':max,title:'Drag to resize '+label+' · Double-click to reset'
+    role:'separator',tabindex:0,'aria-orientation':'vertical','aria-label':'调整'+label+'宽度',
+    'aria-valuemin':min,'aria-valuemax':max,title:'拖动调整'+label+'宽度 · 双击重置'
   })
   function resize(width){
     const prop='--'+side+'-width'
@@ -48,8 +48,8 @@ export function filterFields(ctx,fields,keep){
   const rows=[...fields.querySelectorAll('.param,.axes,.sk-row,.read-row,.color-row')]
   if(!keep)ctx.fieldQuery=''
   if(rows.length<5)return
-  const input=attr(h('input'),{type:'search',placeholder:'Filter controls','aria-label':'Filter controls'})
-  const empty=div('hint pad','No matching controls')
+  const input=attr(h('input'),{type:'search',placeholder:'筛选控件','aria-label':'筛选控件'})
+  const empty=div('hint pad','没有匹配的控件')
   fields.append(empty)
   const initial=new Map(groups.map(g=>[g,g.open]))
   function filter(){

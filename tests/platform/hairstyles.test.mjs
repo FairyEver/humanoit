@@ -230,7 +230,7 @@ test('hosted library checks path components, last modification, folder identity 
   await assert.rejects(store.readHairstyle(row),{status:409})
   assert.deepEqual(next.reads,[])
   next.permission='denied'
-  await assert.rejects(store.listHairstyles(),/access was denied/)
+  await assert.rejects(store.listHairstyles(),/访问被拒绝/)
   assert.equal(store.connected,false)
   assert.deepEqual(await store.listHairstyles(),[])
 })

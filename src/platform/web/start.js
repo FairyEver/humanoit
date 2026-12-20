@@ -21,17 +21,17 @@ function showFrame(entry){
     root.classList.add('opening')
     const brand=div('brand',attr(h('img'),{src:'./humanoit.png',alt:'',width:24,height:24}),
       editorName())
-    const open=button('Open',()=>location.assign('./'),'FolderOpen','pg-app-btn','Open project')
+    const open=button('打开',()=>location.assign('./'),'FolderOpen','pg-app-btn','打开项目')
     header.append(div('pg-app-tabs',brand,div('pg-app-actions',open)))
     sections(nav,'epic')
     presetPane.hidden=true
-    editor.append(div('rail-title pg-panel-chrome',h('h2','',icon('UserRound'),'Body')),
+    editor.append(div('rail-title pg-panel-chrome',h('h2','',icon('UserRound'),'身体')),
       ...Object.keys(bodyGroups).map(label=>div('pg-module-head opening-group',icon('ChevronRight'),span('section-title',label))))
-    stage.append(div('stage-top pg-scene-head',icon('Box'),span('','Viewport')),div('viewport'))
+    stage.append(div('stage-top pg-scene-head',icon('Box'),span('','视口')),div('viewport'))
     root.replaceChildren(header,layout,loading)
   }
   const progress=loading.querySelector('progress'),message=loading.querySelector('[role=status]')
-  const retry=button('Try again',null,'RefreshCw','primary')
+  const retry=button('重试',null,'RefreshCw','primary')
   retry.hidden=true
   loading.append(retry)
   return {
@@ -61,7 +61,7 @@ async function characterFiles(report){
     const {characterSetup}=await import('../../app/character-setup.js')
     if(!(await characterSetup({startup:true}))?.coreReady)return
     present=await nativeFiles()
-    if(!present||missingCharacter(present).length)throw Error('Check the local character installation and reconnect.')
+    if(!present||missingCharacter(present).length)throw Error('请检查本地角色安装并重新连接。')
   }
   return present
 }
@@ -87,7 +87,7 @@ async function mount(present,sw){
     }
     const check=await packFetch('/api/humanoit/epic-tables',{cache:'no-store'})
     if(!check.ok||!check.headers.get('content-type')?.includes('application/json'))
-      throw Error('Cannot read the character tables. Check Companion and try again.')
+      throw Error('无法读取角色数据表。请检查伴侣服务并重试。')
     const bytes=await check.arrayBuffer()
     if(direct)await direct.prepare(bytes)
     setPackVersion(await digest(bytes))
@@ -105,11 +105,11 @@ async function mount(present,sw){
 function activate(view){
   return new Promise((resolve,reject)=>{
     navigator.locks.request(workspaceLock,{ifAvailable:true},async lock=>{
-      if(!lock)throw Error('Another Humanoit tab is using the editor. Close it and try again.')
+      if(!lock)throw Error('另一个 Humanoit 标签页正在使用编辑器。请关闭它后重试。')
       const sw=await controlPack()
       const present=await characterFiles(view.status)
       if(!present)return resolve(false)
-      view.status('Loading character files…')
+      view.status('正在加载角色文件…')
       const release=await mount(present,sw)
       window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()},{once:true})
       const hidden=new Promise(done=>window.addEventListener('pagehide',done,{once:true}))
@@ -124,15 +124,15 @@ export async function openWebWorkspace(entry){
   for(;;){
     try{
       if(!isSecureContext||!navigator.locks)
-        throw Error('Use a secure address or localhost in a browser with Web Locks support.')
-      view.status('Checking character files…')
+        throw Error('请使用安全地址，或在支持 Web Locks 的浏览器中通过 localhost 打开。')
+      view.status('正在检查角色文件…')
       if(await activate(view)){
         view.ready()
         return
       }
-      await view.wait('The editor needs character files to open.','Review editor files')
+      await view.wait('编辑器需要角色文件才能打开。','检查编辑器文件')
     }catch(error){
-      await view.wait(error.message||'Could not open the editor.','Try again')
+      await view.wait(error.message||'无法打开编辑器。','重试')
     }
   }
 }

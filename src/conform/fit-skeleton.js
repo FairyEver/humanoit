@@ -25,7 +25,7 @@ export function controls(b){
     if(/^(spine_0[1-5]|neck_0[12]|head|(clavicle|upperarm|lowerarm|hand|foot|thigh|calf|ball|thumb_01|\w+_metacarpal)_[lr])$/.test(name))add(name,'xyz')
     else if(/^(index|pinky|thumb|middle|ring)_0[1-3]_[lr]$/.test(name))add(name,'z')
   }
-  if(names.length!==580)throw Error('This body has a different pose driver layout.')
+  if(names.length!==580)throw Error('此身体的姿势驱动布局不同。')
   return {axes,names}
 }
 
@@ -159,7 +159,7 @@ export function residuals(state,fit,goal,blend,known){
     d.set(goal[i]-fit[i],goal[i+1]-fit[i+1],goal[i+2]-fit[i+2])
     if(blend){
       m.fromArray(blend,4*i)
-      if(Math.abs(m.determinant())<1e-8)throw Error('The fitted pose folds the surface. Try a less extreme pose.')
+      if(Math.abs(m.determinant())<1e-8)throw Error('贴合后的姿势使表面发生折叠。请尝试不那么极端的姿势。')
       d.applyMatrix3(m.invert())
     }
     d.multiplyScalar(1/state[580]).toArray(out,i)

@@ -21,10 +21,10 @@ export async function sniffDNA(file){
   const first=new Reader(meshes.take(meshes.u32()))
   const n=first.u32()
   const variant=count===50&&n===24049?'face':count===4&&n===54412?'combined':count===4&&n===30455?'body':null
-  requireDNA(variant,'Choose a matching MetaHuman body or face DNA file.')
+  requireDNA(variant,'请选择匹配的 MetaHuman 身体或面部 DNA 文件。')
   descriptor(layers.get('desc').payload,variant==='face'?8:4)
   for(let axis=0;axis<3;axis++){
-    if(axis)first.expect(n,'position')
+    if(axis)first.expect(n,'位置')
     first.take(n*4)
   }
   return variant
@@ -32,15 +32,15 @@ export async function sniffDNA(file){
 
 function requireBody(b){
   requireDNA(b?.engine==='epic'&&b.vertexCount===54412&&b.jointNames?.length===342&&b.parents?.[0]===-1,
-    'Open the MetaHuman body editor to use DNA files.')
+    '请打开 MetaHuman 身体编辑器以使用 DNA 文件。')
 }
 export async function exportBodyDNA(b,m,{variant='combined',name,state,includeMetadata=true}={}){
   requireBody(b)
-  requireDNA(variant==='body'||variant==='combined','Select a combined or separate body mesh.')
+  requireDNA(variant==='body'||variant==='combined','请选择合并或分离的身体网格。')
   // Copy the mutable skin before any await. The viewport may change pose
   // or switch identities while the local assembly archive loads.
   const skin=m?.skin
-  requireDNA(skin&&m.restPositions&&m.restJoints&&m.restRotations,'Export requires the neutral fit.')
+  requireDNA(skin&&m.restPositions&&m.restJoints&&m.restRotations,'导出需要中性贴合结果。')
   const native=preservedLayers(m,variant)
   const selected=exportedSkin(m,native)
   const snapshot={...m,skin:{offsets:selected.offsets.slice(),weights:selected.weights.slice(),jointIds:selected.jointIds.slice()}}
@@ -68,9 +68,9 @@ export async function importBodyDNA(b,file,{headOptions}={}){
   let posed=false
   if(!fixed)for(const key of ['mlbh','rbfb','rbfe','jbmd','twsw']){
     const layer=layers.get(key)
-    requireDNA(layer?.revision===table.parts[key],'Expected matching MetaHuman body solvers.')
+    requireDNA(layer?.revision===table.parts[key],'需要匹配的 MetaHuman 身体求解器。')
     if(equalBytes(layer.payload,table[key]))continue
-    requireDNA(variant==='combined'&&key==='rbfb'&&compatiblePosedRBF(layer.payload,table[key]),'Expected matching MetaHuman body solvers.')
+    requireDNA(variant==='combined'&&key==='rbfb'&&compatiblePosedRBF(layer.payload,table[key]),'需要匹配的 MetaHuman 身体求解器。')
     posed=true
   }
   if(!fixed)checkBehavior(layers.get('bhvr').payload,table.bhvr)

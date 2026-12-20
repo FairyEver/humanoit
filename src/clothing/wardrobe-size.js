@@ -7,6 +7,6 @@ export const wardrobeBudget=32e6
 export function checkWardrobeSize(wardrobe){
   const data=packWardrobe(wardrobe)
   const bytes=strToU8(JSON.stringify(data))
-  if(bytes.length>wardrobeBudget)throw Error('Reduce garment textures or layers to keep the wardrobe under 32 MB.')
+  if(bytes.length>wardrobeBudget)throw Error('请减少服装纹理或图层，使衣橱大小保持在 32 MB 以内。')
   return {data,bytes}
 }

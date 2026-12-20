@@ -45,7 +45,7 @@ export function settingsSession(ctx){
       const previous=companion?.remember
       try{
         if(update&&await companion.setRemember(draft.rememberCompanion)!==draft.rememberCompanion)
-          throw Error('Could not store Companion access in this browser.')
+          throw Error('无法在此浏览器中保存伴侣服务访问权限。')
         if(saveKeys)await saveKeys()
       }catch(error){
         if(update)await companion.setRemember(previous)

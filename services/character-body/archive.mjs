@@ -60,6 +60,6 @@ export function encodeBody(dna,arrays,regionNames){
   // Compare the entire uncompressed payload with the previous development
   // converter, including every skeleton transform and all sparse weights.
   if(createHash('sha256').update(out).digest('hex')!=='9d026cf90e634d18f8049bb7becc7dd3bd1922589b3d2ce102c87bc150a79198')
-    throw Error('Body archive did not match the reference model.')
+    throw Error('身体归档与参考模型不匹配。')
   return gzipSync(out,{level:5,mtime:0})
 }

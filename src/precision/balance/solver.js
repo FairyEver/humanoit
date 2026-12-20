@@ -13,12 +13,12 @@ export function solveBalance({rig,data,head,target,enabled,strength,before,drive
   const start=measureHead(rig,data,head)
   const original=before?measureHead(rig,data,before).ratios:null
   const skip=message=>({values:{},message})
-  if(!start.ratios||before&&!original)return skip('No usable front landmarks.')
-  if(!strength)return skip('Increase strength to adjust the face.')
+  if(!start.ratios||before&&!original)return skip('没有可用的正面标志点。')
+  if(!strength)return skip('请提高强度以调整面部。')
   const pins=protectedPoints(rig,head)
   const locked=new Set(links.filter(x=>!enabled.has(x.key)).map(x=>x.key))
   const rows=links.filter(({key})=>!locked.has(key)&&(!original||Math.abs(start.ratios[key]-original[key])>.00025))
-  if(!rows.length)return skip(original?'':'Select a relationship first.')
+  if(!rows.length)return skip(original?'':'请先选择一个比例关系。')
   const keys=new Set()
   for(const {key,vertical} of rows){
     // When directly editing a linked measurement, compensate through its
@@ -26,7 +26,7 @@ export function solveBalance({rig,data,head,target,enabled,strength,before,drive
     if(key!==driver)keys.add(key)
     else if(enabled.has('outline'))keys.add(vertical?'chinLength':'faceWidth')
   }
-  if(!keys.size)return skip('Kept your edit. The outline is locked.')
+  if(!keys.size)return skip('已保留你的编辑。轮廓已锁定。')
   const defaults=allPresets[head.preset]?.values
   const params=Array.from(keys,key=>{
     const v=head.values?.[key]??defaults?.[key]??0
@@ -67,6 +67,6 @@ export function solveBalance({rig,data,head,target,enabled,strength,before,drive
     const name=links.find(x=>x.key===key)?.name??rig.controls.find(c=>c.id===key).label
     return name+' '+(result[key]>0?'+':'')+result[key]
   })
-  const limit=blocked?'Restricted by pins or mesh safety.':loss(state)>4?'Reached an adjustment limit.':''
-  return {values:result,ratios:state.ratios,message:[changed.join(' · '),limit].filter(Boolean).join(' ')||'Already within range.'}
+  const limit=blocked?'受固定点或网格安全限制。':loss(state)>4?'已达到调整极限。':''
+  return {values:result,ratios:state.ratios,message:[changed.join(' · '),limit].filter(Boolean).join(' ')||'已在目标范围内。'}
 }

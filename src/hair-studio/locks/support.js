@@ -14,7 +14,7 @@ const {min,max,round}=Math
 // so chords spanning two projected points do not cut across a raised edge.
 // The depth penalties taper this extension, leaving flat areas unchanged.
 export function packSupport(near,far,target=new Uint8Array(supportBytes),offset=0){
-  if(offset<0||offset+supportBytes>target.length)throw Error('Invalid hair support destination')
+  if(offset<0||offset+supportBytes>target.length)throw Error('无效的毛发支撑目标')
   const w=supportWidth
   for(let y=0,i=0,j=offset;y<supportHeight;y++){
     const above=y>0?-w:0,below=y<supportHeight-1?w:0

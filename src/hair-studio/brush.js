@@ -170,7 +170,7 @@ export function brush(ctx,ui,select){
     if(studio.source?.visible||ui.tool==='Orbit'||e.button!==0||e.altKey||!studio.root.visible||!studio.view||drag)return
     e.stopImmediatePropagation()
     if(!selecting&&ui.guideFilter?.size===0)return
-    if(playing())return ctx.notify('Pause playback before editing hair.')
+    if(playing())return ctx.notify('编辑头发前请先暂停播放。')
     if(document.activeElement?.matches('.groom-studio input[type=number]'))document.activeElement.blur()
     if(abort.signal.aborted)return
     studio.stop()
@@ -275,6 +275,6 @@ function paintPreview(canvas,rect,{points},path){
     const x=Math.max(0,Math.min(rect.width-104,end.x+12)),y=Math.max(0,Math.min(rect.height-26,end.y-34))
     g.fillStyle='#181727ee';g.beginPath();g.roundRect(x,y,104,26,6);g.fill()
     g.font='600 12px system-ui';g.fillStyle=hits.size?'#73ffdd':'white'
-    g.fillText(hits.size+' guide'+(hits.size===1?'':'s'),x+10,y+17)
+    g.fillText(hits.size+' 条引导线',x+10,y+17)
   }
 }

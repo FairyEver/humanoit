@@ -11,7 +11,7 @@ const map=(row,key)=>fields(row.get(key))
 const list=(row,key,max=512)=>fieldList(row.get(key),max)
 const label=(row,key)=>text.decode(row.get(key)).trim().slice(0,80)
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
-const check=ok=>{if(!ok)throw Error('Invalid block data.')}
+const check=ok=>{if(!ok)throw Error('版片块数据无效。')}
 const edgeKey=(a,b)=>a*1e7+b
 
 // A single native line may have many interpolation handles. Fit successive
@@ -163,7 +163,7 @@ function parse(input,report){
   const bytes=input instanceof Uint8Array?input:new Uint8Array(input)
   const file=fields(extractRecord(bytes,'.blo')),editor=map(file,'mapPatternEditor')
   const block=map(editor,'mapPatternBlock'),records=list(map(block,'mapPatterns'),'listPattern')
-  const name=label(map(editor,'mapBlockInfo'),'strFileName')||'Imported block'
+  const name=label(map(editor,'mapBlockInfo'),'strFileName')||'导入的版片块'
   const stats={lines:0,maxEndpointError:0,maxFitError:0,skippedParts:0,joinPairs:0,omittedJoins:0}
   const parts=[],refs=new Map()
   for(const [i,raw] of records.entries()){
@@ -195,7 +195,7 @@ function parse(input,report){
 }
 export function readZmod(input,report){
   try{return parse(input,report)}
-  catch(e){throw Error('Cannot import this modular block. Choose a .zmod with saved 2D boundary samples.',{cause:e})}
+  catch(e){throw Error('无法导入此模块化版片块。请选择包含已保存 2D 边界采样点的 .zmod 文件。',{cause:e})}
 }
 
 function bounds(panels){
@@ -212,7 +212,7 @@ function bounds(panels){
 // Block IDs are local to their original files. Remap the entire reference
 // graph before publishing any changes, including pins in drafting coordinates.
 export function appendBlock(targetItem,newItem){
-  if(targetItem?.type!=='custom'||newItem?.type!=='custom')throw Error('Select a custom pattern before adding a block.')
+  if(targetItem?.type!=='custom'||newItem?.type!=='custom')throw Error('添加版片块前请先选择自定义版型。')
   const target=targetItem.pattern
   validatePattern(newItem.pattern)
   const {panels,seams,pins,tacks}=structuredClone(newItem.pattern)
@@ -224,7 +224,7 @@ export function appendBlock(targetItem,newItem){
   let serial=1
   for(const panel of panels){
     const source=panel.id
-    if(!Object.hasOwn(newItem.regions,source))throw Error('Missing panel fabric.')
+    if(!Object.hasOwn(newItem.regions,source))throw Error('缺少裁片面料。')
     while(Object.hasOwn(regions,panel.id))panel.id='part-'+serial++
     ids.set(source,panel.id)
     regions[panel.id]=structuredClone(newItem.regions[source])

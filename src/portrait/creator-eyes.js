@@ -11,7 +11,7 @@ export function pairFor(look,preset){
 }
 export const creatorEyesOn=look=>look?.eyeSource==='creator'&&!!look.creatorEyes
 const allowed={IrisPattern:eyePatterns,BlendMethod:['Radial','Structural']}
-const bad=msg=>{throw Error('Invalid eye preset · '+msg)}
+const bad=msg=>{throw Error('无效的眼部预设 · '+msg)}
 function checkedEntry(group,key,value,original){
   const limits=eyeLimits[group]?.[key]
   if(limits){
@@ -49,6 +49,6 @@ export function eyeMatches(a,b){
 export const eyePresetFile=(pair,name)=>({format:'humanoit.eyes/1',name:String(name).slice(0,72),eyes:checkedPair(pair)})
 export function readEyePreset(value){
   const o=typeof value==='string'?JSON.parse(value):value
-  if(!['humanoit.eyes/1','ultrahuman.eyes/1'].includes(o?.format)||typeof o.name!=='string')bad('Choose an eye settings JSON file.')
+  if(!['humanoit.eyes/1','ultrahuman.eyes/1'].includes(o?.format)||typeof o.name!=='string')bad('请选择眼部设置 JSON 文件。')
   return eyePresetFile(o.eyes,o.name)
 }

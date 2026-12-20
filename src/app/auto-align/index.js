@@ -15,6 +15,10 @@ import {solve} from './solve.js'
 import {isRigged} from '../../rig/schema.js'
 
 const pause=()=>new Promise(resolve=>setTimeout(resolve,0))
+const angleNames={Front:'正面',Side:'侧面',Back:'背面',Left:'左侧',Right:'右侧'}
+const angleName=a=>angleNames[a]??a
+const modeNames={face:'面部',eyes:'眼睛',mouth:'嘴部',hands:'手腕',feet:'脚踝',glutes:'臀部',pose:'姿势',body:'体形',profile:'轮廓',neck:'颈部',drawing:'动漫比例',shape:'造型'}
+const modeName=m=>modeNames[m]??m
 export async function autoAlign(ctx,pairs,face,scope,onOutline,options={}){
   let visible
   // The outline, when shown, owns the measuring rig until it closes.
@@ -34,15 +38,15 @@ export async function autoAlign(ctx,pairs,face,scope,onOutline,options={}){
 
 async function align(ctx,pairs,face,scope,onOutline,display,{temporaryPhotos,guard,beforeCommit,onProgress}){
   if(ctx.loading||ctx.pending)return
-  if(ctx.motion.active)return ctx.notify('Stop motion playback before fitting a still pose.',true)
-  if(!pairs.length)return ctx.notify('Add a reference first.')
+  if(ctx.motion.active)return ctx.notify('拟合静态姿势前请停止动态播放。',true)
+  if(!pairs.length)return ctx.notify('请先添加参考图。')
   const original=ctx.s
   const inspect=scope==='outline'
   // Wizard previews exist only for this fit. Keep the artist's board,
   // camera settings and attachments independent of these measurements.
   const drawing=!temporaryPhotos&&drawingBoard(original,face,ctx.fixed)
   if(drawing&&!inspect&&!drawingScopes.some(([id])=>id===scope))
-    return ctx.notify('Drawings support Body + pose and Body only. Switch Reference type to Photos for landmark fitting.',true)
+    return ctx.notify('绘图仅支持“体形 + 姿势”和“仅体形”。如需标志点拟合，请将参考图类型切换为“照片”。',true)
   if(inspect)scope='glutes'
   const facial=['face','shape','eyes','mouth'].includes(scope)
   const local=scope==='hands'||scope==='feet'
@@ -69,13 +73,13 @@ async function align(ctx,pairs,face,scope,onOutline,display,{temporaryPhotos,gua
     guard?.()
     if(force||performance.now()-last>75){
       if(onProgress)await onProgress(text)
-      ctx.dom.busy.textContent=text+' · Esc to cancel'
+      ctx.dom.busy.textContent=text+' · 按 Esc 取消'
       await pause()
       last=performance.now()
     }
     if(cancel||ctx.s!==original)throw new DOMException('Cancelled','AbortError')
   }
-  const outcome=await ctx.task('Detecting landmarks…',async()=>{
+  const outcome=await ctx.task('正在检测标志点…',async()=>{
     window.addEventListener('keydown',escape,true)
     let touched=false
     try{
@@ -84,7 +88,7 @@ async function align(ctx,pairs,face,scope,onOutline,display,{temporaryPhotos,gua
         const visible=display()
         const lockedViews=original.look.calibrateDrawings===false
         for(const pair of pairs){
-          await progress('Reading '+pair.angle.toLowerCase()+' silhouette',true)
+          await progress('正在读取'+angleName(pair.angle)+'剪影',true)
           const mask=await readDrawing(pair)
           const camera=pair.item().camera
           const fixed=inspect||lockedViews||!!(camera&&!camera.animeFit)
@@ -93,17 +97,17 @@ async function align(ctx,pairs,face,scope,onOutline,display,{temporaryPhotos,gua
         if(inspect)return {inspect:true}
         touched=true
         const fit=await fitDrawing(ctx,ctx.snapshot(),views,scope==='both',progress,visible)
-        await progress('Checking fitted silhouette',true)
+        await progress('正在检查拟合剪影',true)
         if(fit.info)results.push(fit.info)
         return fit
       }
       for(const pair of pairs){
-        await progress('Detecting '+pair.angle.toLowerCase()+' landmarks',true)
+        await progress('正在检测'+angleName(pair.angle)+'标志点',true)
         const image=pair.layer.querySelector('img')
         if(!image.src){
           if(!face&&['both','pose','body','glutes'].includes(scope))
-            return {error:pair.angle+' reference is unavailable. Wait for it to load or replace it before fitting.'}
-          skip.push(pair.angle+' is still loading')
+            return {error:angleName(pair.angle)+'参考图不可用。请等待加载完成或替换后再拟合。'}
+          skip.push(angleName(pair.angle)+'仍在加载')
           continue
         }
         if(facial&&pair.angle==='Back')continue
@@ -116,14 +120,14 @@ async function align(ctx,pairs,face,scope,onOutline,display,{temporaryPhotos,gua
         if(!face&&pair.angle==='Side'&&['both','body','glutes'].includes(scope)&&ctx.body.engine==='epic'&&data.inside)
           data.hip=hipCrop(image,pair.item().flip,data)
         const view=!data.error&&createView(ctx,pair,data,face,locked&&facial?'photo':scope)
-        if(!view){skip.push(pair.angle+' · '+(data.error||'Too few visible points'));continue}
+        if(!view){skip.push(angleName(pair.angle)+' · '+(data.error||'可见点过少'));continue}
         if(face&&!locked&&pair.angle==='Front'&&['face','shape','eyes'].includes(scope)&&neutralEyes(original.head))
           irises=irisPositions(data)
         views.push(view)
       }
       if(temporaryPhotos&&!views.some(view=>view.angle==='Front'))
-        return {error:'No reliable front landmarks. Check the crop and visibility of the subject.'}
-      if(!views.length)return {error:(skip.join(' · ')||'Choose a front or profile photo')+'. Try a clearer crop.'}
+        return {error:'未找到可靠的正面标志点。请检查裁剪范围和主体可见性。'}
+      if(!views.length)return {error:(skip.join(' · ')||'请选择正面或侧面照片')+'。请尝试更清晰的裁剪。'}
       if(inspect){
         for(const v of views)v.calibrate(ctx.model)
         return {inspect:true}
@@ -134,18 +138,18 @@ async function align(ctx,pairs,face,scope,onOutline,display,{temporaryPhotos,gua
       touched=true
       const full=modes.includes('body')||modes.includes('pose')
       if(face&&!locked&&['face','shape'].includes(scope)){
-        await progress('Measuring face contours',true)
+        await progress('正在测量面部轮廓',true)
         const fit=await fitFace(ctx,state,views,scope,progress)
         fit.state=await refine(fit.state,fit.placements,fit.info,fit.valid)
-        await progress('Checking face fit',true)
+        await progress('正在检查面部拟合',true)
         results.push(fit.info)
         return fit
       }
       if(scope==='glutes'){
-        if(locked||ctx.fixed||ctx.body.engine!=='epic')return {error:'Choose an editable MetaHuman body.'}
-        if(!views.some(v=>v.hipFrame))return {error:'Show an aligned side reference with the hips visible.'}
+        if(locked||ctx.fixed||ctx.body.engine!=='epic')return {error:'请选择可编辑的 MetaHuman 体形。'}
+        if(!views.some(v=>v.hipFrame))return {error:'请显示已对齐且可见臀部的侧面参考图。'}
         const fit=await fitBody(ctx,state,views,['glutes'],progress)
-        if(!fit.results.length)return {unchanged:'Glutes unchanged · No reliable improvement in the side profile.'}
+        if(!fit.results.length)return {unchanged:'臀部未变 · 侧面轮廓没有可靠改善。'}
         results.push(...fit.results)
         return {state:fit.state,placements:[]}
       }
@@ -154,25 +158,25 @@ async function align(ctx,pairs,face,scope,onOutline,display,{temporaryPhotos,gua
         state=fit.state
         results.push(...fit.results)
       }else for(const mode of modes){
-        await progress('Preparing '+mode+' fit',true)
+        await progress('正在准备'+modeName(mode)+'拟合',true)
         const m=ctx.fitIdentity(false,state)
         const controls=local?extremityControls(state,views,mode):faceControls(ctx,state,m,views,scope)
         const result=await solve(controls,s=>{
           const model=ctx.fitIdentity(false,s)
           return {model,residual:views.flatMap(v=>v.measure(model,mode).residual)}
-        },(pass,i,n)=>progress('Fitting '+mode+' · pass '+(pass+1)+(n?' · '+(i+1)+'/'+n:'')))
+        },(pass,i,n)=>progress('正在拟合'+modeName(mode)+' · 第 '+(pass+1)+' 轮'+(n?' · '+(i+1)+'/'+n:'')))
         const {changed,start,end,count}=result
         results.push({mode,changed,start,end,count})
         state=result.state
         if(mode==='face')state=await refine(state,[],results.at(-1),controls.valid)
       }
-      await progress('Checking alignment',true)
+      await progress('正在检查对齐',true)
       const m=ctx.fitIdentity(false,state)
       const placements=views.map(view=>[view.key,{...view.measure(m,'photo').placement,
         ...(view.camera?{camera:view.camera}:{})}])
       return {state,placements}
     }catch(e){
-      if(e.name==='AbortError')return {error:'Auto Align cancelled.'}
+      if(e.name==='AbortError')return {error:'自动对齐已取消。'}
       throw e
     }finally{
       window.removeEventListener('keydown',escape,true)
@@ -195,7 +199,7 @@ async function align(ctx,pairs,face,scope,onOutline,display,{temporaryPhotos,gua
   const placementChanged=outcome.info?.clearArm||placements.some(([key,placement])=>
     Object.entries(placement).some(([field,value])=>original.attachments[key][field]!==value))
   let applied=false
-  if(temporaryPhotos&&!changed.length)return {message:'No reliable change found. Check the pose and landmarks. '+skip.join(' · '),results}
+  if(temporaryPhotos&&!changed.length)return {message:'未发现可靠更改。请检查姿势和标志点。 '+skip.join(' · '),results}
   beforeCommit?.()
   ctx.edit(s=>{
     for(const [key,placement] of placements){
@@ -228,36 +232,36 @@ async function align(ctx,pairs,face,scope,onOutline,display,{temporaryPhotos,gua
     const pair=pairs.find(p=>p.key===view.key)
     pair.matches=correspondences(view,pair.item(),face||facial)
   }
-  const labels={drawing:'Anime proportions',profile:'Contours',glutes:'Glutes',neck:'Neck & shoulders',pose:'Pose',body:'Body',face:'Face',hands:'Wrists',feet:'Ankles'}
+  const labels={drawing:'动漫比例',profile:'轮廓',glutes:'臀部',neck:'颈部与肩部',pose:'姿势',body:'体形',face:'面部',hands:'手腕',feet:'脚踝'}
   const detail=(changed.some(r=>r.mode==='neck')?changed:results).map(({mode,changed})=>labels[mode]+(changed?
-    ' · '+changed+(changed===1?' control':' controls'):' unchanged'))
+    ' · '+changed+' 个控件':' 未更改'))
   for(const result of results)if(result.mode==='face'){
-    if(result.irisMotionRejected)detail.push('Skipped unsafe eye adjustment · check blink and gaze')
-    if(result.spacing)detail.push('Globe spacing +'+result.spacing.delta)
+    if(result.irisMotionRejected)detail.push('已跳过不安全的眼睛调整 · 请检查眨眼和视线')
+    if(result.spacing)detail.push('眼球间距 +'+result.spacing.delta)
     if(result.inward?.some(v=>Math.abs(v)>=.025)){
       const pct=v=>(v>0?'+':'')+(v*100).toFixed(1)+'%'
-      detail.push('Check pupils · image L/R inward vs photo '+result.inward.map(pct).join(' / ')+' of eye width')
+      detail.push('请检查瞳孔 · 图像左/右内聚与照片相差 '+result.inward.map(pct).join(' / ')+' 眼宽')
     }
     if(!result.changed)continue
-    if(result.iris)detail.push('Iris vertical position '+(result.iris.delta>0?'+':'')+result.iris.delta)
-    if(result.pitch!=null)detail.push('Head pitch '+result.pitch+'°')
+    if(result.iris)detail.push('虹膜垂直位置 '+(result.iris.delta>0?'+':'')+result.iris.delta)
+    if(result.pitch!=null)detail.push('头部俯仰 '+result.pitch+'°')
     for(const [i,v] of views.entries()){
       if(v.angle==='Front'||result.after?.[i]==null)continue
-      detail.push('Profile gap '+result.before[i].toFixed(1)+' → '+result.after[i].toFixed(1)+' px')
+      detail.push('侧面间隙 '+result.before[i].toFixed(1)+' → '+result.after[i].toFixed(1)+' px')
     }
   }
-  if(outcome.info?.registered)detail.push('Front and back registered')
-  if(outcome.info?.cameras)detail.push('Adjusted projection')
-  if(outcome.info?.sideArms)detail.push('Separate side arm pose')
-  if(outcome.info?.clearArm)detail.push('Restored shared arm pose')
+  if(outcome.info?.registered)detail.push('正面与背面已配准')
+  if(outcome.info?.cameras)detail.push('已调整投影')
+  if(outcome.info?.sideArms)detail.push('独立侧面手臂姿势')
+  if(outcome.info?.clearArm)detail.push('已恢复共享手臂姿势')
   const hips=changed.find(r=>r.mode==='glutes')
-  if(hips)detail.push('Side gap '+hips.gapBefore.toFixed(1)+' → '+hips.gapAfter.toFixed(1)+' mm')
-  if(scope==='photo')detail.push('Photos only')
-  else if(!changed.length&&placementChanged&&!outcome.info?.sideArms&&!outcome.info?.clearArm)detail.push('Reference alignment only')
-  if(scope!=='photo'&&(locked||!face&&ctx.fixed&&!facial))detail.push('Identity locked')
-  for(const v of views)if(v.camera)detail.push(v.angle+' lens estimate · '+v.camera.focal+' mm')
-  if(changed.length||placementChanged)detail.push('Undo to restore')
-  const message=[views.map(v=>v.angle).join(' + '),...detail,...skip].join(' · ')
+  if(hips)detail.push('侧面间隙 '+hips.gapBefore.toFixed(1)+' → '+hips.gapAfter.toFixed(1)+' mm')
+  if(scope==='photo')detail.push('仅照片')
+  else if(!changed.length&&placementChanged&&!outcome.info?.sideArms&&!outcome.info?.clearArm)detail.push('仅参考图对齐')
+  if(scope!=='photo'&&(locked||!face&&ctx.fixed&&!facial))detail.push('身份已锁定')
+  for(const v of views)if(v.camera)detail.push(angleName(v.angle)+' 镜头估算 · '+v.camera.focal+' mm')
+  if(changed.length||placementChanged)detail.push('撤销可恢复')
+  const message=[views.map(v=>angleName(v.angle)).join(' + '),...detail,...skip].join(' · ')
   ctx.notify(message)
   if(!face&&['body','both','glutes','pose'].includes(scope)&&ctx.body.engine==='epic'&&!locked&&!ctx.fixed)
     onOutline?.(views,results,skip)

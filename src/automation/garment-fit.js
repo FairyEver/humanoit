@@ -4,8 +4,8 @@ import {contributes} from './garment-capture.js'
 import {CommandError} from './errors.js'
 import {versionOf} from './outfit.js'
 
-const legend='Panel statistics count each displayed vertex once per panel. Strain uses the strongest signed edge change from the arranged rest shape, interpolated onto the display mesh. Blue compresses, teal is neutral and yellow to red stretches. Contact estimates unsigned body proximity from blue (0 at ≥10 mm) to red (1 at ≤5 mm). nearFraction counts values ≥0.5. This cannot measure pressure, penetration or inter-layer contact.'
-const unavailable=()=>new CommandError('No live fit data for this layer. Show the sewn garment and wait for its mesh to load.')
+const legend='面板统计将每个显示顶点按面板计一次。应变采用相对排列后静止形状的最大有符号边长变化，并插值到显示网格。蓝色表示压缩，青色表示中性，黄色到红色表示拉伸。接触度估算无符号身体接近度，从蓝色（0，≥10 mm）到红色（1，≤5 mm）。nearFraction 统计 ≥0.5 的数值。此指标无法测量压力、穿插或图层间接触。'
+const unavailable=()=>new CommandError('此图层没有实时贴合数据。请显示缝合服装并等待其网格加载。')
 
 // Read the same interpolated attributes used by the fabric shader. The
 // display mesh includes edge midpoints and crease copies. Counting index
@@ -40,14 +40,14 @@ function inspectPanels(mesh,item){
 
 export function run(ctx,name,{id,version,map,...view},options){
   const {s,clothing,motion,stage}=ctx
-  if(name!=='humanoit_garment_fit_map')throw new CommandError('Unknown garment fit command.')
-  if(versionOf(ctx)!==version)throw new CommandError('Outfit changed. Read humanoit_list_outfit again.')
+  if(name!=='humanoit_garment_fit_map')throw new CommandError('未知的服装贴合命令。')
+  if(versionOf(ctx)!==version)throw new CommandError('穿搭已更改。请重新读取 humanoit_list_outfit。')
   const item=s.wardrobe?.items.find(i=>i.id===id)
   if(s.engine!=='epic'||!item?.pattern||!item.visible||s.look.clothing===false)
-    throw new CommandError('Choose a visible sewn pattern from humanoit_list_outfit.')
+    throw new CommandError('请从 humanoit_list_outfit 中选择可见的缝合纸样。')
   if(clothing.pattern||ctx.footLift?.active||motion?.active||motion?.dynamic||motion?.baking||motion?.loading||ctx.view.spin)
-    throw new CommandError('Pause motion and turntable and exit Pattern or foot inspection first.')
-  if(['clay','wire','rig'].includes(stage.pipeline?.id))throw new CommandError('Choose Full shading before capturing a fit map.')
+    throw new CommandError('请先暂停运动和转台，并退出 Pattern 或足部检查。')
+  if(['clay','wire','rig'].includes(stage.pipeline?.id))throw new CommandError('拍摄贴合图前请选择完整着色。')
   const instance=clothing.instances().find(r=>r.item===item)?.instance
   const mesh=instance?.group.children[0]
   if(!instance?.group.visible||!mesh?.visible||!mesh.isMesh||!stage.model)throw unavailable()
@@ -64,12 +64,12 @@ export function run(ctx,name,{id,version,map,...view},options){
       mat.depthWrite=true
       if(transparent)mat.needsUpdate=true
     }
-    options.progress('Capturing garment fit…')
+    options.progress('正在拍摄服装贴合…')
     let visible=false
     const image=capture(ctx,view,frame=>{
       visible||=contributes(ctx,instance.group,frame)
     })
-    if(!visible)throw new CommandError('The garment is obscured or outside this view. Check the framing and layers.')
+    if(!visible)throw new CommandError('服装被遮挡或不在当前视图中。请检查取景和图层。')
     return {...image,id,version,map,baked,fitStatus,legend,panels:panels.map(p=>p.report)}
   }finally{
     for(const {mat,mode,previous,transparent,depthWrite} of panels){

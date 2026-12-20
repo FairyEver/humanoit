@@ -24,15 +24,15 @@ async function send(url,body,signal,progress,rebuild,interactive){
   const type=res.headers.get('content-type')||''
   if(type.includes('application/json')){
     const result=await res.json()
-    if(!res.ok||result.error)throw Error(result.error||'The local cloth bake failed.')
+    if(!res.ok||result.error)throw Error(result.error||'本地布料烘焙失败。')
     return result
   }
-  if(!res.ok||!type.includes('ndjson'))throw Error('The local cloth service did not return a valid bake.')
+  if(!res.ok||!type.includes('ndjson'))throw Error('本地布料服务未返回有效的烘焙结果。')
   const reader=res.body.pipeThrough(new TextDecoderStream()).getReader()
   let pending=''
   while(true){
     const {value,done}=await reader.read()
-    if(done)throw Error('NeDO stopped before completing the bake.')
+    if(done)throw Error('NeDO 在烘焙完成前停止了。')
     // The final line may contain a full animation. Scan each chunk once.
     if(!value.includes('\n')){pending+=value;continue}
     const lines=value.split('\n')

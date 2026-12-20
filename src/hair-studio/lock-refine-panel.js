@@ -9,9 +9,9 @@ export function refineLocks(ctx,ui,area){
   const status=span('hint'),hint=info('')
   const defaults=[0,0,0,100],pending=defaults.map(()=>null),values=defaults.slice(),mixed=[]
   let ids=[],rows,widths,filter,zone,zones,edited=false
-  const apply=button('Apply',()=>commit(pending),'Check','primary','Apply refinements to these locks')
-  const clear=button('Clear',()=>commit(defaults),'RotateCcw','secondary','Remove refinements on these locks')
-  const discard=tool('X','Discard pending refinements',()=>{pending.fill(null);ctx.refresh()})
+  const apply=button('应用',()=>commit(pending),'Check','primary','将这些调整应用到所选发束')
+  const clear=button('清除',()=>commit(defaults),'RotateCcw','secondary','移除这些发束上的调整')
+  const discard=tool('X','放弃待应用的调整',()=>{pending.fill(null);ctx.refresh()})
 
   function sync(){
     const next=refinementRows(groom),groups=studio.styled?.zones
@@ -30,14 +30,14 @@ export function refineLocks(ctx,ui,area){
       pending.fill(null)
     }
     const changed=pending.some(v=>v!==null)
-    status.textContent=ids.length+' guide'+(ids.length===1?'':'s')+(changed?' · pending':'')
+    status.textContent=ids.length+' 条引导线'+(changed?' · 待应用':'')
     apply.disabled=!ids.length||!changed
     clear.disabled=!edited
     discard.hidden=!changed
-    hint.textContent=!ids.length?'Select locks in this section or choose All guides.':
-      studio.mode==='Guides'||studio.mode==='Shape'?'Switch to Strands to see the refined fibers. Guides keep their shape.':
-      mixed.some(Boolean)?'Mixed fields keep each guide’s value until adjusted. Apply changes only the fields you set.':
-      'Negative Gather spreads strands apart. Stagger shortens each strand by up to 20%. Local thickness at 100% keeps the global width.'
+    hint.textContent=!ids.length?'请在此分区中选择发束，或选择「全部引导线」。':
+      studio.mode==='Guides'||studio.mode==='Shape'?'切换到发丝模式以查看调整后的纤维；引导线会保持形状。':
+      mixed.some(Boolean)?'混合字段在调整前会保留每条引导线的原值，应用仅会修改您设置的字段。':
+      '「收拢」为负值时会使发丝分散。「错落」最多将每根发丝缩短 20%。「局部粗细」为 100% 时保持整体宽度。'
   }
   function commit(changes){
     if(ctx.loading||!ids.length||ctx.s.look.groom!==groom)return
@@ -55,10 +55,10 @@ export function refineLocks(ctx,ui,area){
     ()=>pending[k]??values[k],value=>{
       pending[k]=value===values[k]&&!mixed[k]?null:value
       sync()
-    },{disabled:()=>!ids.length,actual:()=>mixed[k]&&pending[k]===null?'Mixed':''})
-  area.append(section(ctx,'Refine locks',[
-    field(3,'Local thickness',50,180,'%'),field(0,'Gather',-100,100,'%'),
-    field(1,'Soften bends',0,100,'%'),field(2,'Stagger tips',0,30,'mm'),
+    },{disabled:()=>!ids.length,actual:()=>mixed[k]&&pending[k]===null?'混合':''})
+  area.append(section(ctx,'调整发束',[
+    field(3,'局部粗细',50,180,'%'),field(0,'收拢',-100,100,'%'),
+    field(1,'柔化弯曲',0,100,'%'),field(2,'发梢错落',0,30,'mm'),
     hint,div('groom-row',apply,clear,discard)
   ],false,status))
 }

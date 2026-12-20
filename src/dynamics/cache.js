@@ -21,7 +21,7 @@ export function captureFrame(frame){
   let peak=1
   for(let i=0;i<p.length;i++)peak=Math.max(peak,Math.abs(p[i]-f[i%3]))
   f[3]=peak/32766
-  if(!Number.isFinite(peak))throw Error('Cannot bake a non-finite surface')
+  if(!Number.isFinite(peak))throw Error('无法烘焙非有限数值的表面')
   for(let i=0;i<p.length;i++)q[i]=Math.round((p[i]-f[i%3])/f[3])
   if(refinement){
     const start=offset+2*p.length
@@ -49,12 +49,12 @@ export function packFrames(model,blocks,fps){
   return bytes
 }
 export function openBake(bytes,model,body){
-  if(bytes.byteLength<header)throw Error('Incomplete motion cache')
+  if(bytes.byteLength<header)throw Error('动作缓存不完整')
   const [id,hash,n,j,frames,fps]=new Uint32Array(bytes.buffer,bytes.byteOffset,8)
   const detail=id===refinedMagic
   if((!detail&&id!==magic)||hash!==signature(model)||n!==model.positions.length||j!==model.joints.length)
-    throw Error('Choose the same fitted body that was used for this bake.')
-  if(!frames||frames>100000||!fps||fps>240||bytes.length<header+4*(frames*(detail?2:1)+1))throw Error('Invalid bake timing')
+    throw Error('请选择与此烘焙相同的已拟合身体。')
+  if(!frames||frames>100000||!fps||fps>240||bytes.length<header+4*(frames*(detail?2:1)+1))throw Error('烘焙时序无效')
   const table=new Uint32Array(bytes.buffer,bytes.byteOffset+header,frames+1)
   const sizes=detail?new Uint32Array(bytes.buffer,bytes.byteOffset+header+4*(frames+1),frames):null
   const patch=createPatch(body),mask=new Uint8Array(n/3)
@@ -63,23 +63,23 @@ export function openBake(bytes,model,body){
   const offset=4*(4+j+result.rotations.length),length=offset+2*n
   function sample(time){
     const k=Math.min(frames-1,Math.max(0,Math.round(time*fps)))
-    if(table[k+1]>bytes.length||table[k]>=table[k+1])throw Error('Invalid frame index')
+    if(table[k+1]>bytes.length||table[k]>=table[k+1])throw Error('帧索引无效')
     const size=sizes?sizes[k]:length
-    if(size<length||size>length+n/3+6*body.triangles.length*3)throw Error('Invalid patch size')
+    if(size<length||size>length+n/3+6*body.triangles.length*3)throw Error('补丁大小无效')
     const raw=inflateSync(bytes.subarray(table[k],table[k+1]),{out:new Uint8Array(size)})
-    if(raw.length!==size)throw Error('Invalid frame data')
+    if(raw.length!==size)throw Error('帧数据无效')
     const f=new Float32Array(raw.buffer,raw.byteOffset,offset/4)
     result.joints.set(f.subarray(4,j+4));result.rotations.set(f.subarray(4+j))
     let region
     if(size!==length){
-      if(size<length+mask.length)throw Error('Incomplete patch')
+      if(size<length+mask.length)throw Error('补丁不完整')
       const start=size-mask.length
       for(let i=0;i<mask.length;i++)mask[i]=raw[start+i]?1:0
       region=patch(mask)
       for(let i=0;i<mask.length;i++)region.weights[i]=mask[i]?(raw[start+i]-1)/254:0
     }
     const p=region?.positions??result.positions
-    if(size!==offset+2*p.length+(region?n/3:0))throw Error('Invalid detail frame')
+    if(size!==offset+2*p.length+(region?n/3:0))throw Error('细节帧无效')
     const q=new Int16Array(raw.buffer,raw.byteOffset+offset,p.length)
     for(let i=0;i<p.length;i++)p[i]=q[i]*f[3]+f[i%3]
     if(region)finishPatch(region,result)

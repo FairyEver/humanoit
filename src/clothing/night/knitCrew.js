@@ -13,9 +13,9 @@ const yarn=(name,fit={},rib=false,bend=41)=>({
     woolFuzz:.15,woolHeather:.95,weaveContrast:rib ? .94 : .92,weaveNormalStrength:rib ? .72 : .66,roughness:.96}
 })
 export const regions={
-  whole:yarn('Whole',{ease:0,height:0}),body:yarn('Body',{},false,55),
-  neck:yarn('Crew neck',{},true),welt:yarn('Ribbed hem',{},true),
-  sleeves:yarn('Sleeves',{length:100,ease:0}),cuffs:yarn('Cuffs',{},true)
+  whole:yarn('整体',{ease:0,height:0}),body:yarn('衣身',{},false,55),
+  neck:yarn('圆领',{},true),welt:yarn('罗纹下摆',{},true),
+  sleeves:yarn('衣袖',{length:100,ease:0}),cuffs:yarn('袖口',{},true)
 }
 
 // Keep the UVs in the knitting directions even across the overhangs. When

@@ -6,7 +6,7 @@ export async function writeDNA(root,kind,model,state,{includeMetadata=true}={}){
     const {exportFaceDNA}=await import('../dna/face.js')
     return exportFaceDNA(root,{head,name,includeMetadata})
   }
-  if(kind!=='combined'&&kind!=='body')throw Error('Unknown character DNA layout.')
+  if(kind!=='combined'&&kind!=='body')throw Error('未知的角色 DNA 布局。')
   const {exportBodyDNA}=await import('../dna/index.js')
   return exportBodyDNA(root,model,{variant:kind,name,state,includeMetadata})
 }
@@ -20,7 +20,7 @@ export async function writeRecords(ctx,kinds){
 const kinds=new Set(['bodyState','faceState','templates'])
 export function isCharacterFile(kind){return kinds.has(kind)}
 export async function writeCharacterFile(ctx,kind){
-  if(!isCharacterFile(kind))throw Error('Unsupported character package output.')
+  if(!isCharacterFile(kind))throw Error('不支持的角色资源包输出格式。')
   if(kind==='templates'){
     const {templates}=await import('../conform/apply.js')
     return {bytes:await templates(ctx),suffix:'-templates.zip',type:'application/zip'}

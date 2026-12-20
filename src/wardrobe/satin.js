@@ -20,8 +20,8 @@ export function createSatin(body){
   const bones=Object.fromEntries(body.jointNames.map((n,i)=>[n,i]))
   const fit=makeFit(body,bones,true),axes=basis()
   const geometry=grid(width,rows.length)
-  const mat=textile('Satin jacquard',34,24,true)
-  const mesh=draw('Fluted satin skirt',geometry,mat)
+  const mat=textile('缎面提花',34,24,true)
+  const mesh=draw('风琴褶缎面半身裙',geometry,mat)
   const {position:p,color,uv,skinIndex:id,skinWeight:w}=geometry.attributes
   function update(m,look){
     mode(mat,look.shade)

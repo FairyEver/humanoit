@@ -4,15 +4,15 @@
 export const mapSize=384
 const bytes=mapSize*mapSize*3
 export function packFaceMap(data){
-  if(data.length!==bytes)throw Error('Incorrect face map size')
+  if(data.length!==bytes)throw Error('面部贴图尺寸错误')
   let s=''
   for(let i=0;i<bytes;i+=8192)s+=String.fromCharCode(...data.subarray(i,i+8192))
   return btoa(s)
 }
 export function unpackFaceMap(value){
-  if(typeof value!=='string'||value.length!==4*Math.ceil(bytes/3))throw Error('Invalid face map')
+  if(typeof value!=='string'||value.length!==4*Math.ceil(bytes/3))throw Error('无效的面部贴图')
   const s=atob(value)
-  if(s.length!==bytes)throw Error('Invalid face map length')
+  if(s.length!==bytes)throw Error('面部贴图长度无效')
   const data=new Uint8Array(bytes)
   for(let i=0;i<bytes;i++)data[i]=s.charCodeAt(i)
   return data

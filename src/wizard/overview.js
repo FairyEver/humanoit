@@ -19,7 +19,7 @@ export function overviewContent(nodes,node,pieces){
   if(id==='ideation'){
     if(outputs.master)return gallery([image('master',outputs.master)])
     const refs=node.messages.find(m=>m.role==='user'&&m.images.length)?.images||[]
-    return gallery(refs.map((id,i)=>image('ref-'+i,id)),refs.length?refs.length+(refs.length===1?' ref':' refs'):undefined)
+    return gallery(refs.map((id,i)=>image('ref-'+i,id)),refs.length?refs.length+' 张参考图':undefined)
   }
   if(id==='previews'){
     // Stable slots let a profile arrive before the front without moving tiles.
@@ -35,8 +35,8 @@ export function overviewContent(nodes,node,pieces){
   if(isFittingBranch(id)){
     const slot=outputs['fit-preview']?'fit-preview':'review-sheet'
     if(outputs[slot]){
-      const caption=slot==='review-sheet'&&node.decision==='rejected'?'Previous':
-        slot==='fit-preview'&&isApparel(id)?'Draft':undefined
+      const caption=slot==='review-sheet'&&node.decision==='rejected'?'上一版':
+        slot==='fit-preview'&&isApparel(id)?'草稿':undefined
       return {kind:'matched',images:[image(slot,outputs[slot])],caption}
     }
     if(id==='clothing'&&pieces.length){
@@ -55,7 +55,7 @@ export function overviewContent(nodes,node,pieces){
     const views=captures(node).filter(({slot})=>primary.includes(slot))
     if(views.length)return gallery(views)
     const refs=fitReferences(nodes,id)
-    if(refs)return gallery([image('front',refs.front),image('side',refs.side)],'Refs')
+    if(refs)return gallery([image('front',refs.front),image('side',refs.side)],'参考图')
   }
   return gallery(captures(node))
 }

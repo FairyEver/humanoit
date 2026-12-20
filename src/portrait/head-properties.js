@@ -10,7 +10,7 @@ function validated(source,defaults){
     const x=source?.[k]??v
     if(typeof v==='boolean'&&typeof x!=='boolean'||
        Array.isArray(v)&&(!Array.isArray(x)||x.length!==4||!x.every(n=>Number.isFinite(n)&&n>=0&&n<=1))||
-       typeof v==='number'&&(!Number.isFinite(x)||x<0||x>1))throw Error('Invalid head material property · '+k)
+       typeof v==='number'&&(!Number.isFinite(x)||x<0||x>1))throw Error('无效的头部材质属性 · '+k)
     out[k]=Array.isArray(x)?x.slice():x
   }
   return out
@@ -19,7 +19,7 @@ export function dentalSettings(s){
   const out=validated(s,dentalDefaults)
   for(const key of ['Whiteness','GumTone']){
     if(s?.[key]===undefined)continue
-    if(!Number.isFinite(s[key])||Math.abs(s[key])>1)throw Error('Invalid dental color · '+key)
+    if(!Number.isFinite(s[key])||Math.abs(s[key])>1)throw Error('无效的牙齿颜色 · '+key)
     out[key]=s[key]
   }
   return out

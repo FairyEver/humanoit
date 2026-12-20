@@ -22,40 +22,40 @@ export function nodePhase(state,node,now){
 }
 
 export const phases={
-  locked:{label:'Locked',color:'#645b54'},
-  ready:{label:'Ready',color:'#86bebf'},
-  handoff:{label:'Copy instructions',color:'#94bbff'},
-  copied:{label:'Instructions copied',color:'#ff9f47'},
-  waiting:{label:'Waiting for agent',color:'#ff9f47'},
-  queued:{label:'Waiting',color:'#ffb869'},
-  inactive:{label:'No recent update',color:'#aca8a4'},
-  working:{label:'In progress',color:'#59a9ff'},
-  review:{label:'Needs review',color:'#ffd363'},
-  paused:{label:'Paused',color:'#c6a4ff'},
-  rejected:{label:'Rejected',color:'#ff7870'},
-  error:{label:'Needs attention',color:'#ff8077'},
-  acceptedDraft:{label:'Draft accepted',color:'#ffb869'},
-  approved:{label:'Approved',color:'#76d7a0'},
-  done:{label:'Complete',color:'#76d7a0'}
+  locked:{label:'已锁定',color:'#645b54'},
+  ready:{label:'就绪',color:'#86bebf'},
+  handoff:{label:'复制指令',color:'#94bbff'},
+  copied:{label:'指令已复制',color:'#ff9f47'},
+  waiting:{label:'等待代理',color:'#ff9f47'},
+  queued:{label:'排队中',color:'#ffb869'},
+  inactive:{label:'暂无更新',color:'#aca8a4'},
+  working:{label:'进行中',color:'#59a9ff'},
+  review:{label:'等待审核',color:'#ffd363'},
+  paused:{label:'已暂停',color:'#c6a4ff'},
+  rejected:{label:'已拒绝',color:'#ff7870'},
+  error:{label:'需要处理',color:'#ff8077'},
+  acceptedDraft:{label:'草稿已确认',color:'#ffb869'},
+  approved:{label:'已通过',color:'#76d7a0'},
+  done:{label:'已完成',color:'#76d7a0'}
 }
 
 export function workflowLabel(state,phase){
   const nodes=Object.values(state.nodes)
   const current=n=>phase?.[n.id]??nodePhase(state,n)
   const count=status=>nodes.filter(n=>current(n)===status).length
-  if(state.paused)return 'Paused'
-  if(state.nodes.result.status==='approved')return count('acceptedDraft')?'Approved · Includes clothing draft':'Approved'
-  if(!state.started)return state.instructionsCopied?'Instructions copied · Add references':'Add references to start'
+  if(state.paused)return '已暂停'
+  if(state.nodes.result.status==='approved')return count('acceptedDraft')?'已通过 · 包含服装草稿':'已通过'
+  if(!state.started)return state.instructionsCopied?'指令已复制 · 添加参考图':'添加参考图以开始'
   const rejected=nodes.filter(n=>current(n)==='rejected')
-  if(rejected.length)return rejected.length===1?rejected[0].title+' rejected':rejected.length+' rejected'
-  if(count('error'))return count('error')===1?'1 needs attention':count('error')+' need attention'
-  if(count('review'))return count('review')+' awaiting review'
-  const activity=[['working','in progress'],['queued','waiting'],['inactive','without recent updates']]
+  if(rejected.length)return rejected.length===1?rejected[0].title+' 已被拒绝':rejected.length+' 个步骤已被拒绝'
+  if(count('error'))return count('error')===1?'1 项需要处理':count('error')+' 项需要处理'
+  if(count('review'))return count('review')+' 项等待审核'
+  const activity=[['working','项进行中'],['queued','项等待中'],['inactive','项暂无更新']]
     .map(([key,label])=>count(key)?count(key)+' '+label:null).filter(Boolean)
   if(activity.length)return activity.join(' · ')
   const first=current(state.nodes.ideation)
-  if(first==='handoff')return 'References saved · Copy LLM instructions'
-  if(first==='waiting')return 'Instructions copied · Waiting for agent'
-  if(count('paused'))return 'Steps paused'
-  return 'Waiting for agent'
+  if(first==='handoff')return '参考图已保存 · 复制 LLM 指令'
+  if(first==='waiting')return '指令已复制 · 等待代理'
+  if(count('paused'))return '步骤已暂停'
+  return '等待代理'
 }

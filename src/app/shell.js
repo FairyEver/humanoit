@@ -17,10 +17,10 @@ import {bindSkinFields} from './nixie/stepper.js'
 import {$,all,h,div,span,attr,button,tool,pressed,choose,select,toggle,icon,info,titleRow} from './ui.js'
 import {presetsFor,engines,poseChoices} from './models.js'
 import {labelOf} from './storage.js'
-import {crops} from '../studio/view.js'
 import {bodyParams,bodyBlend,customBody,surveyPanel} from './body-panel.js'
 import {partsPanel,posePanel,stylePanel} from './parts.js'
 import {headPanel} from './face-panel.js'
+import {tTab,tSub,tCrop,tResetLabel} from '../i18n/zh-CN.js'
 export function pages(ctx){
   const epic=ctx.s.engine==='epic'
   return {
@@ -42,16 +42,16 @@ export function shell(ctx){
   ctx.inspector=inspector
   ctx.pickerCleanups=[]
   const projects=projectBar(ctx)
-  const undo=tool('Undo2','Undo (⌘Z)',()=>ctx.travel(-1))
-  const redo=tool('Redo2','Redo (⇧⌘Z)',()=>ctx.travel(1))
-  const save=tool('Save','Save project (⌘S)',()=>ctx.files.save(),'top-save')
-  const help=tool('CircleHelp','Shortcuts and help',()=>ctx.help(),'top-help')
-  const exp=button('Export',()=>ctx.exportMenu(),'Download','primary export')
+  const undo=tool('Undo2','撤销 (⌘Z)',()=>ctx.travel(-1))
+  const redo=tool('Redo2','重做 (⇧⌘Z)',()=>ctx.travel(1))
+  const save=tool('Save','保存项目 (⌘S)',()=>ctx.files.save(),'top-save')
+  const help=tool('CircleHelp','快捷键与帮助',()=>ctx.help(),'top-help')
+  const exp=button('导出',()=>ctx.exportMenu(),'Download','primary export')
   projects.root.append(div('main-actions',undo,redo,span('vline'),save,help,exp,coffeeButton()))
   header.replaceChildren(projects.root)
   const host=div('canvas-host');host.id='view'
-  const drawer=tool('PanelLeft','Toggle character editor',()=>ctx.drawer('gallery'),'puck')
-  const collapse=tool('ChevronLeft','Collapse character editor',()=>{
+  const drawer=tool('PanelLeft','切换角色编辑器',()=>ctx.drawer('gallery'),'puck')
+  const collapse=tool('ChevronLeft','收起角色编辑器',()=>{
     if(libraryOverlay()){
       ctx.drawer(null)
       drawer.focus()
@@ -61,8 +61,8 @@ export function shell(ctx){
       $('[aria-pressed=true]',nav)?.focus()
     }
   })
-  const presetTitle=div('rail-title pg-panel-chrome',h('h2','',icon('Library'),'Presets'),
-    div('library-actions',tool('Plus','Save as preset',()=>ctx.save(true),'new-preset')))
+  const presetTitle=div('rail-title pg-panel-chrome',h('h2','',icon('Library'),tTab('Presets')),
+    div('library-actions',tool('Plus','另存为预设',()=>ctx.save(true),'new-preset')))
   presetPane.prepend(presetTitle)
   // Browsing presets leaves the current preview and tool bindings intact.
   let browsing=false
@@ -81,17 +81,17 @@ export function shell(ctx){
     if(title)$('.library-actions',title).append(collapse)
     for(const btn of nav.children)pressed(btn,btn.dataset.id===(browsing?'Presets':ctx.tab))
   }
-  const props=tool('PanelRight','Toggle inspector',()=>ctx.drawer('inspector'),'puck right-open')
+  const props=tool('PanelRight','切换属性检查器',()=>ctx.drawer('inspector'),'puck right-open')
   const rack=div('stage-left floating',drawer)
-  const cloth=toggle('Show clothing',false,on=>ctx.edit(s=>{s.look.clothing=on},'commit',{panel:ctx.tab==='Clothing'}),'show-clothes')
+  const cloth=toggle('显示服装',false,on=>ctx.edit(s=>{s.look.clothing=on},'commit',{panel:ctx.tab==='Clothing'}),'show-clothes')
   const clothBox=$('input',cloth)
-  clothBox.setAttribute('aria-label','Show clothing')
-  const hair=toggle('Show hair',false,on=>ctx.edit(s=>{s.look.showHair=on}),'show-hair')
+  clothBox.setAttribute('aria-label','显示服装')
+  const hair=toggle('显示发型',false,on=>ctx.edit(s=>{s.look.showHair=on}),'show-hair')
   const hairBox=$('input',hair)
-  hairBox.setAttribute('aria-label','Show hair')
-  const fullscreen=tool('Maximize','Maximize viewport (Tab)',()=>ctx.maximize(),'puck')
-  const camera=tool('Camera','Capture PNG',()=>ctx.capture(),'puck snap')
-  const settings=tool('Settings','Viewport settings',()=>inspector.select(viewportProperties(ctx),{reveal:true}),'puck settings')
+  hairBox.setAttribute('aria-label','显示发型')
+  const fullscreen=tool('Maximize','最大化视口 (Tab)',()=>ctx.maximize(),'puck')
+  const camera=tool('Camera','截取 PNG',()=>ctx.capture(),'puck snap')
+  const settings=tool('Settings','视口设置',()=>inspector.select(viewportProperties(ctx),{reveal:true}),'puck settings')
   const diagnostics=previewDiagnostics(ctx)
   const top=div('stage-top pg-scene-head',rack,div('stage-right',hair,cloth,ctx.eyes.quick,diagnostics.toggle,settings,camera,fullscreen,props))
   const gizmo=navigation(ctx)
@@ -139,13 +139,14 @@ export function shell(ctx){
     ctx.watchers=[];ctx.blendDrag=null;ctx.pickRegion=null
     const list=pages(ctx)[ctx.tab]
     if(!list.includes(ctx.sub))ctx.sub=list[0]
-    const heading=h('h2','',icon(tabs.find(t=>t[0]===ctx.tab)[1],15),ctx.tab)
+    const heading=h('h2','',icon(tabs.find(t=>t[0]===ctx.tab)[1],15),tTab(ctx.tab))
     const scope=ctx.tab==='Hair'?ctx.sub:ctx.tab
-    const reset=button('Reset '+scope,()=>ctx.resetPart(),'RotateCcw','link reset-tab')
+    const scopeLabel=ctx.tab==='Hair'?tSub(ctx.sub):tTab(ctx.tab)
+    const reset=button('重置 '+scopeLabel,()=>ctx.resetPart(),'RotateCcw','link reset-tab')
     const title=div('rail-title pg-panel-chrome',heading,div('library-actions',reset))
     const destination=span('reset-destination')
-    const all=button('Reset all',()=>ctx.resetPart(true),'RotateCcw','link reset-all')
-    const savePoint=button('Save',()=>ctx.files.save(),'Save','secondary small save-point','Save the project and set a new reset point (⌘S)')
+    const all=button('重置全部',()=>ctx.resetPart(true),'RotateCcw','link reset-all')
+    const savePoint=button('保存',()=>ctx.files.save(),'Save','secondary small save-point','保存项目并设置新的重置点 (⌘S)')
     const checkpoint=div('checkpoint',destination,all,savePoint)
     let previous,previousId
     ctx.watch(()=>{
@@ -154,12 +155,13 @@ export function shell(ctx){
       previousId=point.id
       previous=point.state
       const time=point.updated?new Date(point.updated):null
-      destination.textContent=time?'Reset to last save · '+time.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false}):'Reset to starting point'
-      destination.title=time?'Reset returns to '+time.toLocaleString():'Save to set a new reset point. Refresh discards unsaved changes.'
-      reset.title='Restore '+scope+' to '+ctx.resetLabel
-      all.title='Restore the whole project to '+ctx.resetLabel+' · Undo to reverse'
+      destination.textContent='重置到'+tResetLabel(!!time)+(time?' · '+time.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false}):'')
+      destination.title=time?'重置将返回 '+time.toLocaleString():'保存以设置新的重置点。刷新会丢弃未保存的更改。'
+      reset.title='将'+scopeLabel+'恢复为'+ctx.resetLabel
+      all.title='将整个项目恢复为'+ctx.resetLabel+' · 撤销可还原'
     })
-    const switcher=list.length>1&&choose(ctx.tab+' tools',list,ctx.sub,key=>ctx.switchSub(key),'subtabs'+(list.length>5?' dense':''))
+    const switcher=list.length>1&&choose(tTab(ctx.tab)+'工具',list.map(id=>[id,tSub(id)]),ctx.sub,key=>ctx.switchSub(key),'subtabs'+(list.length>5?' dense':''))
+    if(switcher)switcher.dataset.tab=ctx.tab
     const fields=div('fields')
     const bodyTools={Params:bodyParams,Blend:bodyBlend,Measure:surveyPanel,Sculpt:customBody}
     const fn={Dynamics:()=>ctx.dynamics.panel(),Animation:()=>ctx.motion.panel(),Body:bodyTools[ctx.sub],Face:headPanel,Eyes:eyePanel,Hair:stylePanel,Hands:partsPanel,Feet:partsPanel,Pose:posePanel,Style:stylePanel,Clothing:stylePanel}[ctx.tab]
@@ -175,13 +177,13 @@ export function shell(ctx){
     syncTool()
     const footer=div('rail-footer')
     if(ctx.tab==='Body'&&ctx.s.engine==='epic'){
-      const pose=select('Pose',poseChoices(ctx.body.poses),ctx.s.pose,k=>ctx.setPose(k),'slim')
-      footer.append(span('footer-label',icon('PersonStanding',16),'Pose'),pose)
+      const pose=select('姿势',poseChoices(ctx.body.poses),ctx.s.pose,k=>ctx.setPose(k),'slim')
+      footer.append(span('footer-label',icon('PersonStanding',16),tTab('Pose')),pose)
     }else if(ctx.tab==='Eyes'){
-      footer.append(button('Frame both eyes',()=>ctx.focus('eyes',true,'both'),'Focus','secondary fill'))
+      footer.append(button('框选双眼',()=>ctx.focus('eyes',true,'both'),'Focus','secondary fill'))
     }else{
       const crop=['Face','Hair'].includes(ctx.tab)?'head':ctx.tab==='Hands'?'hands':ctx.tab==='Feet'?'feet':'full'
-      footer.append(button(crop==='full'?'Fit body':'Focus '+crops[crop].toLowerCase(),()=>ctx.focus(crop),'Focus','secondary fill'))
+      footer.append(button(crop==='full'?'适配全身':'聚焦'+tCrop(crop),()=>ctx.focus(crop),'Focus','secondary fill'))
     }
     editor.append(footer)
     fields.scrollTop=offset
@@ -192,20 +194,20 @@ export function shell(ctx){
   function library(){
     const prevScroll=$('.gallery-scroll',presets)?.scrollTop||0
     const native=ctx.s.engine==='epic'
-    const tabs=choose('Library',[['browse','Browse'],['saved','Saved']],ctx.collection==='saved'?'saved':'browse',k=>{
+    const tabs=choose('库',[['browse','浏览'],['saved','已保存']],ctx.collection==='saved'?'saved':'browse',k=>{
       ctx.collection=k==='saved'?'saved':ctx.prevCollection||'studio'
       if(!native&&ctx.collection!=='studio')ctx.collection='studio'
       ctx.query='';library()
     },'library-tabs')
     const choices=div('library-filters',tabs)
     const input=h('input')
-    attr(input,{placeholder:'Find a preset',type:'search','aria-label':'Search presets'})
+    attr(input,{placeholder:'搜索预设',type:'search','aria-label':'搜索预设'})
     input.value=ctx.query||''
     const search=div('search',icon('Search',15),input)
     const scroll=div('gallery-scroll'),grid=div('preset-grid')
     const saveList=ctx.collection==='saved'
     choices.append(search)
-    if(!saveList&&isRigged(ctx.s))choices.append(button('Manage rig',()=>ctx.switchTab('Pose',true,'Rigging'),'LockKeyhole','link rig-library-link',lockMessage))
+    if(!saveList&&isRigged(ctx.s))choices.append(button('管理绑定',()=>ctx.switchTab('Pose',true,'Rigging'),'LockKeyhole','link rig-library-link',lockMessage))
     function render(){
       grid.replaceChildren()
       const list=saveList?ctx.saved.map(p=>({id:p.id,label:p.state.name,img:p.thumb,saved:p})):
@@ -226,7 +228,7 @@ export function shell(ctx){
         btn.onclick=()=>ctx.loadCard(id,saved)
         const shell=div('preset-wrap',btn)
         if(saved||native){
-          const options=tool('Ellipsis',saved?'Manage '+label:label+' options',e=>open(e.currentTarget),'saved-tools'+(saved?'':' card-tools'))
+          const options=tool('Ellipsis',saved?'管理 '+label:label+' 选项',e=>open(e.currentTarget),'saved-tools'+(saved?'':' card-tools'))
           const open=anchor=>saved?ctx.savedMenu(anchor,saved):ctx.presetMenu(anchor,id)
           options.setAttribute('aria-haspopup','menu')
           shell.append(options)
@@ -234,7 +236,7 @@ export function shell(ctx){
         }
         grid.append(shell)
       }
-      if(!grid.childElementCount)grid.append(div('empty',icon('Folder',24),span('',ctx.query?'No matches':'No saved projects'),!ctx.query&&button('Save this project',()=>ctx.save(true),'Plus','secondary small')))
+      if(!grid.childElementCount)grid.append(div('empty',icon('Folder',24),span('',ctx.query?'无匹配项':'暂无已保存项目'),!ctx.query&&button('保存此项目',()=>ctx.save(true),'Plus','secondary small')))
     }
     input.oninput=()=>{ctx.query=input.value;render()}
     render()
@@ -245,10 +247,10 @@ export function shell(ctx){
       if(ctx.comparing)options.unshift([ctx.compareKey,labelOf(ctx.compareKey)])
       else ctx.compareKey=options[0]?.[0]
     }
-    if(ctx.comparing)footer.append(select('Compare with',options,ctx.compareKey,v=>ctx.compare(v),'slim'))
-    if(options.length)footer.append(pressed(button(ctx.comparing?'End comparison':'Compare',()=>ctx.compare(ctx.comparing?null:ctx.compareKey),'Columns2','secondary fill'),ctx.comparing))
-    footer.append(button('Import',()=>ctx.importAny(),'Upload','link fill'))
-    if(ctx.s.engine==='epic')footer.append(tool('Scan','Conform mesh',()=>ctx.conformMesh(),'conform-link'))
+    if(ctx.comparing)footer.append(select('对比对象',options,ctx.compareKey,v=>ctx.compare(v),'slim'))
+    if(options.length)footer.append(pressed(button(ctx.comparing?'结束对比':'对比',()=>ctx.compare(ctx.comparing?null:ctx.compareKey),'Columns2','secondary fill'),ctx.comparing))
+    footer.append(button('导入',()=>ctx.importAny(),'Upload','link fill'))
+    if(ctx.s.engine==='epic')footer.append(tool('Scan','贴合网格',()=>ctx.conformMesh(),'conform-link'))
     presets.replaceChildren(choices,scroll,footer)
     scroll.scrollTop=prevScroll
     $('button[aria-pressed=true].preset',grid)?.scrollIntoView({block:'nearest'})
@@ -257,7 +259,7 @@ export function shell(ctx){
     preview.sync()
     pressed(settings,inspector.selection?.key==='viewport')
     props.classList.toggle('has-selection',!!inspector.selection)
-    props.title=inspector.selection?'Properties · '+inspector.selection.title:'Toggle inspector'
+    props.title=inspector.selection?'属性 · '+inspector.selection.title:'切换属性检查器'
     projects.update()
     undo.disabled=!ctx.undo.length&&!ctx.pending
     redo.disabled=!ctx.redo.length
@@ -267,17 +269,17 @@ export function shell(ctx){
     const covered=look.clothing!==false&&look.head&&look.head!=='none'
     hairBox.disabled=look.hair==='none'||!!covered
     hairBox.checked=!hairBox.disabled&&look.showHair!==false
-    hair.title=look.hair==='none'?'Choose a hairstyle in Hair first':covered?'Headwear covers the hair':'Show or hide the selected hairstyle'
+    hair.title=look.hair==='none'?'请先在“发型”中选择发型':covered?'头饰遮挡了发型':'显示或隐藏当前发型'
     clothBox.disabled=!hasClothing(ctx.s)
     clothBox.checked=!clothBox.disabled&&look.clothing!==false
-    cloth.title=clothBox.disabled?'Add or show a garment in Clothing first':'Show or hide the current outfit'
+    cloth.title=clothBox.disabled?'请先在“服装”中添加或显示服装':'显示或隐藏当前穿搭'
     comparison.replaceChildren()
     if(ctx.comparing)comparison.append(span('floating',ctx.s.name),button(labelOf(ctx.compareKey),()=>ctx.compare(null),'X','floating'))
-    status.textContent=isRigged(ctx.s)?'Rigged':ctx.s.engine==='momentum'?'Momentum':ctx.fixed?'Fixed body':(ctx.s.custom||ctx.s.detail.breasts||ctx.s.detail.glutes)&&ctx.tab==='Body'?'Creator + sculpt':''
+    status.textContent=isRigged(ctx.s)?'已绑定':ctx.s.engine==='momentum'?'Momentum':ctx.fixed?'固定体形':(ctx.s.custom||ctx.s.detail.breasts||ctx.s.detail.glutes)&&ctx.tab==='Body'?'Creator + 雕刻':''
     status.hidden=ctx.comparing||!status.textContent
     pressed(drawer,gallery.offsetWidth>0)
     pressed(props,inspector.root.offsetWidth>0)
-    const pose=$('select[aria-label=Pose]',editor)
+    const pose=$('select[aria-label="姿势"]',editor)
     if(pose){
       if(ctx.s.pose==='sitting'&&!pose.querySelector('option[value="sitting"]')){
         pose.add(attr(new Option(ctx.body.poses.sitting,'sitting'),{hidden:'',disabled:''}))

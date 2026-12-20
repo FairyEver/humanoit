@@ -69,7 +69,7 @@ export function projectWorkspace(ctx){
     // The inert editor and modal protect the snapshot through the disk write.
     const folder=projectStore.folder
     let error
-    const ok=await ctx.task('Saving project…',async()=>{
+    const ok=await ctx.task('正在保存项目…',async()=>{
       try{
         if(projectStore.authorize)await projectStore.authorize()
         const snapshot=ctx.snapshot(true)
@@ -81,7 +81,7 @@ export function projectWorkspace(ctx){
         const bytes=await bundle(snapshot,thumb)
         signal?.throwIfAborted()
         const saved=await projectStore.save(file,bytes,version,folderId,signal)
-        if(!saved.version||saved.file!==file)throw Error('Could not verify the saved file.')
+        if(!saved.version||saved.file!==file)throw Error('无法验证已保存的文件。')
         let historyError=false
         if(copying){
           ctx.s.hairHistoryId=snapshot.hairHistoryId
@@ -96,37 +96,37 @@ export function projectWorkspace(ctx){
         await remember()
         if(ctx.motion.dynamic)ctx.motion.rememberRoutine()
         ctx.repaint();ctx.dom.library()
-        ctx.notify(historyError?'Project saved. Could not copy recent hairstyles and outfits.':'Saved '+file,historyError)
+        ctx.notify(historyError?'项目已保存。但无法复制最近的发型和服装。':'已保存 '+file,historyError)
         if(snapshot.hairHistoryId&&snapshot.look.clothing!==false&&snapshot.wardrobe?.items.some(i=>i.visible)){
           try{await saveOutfit(snapshot.wardrobe,thumb,snapshot.hairHistoryId)}
-          catch{ctx.notify('Project saved. Could not update recent outfits.',true)}
+          catch{ctx.notify('项目已保存。但无法更新最近的服装。',true)}
         }
         return true
       }catch(e){error=e}
     })
-    if(!ok)throw error||Error('Finish the current operation before saving.')
+    if(!ok)throw error||Error('请先完成当前操作再保存。')
   }
   // MCP uses the same thumbnail, history and conflict checks as Save As.
   // Never turn a stale or missing target into an implicit overwrite.
   async function saveProject(name,signal){
-    if(ctx.loading||ctx.hairPreview)throw Error('Finish the current edit before saving.')
+    if(ctx.loading||ctx.hairPreview)throw Error('请先完成当前编辑再保存。')
     const {file,version,folderId}=ctx.origin
     if(name)return write(name+'.humanoit',null,name,projectStore.id,signal)
     if(!file?.endsWith('.humanoit')||!version||folderId!==projectStore.id)
-      throw Error('Choose a new project name to save a copy.')
+      throw Error('请选择新的项目名称以保存副本。')
     return write(file,version,undefined,folderId,signal)
   }
 
   async function save(asNew=false){
     if(ctx.loading)return false
     if(ctx.hairPreview){
-      ctx.notify('Apply or leave the hairstyle preview before saving the project.')
+      ctx.notify('保存项目前，请应用或离开发型预览。')
       return false
     }
     const {file,version,folderId}=ctx.origin
     let message='',retry=false
     if(!asNew&&file&&folderId!==projectStore.id){
-      message='This project belongs to another folder. Save a new copy here.'
+      message='此项目属于另一个文件夹。请在此保存新的副本。'
     }else if(!asNew&&file?.endsWith('.humanoit')){
       try{await write(file,version,undefined,folderId);return true}
       catch(e){
@@ -135,7 +135,7 @@ export function projectWorkspace(ctx){
         message=e.message
       }
     }
-    const name=asNew&&file?ctx.s.name.slice(0,75)+' copy':ctx.s.name
+    const name=asNew&&file?ctx.s.name.slice(0,75)+' 副本':ctx.s.name
     return saveAs(name,value=>{
       const target=value+'.humanoit'
       // A permission retry may update the original file only. Save As and
@@ -183,7 +183,7 @@ export function projectWorkspace(ctx){
     assistantSignal?.throwIfAborted()
     if(session===active)return true
     const next=session.parked
-    if(!closing&&ctx.hairPreview)throw Error('Apply or leave the hairstyle preview before switching projects.')
+    if(!closing&&ctx.hairPreview)throw Error('切换项目前，请应用或离开发型预览。')
     if(!closing&&!ctx.clothing.confirmReplace())return false
     const current=park()
     const restoreTests=ctx.clothing.clearTests()
@@ -211,14 +211,14 @@ export function projectWorkspace(ctx){
   function switchTo(session,assistantSignal){
     if(session===active)return true
     if(!sessions.includes(session))return false
-    return ctx.task('Switching project…',()=>switchSession(session,false,assistantSignal))
+    return ctx.task('正在切换项目…',()=>switchSession(session,false,assistantSignal))
   }
   function open(row,assistantSignal){
     const {fresh,file,id,preset,external,folderId=projectStore.id}=row
     const match=projects().find(p=>file&&p.file===file&&p.folderId===folderId||id&&p.id===id)
     if(match)return switchTo(match.session,assistantSignal)
     if(external)return ctx.importAny(external)
-    return ctx.task(fresh?'Creating project…':'Opening '+(file||row.name)+'…',async()=>{
+    return ctx.task(fresh?'正在创建项目…':'正在打开 '+(file||row.name)+'…',async()=>{
       if(file){
         const parked=await readWorkspaceProject(file,(await engineFor('epic')).library,folderId)
         return switchSession({parked},false,assistantSignal)
@@ -226,7 +226,7 @@ export function projectWorkspace(ctx){
       if(id){
         ctx.saved=await listProjects()
         const item=ctx.saved.find(saved=>saved.id===id)
-        if(!item)throw Error('Browser save unavailable. Refresh the project list.')
+        if(!item)throw Error('浏览器保存不可用。请刷新项目列表。')
         const state=normalizeProject(item.state,(await engineFor(item.state.engine)).library)
         return activate({state,id})
       }
@@ -234,8 +234,8 @@ export function projectWorkspace(ctx){
       const state=await openPreset(preset,engine,(await engineFor(engine)).library,{onWarning:message=>ctx.notify(message,true)})
       if(fresh){
         const used=new Set(projects().map(p=>p.name))
-        state.name='Untitled'
-        for(let i=2;used.has(state.name);i++)state.name='Untitled '+i
+        state.name='未命名'
+        for(let i=2;used.has(state.name);i++)state.name='未命名 '+i
       }
       return activate({state,fresh,tab:'Body',sub:'Params'})
     })
@@ -264,7 +264,7 @@ export function projectWorkspace(ctx){
     if(!await guard())return
     const index=sessions.indexOf(active)
     const neighbor=sessions[index+1]||sessions[index-1]
-    if(neighbor)return ctx.task('Closing project…',()=>switchSession(neighbor,true))
+    if(neighbor)return ctx.task('正在关闭项目…',()=>switchSession(neighbor,true))
     ctx.motion.stop()
     recovery.discard(ctx.origin)
     select({closed:true})

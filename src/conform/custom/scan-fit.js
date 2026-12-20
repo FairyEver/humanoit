@@ -25,11 +25,11 @@ function surface(source,weld,flip){
     degree[i]++;degree[j]++;degree[l]++
   }
   const valid=degree.reduce((s,v)=>s+(v>=3),0)
-  if(!valid)throw Error('No usable interior surface. Check for disconnected triangles, degenerate faces or holes.')
+  if(!valid)throw Error('没有可用的内部表面。请检查断开连接的三角形、退化面或孔洞。')
   const bvh=new MeshBVH(geometry,{strategy:CENTER,indirect:true,maxLeafTris:8})
   const hit={point:new Vector3(),normal:n}
   function closest(positions,k){
-    if(!bvh.closestPointToPoint(a.fromArray(positions,k),hit))throw Error('The scan has no matching triangles.')
+    if(!bvh.closestPointToPoint(a.fromArray(positions,k),hit))throw Error('扫描模型没有匹配的三角形。')
     n.fromArray(faceNormals,3*hit.faceIndex)
     return hit
   }
@@ -89,7 +89,7 @@ function smoothDetail(b,rest,first,last,offset,out,values){
 
 export function scanFitter(b,bytes){
   const n=b.vertexCount
-  if(bytes.length!==6*n*4)throw Error('Missing custom mesh region weights.')
+  if(bytes.length!==6*n*4)throw Error('缺少自定义网格区域权重。')
   const masks=new Float32Array(bytes.buffer,bytes.byteOffset,bytes.length/4)
   const {evaluate,step,rig,names}=optimizer(b)
   async function camera(views){
@@ -204,7 +204,7 @@ export function scanFitter(b,bytes){
         }
         continue
       }
-      if(kind!==0)throw Error('Unrecognized scan fitting pass.')
+      if(kind!==0)throw Error('无法识别的扫描贴合通道。')
       const active=new Uint8Array(581)
       active.set(v.subarray(28));active[580]=+!v[2]
       const ids=[]
@@ -238,7 +238,7 @@ export function scanFitter(b,bytes){
         for(let i=447;i<580;i++)if(Math.abs(change[i])>.65)amount=Math.min(amount,.65/Math.abs(change[i]))
         const next=frame.state.map((x,i)=>x+amount*change[i])
         if(!(next[580]>.05&&next[580]<10)||!next.every(Number.isFinite))
-          throw Error('The scan fit diverged. Check the alignment, normals, pose and landmarks.')
+          throw Error('扫描贴合已发散。请检查对齐、法线、姿势和标志点。')
         frame=evaluate(Float32Array.from(next))
         pass.costHistory.push(cost);pass.correspondences.push(count)
         info[4]++

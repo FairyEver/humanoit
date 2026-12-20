@@ -7,9 +7,9 @@ import {smooth,clamp,normals} from '../math/mesh.js'
 import {tapeSamples,readMeasures} from './tapes.js'
 import {silhouette} from './silhouette.js'
 export const localControls=[
- ['contour','Reference contour',0,100],['shinDefinition','Shin definition',0,100],['ankles','Ankle width'],['feet','Foot width'],
- ['length','Foot length'],['instep','Instep'],['head','Head size'],['taper','Waist taper'],
- ['deltoid','Shoulder cap'],['armProfile','Upper arm profile'],['forearmProfile','Forearm profile'],['posture','Upper back'],['abdomen','Abdomen'],['hands','Hand size']
+ ['contour','参考轮廓',0,100],['shinDefinition','胫部线条',0,100],['ankles','脚踝宽度'],['feet','足部宽度'],
+ ['length','足部长度'],['instep','脚背'],['head','头部大小'],['taper','腰部收窄'],
+ ['deltoid','肩部圆隆'],['armProfile','上臂轮廓'],['forearmProfile','前臂轮廓'],['posture','上背'],['abdomen','腹部'],['hands','手部大小']
 ]
 const cubic=(values,x)=>{
   const i=Math.floor(x),u=x-i

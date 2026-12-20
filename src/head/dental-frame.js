@@ -27,7 +27,7 @@ export function dentalFrames(db,base){
         const distance=(base[3*i]-x)**2+(base[3*i+1]-y)**2+(base[3*i+2]-z)**2
         if(distance<best){best=distance;id=i}
       }
-      if(id<0)throw Error('Missing rigid jaw attachment · '+name)
+      if(id<0)throw Error('缺少刚性下颌附着点 · '+name)
       return id
     })
     const {matrix,width,depth}=basis(base,ids)

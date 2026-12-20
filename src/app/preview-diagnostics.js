@@ -2,11 +2,11 @@ import {watchPreview} from '../studio/preview-stats.js'
 import {attr,div,icon,pressed,span,tool} from './ui.js'
 
 export function previewDiagnostics(ctx){
-  const label='Preview diagnostics'
+  const label='预览诊断'
   const fields={
-    fps:'Editor FPS',frame:'Frame',peak:'Peak frame',
-    preview:'Preview FPS',calls:'Draw calls',triangles:'Triangles',
-    geometries:'Geometries',textures:'Textures',programs:'Programs'
+    fps:'编辑器 FPS',frame:'帧',peak:'峰值帧',
+    preview:'预览 FPS',calls:'绘制调用',triangles:'三角形',
+    geometries:'几何体',textures:'贴图',programs:'着色程序'
   }
   const values={}
   const grid=div('preview-metrics')
@@ -29,7 +29,7 @@ export function previewDiagnostics(ctx){
     for(const [key,value] of Object.entries(stats)){
       let text=value==null?'—':count.format(value)
       if(key==='frame'||key==='peak')text=value.toFixed(1)+' ms'
-      if(key==='preview'&&!value)text='Idle'
+      if(key==='preview'&&!value)text='空闲'
       if(values[key].textContent!==text)values[key].textContent=text
     }
   }

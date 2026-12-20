@@ -20,7 +20,7 @@ function cameraSettings(){
 // The pad interpolates the two adjacent donors by angle. Marker size
 // changes only the central dead zone, which is one pixel at radius 150.
 function blendWeights(x,y,size=1){
-  if(![x,y,size].every(Number.isFinite)||!(size>0))throw new RangeError('Invalid manipulator position')
+  if(![x,y,size].every(Number.isFinite)||!(size>0))throw new RangeError('无效的操纵器位置')
   const weights=[0,0,0],radius=Math.hypot(x,y)
   if(radius*size<=1/150)return weights
   const sector=Math.atan2(-x,-y)*1.5/Math.PI+3
@@ -35,7 +35,7 @@ function archiveControls(b,fitter){
   const {globalCount:m,globalBasis:basis}=b,n=b.rawNames.length
   function check(values,count){
     if(values.length!==count||!values.every(validControl))
-      throw Error('Incompatible body state control layout.')
+      throw Error('身体状态控制布局不兼容。')
   }
   // The saved local channels include independent left and right residuals.
   // Only the shared global projection is needed from the measurement fit.
@@ -67,7 +67,7 @@ function archiveControls(b,fitter){
 export function bodyExtras(b,fitter){
   function archiveNormals(lod,points,triangles){
     if(![0,1,2,3].includes(lod)||points.length!==[b.vertexCount,13575,4597,1239][lod]*3||
-       (triangles?.length||0)!==[0,81438,27570,7422][lod])throw Error('Incompatible body normals layout.')
+       (triangles?.length||0)!==[0,81438,27570,7422][lod])throw Error('身体法线布局不兼容。')
     return normals(points,lod?triangles:b.triangles)
   }
   return {camera:cameraSettings(),...archiveControls(b,fitter),archiveNormals,blendWeights,

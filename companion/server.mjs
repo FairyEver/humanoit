@@ -37,7 +37,7 @@ export function editorOrigin(value){
   const local=['127.0.0.1','localhost','[::1]'].includes(url.hostname)
   if(url.origin!==value||(!local&&!/^[a-z0-9.-]+$/.test(url.hostname))||
      !(url.protocol==='https:'||local&&url.protocol==='http:'))
-    throw Error('Expected an exact HTTPS or local editor origin.')
+    throw Error('编辑器来源必须是精确的 HTTPS 或本地地址。')
   return value
 }
 
@@ -87,7 +87,7 @@ export function createCompanion({origins,capabilities,services,port=5868,grantFi
     const {method,url,headers,socket}=req
     const host='127.0.0.1:'+(port||socket.localPort)
     const origin=headers.origin
-    const denied=()=>json(res,403,{error:'Access denied.'})
+    const denied=()=>json(res,403,{error:'访问被拒绝。'})
     if(socket.remoteAddress!=='127.0.0.1'||socket.localAddress!=='127.0.0.1'||headers.host!==host)return denied()
     // Node normally ignores additional Host/Authorization fields.
     if(['host','authorization','origin'].some(name=>req.headersDistinct[name]?.length>1))return denied()
@@ -107,18 +107,18 @@ export function createCompanion({origins,capabilities,services,port=5868,grantFi
     const feature=selectedStatus.exec(url)?.[1]
     const status=!!feature||url==='/v1/status'
     const methods=routes.get(status?'/v1/status':url)
-    if(!methods)return json(res,404,{error:'Unknown companion route.'})
+    if(!methods)return json(res,404,{error:'未知的伴侣服务路由。'})
     if(!allowed.has(origin))return denied()
     res.setHeader('Vary','Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network')
     res.setHeader('Access-Control-Allow-Origin',origin)
     if(method==='OPTIONS')return preflight(req,res,methods)
-    if(!methods.includes(method))return json(res,405,{error:'Unsupported method.'})
+    if(!methods.includes(method))return json(res,405,{error:'不支持的请求方法。'})
     const token=grants.authenticate(origin,headers.authorization)
     if(!token&&status)return json(res,200,{...description,paired:false})
-    if(!token)return json(res,401,{error:'Connect Humanoit Companion first.'})
+    if(!token)return json(res,401,{error:'请先连接 Humanoit 伴侣服务。'})
     // Reject payloads before dispatch strips the original transport headers.
     if((packageRoutes.has(url)||url==='/v1/update')&&(headers['transfer-encoding']||Number(headers['content-length']||0)!==0))
-      return json(res,400,{error:'Package requests must have an empty body.'})
+      return json(res,400,{error:'扩展包请求的请求体必须为空。'})
     if(url==='/v1/disconnect'||url==='/v1/session'){
       if(url==='/v1/disconnect')grants.disconnect(token)
       else grants.sessionOnly(token)
@@ -126,7 +126,7 @@ export function createCompanion({origins,capabilities,services,port=5868,grantFi
     }
     const now=Date.now()
     if(!usage.has(origin)||usage.get(origin).reset<=now)usage.set(origin,{count:0,reset:now+60_000})
-    if(++usage.get(origin).count>240)return json(res,429,{error:'Too many requests. Try again in a minute.'})
+    if(++usage.get(origin).count>240)return json(res,429,{error:'请求过于频繁，请一分钟后再试。'})
     if(status){
       const current=await capabilities(feature)
       if(current.packages?.available)current.packages={...current.packages,
@@ -137,11 +137,11 @@ export function createCompanion({origins,capabilities,services,port=5868,grantFi
       const expected=headers['x-humanoit']
       if(!updates||updates.channel==='manual'||(updates.channel==='local'?!origin.startsWith('http://'):origin!==updates.channel))
         return denied()
-      if(!/^[a-f0-9]{64}$/.test(expected??''))return json(res,400,{error:'Invalid release digest.'})
+      if(!/^[a-f0-9]{64}$/.test(expected??''))return json(res,400,{error:'无效的发布摘要。'})
       if(expected.startsWith(updates.release))return json(res,200,{release:updates.release})
       const busy=()=>active>0||server.backgroundBusy?.()
-      if(updating||busy())return json(res,409,{error:'Companion is busy.'})
-      if(now-lastAttempt<3000)return json(res,429,{error:'Try the update again shortly.'})
+      if(updating||busy())return json(res,409,{error:'伴侣服务正忙。'})
+      if(now-lastAttempt<3000)return json(res,429,{error:'请稍后重试更新。'})
       lastAttempt=now
       updating=true
       const abort=new AbortController()
@@ -150,12 +150,12 @@ export function createCompanion({origins,capabilities,services,port=5868,grantFi
         const signal=AbortSignal.any([AbortSignal.timeout(60000),abort.signal])
         const activate=await updates.prepare(expected,signal)
         signal.throwIfAborted()
-        if(busy())return json(res,409,{error:'Companion is busy.'})
+        if(busy())return json(res,409,{error:'伴侣服务正忙。'})
         activate()
         return json(res,200,{release:expected.slice(0,16)})
       }finally{updating=false}
     }
-    if(active>=8)return json(res,429,{error:'Companion busy. Try again shortly.'})
+    if(active>=8)return json(res,429,{error:'伴侣服务正忙，请稍后重试。'})
     active++
     res.once('close',()=>active--)
     if(url.startsWith('/api/forma-hair/'))res.setHeader('Access-Control-Expose-Headers','X-Hair-Edge')
@@ -166,7 +166,7 @@ export function createCompanion({origins,capabilities,services,port=5868,grantFi
     handle(req,res).catch(()=>{
       if(res.destroyed||res.writableEnded)return
       if(res.headersSent)res.destroy()
-      else json(res,500,{error:'The local companion could not complete this request.'})
+      else json(res,500,{error:'本地伴侣服务无法完成此请求。'})
     })
   })
   server.maxConnections=48

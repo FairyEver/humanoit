@@ -58,12 +58,12 @@ export function createRanges(data,shape){
   const index=data.contours.findIndex(c=>c.name.toLowerCase()==='height')
   const controls=Object.entries(bodyGroups).flatMap(([group,ids])=>ids.map(id=>{
     const c=data.contours[id],{min,max,metric,origin}=table[id]
-    return {id,group,label:id===1?'Chest':c.name,min,max,metric,origin,step:.01,diagnostic:group==='Diagnostics'}
+    return {id,group,label:id===1?'胸围':c.name,min,max,metric,origin,step:.01,diagnostic:group==='Diagnostics'}
   }))
   function ranges(values=shape.neutral,targets={},settings={}){
     const {scaleByHeight,unlock,multiplier,scale=1}={...defaultRanges,...settings}
     const height=targets[index]??values[index],low=table[index].low[0]*scale,high=table[index].high[1]*scale
-    if(!(high>low))throw new RangeError('Invalid height endpoints')
+    if(!(high>low))throw new RangeError('无效的身高范围端点')
     const t=bounded((height-low)/(high-low),0,1)
     return table.map(c=>{
       const unit=c.metric?scale:1

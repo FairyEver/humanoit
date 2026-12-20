@@ -5,13 +5,13 @@ import {packFetch,hasPackageFile} from './pack-reader.js'
 const inputs=new Map(footsieKeys.map(key=>[key.split('/').at(-1),key]))
 const local={mode:'same-origin',credentials:'same-origin',redirect:'error',cache:'no-store'}
 const node=typeof window==='undefined'&&globalThis.process?.versions?.node
-const unavailable='Open Settings → Integrations → Packages to set up Footsie 2.'
+const unavailable='请打开 设置 → 集成 → 扩展包 以配置 Footsie 2。'
 
 // Like the DNA reader, use the verified package store in offline tools and
 // the private route in the editor, including dedicated preview workers.
 export async function footsieBytes(name,{signal}={}){
   const key=inputs.get(name)
-  if(!key)throw Error('Unknown Footsie 2 input.')
+  if(!key)throw Error('未知的 Footsie 2 输入。')
   signal?.throwIfAborted()
   try{
     if(node){
@@ -36,7 +36,7 @@ export async function footsieBytes(name,{signal}={}){
 }
 
 export async function footsieJSON(name,options){
-  if(typeof name!=='string'||!name.endsWith('.json'))throw Error('Expected Footsie 2 metadata.')
+  if(typeof name!=='string'||!name.endsWith('.json'))throw Error('需要 Footsie 2 元数据。')
   return JSON.parse(new TextDecoder().decode(await footsieBytes(name,options)))
 }
 
@@ -52,7 +52,7 @@ export async function hasFootsie(){
 const types={u1:Uint8Array,u2:Uint16Array,u4:Uint32Array,f4:Float32Array}
 export async function footsieData(name){
   const [spec,bin]=await Promise.all([footsieJSON(name+'.json'),footsieBytes(name+'.bin')])
-  if(spec.length!==bin.byteLength)throw Error('Incomplete Footsie 2 package.')
+  if(spec.length!==bin.byteLength)throw Error('Footsie 2 扩展包不完整。')
   function decode(v){
     if(Array.isArray(v)&&v.length===3&&Object.hasOwn(types,v[0]))return new types[v[0]](bin,v[1],v[2])
     if(v&&typeof v==='object')for(const k of Object.keys(v))v[k]=decode(v[k])

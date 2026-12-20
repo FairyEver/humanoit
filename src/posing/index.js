@@ -71,7 +71,7 @@ export function createPoser(data,corrections){
     }
   }
   return function pose(rest,poseId='a',options={}){
-    if(!poseIds.includes(poseId))throw new RangeError('Unknown body pose '+poseId)
+    if(!poseIds.includes(poseId))throw new RangeError('未知身体姿势 '+poseId)
     // Corrective joints have nonuniform scale. Decomposing a child world
     // matrix loses shear inherited from an ancestor, so expose exact local
     // channels on request before the world transforms are concatenated.

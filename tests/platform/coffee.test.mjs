@@ -47,8 +47,8 @@ test('Humanoit tiers, fixed USD prices and metadata on both Stripe objects',asyn
   assert(!JSON.stringify(config).includes('synthetic'))
   assert.deepEqual(config.tiers.map(({id,amount,display})=>[id,amount,display]),
     [['espresso',500,'$5'],['latte',1000,'$10'],['thanks',7900,'$79']])
-  assert.equal(config.tiers[2].label,'A big thank-you')
-  assert.equal(config.tiers[2].note,'I love what you’re building')
+  assert.equal(config.tiers[2].label,'大大的感谢')
+  assert.equal(config.tiers[2].note,'喜欢你在做的东西')
   for(const {id,amount,label} of config.tiers){
     const source=id==='latte'?origin:site
     const response=await checkout({tier:id,amount:1,currency:'eur',returnPath:'//elsewhere.invalid',app:'nixiefx'},
@@ -64,7 +64,7 @@ test('Humanoit tiers, fixed USD prices and metadata on both Stripe objects',asyn
     assert.equal(form.submit_type,'donate')
     assert.equal(form['line_items[0][price_data][currency]'],'usd')
     assert.equal(form['line_items[0][price_data][unit_amount]'],String(amount))
-    assert.equal(form['line_items[0][price_data][product_data][name]'],'Humanoit coffee — '+label)
+    assert.equal(form['line_items[0][price_data][product_data][name]'],'Humanoit 咖啡 — '+label)
     assert.equal(form.success_url,source+'/?coffee=thanks&tier='+id)
     assert.equal(form.cancel_url,source+'/?coffee=cancelled')
     for(const prefix of ['metadata','payment_intent_data[metadata]']){

@@ -86,11 +86,11 @@ function evaluate(body,s,extra) {
 export const poseChoices=poses=>Object.entries(poses).filter(([id])=>id!=='sitting')
 
 export const epicPoseControls=[
-  ['head','Head'],['neck_01','Neck'],['spine_04','Chest'],['spine_02','Spine'],['pelvis','Pelvis'],
-  ...['_l','_r'].flatMap((s,k)=>[['clavicle','Collar'],['upperarm','Shoulder'],['lowerarm','Elbow'],['hand','Wrist'],['thigh','Hip'],['calf','Knee'],['foot','Ankle'],['ball','Toes']]
-    .map(([key,label])=>[key+s,(k?'Right ':'Left ')+label.toLowerCase()]))
+  ['head','头部'],['neck_01','颈部'],['spine_04','胸部'],['spine_02','脊柱'],['pelvis','骨盆'],
+  ...['_l','_r'].flatMap((s,k)=>[['clavicle','锁骨'],['upperarm','肩部'],['lowerarm','肘部'],['hand','手腕'],['thigh','髋部'],['calf','膝盖'],['foot','踝部'],['ball','脚趾']]
+    .map(([key,label])=>[key+s,(k?'右':'左')+label]))
 ]
-export const momentumPoseControls=[[7,'Spine twist'],[9,'Spine lean'],[11,'Spine bend'],[34,'Right shoulder'],[35,'Right upper arm'],[36,'Right elbow'],[44,'Left shoulder'],[45,'Left upper arm'],[46,'Left elbow'],[51,'Right thigh'],[52,'Right hip'],[53,'Right knee'],[55,'Right ankle'],[58,'Right toe'],[60,'Left thigh'],[61,'Left hip'],[62,'Left knee'],[64,'Left ankle'],[67,'Left toe']]
+export const momentumPoseControls=[[7,'脊柱扭转'],[9,'脊柱侧倾'],[11,'脊柱弯曲'],[34,'右肩'],[35,'右上臂'],[36,'右肘'],[44,'左肩'],[45,'左上臂'],[46,'左肘'],[51,'右大腿'],[52,'右髋'],[53,'右膝'],[55,'右踝'],[58,'右脚趾'],[60,'左大腿'],[61,'左髋'],[62,'左膝'],[64,'左踝'],[67,'左脚趾']]
 export function poseLabels(engine){
   return engine==='epic'?epicPoseControls:momentumPoseControls
 }

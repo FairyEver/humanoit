@@ -16,10 +16,10 @@ export async function createNativeBody(b,options={}){
   for(let i=0;i<b.globalCount;i++)identityNames.push('global_'+i)
   const index=new Map(identityNames.map((name,i)=>[name,i]))
   function identityControls(prior,changes){
-    if(prior.length!==n||!prior.every(Number.isFinite))throw new RangeError('Invalid control prior')
+    if(prior.length!==n||!prior.every(Number.isFinite))throw new RangeError('无效的控制先验')
     const delta=new Float32Array(fitter.D)
     for(const [name,value] of Object.entries(changes)){
-      if(!index.has(name)||!Number.isFinite(value)||Math.abs(value)>100)throw new RangeError('Invalid identity control '+name)
+      if(!index.has(name)||!Number.isFinite(value)||Math.abs(value)>100)throw new RangeError('无效的身份控制 '+name)
       delta[index.get(name)]=value
     }
     // Apply a symmetric change as a delta, preserving any asymmetry in the input.
@@ -35,23 +35,23 @@ export async function createNativeBody(b,options={}){
   function inspect(cm,raw){
     const samples=sample(cm)
     const values=readMeasures(b,samples,cm,raw).map(Math.fround)
-    if(!values.every(Number.isFinite)||!raw.every(Number.isFinite))throw Error('The body fit produced a non-finite result')
+    if(!values.every(Number.isFinite)||!raw.every(Number.isFinite))throw Error('身体拟合产生了非有限数值结果')
     return {raw,values,samples}
   }
   function measure(cm,raw){
-    if(cm.length!==surface.length||raw.length!==n)throw new RangeError('Invalid measurement dimensions')
-    if(!cm.every(x=>Number.isFinite(x)&&Math.abs(x)<10000)||!raw.every(Number.isFinite))throw new RangeError('Invalid identity measurements')
+    if(cm.length!==surface.length||raw.length!==n)throw new RangeError('无效的测量维度')
+    if(!cm.every(x=>Number.isFinite(x)&&Math.abs(x)<10000)||!raw.every(Number.isFinite))throw new RangeError('无效的身份测量值')
     return inspect(cm instanceof Float32Array?cm:Float32Array.from(cm),Float32Array.from(raw))
   }
 
   let previous,revision=0
   function evaluate(prior=blank,targets={},options={}){
     const {initial,follow=false,solve=Object.keys(targets).length>0}=options
-    if(prior.length!==n||initial&&initial.length!==n)throw new RangeError('Incorrect identity length')
+    if(prior.length!==n||initial&&initial.length!==n)throw new RangeError('身份长度不正确')
     const last=follow?previous:null
     const origin=last?.origin??Float32Array.from(prior)
     const start=initial?Float32Array.from(initial):last?.raw??origin
-    if(!origin.every(Number.isFinite)||!start.every(Number.isFinite))throw new RangeError('Invalid identity measurements')
+    if(!origin.every(Number.isFinite)||!start.every(Number.isFinite))throw new RangeError('无效的身份测量值')
     const pins=b.contours.map((_,i)=>Number.isFinite(targets[i])?Math.fround(targets[i]):NaN)
     let raw
     if(solve){

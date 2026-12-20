@@ -156,7 +156,7 @@ export async function probes(p,normals,triangles,skin,signal){
       })
       workers.push(worker)
       const [code]=await once(worker,'exit',{signal})
-      if(code)throw Error('Shading worker stopped.')
+      if(code)throw Error('着色工作线程已停止。')
     }))
     signal?.throwIfAborted()
     return Buffer.from(out)

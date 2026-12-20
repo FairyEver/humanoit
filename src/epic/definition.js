@@ -81,7 +81,7 @@ export function prepareDefinition(body,bytes){
 export function applyDefinition(body,p,{muscleDefinition:amount}){
   if(!amount)return
   const field=fields.get(body.anchor)
-  if(!field)throw Error('This project requires the local Athletic body data.')
+  if(!field)throw Error('此项目需要本地的 Athletic 身体数据。')
   const direction=normals(p,body.triangles)
   for(let i=0;i<field.length;i++){
     if(!field[i])continue
@@ -98,7 +98,7 @@ export function applyDefinition(body,p,{muscleDefinition:amount}){
 // displayed surface so reversing the slider never accumulates distortion.
 export function definitionPreview(body,model,displayed,start=0){
   const field=fields.get(body.anchor)
-  if(!field)throw Error('This project requires the local Athletic body data.')
+  if(!field)throw Error('此项目需要本地的 Athletic 身体数据。')
   const n=model.rest.definitionNormals??model.rest.normals
   const delta=new Float32Array(displayed.length)
   for(let i=0;i<field.length;i++){

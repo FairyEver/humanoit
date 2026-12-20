@@ -1,50 +1,45 @@
-Humanoit Companion for Windows
+Humanoit 伴侣服务（Windows）
 
-Start and connect
-1. Choose Extract All on the ZIP. Keep the extracted files together.
-2. Double-click Start Humanoit Companion.cmd. Leave its window open.
-3. In the Humanoit editor, choose Connect. Allow local network access if
-   prompted. Check the address in the popup and approve only your editor.
+启动与连接
+1. 在 ZIP 文件上选择“全部解压”，并保持解压后的文件在同一文件夹中。
+2. 双击 Start Humanoit Companion.cmd，并保持其窗口打开。
+3. 在 Humanoit 编辑器中选择“连接”。如出现提示，请允许本地网络访问。
+   核对弹窗中的地址，并且只授权你自己的编辑器。
 
-Stop and remove
-Press Ctrl+C in the companion window or close it. Starting again requires
-a new connection. To remove the portable app, delete its extracted folder.
-It runs as your user, with its own copy of Node.js. It installs no service.
+停止与移除
+在伴侣服务窗口中按 Ctrl+C 或关闭窗口。再次启动时需要重新建立连接。
+要移除便携版应用，删除其解压后的文件夹即可。它以你的用户身份运行，
+自带一份 Node.js，不会安装任何系统服务。
 
-Optional portrait hair generation (Windows 10 or later, x64)
-Connect the editor and open Settings > Integrations > Companion. Choose
-Set up hair generation. Review the research-only terms and download sizes
-before starting. Python and the required models install in a separate
-folder under %USERPROFILE%\Humanoit\Runtimes. Keep Companion running
-while it installs and tests the models. Compatible NVIDIA systems can
-use CUDA. Other supported systems use the CPU. See the SAFE-Hair notice
-in public\licenses for usage restrictions and credits.
+可选的肖像发型生成（Windows 10 或更高版本，x64）
+连接编辑器并打开 设置 > 集成 > 伴侣服务，选择“设置发型生成”。开始前请
+仔细阅读仅限研究用途的条款和下载大小。Python 及所需模型会安装到
+%USERPROFILE%\Humanoit\Runtimes 下的独立文件夹。安装和测试模型期间请
+保持伴侣服务运行。兼容的 NVIDIA 系统可使用 CUDA，其他受支持的系统使用
+CPU。使用限制与致谢请见 public\licenses 中的 SAFE-Hair 声明。
 
-Optional cloth baking (Windows x64)
-Skip this step if you do not need cloth simulation. Setup requires internet
-access, Git for Windows, uv and the Desktop development with C++ workload
-in Visual Studio Build Tools, including the Windows SDK.
+可选的布料烘焙（Windows x64）
+如果不需要布料模拟，可跳过此步骤。设置需要联网、Git for Windows、uv，
+以及 Visual Studio Build Tools 中的“使用 C++ 的桌面开发”工作负载
+（包含 Windows SDK）。
 
   https://git-scm.com/download/win
   https://docs.astral.sh/uv/getting-started/installation/
   https://visualstudio.microsoft.com/downloads/#build-tools-for-visual-studio-2022
 
-Close the companion and double-click Set Up Cloth Baking.cmd once. Confirm
-the download and leave the window open while it installs Python 3.12,
-NeDO and its dependencies. Setup tests the CPU solver and selects CUDA
-for garments when the local test succeeds. Other PCs can use CPU mode.
-When the checks finish, start the companion and connect again.
+关闭伴侣服务，然后双击一次 Set Up Cloth Baking.cmd。确认下载，并在安装
+Python 3.12、NeDO 及其依赖期间保持窗口打开。设置会测试 CPU 求解器，并在
+本地测试通过时为服装选择 CUDA；其他电脑可使用 CPU 模式。检查完成后，
+启动伴侣服务并重新连接。
 
-Humanoit installs into %USERPROFILE%\Humanoit, or into HUMANOIT_HOME if
-set. HUMANOIT_HOME must be an absolute path. The solver files stay under
-Runtimes\cloth-bake there unless you set FORMA_NEDO_HOME. Installations
-from earlier versions keep using %LOCALAPPDATA%\Humanoit. Removing the
-portable app leaves your solver files, project data and settings in
-place.
+Humanoit 会安装到 %USERPROFILE%\Humanoit；如已设置 HUMANOIT_HOME，则
+安装到该位置。HUMANOIT_HOME 必须是绝对路径。除非设置了 FORMA_NEDO_HOME，
+否则求解器文件会保留在其下的 Runtimes\cloth-bake 中。从旧版本安装会继续
+使用 %LOCALAPPDATA%\Humanoit。移除便携版应用不会删除你的求解器文件、
+项目数据和设置。
 
-To remove the solver files too, delete only the Runtimes and Caches
-folders inside the Humanoit folder, and %LOCALAPPDATA%\Humanoit\cloth-bake
-and %LOCALAPPDATA%\Humanoit\safe-hair from an earlier version. Do not
-delete the whole folder. PrivateAssets and Projects hold your packages
-and saved projects, and %LOCALAPPDATA%\Humanoit\api-keys.json holds your
-provider keys.
+如需一并移除求解器文件，只删除 Humanoit 文件夹内的 Runtimes 和 Caches
+文件夹，以及旧版本遗留的 %LOCALAPPDATA%\Humanoit\cloth-bake 和
+%LOCALAPPDATA%\Humanoit\safe-hair。不要删除整个文件夹：PrivateAssets 和
+Projects 存放你的扩展包和已保存的项目，%LOCALAPPDATA%\Humanoit\api-keys.json
+存放你的服务商密钥。

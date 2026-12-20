@@ -6,7 +6,7 @@ const point=(p,i)=>new Vector3().fromArray(p,3*i)
 const definitions=new Map(digitControls.map(c=>[c.id,c]))
 const cache=new WeakMap(),reports=new WeakMap()
 const sideSuffix={left:'_l',right:'_r'}
-const labels={Hands:['Thumb','Index','Middle','Ring','Little'],Feet:['Big toe','Second toe','Third toe','Fourth toe','Little toe']}
+const labels={Hands:['拇指','食指','中指','无名指','小指'],Feet:['大脚趾','第二脚趾','第三脚趾','第四脚趾','小脚趾']}
 const project=(p,i,v)=>v.x*p[3*i]+v.y*p[3*i+1]+v.z*p[3*i+2]
 export const digitNames=area=>area==='Hands'?fingers:toes
 export const digitLabel=(area,id)=>labels[area][digitNames(area).indexOf(id)]
@@ -103,8 +103,8 @@ function measureFingerWidths(m,site,{id,chain,edges},metrics){
     return mm
   }
   const hinge=incoming.lengthSq()&&outgoing.lengthSq()?incoming.add(outgoing).normalize():new Vector3()
-  const joint=width('PipWidth','PIP width',pip,hinge)
-  const shaft=width('MidShaftWidth','shaft width',pip.clone().lerp(dip,.5),outgoing)
+  const joint=width('PipWidth','近端指间关节宽度',pip,hinge)
+  const shaft=width('MidShaftWidth','指干宽度',pip.clone().lerp(dip,.5),outgoing)
   return joint!=null&&shaft!=null?joint/shaft:null
 }
 
@@ -122,7 +122,7 @@ function readDigit(m,site,d){
     if(t>end){end=t;tip=i}
   }
   const distal=end-at
-  if(!(distal>0))throw Error(label+' has no measurable distal surface.')
+  if(!(distal>0))throw Error(label+' 没有可测量的远端表面。')
   const segments=[]
   for(let i=1;i<chain.length;i++)segments.push(1000*point(j,chain[i]).distanceTo(point(j,chain[i-1])))
   segments.push(distal*1000)
@@ -160,9 +160,9 @@ export function measureExtremity(b,m,area,side){
   const span=(id,label,a,b)=>add(id,label,1000*point(j,a).distanceTo(point(j,b)),[joint(a),joint(b)])
   if(s.hand){
     const mid=rows[2]
-    span('palmLength','Wrist to middle MCP',s.root,mid.chain[0])
-    span('palmWidth','Index to little MCP',rows[1].chain[0],rows[4].chain[0])
-    add('reach','Wrist to tip · chain',overall[0].mm+mid.metrics.Length.mm,[joint(s.root),...mid.metrics.Length.path])
+    span('palmLength','手腕至中指掌指关节',s.root,mid.chain[0])
+    span('palmWidth','食指至小指掌指关节',rows[1].chain[0],rows[4].chain[0])
+    add('reach','手腕至指尖 · 沿骨链',overall[0].mm+mid.metrics.Length.mm,[joint(s.root),...mid.metrics.Length.path])
   }else{
     const axis=point(j,s.ball).sub(point(j,s.root));axis.y=0;axis.normalize()
     const cross=new Vector3(axis.z,0,-axis.x)
@@ -175,11 +175,11 @@ export function measureExtremity(b,m,area,side){
       }
       add(which,label,1000*(hi-lo),[vertex(i),vertex(j)])
     }
-    projected('footSpan','Heel to toe · axial',axis)
-    projected('footWidth','Max width · axial',cross)
+    projected('footSpan','脚跟至趾尖 · 轴向',axis)
+    projected('footWidth','最大宽度 · 轴向',cross)
     const [section]=sweep(s.footEdges,p,axis,project(j,s.ball,axis),cross,new Vector3(0,1,0))
-    add('forefootWidth','Width at ball',section.lo?1000*(section.max-section.min):null,section.lo?[section.lo,section.hi]:[])
-    span('mtp','First to fifth MTP',rows[0].chain[0],rows[4].chain[0])
+    add('forefootWidth','前脚掌宽度',section.lo?1000*(section.max-section.min):null,section.lo?[section.lo,section.hi]:[])
+    span('mtp','第一至第五跖趾关节',rows[0].chain[0],rows[4].chain[0])
   }
   const result={area,side,rows,overall}
   previous.set(key,result)
@@ -191,8 +191,8 @@ export function markerPosition(m,sample){
   return sample.b===undefined?a:a.lerp(point(m.positions,sample.b),sample.t)
 }
 export function measurementCSV(b,m,{fingerWidths=false}={}){
-  const extra=fingerWidths?',PIP width (mm),Mid-shaft width (mm),PIP to shaft ratio':''
-  const lines=['Area,Side,Region,Metric,Millimetres,Control'+extra]
+  const extra=fingerWidths?',PIP 宽度 (mm),指干中段宽度 (mm),PIP 与指干比例':''
+  const lines=['区域,侧别,部位,指标,毫米,控制项'+extra]
   const emit=(r,description,metric,item,row)=>{
     const cells=[r.area,r.side,description,metric,item.mm?.toFixed(4)??'',item.control?.id??'']
     if(fingerWidths)cells.push(row?.metrics.PipWidth?.mm?.toFixed(4),
@@ -201,10 +201,10 @@ export function measurementCSV(b,m,{fingerWidths=false}={}){
   }
   for(const area of ['Hands','Feet'])for(const side of ['left','right']){
     const r=measureExtremity(b,m,area,side)
-    for(const overall of r.overall)emit(r,'Overall',overall.label,overall)
+    for(const overall of r.overall)emit(r,'整体',overall.label,overall)
     for(const row of r.rows){
       for(const name of ['Length','Width','Depth'])emit(r,row.label,name,row.metrics[name],name==='Width'?row:null)
-      row.segments.forEach((mm,i)=>emit(r,row.label,'Segment '+(i+1),{mm}))
+      row.segments.forEach((mm,i)=>emit(r,row.label,'分段 '+(i+1),{mm}))
     }
   }
   return lines.join('\r\n')+'\r\n'
@@ -212,12 +212,12 @@ export function measurementCSV(b,m,{fingerWidths=false}={}){
 // Invert the local shape response on the actual body. There is no universal
 // percentage-to-mm ratio. A guarded secant method avoids a long re-fit loop.
 export function solveMeasurement(metric,goal,read,tolerance=.012){
-  if(!Number.isFinite(goal)||goal<=0)throw Error('Enter a positive measurement in millimetres.')
+  if(!Number.isFinite(goal)||goal<=0)throw Error('请输入大于 0 的毫米数值。')
   const c=metric.control
-  if(!c)throw Error('This dimension is a readout.')
+  if(!c)throw Error('此尺寸为只读读数。')
   const value=x=>{
     const y=read(x)
-    if(!Number.isFinite(y))throw Error('No complete section at this setting.')
+    if(!Number.isFinite(y))throw Error('此设置下没有完整的截面。')
     return {x,mm:y}
   }
   let a=value(c.min),b=value(c.max)

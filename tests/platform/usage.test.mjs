@@ -145,8 +145,8 @@ test('reports require a password and supply aggregate data only',async t=>{
     const guest=await request(path)
     if(path==='/usage/'){
       const html=await guest.text()
-      assert.match(html,/Dashboard password/)
-      assert.doesNotMatch(html,/Active today/)
+      assert.match(html,/仪表板密码/)
+      assert.doesNotMatch(html,/今日活跃/)
     }else assert.equal(guest.status,401)
     const response=await request(path,{headers:auth})
     assert.equal(response.status,200)
@@ -154,7 +154,7 @@ test('reports require a password and supply aggregate data only',async t=>{
     const text=await response.text()
     assert(!text.includes(password)&&!text.includes(id))
     if(path.endsWith('csv'))assert.match(text,/2026-12-15,1,1,0,1,1,1,0/)
-    if(path.endsWith('/'))assert.match(text,/Active today/)
+    if(path.endsWith('/'))assert.match(text,/今日活跃/)
   }
 })
 

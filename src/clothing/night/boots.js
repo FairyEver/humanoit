@@ -7,13 +7,13 @@ const leather=(name,color,roughness=.44,metalness=0)=>({name,fabric:'leather',co
   material:{roughness,metalness,weaveTiling:8,weaveContrast:.18,weaveNormalStrength:.27}})
 
 export const regions={
-  whole:{...leather('Whole','#191a19'),fit:{height:50,ease:0}},
-  upper:leather('Leather','#191a19'),
-  facing:leather('Facings','#1d1e1e',.54),
-  rubber:leather('Lug soles','#252522',.89),
-  thread:leather('Topstitch','#685f55',.83),
-  hardware:leather('Hardware','#817d75',.36,.87),
-  cords:{name:'Laces',fabric:'jersey',color:'#1e201d',material:{roughness:.74}}
+  whole:{...leather('整体','#191a19'),fit:{height:50,ease:0}},
+  upper:leather('皮革','#191a19'),
+  facing:leather('鞋襟','#1d1e1e',.54),
+  rubber:leather('齿纹鞋底','#252522',.89),
+  thread:leather('明线','#685f55',.83),
+  hardware:leather('五金件','#817d75',.36,.87),
+  cords:{name:'鞋带',fabric:'jersey',color:'#1e201d',material:{roughness:.74}}
 }
 
 const {PI,sin,cos,abs,min,max}=Math

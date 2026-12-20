@@ -87,10 +87,10 @@ test('read-only optional data works independently alongside installed stocking d
 
   await writeFile(path,'x'.repeat(key.length))
   assert.equal((await get(fileRoute(key))).status,404)
-  await assert.rejects(readMountedFile(key,pack,root,source),/checksum/)
+  await assert.rejects(readMountedFile(key,pack,root,source),/校验和不匹配/)
   await rm(path)
   await symlink(join(pack,contactKey),path,'file')
-  await assert.rejects(readMountedFile(key,pack,root,source),/link/)
+  await assert.rejects(readMountedFile(key,pack,root,source),/链接/)
 })
 
 test('existing add-ons are reused, while generated models stay in the managed store',async t=>{
@@ -116,7 +116,7 @@ test('private textile import verifies the entire set and leaves unrelated files 
   await writeFile(join(folder,'unlisted.png'),'ignored')
   const changed='x'.repeat(key.length)
   await writeFile(join(folder,'denim.png'),changed)
-  await assert.rejects(importTextiles(folder,source),/checksum/)
+  await assert.rejects(importTextiles(folder,source),/校验和不匹配/)
   assert.deepEqual(await readdir(join(source,'Addons')),['stockings'])
   await writeFile(join(folder,'denim.png'),key)
   const target=await importTextiles(folder,source)
@@ -142,7 +142,7 @@ test('private textile import verifies the entire set and leaves unrelated files 
   assert(!loadTables(source,home).textiles.includes(key))
   assert.equal((await get(fileRoute(key))).status,404)
   assert(!(await (await get(packageBase)).json()).present.includes(key))
-  await assert.rejects(packResponse({read:()=>new Blob([changed])},path),/Unexpected package file/)
+  await assert.rejects(packResponse({read:()=>new Blob([changed])},path),/扩展包文件(?:大小)?异常/)
 })
 
 
@@ -158,7 +158,7 @@ test('Footsie local imports are atomic, independently verified and privately mou
   await writeFile(join(folder,'extra.png'),'ignored')
   const corrupt='x'.repeat(key.length)
   await writeFile(join(home,'samples',key),corrupt)
-  await assert.rejects(importFootsie(folder,source),/checksum/)
+  await assert.rejects(importFootsie(folder,source),/校验和不匹配/)
   await assert.rejects(readdir(source),{code:'ENOENT'})
   await writeFile(join(home,'samples',key),key)
   const target=await importFootsie(folder,source)
@@ -172,7 +172,7 @@ test('Footsie local imports are atomic, independently verified and privately mou
   assert.equal(await (await packResponse(root,path)).text(),key)
   await writeFile(join(source,key),corrupt)
   assert.equal((await get(fileRoute(key))).status,404)
-  await assert.rejects(packResponse({read:()=>new Blob([corrupt])},path),/Unexpected package file/)
+  await assert.rejects(packResponse({read:()=>new Blob([corrupt])},path),/扩展包文件(?:大小)?异常/)
 })
 
 test('Footsie reader refuses unknown paths and guides setup after failed reads',async t=>{
@@ -191,12 +191,12 @@ test('Footsie reader refuses unknown paths and guides setup after failed reads',
     assert.equal(options.redirect,'error')
     return new Response(supplied,{status:supplied?200:404})
   })
-  await assert.rejects(footsieBytes('../take01-loop.json'),/Unknown/)
+  await assert.rejects(footsieBytes('../take01-loop.json'),/未知的 Footsie 2 输入/)
   await assert.rejects(footsieBytes('take01-loop.json',{signal:AbortSignal.abort()}),{name:'AbortError'})
   assert.equal(fetcher.mock.callCount(),0)
   assert.equal(await hasFootsie(),false)
   supplied='short'
-  await assert.rejects(footsieJSON('take01-loop.json'),/Settings → Integrations → Packages/)
+  await assert.rejects(footsieJSON('take01-loop.json'),/设置 → 集成 → 扩展包/)
   supplied=input
   assert.equal(await hasFootsie(),true)
   assert.deepEqual(await footsieJSON('take01-loop.json'),{fps:24})

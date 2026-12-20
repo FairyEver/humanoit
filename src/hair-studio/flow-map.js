@@ -25,7 +25,7 @@ export function validFlowMap({width,height,gray,uv,coverage},indexCount){
 
 // Expand only the worker payload. Refitting and undo still need the original.
 export function unpackFlowMap(map,indexCount){
-  if(!validFlowMap(map,indexCount))throw Error('Invalid hair flow map.')
+  if(!validFlowMap(map,indexCount))throw Error('毛发流向图无效。')
   const {width,height,gray,uv}=map
   const rgba8=new Uint8Array(gray.length*4)
   for(let i=0,k=0;i<gray.length;i++,k+=4){

@@ -3,8 +3,8 @@ import {libraryItems} from '../../services/content-catalog.mjs'
 import {createExportNotice} from '../epic/export-terms.js'
 
 const researchNotice=[
-  'Portrait hair generated with SAFE-Hair. Internal noncommercial research only.',
-  'Fitted strands may retain source data. Do not redistribute USC-HairSalon data or templates.',
+  '人像头发由 SAFE-Hair 生成，仅限内部非商业研究用途。',
+  '贴合后的发丝可能保留源数据。请勿重新分发 USC-HairSalon 数据或模板。',
   'USC-HairSalon · Liwen Hu, Chongyang Ma, Linjie Luo and Hao Li',
   'Single-View Hair Modeling Using a Hairstyle Database (2015)',
   'https://huliwenkidkid.github.io/liwenhu.github.io/',
@@ -12,11 +12,11 @@ const researchNotice=[
   'https://huggingface.co/jonathandinu/face-parsing#license-and-citation'
 ].join('\n')
 
-const confirmResearch=createExportNotice('humanoit.export.safe-hair.v1','Portrait hair terms',`
-  <p>This hairstyle uses SAFE-Hair. Its <a href="./licenses/SAFE-Hair.txt" target="_blank" rel="noopener">model and reference data terms</a>
-  limit use to internal, noncommercial research.</p>
-  <p>Fitted strands can retain source data. Do not redistribute USC-HairSalon data or the reference template.</p>
-  <p>By selecting “I agree and download”, I agree to these terms for this and subsequent portrait hair exports in this tab.</p>`)
+const confirmResearch=createExportNotice('humanoit.export.safe-hair.v1','人像头发条款',`
+  <p>此发型使用 SAFE-Hair。其<a href="./licenses/SAFE-Hair.txt" target="_blank" rel="noopener">模型与参考数据条款</a>
+  仅允许用于内部非商业研究。</p>
+  <p>贴合后的发丝可能保留源数据。请勿重新分发 USC-HairSalon 数据或参考模板。</p>
+  <p>选择“同意并下载”即表示我同意本标签页内本次及后续人像头发导出的这些条款。</p>`)
 
 export function researchHair(groom,asset,assetId){
   return groom?.cut==='custom'&&!original.has(assetId)&&!!(groom.strandOnly||asset?.strandOnly||asset?.follicleIds)
@@ -39,14 +39,14 @@ const original=new Map(libraryItems.filter(item=>item.kind==='hairstyle'&&item.s
 function sourceTerms(groom,asset,assetId){
   if(!groom)return
   if(groom.cut==='custom'&&original.has(assetId))
-    return {confirm:()=>true,notice:original.get(assetId)+' · Humanoit Content Library\nhttps://humanoit.dev/licenses/index.html#library'}
+    return {confirm:()=>true,notice:original.get(assetId)+' · Humanoit 内容库\nhttps://humanoit.dev/licenses/index.html#library'}
   if(researchHair(groom,asset,assetId))
     return {confirm:confirmResearch,notice:researchNotice}
 }
 
 export async function confirmHairExport(groom,asset,assetId){
   if(researchHair(groom,asset,assetId)&&preference('hideResearchHair'))
-    throw Error('This project uses research-only hair. Remove or replace the hairstyle, or review Settings → Export → Asset use.')
+    throw Error('本项目使用了仅限研究用途的发型。请移除或更换该发型，或查看「设置 → 导出 → 资产用途」。')
   return sourceTerms(groom,asset,assetId)?.confirm()??true
 }
 

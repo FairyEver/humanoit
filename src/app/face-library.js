@@ -61,9 +61,9 @@ export function faceLibrary(ctx){
     setFaceIdentity(s,id)
     return {...captureFace(s),name:face.label,thumb:faceThumb(id)}
   })
-  const light=toggle('Include saved lighting',!!ctx.faceLight,v=>{ctx.faceLight=v;ctx.refresh()})
+  const light=toggle('包含已保存的光照',!!ctx.faceLight,v=>{ctx.faceLight=v;ctx.refresh()})
   function projectEdit(items){
-    if(items.length>64)throw Error('This project already has 64 faces. Save a face to My library or remove an unused one.')
+    if(items.length>64)throw Error('此项目已有 64 个面部。请将面部保存到我的库，或移除未使用的面部。')
     ctx.edit(s=>{s.faceLibrary=items},'commit',{panel:true,scene:false})
   }
   async function put(row,inProject){
@@ -74,66 +74,66 @@ export function faceLibrary(ctx){
       await saveFace(row)
       if(list.isConnected)ctx.panel(true)
     }
-    ctx.notify(inProject?'Added '+row.name+' · Save the project to keep it.':'Saved '+row.name+' to My library.')
+    ctx.notify(inProject?'已添加 '+row.name+' · 保存项目以保留。':'已将 '+row.name+' 保存到我的库。')
   }
   function nameFace(source,initial,existing,local=false){
-    const destination=choose('Save to',[['library','My library','Library'],['project','This project','Folder']],
+    const destination=choose('保存到',[['library','我的库','Library'],['project','此项目','Folder']],
       local?'project':'library',id=>{
         local=id==='project'
         for(const btn of destination.children)pressed(btn,btn.dataset.id===id)
       })
-    const {main,close}=ctx.modal(existing?'Rename face':'Save face')
-    const input=attr(h('input','hair-name'),{'aria-label':'Face name',maxlength:64})
+    const {main,close}=ctx.modal(existing?'重命名面部':'保存面部')
+    const input=attr(h('input','hair-name'),{'aria-label':'面部名称',maxlength:64})
     input.value=initial.slice(0,64)
-    const save=button(existing?'Rename':'Save face',async()=>{
+    const save=button(existing?'重命名':'保存面部',async()=>{
       const name=input.value.trim()
       if(!name)return input.focus()
       close()
       try{
         if(existing)return await put({...existing,name},local)
         const recipe=captureFace(source)
-        const thumb=await ctx.task('Rendering face portrait…',()=>portrait(ctx,recipe))
+        const thumb=await ctx.task('正在渲染面部肖像…',()=>portrait(ctx,recipe))
         if(!thumb||!list.isConnected)return
         await put(checkedFace({id:crypto.randomUUID(),name,thumb,...recipe}),local)
       }catch(e){ctx.error(e)}
-    },'Save','primary')
+    },'保存','primary')
     input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save.click()}}
-    main.append(input,existing?info(local?'This project only.':'All projects in this browser.'):destination,
-      div('modal-bottom',button('Cancel',close,'','secondary'),save))
+    main.append(input,existing?info(local?'仅此项目。':'此浏览器中的所有项目。'):destination,
+      div('modal-bottom',button('取消',close,'','secondary'),save))
     input.select()
   }
   function apply(row){
     if(sameFace(ctx.s,row,ctx.faceLight)&&(!row.recommendedFill||activePipeline(ctx.s.look).id===row.recommendedFill))return
-    ctx.task('Applying '+row.name+'…',async()=>{
+    ctx.task('正在应用 '+row.name+'…',async()=>{
       const s=ctx.snapshot()
       useFace(s,row,ctx.faceLight)
       await ctx.replace(s,{fit:false,keep:true})
     })
   }
   function update(row,local,scope){
-    const {main,close}=ctx.modal('Update face preset')
-    const save=button('Update preset',async()=>{
+    const {main,close}=ctx.modal('更新面部预设')
+    const save=button('更新预设',async()=>{
       close()
       try{
         const recipe=captureFace(ctx.s)
-        const thumb=await ctx.task('Rendering face portrait…',()=>portrait(ctx,recipe))
+        const thumb=await ctx.task('正在渲染面部肖像…',()=>portrait(ctx,recipe))
         if(thumb&&list.isConnected)await put(checkedFace({...row,thumb,...recipe}),local)
       }catch(e){ctx.error(e)}
-    },'Save','primary')
-    main.append(info('Replace “'+row.name+'” in '+scope+' with the current face?'),
-      div('modal-bottom',button('Cancel',close,'','secondary'),save))
+    },'保存','primary')
+    main.append(info('用当前面部替换“'+row.name+'”在'+scope+'中的内容？'),
+      div('modal-bottom',button('取消',close,'','secondary'),save))
   }
   function actions(row,local,paired){
-    const scope=local?'this project':'My library'
+    const scope=local?'此项目':'我的库'
     const suffix=paired?' · '+scope:''
     return [
-      ...(!paired?[[local?'Copy to My library':'Copy to this project','Copy',async()=>{
+      ...(!paired?[[local?'复制到我的库':'复制到此项目','Copy',async()=>{
         try{await put({...row,id:crypto.randomUUID()},!local)}catch(e){ctx.error(e)}
       }]]:[]),
-      ['Update from current face'+suffix,'Save',()=>update(row,local,scope)],
-      ['Rename face'+suffix,'FileText',()=>nameFace(null,row.name,row,local)],
-      ['Remove face'+suffix,'Trash2',async()=>{
-        if(!window.confirm('Remove “'+row.name+'” from '+scope+'? The active face and saved copies will stay unchanged.'))return
+      ['用当前面部更新'+suffix,'Save',()=>update(row,local,scope)],
+      ['重命名面部'+suffix,'FileText',()=>nameFace(null,row.name,row,local)],
+      ['移除面部'+suffix,'Trash2',async()=>{
+        if(!window.confirm('从'+scope+'移除“'+row.name+'”？当前面部和已保存的副本将保持不变。'))return
         try{
           if(local)projectEdit(rows.filter(x=>x.id!==row.id))
           else{await removeFace(row.id);if(list.isConnected)ctx.panel(true)}
@@ -143,11 +143,11 @@ export function faceLibrary(ctx){
   }
   let cards=[]
   function tile({row,project,personal}){
-    const pick=attr(button('',()=>apply(row),'','saved-face-pick',row.name),{'aria-label':'Use face · '+row.name})
+    const pick=attr(button('',()=>apply(row),'','saved-face-pick',row.name),{'aria-label':'使用面部 · '+row.name})
     if(row.thumb)pick.append(attr(h('img'),{alt:'',src:row.thumb,draggable:false}))
     pick.append(span('',row.name))
     if(!project&&!personal)return div('saved-face',pick)
-    const menu=tool('Ellipsis','Face options · '+row.name,()=>ctx.showMenu(menu,[
+    const menu=tool('Ellipsis','面部选项 · '+row.name,()=>ctx.showMenu(menu,[
       ...(personal?actions(personal,false,!!project):[]),
       ...(personal&&project?[null]:[]),
       ...(project?actions(project,true,!!personal):[])
@@ -172,7 +172,7 @@ export function faceLibrary(ctx){
   for(const item of [...facePackages,...localFacePackages])(async()=>{
     if(!await installed(item)){
       recipes.delete(item.revision)
-      if(item.distributable&&list.isConnected)offers.append(button(item.title+' · Packages',()=>ctx.preferences('packages'),'Download','secondary fill'))
+      if(item.distributable&&list.isConnected)offers.append(button(item.title+' · 安装包',()=>ctx.preferences('packages'),'Download','secondary fill'))
       return
     }
     if(!list.isConnected)return
@@ -186,13 +186,13 @@ export function faceLibrary(ctx){
     fill()
   })().catch(e=>{if(list.isConnected)ctx.error(e)})
   ctx.watch(refresh)
-  const file=attr(h('input'),{type:'file',accept:projectTypes,'aria-label':'Face source project'})
+  const file=attr(h('input'),{type:'file',accept:projectTypes,'aria-label':'面部来源项目'})
   file.hidden=true
   file.onchange=async()=>{
     const chosen=file.files?.[0]
     file.value=''
     if(!chosen)return
-    const source=await ctx.task('Reading face…',async()=>{
+    const source=await ctx.task('正在读取面部…',async()=>{
       const s=await readProject(new Uint8Array(await chosen.arrayBuffer()),ctx.library,{faceOnly:true})
       captureFace(s)
       return s
@@ -200,7 +200,7 @@ export function faceLibrary(ctx){
     if(source&&list.isConnected)nameFace(source,chosen.name.replace(/\.(humanoit|ultrahuman|forma)$/i,''))
   }
   const tools=div('saved-face-actions',
-    button('Import face',()=>file.click(),'FileUp','link','Copy the active face from another Humanoit project'),
-    button('Save current',()=>nameFace(ctx.s,ctx.s.name),'Plus','secondary','Save the current face to this collection'))
-  return div('pad stack saved-faces',titleRow('Face presets',tools),list,offers,light,file)
+    button('导入面部',()=>file.click(),'FileUp','link','从另一个 Humanoit 项目中复制当前面部'),
+    button('保存当前',()=>nameFace(ctx.s,ctx.s.name),'Plus','secondary','将当前面部保存到此集合'))
+  return div('pad stack saved-faces',titleRow('面部预设',tools),list,offers,light,file)
 }

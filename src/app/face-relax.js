@@ -9,8 +9,8 @@ import {isRigged} from '../rig/modes.js'
 export function createFaceRelax({s,body,model},options){
   const h=s.head,live=model?.head
   if(s.engine!=='epic'||!body?.head||!h||!live?.anchor||!model.restPositions||!model.rest?.headProjection)
-    throw Error('Choose a character with an editable face.')
-  if(isRigged(s))throw Error('Remove the animation rig before smoothing the face.')
+    throw Error('请选择具有可编辑面部的角色。')
+  if(isRigged(s))throw Error('请先移除动画绑定，再平滑面部。')
   const {anchor,triangles,head}=body
   const projection=new Matrix3().setFromMatrix4({elements:model.rest.headProjection})
   const active=live.inspectTeeth||live.raw?.some(Boolean)||typeof h.expression==='string'||

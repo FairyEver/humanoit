@@ -12,6 +12,6 @@ export async function handles(run,mode='readonly'){
     const tx=db.transaction('folders',mode)
     const request=run(tx.objectStore('folders'))
     tx.oncomplete=()=>resolve(request?.result)
-    tx.onabort=()=>reject(tx.error||Error('Could not store folder access.'))
+    tx.onabort=()=>reject(tx.error||Error('无法保存文件夹访问权限。'))
   })
 }

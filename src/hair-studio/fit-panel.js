@@ -40,7 +40,7 @@ export function fitTools(ctx,ui,area,signal){
       if(phase==='end'&&(!drag||drag.view!==studio.view))return reset()
       reset()
       if(!stroke){
-        if(Object.values(values).some(Boolean))ctx.notify('No movement in this selection. Check Section and Lock group.')
+        if(Object.values(values).some(Boolean))ctx.notify('此选区内没有可移动的引导线，请检查分区和发束分组。')
         return
       }
       ctx.edit(s=>{commitShape(s.look.groom,stroke);studio.refresh()},'commit',{scene:false})
@@ -49,11 +49,11 @@ export function fitTools(ctx,ui,area,signal){
   }
   const fields=fitFields.map(([key,label,min,max,unit])=>slider(ctx,{label,min,max,unit},
     ()=>drag?.values?.[key]??0,(v,phase)=>apply({[key]:v},phase),{disabled:()=>!ready()}))
-  const load=button('Apply fit file',async()=>{
+  const load=button('应用贴合文件',async()=>{
     try{
       const file=await readFile('.json')
       if(!file||!ready())return
-      if(file.size>8192)throw Error('Choose a small JSON object of shape adjustments.')
+      if(file.size>8192)throw Error('请选择较小的形状调整 JSON 文件。')
       apply(JSON.parse(await file.text()),'commit')
     }catch(e){if(!signal.aborted)ctx.error(e)}
   },'Upload','secondary fill')
@@ -63,12 +63,12 @@ export function fitTools(ctx,ui,area,signal){
     let count=0
     for(let i=0;i<(zones?.length??0);i++)
       if((!ui.zone||zones[i]===ui.zone)&&(!ui.guideFilter||ui.guideFilter.has(i)))count++
-    status.textContent=count+' guides'
+    status.textContent=count+' 条引导线'
   })
-  const box=section(ctx,'Fit silhouette',[
+  const box=section(ctx,'贴合轮廓',[
     boxButton(ctx,signal,apply),
-    info('In front view, drag around the target hair in the aligned photo to estimate width, crown and ends. Use All guides for the whole cut.'),
-    info('Adjust the current shape by section or lock group. Release to fit and reset the slider. Esc cancels a drag.'),
+    info('在正视图下，沿对齐照片中的目标头发拖动，以估算宽度、头顶和发梢。选择「全部引导线」可处理整个发型。'),
+    info('按分区或发束分组调整当前形状。松开后贴合并重置滑块。按 Esc 取消拖动。'),
     ...fields,load
   ],false,status)
   area.append(box,curlPanel(ctx,ui,ready))

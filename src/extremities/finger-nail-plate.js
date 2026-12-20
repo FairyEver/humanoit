@@ -36,7 +36,7 @@ export function fingerPlate({id,sign},{surface,local,tip,radius},c){
       const lean=clamp((right-left)/(2*u),-.09*radius,.09*radius)
       return {level,rise,lean}
     }
-    throw Error('No dorsal support for '+id+' fingernail')
+    throw Error('指甲背面缺少支撑：'+id)
   }
   const root=cross(.19),crown=cross(.52),start=surface(0,.24*tip),last=surface(0,.72*tip)
   const slope=clamp((last-start)/(.48*tip),-.09,.09)

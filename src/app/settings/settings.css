@@ -106,3 +106,8 @@
 .companion-folders{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
 .mcp-pair .hint{overflow-wrap:anywhere}
 .mcp-pair [role=alert]{color:var(--strong)}
+/* Chinese text: add CJK font fallbacks and let long labels wrap in the settings tree. */
+.settings-window,.companion-window,.package-window,.companion-access{
+  --pg-interface-font:"IBM Plex Sans","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif
+}
+.settings-tree button{height:auto;min-height:30px;white-space:normal;text-align:left;line-height:1.35}

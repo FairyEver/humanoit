@@ -17,6 +17,7 @@ const edgeAngle=3
 const dotAxis=Math.cos(edgeAngle*Math.PI/180)
 const dotPlane=Math.cos((90-edgeAngle)*Math.PI/180)
 const dimensions=['horizontal','vertical','depth']
+const dimensionLabels={horizontal:'水平',vertical:'垂直',depth:'深度'}
 const at=(a)=>a.map(x=>x.toFixed(2)).join(',')
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]]
 const add=(a,b,w=1)=>[a[0]+b[0]*w,a[1]+b[1]*w]
@@ -91,7 +92,7 @@ export function handles(ctx,mark,width,height,dragKey){
     // Keep the control centered on the patch in all views.
     for(let i=0;i<3;i++){
       const points=levels.map(([a,b])=>plane(i,h*a,h*b,h*sign(view[i])))
-      svg+='<path class="face-grip'+active('scale')+'" style="fill:'+['#94949a','#ededed','#c0c0c4'][i]+'" d="'+path(points,true)+'" data-handle="scale">'+title('Uniform scale')+'</path>'
+      svg+='<path class="face-grip'+active('scale')+'" style="fill:'+['#94949a','#ededed','#c0c0c4'][i]+'" d="'+path(points,true)+'" data-handle="scale">'+title('等比缩放')+'</path>'
     }
   }else if(type==='rotate'){
     for(let i=0;i<3;i++){
@@ -105,7 +106,7 @@ export function handles(ctx,mark,width,height,dragKey){
       })
       const body=path([...arc(radius+band),...arc(radius-band).reverse()],true)
       svg+='<g class="face-part'+active(key)+'"><path class="face-arc" style="fill:'+ink[i]+'" d="'+body+'"/>'+
-        hit(key,path(arc(radius),full),'Rotate '+dimensions[i])+'</g>'
+        hit(key,path(arc(radius),full),'旋转'+dimensionLabels[dimensions[i]])+'</g>'
     }
   }else{
     const locked=i=>i===0&&ctx.s.head.symmetry&&mark.id===mark.mirror
@@ -114,7 +115,7 @@ export function handles(ctx,mark,width,height,dragKey){
       const j=(i+1)%3,k=(i+2)%3
       if(locked(j)||locked(k)||Math.abs(view[i])<dotPlane)continue
       const points=levels.map(([a,b])=>plane(i,offset+half*a,offset+half*b))
-      svg+='<path class="face-plane'+active('p'+i)+'" style="stroke:'+ink[i]+';fill:'+ink[i]+'" data-handle="p'+i+'" d="'+path(points,true)+'">'+title('Move in '+dimensions[j]+' and '+dimensions[k])+'</path>'
+      svg+='<path class="face-plane'+active('p'+i)+'" style="stroke:'+ink[i]+';fill:'+ink[i]+'" data-handle="p'+i+'" d="'+path(points,true)+'">'+title('沿'+dimensionLabels[dimensions[j]]+'和'+dimensionLabels[dimensions[k]]+'平面移动')+'</path>'
     }
     const stemRadius=3,tipRadius=7
     for(let i=0;i<3;i++){
@@ -124,7 +125,7 @@ export function handles(ctx,mark,width,height,dragKey){
       const silhouette=[add(c,normal,stemRadius),add(base,normal,stemRadius),add(base,normal,tipRadius),p,
         add(base,normal,-tipRadius),add(base,normal,-stemRadius),add(c,normal,-stemRadius)]
       svg+='<g class="face-part'+active(key)+'"><path class="face-arrow" style="fill:'+ink[i]+'" d="'+path(silhouette,true)+'"/>'+
-        hit(key,path([c,p]),'Move '+dimensions[i])+'</g>'
+        hit(key,path([c,p]),'沿'+dimensionLabels[dimensions[i]]+'移动')+'</g>'
     }
   }
   return svg+'</g>'

@@ -16,7 +16,7 @@ const panel=z.strictObject({
 
 export const commands={
   humanoit_garment_fit_map:{
-    description:'Capture strain or body proximity on one visible sewn pattern. Use id and version from humanoit_list_outfit. Pause motion and leave Pattern first. Returns the chosen PNG and both signed strain (%) and relative contact (0–1) per panel. Contact cannot measure pressure or identify crossings. Requires control and viewport capture.',
+    description:'在一个可见缝合图案上拍摄应变或身体接近度。使用 humanoit_list_outfit 中的 id 和 version。暂停运动并退出 Pattern。返回所选 PNG，以及每个面板的有符号应变（%）和相对接触度（0–1）。接触度无法测量压力或识别穿插。需要控制权限和视口拍摄权限。',
     inputSchema:capture.inputSchema.extend(layer),
     outputSchema:capture.outputSchema.extend({
       ...layer,baked:z.boolean(),fitStatus:z.string().max(80).optional(),

@@ -3,16 +3,16 @@ import {contourWeights,shapeContours} from './contours.js'
 import {smooth,topology} from '../math/mesh.js'
 
 export const surfaceControls=[
-  ['shoulderSlope','Shoulder slope',-10,10],['shoulderLine','Collar to shoulder',-8,12],
-  ['scapula','Shoulder blade contour',-12,32],['backArc','Upper back curve',-12,18],['underarm','Underarm curve',-5,7],['shoulderBlend','Shoulder smoothing',0,100,'%'],
-  ['bustLift','Bust lift',-12,24],['bustSpan','Bust spacing',-14,26],
-  ['bustDepth','Bust projection',-12,12],['bustFill','Upper fullness',-8,12],
-  ['bustSize','Bust volume',-15,15,'%'],['chestSlope','Chest slope',-8,24],
-  ['bustCurve','Bust curve',-6,14],['bustRound','Bust roundness',-6,18],
-  ['chestBlend','Chest smoothing',0,100,'%'],['belly','Lower abdomen',-16,16],
-  ['seatLift','Seat lift',-12,24],['seatDepth','Seat projection',-12,12],
-  ['hipRound','Seat roundness',-6,18],['hipBlend','Hip to thigh transition',-6,16],
-  ['seatBlend','Hip smoothing',0,100,'%'],['softness','Surface smoothing',0,100,'%']
+  ['shoulderSlope','肩部斜度',-10,10],['shoulderLine','锁骨至肩部',-8,12],
+  ['scapula','肩胛骨轮廓',-12,32],['backArc','上背部曲线',-12,18],['underarm','腋下曲线',-5,7],['shoulderBlend','肩部平滑',0,100,'%'],
+  ['bustLift','胸部提升',-12,24],['bustSpan','胸部间距',-14,26],
+  ['bustDepth','胸部突出度',-12,12],['bustFill','胸部上部丰满度',-8,12],
+  ['bustSize','胸部体积',-15,15,'%'],['chestSlope','胸部斜度',-8,24],
+  ['bustCurve','胸部曲线',-6,14],['bustRound','胸部圆润度',-6,18],
+  ['chestBlend','胸部平滑',0,100,'%'],['belly','下腹部',-16,16],
+  ['seatLift','臀部提升',-12,24],['seatDepth','臀部突出度',-12,12],
+  ['hipRound','臀部圆润度',-6,18],['hipBlend','臀部至大腿过渡',-6,16],
+  ['seatBlend','臀部平滑',0,100,'%'],['softness','表面平滑',0,100,'%']
 ]
 
 // Neutral-space masks never move across the mesh as the pose or section
@@ -61,7 +61,7 @@ export function refineSurface(data,p,settings){
   const values={}
   for(const [id,,min,max] of surfaceControls){
     const n=settings[id]??0
-    if(!Number.isFinite(n)||n<min||n>max)throw Error('Invalid surface control '+id)
+    if(!Number.isFinite(n)||n<min||n>max)throw Error('无效的表面控制项 '+id)
     values[id]=n*.001
   }
   const {bustLift,bustSpan,bustDepth,bustFill,bustSize,seatLift,seatDepth,belly,softness,shoulderSlope}=values

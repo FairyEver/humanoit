@@ -4,11 +4,11 @@ import {faceLayout} from '../dna/face.js'
 import {Reader} from '../dna/format.js'
 import {zipSync,strToU8} from 'fflate'
 
-export const slots={combined:'Full character',body:'Body',head:'Head',teeth:'Teeth',eyeLeft:'Left eye',eyeRight:'Right eye'}
+export const slots={combined:'全身角色',body:'身体',head:'头部',teeth:'牙齿',eyeLeft:'左眼',eyeRight:'右眼'}
 const cache=new Map()
 function indexList(r,count){
   const len=r.u32()
-  if(count!==undefined&&len!==count)throw Error('Template layout size mismatch')
+  if(count!==undefined&&len!==count)throw Error('模板布局尺寸不匹配')
   return Uint32Array.from({length:len},()=>r.u32())
 }
 async function topology(slot){
@@ -32,20 +32,20 @@ async function topology(slot){
   for(let i=0;i<faces.length;i+=4){
     const size=reader.u32()
     triangleCount+=size-2
-    if(size!==3&&size!==4)throw Error('Unexpected template polygon')
+    if(size!==3&&size!==4)throw Error('意外的模板多边形')
     for(let j=i;j<i+size;j++)faces[j]=reader.u32()
   }
   return {slot,count:meta.count,name:meta.name,ids,uv,vertex,tex,faces,triangleCount}
 }
 export function layout(slot){
-  if(!Object.hasOwn(slots,slot))throw Error('Choose a template slot')
+  if(!Object.hasOwn(slots,slot))throw Error('请选择模板槽位')
   if(!cache.has(slot))cache.set(slot,topology(slot))
   return cache.get(slot)
 }
 
 export function templateOBJ(t,p){
-  if(p.length!==3*t.count)throw Error('Template geometry changed vertex count')
-  const lines=['# Humanoit · Creator template, neutral space, Y up, centimetres','# Preserve point order or UV correspondence.','o '+t.name]
+  if(p.length!==3*t.count)throw Error('模板几何体的顶点数量已变化')
+  const lines=['# Humanoit · Creator 模板，中性空间，Y 轴向上，厘米','# 请保留点顺序或 UV 对应关系。','o '+t.name]
   for(let i=0;i<p.length;i+=3)lines.push('v '+p[i]+' '+p[i+1]+' '+p[i+2])
   for(let i=0;i<t.uv.length;i+=2)lines.push('vt '+t.uv[i]+' '+t.uv[i+1])
   for(let i=0;i<t.faces.length;i+=4){
@@ -74,14 +74,14 @@ export async function templatePackage(rest,neutral){
     files[slot+'.obj']=strToU8(templateOBJ(t,p))
   }
   files['README.txt']=strToU8([
-    'Humanoit · Creator template parts','',
-    'These untextured neutral meshes use centimetres and the Y axis points up.',
-    'combined.obj has the welded body and head in body space.',
-    'body.obj uses the separate body order. The four face parts use the facial rig’s neutral coordinates.',
-    'In a DCC, edit the neutral shape, keeping each part’s vertex order or original UVs.',
-    'Keep the four face parts together when applying a transform.',
-    'Choose Conform mesh to reopen individual OBJ files. Use the full mesh or separate parts.',
-    'For editable poses and materials, keep your .humanoit project.',
+    'Humanoit · Creator 模板部件','',
+    '这些无贴图的中性网格使用厘米单位，Y 轴向上。',
+    'combined.obj 包含身体空间中的焊接身体和头部。',
+    'body.obj 使用单独的身体顺序。四个面部部件使用面部绑定的中性坐标。',
+    '在 DCC 中编辑中性形状时，请保持各部件原本的顶点顺序或 UV。',
+    '应用变换时，请将四个面部部件保持在一起。',
+    '选择“贴合网格”可重新打开单个 OBJ 文件。可使用完整网格或单独部件。',
+    '如需可编辑的姿势和材质，请保留你的 .humanoit 项目。',
     ...epicExportNotice
   ].join('\n'))
   return zipSync(files,{level:3})

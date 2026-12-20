@@ -51,7 +51,7 @@ export function assistantRecovery(ctx,workspace,dirty){
     const {key}=record
     record.ready=write().catch(()=>{
       if(records.get(origin)===record&&ctx.origin===origin)
-        ctx.notify('Could not back up the latest changes in this browser. Save the project before refreshing.',true)
+        ctx.notify('无法在此浏览器中备份最新更改。刷新前请保存项目。',true)
     })
     async function write(){
       // Freeze the committed edit before another command or gesture can
@@ -84,7 +84,7 @@ export function assistantRecovery(ctx,workspace,dirty){
     const key=history.state?.assistantRecovery
     if(!key)return
     const row=await access('readonly',store=>store.get(key))
-    if(!row||row.source!==identity(origin,state))throw Error('Recovery does not match this project.')
+    if(!row||row.source!==identity(origin,state))throw Error('恢复记录与此项目不匹配。')
     return {...row,key,conflict:row.revision!==revision(origin)}
   }
   return {changed,discard,read,

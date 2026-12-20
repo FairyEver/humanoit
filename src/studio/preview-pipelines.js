@@ -25,9 +25,9 @@ function lighting(look,p){
 
 export const fillPipelines=[
   {
-    id:'realistic',label:'Realistic',icon:'Sun',
-    description:'Preview changes leave the Scene lights and skin settings intact.',
-    preset:{label:'Portrait study',settings:{
+    id:'realistic',label:'写实',icon:'Sun',
+    description:'预览更改不会影响场景灯光和皮肤设置。',
+    preset:{label:'人像研究',settings:{
       portrait:true,microrelief:85,reflections:125,nailWindow:52,contactDetail:80,diffusion:35,deepDiffusion:true
     }},
     fields:realisticFields,
@@ -37,33 +37,33 @@ export const fillPipelines=[
       figure?.updateRealisticShading?.(look)
     }
   },{
-    id:'anime',label:'Anime',icon:'Brush',
-    description:'Light the character, hair and clothing together. Adjust outlines and inner details separately.',
+    id:'anime',label:'动漫',icon:'Brush',
+    description:'统一照亮角色、头发和服装。轮廓线与内部细节可分别调整。',
     fields:animeFields,createPass:animeMaterials,
     resolve:(look,p)=>({...look,animeShading:p}),
     preview:({figure},look)=>figure.updateAnimeShading(look)
   }
 ]
 
-const full={id:'studio',label:'Full',icon:'Sun'}
+const full={id:'studio',label:'完整',icon:'Sun'}
 export const previewModes=[
   full,{
-    id:'clay',label:'Clay',icon:'Box',
-    description:'Inspect the surface with a single material. Lower roughness gives a glossier finish.',
-    fields:[percent('roughness','Roughness',72),color('tint','Clay color','#b8b8b9')],
+    id:'clay',label:'泥塑',icon:'Box',
+    description:'用单一材质检查表面。降低粗糙度可获得更光泽的质感。',
+    fields:[percent('roughness','粗糙度',72),color('tint','泥塑颜色','#b8b8b9')],
     resolve:(look,p)=>({...look,clayShading:p}),
     preview:({figure},look)=>figure.updateClayShading(look)
   },{
-    id:'wire',label:'Wireframe',icon:'Grid3X3',
-    description:'Inspect mesh edges and see how the surface is constructed.',
-    fields:[percent('opacity','Line opacity',60),color('color','Line color','#26223f'),toggle('xray','Show hidden edges',false)],
+    id:'wire',label:'线框',icon:'Grid3X3',
+    description:'检查网格边线，查看表面如何构建。',
+    fields:[percent('opacity','线条不透明度',60),color('color','线条颜色','#26223f'),toggle('xray','显示隐藏边线',false)],
     resolve:(look,p)=>({...look,wireShading:p}),
     preview:({wire},look)=>wire.update(true,look.wireShading)
   },{
-    id:'rig',label:'Rig',icon:'Bone',
-    description:'Adjust the skeleton overlay. Pose editing keeps its own handles.',
-    fields:[percent('opacity','Overlay opacity',100),percent('joints','Joint size',100,200,25),
-      percent('width','Bone width',100,200,25),toggle('fingers','Finger joints',true)],
+    id:'rig',label:'绑定',icon:'Bone',
+    description:'调整骨骼叠加显示。姿势编辑保留各自的控制柄。',
+    fields:[percent('opacity','叠加不透明度',100),percent('joints','关节大小',100,200,25),
+      percent('width','骨骼宽度',100,200,25),toggle('fingers','手指关节',true)],
     resolve:(look,p)=>({...look,rigOverlay:p})
   }
 ]
@@ -101,11 +101,11 @@ function valid(field,value){
 }
 
 function checked(p,data){
-  if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Invalid '+p.label+' settings')
+  if(!data||typeof data!=='object'||Array.isArray(data))throw Error('无效的 '+p.label+' 设置')
   const result={}
   for(const [id,value] of Object.entries(data)){
     const field=p.fields.find(f=>f.id===id)
-    if(!field||!valid(field,value))throw Error('Invalid '+p.label+' setting: '+id)
+    if(!field||!valid(field,value))throw Error('无效的 '+p.label+' 设置项：'+id)
     if(value!==field.default)result[id]=value
   }
   return result
@@ -123,7 +123,7 @@ export function checkPipelines(look){
   look.shade=previewMode(look).id
   if(look.renderStyle!==undefined)look.renderStyle=fillPipeline(look).id
   const data=look.pipelineSettings
-  if(data!==undefined&&(!data||typeof data!=='object'||Array.isArray(data)))throw Error('Invalid render pipeline settings')
+  if(data!==undefined&&(!data||typeof data!=='object'||Array.isArray(data)))throw Error('无效的渲染管线设置')
   delete look.pipelineSettings
   if(look.animeShading!==undefined){
     setPipelineValues(look,fillPipelines.find(p=>p.id==='anime'),look.animeShading)
@@ -131,7 +131,7 @@ export function checkPipelines(look){
   }
   for(const [id,values] of Object.entries(data??{})){
     const p=settingsOwners.find(item=>item.id===id)
-    if(!p)throw Error('Unknown render pipeline: '+id)
+    if(!p)throw Error('未知的渲染管线：'+id)
     setPipelineValues(look,p,values)
   }
 }

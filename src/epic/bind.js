@@ -15,7 +15,7 @@ export function updateHelpers(data,positions,joints,round=Number){
 export function createBind(data){
   const nv=3*data.vertexCount,nj=3*data.jointNames.length
   return (positions,joints)=>{
-    if(positions.length!==nv||joints.length!==nj)throw Error('Invalid bind dimensions')
+    if(positions.length!==nv||joints.length!==nj)throw Error('绑定维度无效')
     updateHelpers(data,positions,joints,Math.fround)
   }
 }

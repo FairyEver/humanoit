@@ -2,6 +2,8 @@ import {button,choose,div,info,readFile,section,slider,titleRow,toggle} from './
 import {faceAngles,facePlacement,photoRotation} from './reference-data.js'
 import {faceDocument} from '../precision/document.js'
 
+const angleNames={Front:'正面',Left:'左侧',Right:'右侧'}
+const angleName=angle=>angleNames[angle]??angle
 export function referenceFitDocument(ctx){
   const doc=faceDocument(ctx.s.head,ctx.s.look,ctx.s.name)
   // The regular body solve has already seated the neck before applying the
@@ -25,7 +27,7 @@ async function fitMesh(ctx){
     const doc=referenceFitDocument(ctx)
     fitDialog(file,doc,ctx.body.head.direct,result=>{
       ctx.edit(s=>s.head=result,'commit',{panel:true})
-      ctx.notify('Applied face fit. Undo restores the previous shape.')
+      ctx.notify('已应用面部拟合。撤销可恢复之前的外形。')
     })
   }catch(e){ctx.error(e)}
 }
@@ -44,11 +46,11 @@ export function referencePanel(ctx,ui){
     orient(angle)
     await pair.asset.add(file)
   }
-  const top=div('pad stack',titleRow('Face photos'),
-    button('Compare front and profile',()=>board.showFaces(),'Columns2','secondary fill'),
-    info('Use Split or Overlay in the preview while editing. Photos and alignment save with the project.'),
-    choose('Reference angle',faceAngles,angle,v=>{orient(v);ctx.panel(true)}),
-    button(image?'Replace image':'Choose image',chooseImage,'Image','secondary fill'))
+  const top=div('pad stack',titleRow('面部照片'),
+    button('对比正面与侧面',()=>board.showFaces(),'Columns2','secondary fill'),
+    info('编辑时可在预览中使用“分屏”或“叠加”。照片和对齐会随项目保存。'),
+    choose('参考图角度',faceAngles.map(a=>[a,angleName(a)]),angle,v=>{orient(v);ctx.panel(true)}),
+    button(image?'替换图像':'选择图像',chooseImage,'Image','secondary fill'))
   const out=[top]
   if(image){
     const edit=(write,phase='commit')=>{
@@ -56,35 +58,35 @@ export function referencePanel(ctx,ui){
       if(board.active)ctx.stage.render()
     }
     const controls=[
-      ['height',{label:'Height',min:10,max:2400,step:.5,unit:'mm'}],
-      ['x',{label:'Horizontal',min:-800,max:800,step:.5,unit:'mm'}],
-      ['y',{label:'Vertical',min:-800,max:800,step:.5,unit:'mm'}],
-      ['rotation',{label:'Rotation',unit:'°',...photoRotation}]
+      ['height',{label:'高度',min:10,max:2400,step:.5,unit:'mm'}],
+      ['x',{label:'水平',min:-800,max:800,step:.5,unit:'mm'}],
+      ['y',{label:'垂直',min:-800,max:800,step:.5,unit:'mm'}],
+      ['rotation',{label:'旋转',unit:'°',...photoRotation}]
     ]
-    out.push(section(ctx,'Image alignment',[
-      button('Auto Align',async()=>{await board.showFaces(angle);await board.runFit(pair)},'Scan','primary fill','Fit this face reference in the preview'),
+    out.push(section(ctx,'图像对齐',[
+      button('自动对齐',async()=>{await board.showFaces(angle);await board.runFit(pair)},'Scan','primary fill','在预览中拟合此面部参考图'),
       ...controls.map(([key,control])=>{
         const factor=control.unit==='mm'?1000:1
         return slider(ctx,control,()=>factor*(pair.item()?.[key]??0),
           (v,phase)=>edit(item=>item[key]=v/factor,phase),{saved:s=>factor*(s.attachments[pair.key]?.[key]??facePlacement()[key])})
       }),
       div('precision-actions',
-        button('Center',()=>edit(item=>{item.x=item.y=0}),'Focus','secondary'),
-        button('Reset',()=>edit(item=>{
+        button('居中',()=>edit(item=>{item.x=item.y=0}),'Focus','secondary'),
+        button('重置',()=>edit(item=>{
           const defaults=facePlacement(),saved=ctx.origin.state.attachments[pair.key]
           for(const k of Object.keys(defaults))item[k]=saved?.[k]??defaults[k]
         }),'RotateCcw','secondary')),
-      button('Remove image',()=>ctx.edit(s=>delete s.attachments[pair.key],'commit',{scene:false,panel:true}),'Trash2','secondary fill')
+      button('移除图像',()=>ctx.edit(s=>delete s.attachments[pair.key],'commit',{scene:false,panel:true}),'Trash2','secondary fill')
     ],true))
-    out.push(section(ctx,'Single viewport',[
-      toggle('Show reference',!!ui.showPhoto,v=>{ui.showPhoto=v;ctx.guides.paint()}),
-      slider(ctx,{label:'Opacity',min:0,max:100,step:1,unit:'%'},()=>ui.photoOpacity,v=>{ui.photoOpacity=v;ctx.guides.paint()}),
-      info('Close comparisons to drag points directly on the model. Use the matching camera angle to see its photo.')
+    out.push(section(ctx,'单视图',[
+      toggle('显示参考图',!!ui.showPhoto,v=>{ui.showPhoto=v;ctx.guides.paint()}),
+      slider(ctx,{label:'不透明度',min:0,max:100,step:1,unit:'%'},()=>ui.photoOpacity,v=>{ui.photoOpacity=v;ctx.guides.paint()}),
+      info('关闭对比后可直接在模型上拖动控制点。使用匹配的相机角度可查看对应照片。')
     ],true))
   }
-  const fit=button('Fit from GLB or OBJ',()=>fitMesh(ctx),'ScanFace','secondary fill')
+  const fit=button('从 GLB 或 OBJ 拟合',()=>fitMesh(ctx),'ScanFace','secondary fill')
   fit.disabled=ctx.s.head.preset.startsWith('dna:')
-  out.push(section(ctx,'3D reference',[fit,info(fit.disabled?'Mesh fitting requires a built-in identity.':'Mark the eye corners, nose and chin on a head mesh. Review the fit before applying.')],true))
+  out.push(section(ctx,'三维参考',[fit,info(fit.disabled?'网格拟合需要内置身份。':'在头部网格上标记眼角、鼻子和下巴。应用前请检查拟合结果。')],true))
   return out
 }
 export function photoGuide(ctx,center,px){

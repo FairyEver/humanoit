@@ -5,15 +5,15 @@ import {includeHairNotice} from './export-terms.js'
 
 export function checkpoint(bytes){
   const {asset,...recipe}=readStyle(bytes)
-  if(!recipe.groom.strandOnly||!asset||recipe.clip)throw Error('Expected an editable strand-only .hair file.')
+  if(!recipe.groom.strandOnly||!asset||recipe.clip)throw Error('应为可编辑的纯发丝 .hair 文件。')
   const seen=new Set()
   const files=unzipSync(new Uint8Array(bytes),{filter:entry=>{
     const key=entry.name
     if(seen.has(key)||!['style.json','wig.bin','TERMS.txt'].includes(key))
-      throw Error('Unexpected or duplicate archive entry. Export an editable style.')
+      throw Error('归档中包含意外或重复的条目，请导出可编辑的样式。')
     seen.add(key)
     if(key!=='TERMS.txt')return false
-    if(entry.originalSize>1e6)throw Error('Oversized notice.')
+    if(entry.originalSize>1e6)throw Error('说明文件过大。')
     return true
   }})
   return {recipe,asset,files}
@@ -27,8 +27,8 @@ function equal(a,b){
 }
 
 export function checkPair(base,other){
-  if(!equal(base.asset,other.asset))throw Error('Choose two saves of the same strand asset.')
-  if(!equal(base.files['TERMS.txt'],other.files['TERMS.txt']))throw Error('The hairstyle notices differ.')
+  if(!equal(base.asset,other.asset))throw Error('请选择同一发丝资产的两个保存。')
+  if(!equal(base.files['TERMS.txt'],other.files['TERMS.txt']))throw Error('发型的说明文件不一致。')
 }
 
 export function readBlendSource(bytes,asset,assetId,groom){

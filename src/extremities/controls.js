@@ -21,147 +21,147 @@ function angle(area,group,id,label,min,max){
 function action(area,group,id,label,min=0,max=100){
   control(area,group,'pose',id,label,min,max)
 }
-action(hands,'Gesture','grip','Grip')
-action(hands,'Gesture','pinch','Precision pinch')
-action(hands,'Gesture','fingerSpread','Spread',-35,100)
-action(hands,'Gesture','palmCup','Cup palm')
-action(hands,'Gesture','opposition','Thumb opposition')
-angle(hands,'Wrist','wristFlex','Flexion',-55,55)
-angle(hands,'Wrist','wristDeviation','Radial tilt',-30,20)
-angle(hands,'Wrist','wristTurn','Roll',-70,70)
-action(hands,'Wrist','wristSupport','Wrist support')
-shape(hands,'Wrist','wristWidth','Width',-15,20)
-shape(hands,'Wrist','wristDepth','Depth',-15,20)
-shape(hands,'Palm','palmWidth','Width',-16,18)
-shape(hands,'Palm','palmLength','Length',-14,16)
-shape(hands,'Palm','palmDepth','Depth',-22,25)
-shape(hands,'Palm','thenar','Thumb pad',-3,5,'mm',.1)
-shape(hands,'Palm','hypothenar','Outer pad',-3,5,'mm',.1)
-shape(hands,'Palm','hypothenarWidth','Outer palm width',-2,3,'mm',.1)
-shape(hands,'Palm','knuckleHeight','Knuckles',-2,3,'mm',.1)
-shape(hands,'Palm','fingerSpacing','Finger spacing',-1.5,4,'mm',.1)
+action(hands,'Gesture','grip','握拳')
+action(hands,'Gesture','pinch','精准捏取')
+action(hands,'Gesture','fingerSpread','张开',-35,100)
+action(hands,'Gesture','palmCup','掌心内凹')
+action(hands,'Gesture','opposition','拇指对掌')
+angle(hands,'Wrist','wristFlex','屈曲',-55,55)
+angle(hands,'Wrist','wristDeviation','桡侧偏斜',-30,20)
+angle(hands,'Wrist','wristTurn','旋转',-70,70)
+action(hands,'Wrist','wristSupport','手腕支撑')
+shape(hands,'Wrist','wristWidth','宽度',-15,20)
+shape(hands,'Wrist','wristDepth','厚度',-15,20)
+shape(hands,'Palm','palmWidth','宽度',-16,18)
+shape(hands,'Palm','palmLength','长度',-14,16)
+shape(hands,'Palm','palmDepth','厚度',-22,25)
+shape(hands,'Palm','thenar','拇指垫',-3,5,'mm',.1)
+shape(hands,'Palm','hypothenar','外侧垫',-3,5,'mm',.1)
+shape(hands,'Palm','hypothenarWidth','手掌外侧宽度',-2,3,'mm',.1)
+shape(hands,'Palm','knuckleHeight','指节',-2,3,'mm',.1)
+shape(hands,'Palm','fingerSpacing','手指间距',-1.5,4,'mm',.1)
 for(const [i,id] of fingers.entries()){
   const group=labels[i]
   if(i===0){
-    angle(hands,group,'thumbBase','Base flexion',-18,32)
-    angle(hands,group,'thumbSpread','Abduction',-15,32)
-    angle(hands,group,'thumbRoll','Axial rotation',-35,40)
-    angle(hands,group,'thumbMcp','MCP flexion',-20,46)
-    angle(hands,group,'thumbIp','IP flexion',-22,65)
-    shape(hands,group,'thumbPlacement','Base offset',-7,7,'mm',.1)
-    shape(hands,group,'thumbReach','Base reach',-7,7,'mm',.1)
-    shape(hands,group,'thumbWebDepth','Web depth',-2,4,'mm',.1)
+    angle(hands,group,'thumbBase','根部屈曲',-18,32)
+    angle(hands,group,'thumbSpread','外展',-15,32)
+    angle(hands,group,'thumbRoll','轴向旋转',-35,40)
+    angle(hands,group,'thumbMcp','掌指关节屈曲',-20,46)
+    angle(hands,group,'thumbIp','指间关节屈曲',-22,65)
+    shape(hands,group,'thumbPlacement','根部偏移',-7,7,'mm',.1)
+    shape(hands,group,'thumbReach','根部伸展',-7,7,'mm',.1)
+    shape(hands,group,'thumbWebDepth','虎口深度',-2,4,'mm',.1)
   }else{
-    angle(hands,group,id+'Base','Metacarpal',-5,i>2?15:6)
-    angle(hands,group,id+'Mcp','MCP flexion',-35,52)
-    angle(hands,group,id+'Pip','PIP flexion',-23,78)
-    angle(hands,group,id+'Dip','DIP flexion',-14,60)
-    angle(hands,group,id+'Spread','Radial tilt',-12,12)
-    angle(hands,group,id+'Roll','Axial rotation',-12,12)
+    angle(hands,group,id+'Base','掌骨',-5,i>2?15:6)
+    angle(hands,group,id+'Mcp','掌指关节屈曲',-35,52)
+    angle(hands,group,id+'Pip','近端指间关节屈曲',-23,78)
+    angle(hands,group,id+'Dip','远端指间关节屈曲',-14,60)
+    angle(hands,group,id+'Spread','桡侧偏斜',-12,12)
+    angle(hands,group,id+'Roll','轴向旋转',-12,12)
   }
 }
-action(feet,'Action','toeCurl','Curl toes',-100,100)
-action(feet,'Action','toeFan','Splay toes',-58,100)
-action(feet,'Sole','toeCompliance','Contact softness')
-action(feet,'Sole','toeSideFill','Soft tissue between toes')
-action(feet,'Action','toeGather','Draw toes together')
-action(feet,'Action','toeLift','Lift toes')
-angle(feet,'Ankle','ankleFlex','Dorsiflexion',-48,27)
-angle(feet,'Ankle','ankleRoll','Inversion',-20,32)
-angle(feet,'Ankle','ankleTurn','Turn out',-24,32)
-angle(feet,'Sole','ballFlex','Ball extension',-22,55)
-angle(feet,'Sole','ballRoll','Ball roll',-10,10)
-angle(feet,'Sole','ballTurn','Ball turn',-9,8)
-angle(feet,'Sole','archFlex','Longitudinal arch',-8,12)
-angle(feet,'Sole','metatarsalFan','Metatarsal fan',-2,7)
-action(feet,'Sole','padCompression','Pad loading')
-action(feet,'Sole','plantarFolds','Flexion creases')
+action(feet,'Action','toeCurl','脚趾蜷曲',-100,100)
+action(feet,'Action','toeFan','脚趾张开',-58,100)
+action(feet,'Sole','toeCompliance','接触柔软度')
+action(feet,'Sole','toeSideFill','趾间软组织')
+action(feet,'Action','toeGather','脚趾并拢')
+action(feet,'Action','toeLift','抬起脚趾')
+angle(feet,'Ankle','ankleFlex','背屈',-48,27)
+angle(feet,'Ankle','ankleRoll','内翻',-20,32)
+angle(feet,'Ankle','ankleTurn','外旋',-24,32)
+angle(feet,'Sole','ballFlex','前脚掌伸展',-22,55)
+angle(feet,'Sole','ballRoll','前脚掌滚动',-10,10)
+angle(feet,'Sole','ballTurn','前脚掌转动',-9,8)
+angle(feet,'Sole','archFlex','纵弓',-8,12)
+angle(feet,'Sole','metatarsalFan','跖骨扇展',-2,7)
+action(feet,'Sole','padCompression','足垫受力')
+action(feet,'Sole','plantarFolds','屈曲褶皱')
 addFootShapeControls(shape)
-shape(feet,'Ankle','ankleWidth','Width',-15,18)
-shape(feet,'Ankle','ankleOffset','Ankle side offset',-5,5,'mm',.1)
-shape(feet,'Ankle','ankleDepth','Depth',-15,18)
-shape(feet,'Ankle','ankleBone','Ankle bones',-2,2.5,'mm',.1)
-shape(feet,'Sole','footResidual','Footsie surface fit',0,100)
-shape(feet,'Sole','forefootWidth','Ball width',-14,16)
-shape(feet,'Sole','forefootTaper','Forefoot taper',-15,14)
-shape(feet,'Sole','innerBall','Inner ball fullness',-4,5,'mm',.1)
-shape(feet,'Sole','outerBall','Outer ball fullness',-4,5,'mm',.1)
-shape(feet,'Sole','instepFullness','Instep fullness',-5,7,'mm',.1)
-shape(feet,'Sole','ballDepth','Ball depth',-16,20)
-shape(feet,'Sole','heelWidth','Heel width',-18,20)
-shape(feet,'Sole','heelDepth','Heel projection',-5,7,'mm',.1)
-shape(feet,'Sole','archHeight','Arch height',-5,11,'mm',.1)
-shape(feet,'Sole','archWidth','Midfoot width',-14,16)
-shape(feet,'Sole','archBend','Midfoot side offset',-5,5,'mm',.1)
-shape(feet,'Sole','toeWebDepth','Toe web depth',-4,7,'mm',.1)
-shape(feet,'Sole','toePacking','Close-set toes',0,100)
-shape(feet,'Sole','toeJointFullness','Toe joint fullness',-1,2.5,'mm',.1)
-shape(feet,'Sole','toeSpacing','Toe spacing',0,2.8,'mm',.1)
+shape(feet,'Ankle','ankleWidth','宽度',-15,18)
+shape(feet,'Ankle','ankleOffset','脚踝侧向偏移',-5,5,'mm',.1)
+shape(feet,'Ankle','ankleDepth','厚度',-15,18)
+shape(feet,'Ankle','ankleBone','踝骨',-2,2.5,'mm',.1)
+shape(feet,'Sole','footResidual','Footsie 表面贴合',0,100)
+shape(feet,'Sole','forefootWidth','前脚掌宽度',-14,16)
+shape(feet,'Sole','forefootTaper','前掌收窄',-15,14)
+shape(feet,'Sole','innerBall','前掌内侧饱满度',-4,5,'mm',.1)
+shape(feet,'Sole','outerBall','前掌外侧饱满度',-4,5,'mm',.1)
+shape(feet,'Sole','instepFullness','足背饱满度',-5,7,'mm',.1)
+shape(feet,'Sole','ballDepth','前脚掌厚度',-16,20)
+shape(feet,'Sole','heelWidth','脚跟宽度',-18,20)
+shape(feet,'Sole','heelDepth','脚跟突出',-5,7,'mm',.1)
+shape(feet,'Sole','archHeight','足弓高度',-5,11,'mm',.1)
+shape(feet,'Sole','archWidth','中足宽度',-14,16)
+shape(feet,'Sole','archBend','中足侧向偏移',-5,5,'mm',.1)
+shape(feet,'Sole','toeWebDepth','趾蹼深度',-4,7,'mm',.1)
+shape(feet,'Sole','toePacking','脚趾紧拢',0,100)
+shape(feet,'Sole','toeJointFullness','趾关节饱满度',-1,2.5,'mm',.1)
+shape(feet,'Sole','toeSpacing','脚趾间距',0,2.8,'mm',.1)
 for(const [i,id] of toes.entries()){
   const group=labels[i+5]
-  angle(feet,group,id+'Mtp','MTP extension',-19,54)
-  angle(feet,group,id+'Ip',i?'PIP flexion':'IP flexion',-20,id==='littletoe'?37:42)
-  if(i)angle(feet,group,id+'Dip','DIP flexion',-12,i===4?26:34)
-  angle(feet,group,id+'Spread','Outward tilt',-7,9)
-  angle(feet,group,id+'Roll','Axial rotation',-12,12)
+  angle(feet,group,id+'Mtp','跖趾关节伸展',-19,54)
+  angle(feet,group,id+'Ip',i?'近端趾间关节屈曲':'趾间关节屈曲',-20,id==='littletoe'?37:42)
+  if(i)angle(feet,group,id+'Dip','远端趾间关节屈曲',-12,i===4?26:34)
+  angle(feet,group,id+'Spread','向外偏斜',-7,9)
+  angle(feet,group,id+'Roll','轴向旋转',-12,12)
 }
 for(const [i,id] of [...fingers,...toes].entries()){
   const group=labels[i],area=i<5?hands:feet
-  shape(area,group,id+'Length','Length',-22,24)
+  shape(area,group,id+'Length','长度',-22,24)
   if(area===hands){
     if(i){
-      shape(hands,group,id+'PipPosition','PIP position',-5,5,'mm',.1)
-      shape(hands,group,id+'DipPosition','DIP position',-5,5,'mm',.1)
-    }else shape(hands,group,'thumbIpPosition','IP position',-5,5,'mm',.1)
+      shape(hands,group,id+'PipPosition','近端指间关节位置',-5,5,'mm',.1)
+      shape(hands,group,id+'DipPosition','远端指间关节位置',-5,5,'mm',.1)
+    }else shape(hands,group,'thumbIpPosition','指间关节位置',-5,5,'mm',.1)
   }else{
-    shape(feet,group,id+'Heading','Resting angle',i===5?-8:-5,i===5?10:5,'°',.1)
-    shape(feet,group,id+'TipHeading','Tip angle',-18,18,'°',.1)
+    shape(feet,group,id+'Heading','自然角度',i===5?-8:-5,i===5?10:5,'°',.1)
+    shape(feet,group,id+'TipHeading','趾尖角度',-18,18,'°',.1)
     if(i===5){
-      shape(feet,group,'bigtoeProminence','Inner prominence',-1.5,4,'mm',.1)
-      shape(feet,group,'bigtoeRestRoll','Resting roll',-10,10,'°',.1)
+      shape(feet,group,'bigtoeProminence','内侧突出',-1.5,4,'mm',.1)
+      shape(feet,group,'bigtoeRestRoll','自然旋转',-10,10,'°',.1)
     }
   }
-  shape(area,group,id+'Width','Width',-20,20)
+  shape(area,group,id+'Width','宽度',-20,20)
   if(area===hands){
-    shape(hands,group,id+'ShaftWidth','Shaft width',-20,16)
-    shape(hands,group,id+'JointWidth',i?'PIP width':'IP width',-16,18)
+    shape(hands,group,id+'ShaftWidth','指干宽度',-20,16)
+    shape(hands,group,id+'JointWidth',i?'近端指间关节宽度':'指间关节宽度',-16,18)
     if(i){
-      shape(hands,group,id+'DistalJointWidth','DIP width',-16,18)
-      shape(hands,group,id+'JointBias','Joint bias toward little finger',-10,10)
-      shape(hands,group,id+'PipDefinition','PIP definition',0,100)
+      shape(hands,group,id+'DistalJointWidth','远端指间关节宽度',-16,18)
+      shape(hands,group,id+'JointBias','关节偏向小指',-10,10)
+      shape(hands,group,id+'PipDefinition','近端指间关节轮廓',0,100)
     }
   }else{
-    shape(feet,group,id+'ShaftWidth','Shaft width',-18,24)
-    shape(feet,group,id+'JointWidth','Joint width',-18,24)
-    shape(feet,group,id+'JointHeight','Joint crest height',-1.5,2.5,'mm',.1)
-    shape(feet,group,id+'JointShift','Crest toward little toe',-2.5,2.5,'mm',.1)
-    shape(feet,group,id+'JointTilt','Inner shoulder lift',-3.5,3.5,'mm',.1)
-    shape(feet,group,id+'PulpWidth','Tip fullness',-20,32)
-    shape(feet,group,id+'PulpBias','Tip bias toward little toe',-20,20)
+    shape(feet,group,id+'ShaftWidth','趾干宽度',-18,24)
+    shape(feet,group,id+'JointWidth','关节宽度',-18,24)
+    shape(feet,group,id+'JointHeight','关节隆起高度',-1.5,2.5,'mm',.1)
+    shape(feet,group,id+'JointShift','隆起偏向小趾',-2.5,2.5,'mm',.1)
+    shape(feet,group,id+'JointTilt','内侧肩部抬升',-3.5,3.5,'mm',.1)
+    shape(feet,group,id+'PulpWidth','趾尖饱满度',-20,32)
+    shape(feet,group,id+'PulpBias','趾尖偏向小趾',-20,20)
   }
-  shape(area,group,id+'Depth','Depth',-18,22)
-  shape(area,group,id+'Taper','Tip taper',-18,24)
-  shape(area,group,id+'Offset','Side offset',i<5?-3:-1.5,i<5?3:1.5,'mm',.1)
-  shape(area,group,id+'Pad','Tip pad',-1.5,2,'mm',.1)
-  shape(area,group,id+'NailLength','Nail bed length',-20,20)
-  shape(area,group,id+'NailWidth','Nail bed width',-20,20)
+  shape(area,group,id+'Depth','厚度',-18,22)
+  shape(area,group,id+'Taper','末端收窄',-18,24)
+  shape(area,group,id+'Offset','侧向偏移',i<5?-3:-1.5,i<5?3:1.5,'mm',.1)
+  shape(area,group,id+'Pad',i<5?'指腹垫':'趾腹垫',-1.5,2,'mm',.1)
+  shape(area,group,id+'NailLength','甲床长度',-20,20)
+  shape(area,group,id+'NailWidth','甲床宽度',-20,20)
 }
 export const digitPresets={
-  open:{area:hands,label:'Open',values:{
+  open:{area:hands,label:'张开',values:{
     indexMcp:-12,indexPip:-10,indexDip:-3,middleMcp:-15,middlePip:-19,middleDip:-4,
     ringMcp:-17,ringPip:-22,ringDip:-5,pinkyMcp:-13,pinkyPip:-18,pinkyDip:-4,fingerSpread:34,thumbBase:-4
   }},
-  fist:{area:hands,label:'Fist',values:{grip:100,opposition:90,palmCup:30}},
-  pinch:{area:hands,label:'Pinch',values:{pinch:100}},
-  point:{area:hands,label:'Point',values:{middleMcp:40,middlePip:50,middleDip:34,ringMcp:39,ringPip:48,ringDip:34,pinkyMcp:38,pinkyPip:48,pinkyDip:36,fingerSpread:36,indexMcp:-10,indexPip:-9,opposition:37,palmCup:38}},
-  hold:{area:hands,label:'Hold',values:{grip:58,opposition:52,palmCup:34}},
-  fan:{area:hands,label:'Fan',values:{fingerSpread:90,thumbSpread:13}},
-  splayed:{area:feet,label:'Splay',values:{toeFan:86}},
-  toesUp:{area:feet,label:'Toes up',values:{toeLift:72}},
-  curled:{area:feet,label:'Curl',values:{toeCurl:70}},
-  tiptoe:{area:feet,label:'Tiptoe',values:{ankleFlex:-29,ballFlex:26,toeLift:12}},
-  pointed:{area:feet,label:'Point',values:{ankleFlex:-35,ballFlex:-6,toeCurl:14}},
-  ballet:{area:feet,label:'Turn out',values:{ankleTurn:21,ankleFlex:-6,ballFlex:8}}
+  fist:{area:hands,label:'握拳',values:{grip:100,opposition:90,palmCup:30}},
+  pinch:{area:hands,label:'捏取',values:{pinch:100}},
+  point:{area:hands,label:'指向',values:{middleMcp:40,middlePip:50,middleDip:34,ringMcp:39,ringPip:48,ringDip:34,pinkyMcp:38,pinkyPip:48,pinkyDip:36,fingerSpread:36,indexMcp:-10,indexPip:-9,opposition:37,palmCup:38}},
+  hold:{area:hands,label:'握持',values:{grip:58,opposition:52,palmCup:34}},
+  fan:{area:hands,label:'扇形张开',values:{fingerSpread:90,thumbSpread:13}},
+  splayed:{area:feet,label:'张开',values:{toeFan:86}},
+  toesUp:{area:feet,label:'抬趾',values:{toeLift:72}},
+  curled:{area:feet,label:'蜷曲',values:{toeCurl:70}},
+  tiptoe:{area:feet,label:'踮脚',values:{ankleFlex:-29,ballFlex:26,toeLift:12}},
+  pointed:{area:feet,label:'绷脚',values:{ankleFlex:-35,ballFlex:-6,toeCurl:14}},
+  ballet:{area:feet,label:'外旋',values:{ankleTurn:21,ankleFlex:-6,ballFlex:8}}
 }
 addNailControls({shape,angle,hands,fingers,feet,toes,labels,action,digitControls})
 digitControls.push(...responseControls)

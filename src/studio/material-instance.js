@@ -1,6 +1,6 @@
 // Data-only reader for tagged, editor-side MaterialInstanceConstant
 // packages. The browser never loads a referenced package, shader or URL.
-const invalid=()=>{throw Error('Choose an uncooked UE 5.9 material instance with tagged parameters.')}
+const invalid=()=>{throw Error('请选择带有标记参数的 UE 5.9 未烘焙材质实例。')}
 const check=ok=>{if(!ok)invalid()}
 const utf8=new TextDecoder('utf-8',{fatal:true})
 const wide=new TextDecoder('utf-16le',{fatal:true})
@@ -116,7 +116,7 @@ export function readInstance(input){
       })
       check(key&&key.length<=512&&value!==undefined&&!['prototype','constructor','__proto__'].includes(key))
       const entries=kind==='Texture'?result.textures:result.parameters
-      if(Object.hasOwn(entries,key))throw Error('Layered materials with duplicate parameter names require an Unreal bake.')
+      if(Object.hasOwn(entries,key))throw Error('具有重复参数名称的图层材质需要通过 Unreal 烘焙。')
       entries[key]=value
     }
     check(p===t.end)

@@ -53,7 +53,7 @@ function basis(b,m,face){
   return {frame,orient,scale,model:group.matrix,root,faceEnd}
 }
 export function joinRig(base,b,m,settings){
-  if(!m.head||m.head.inspectTeeth||m.head.raw.some(Boolean))throw Error('The neutral head is required for rig assembly.')
+  if(!m.head||m.head.inspectTeeth||m.head.raw.some(Boolean))throw Error('装配绑定需要中性头部。')
   const face=b.head.binding(settings)
   const {bones,root}=base,count=bones.length
   const map=jointMap(b,face.jointNames),unique=[],reused=[]
@@ -67,7 +67,7 @@ export function joinRig(base,b,m,settings){
     const j=i*9
     const name=face.jointNames[i]
     const parent=face.parents[i]
-    if(!name.startsWith('FACIAL_')||parent>=i||map[parent]<0)throw Error('The local face hierarchy is incompatible.')
+    if(!name.startsWith('FACIAL_')||parent>=i||map[parent]<0)throw Error('本地面部层级不兼容。')
     map[i]=bones.length
     const bone=new T.Bone(),mother=bones[map[parent]]
     bone.name=name
@@ -87,7 +87,7 @@ export function joinRig(base,b,m,settings){
     }
     bones.push(bone);unique.push(i)
   }
-  if(reused.length!==27||unique.length!==843)throw Error('Unexpected number of shared head and body joints.')
+  if(reused.length!==27||unique.length!==843)throw Error('共享头部与身体关节数量异常。')
   root.updateMatrixWorld(true)
   base.skeleton.dispose()
   const skeleton=new T.Skeleton(bones)
@@ -155,7 +155,7 @@ export function joinRig(base,b,m,settings){
     const ids=layouts(name,g,m,b)
     if(!ids)return false
     const n=g.attributes.position.count
-    if(ids.length!==n)throw Error('The '+name+' binding layout and geometry disagree.')
+    if(ids.length!==n)throw Error('“'+name+'”的绑定布局与几何体不一致。')
     const joints=g.attributes.skinIndex?.array??new Uint16Array(n*4)
     const values=g.attributes.skinWeight?.array??new Float32Array(n*4)
     for(let v=0;v<n;v++){

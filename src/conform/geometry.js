@@ -5,15 +5,15 @@ const maxPoints=800000,maxCorners=4800000
 function valid(ok,text){if(!ok)throw Error(text)}
 function check(mesh,pointLimit=maxPoints,cornerLimit=maxCorners){
   const {positions:p,uv,triangles:i,tex:t}=mesh
-  valid(p.length>=9&&p.length<=pointLimit*3&&i.length>=3&&i.length<=cornerLimit,'Choose a triangulated or polygonal surface under 800,000 points.')
-  valid(p.every(x=>Number.isFinite(x)&&Math.abs(x)<1e7)&&uv.every(x=>Number.isFinite(x)&&Math.abs(x)<1e4),'Invalid mesh coordinates.')
-  valid(i.every(x=>x>=0&&3*x<p.length)&&t.every(x=>x===-1||x>=0&&2*x<uv.length),'Out-of-range face indices.')
+  valid(p.length>=9&&p.length<=pointLimit*3&&i.length>=3&&i.length<=cornerLimit,'请选择不超过 800,000 个点的三角化或多边形表面。')
+  valid(p.every(x=>Number.isFinite(x)&&Math.abs(x)<1e7)&&uv.every(x=>Number.isFinite(x)&&Math.abs(x)<1e4),'网格坐标无效。')
+  valid(i.every(x=>x>=0&&3*x<p.length)&&t.every(x=>x===-1||x>=0&&2*x<uv.length),'面索引超出范围。')
   return mesh
 }
 function index(str,n,allowEmpty=false){
   if(allowEmpty&&!str)return -1
   const i=Number(str)
-  valid(Number.isInteger(i)&&i!==0&&Math.abs(i)<=n,'Invalid OBJ index')
+  valid(Number.isInteger(i)&&i!==0&&Math.abs(i)<=n,'OBJ 索引无效')
   return i<0?n+i:i-1
 }
 export function readOBJ(input){
@@ -29,10 +29,10 @@ export function readOBJ(input){
     if(!line||line[0]==='#'||!['v','o','f'].includes(line[0]))continue
     const row=line.split('#',1)[0].trim().split(/\s+/)
     if(row[0]==='v'){
-      valid(row.length>=4&&p.length<maxPoints*3,'Invalid or oversized OBJ position array.')
+      valid(row.length>=4&&p.length<maxPoints*3,'OBJ 位置数组无效或过大。')
       p.push(+row[1],+row[2],+row[3])
     }else if(row[0]==='vt'){
-      valid(row.length>=3&&uv.length<maxPoints*4,'Invalid or oversized OBJ texture array.')
+      valid(row.length>=3&&uv.length<maxPoints*4,'OBJ 纹理数组无效或过大。')
       uv.push(+row[1],+row[2])
     }else if(row[0]==='o'){
       if(!name)name=row.slice(1).join(' ').slice(0,100)
@@ -41,7 +41,7 @@ export function readOBJ(input){
       if(first===0&&name==='Fitted body'&&faces.length)break
       if(first<0)first=p.length
     }else if(row[0]==='f'){
-      valid(row.length>=4&&row.length<4096&&faces.length<maxCorners,'Invalid or oversized OBJ polygon.')
+      valid(row.length>=4&&row.length<4096&&faces.length<maxCorners,'OBJ 多边形无效或过大。')
       let a,b,u,v
       for(let j=1;j<row.length;j++){
         const [pos,coord]=row[j].split('/')
@@ -61,22 +61,22 @@ export function readGLB(bytes,{scan=false}={}){
   // imports still require the full template and retain the original limits.
   const pointLimit=scan?5000000:maxPoints,cornerLimit=scan?30000000:maxCorners
   const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
-  valid(v.byteLength>28&&v.getUint32(0,true)===0x46546c67&&v.getUint32(4,true)===2&&v.getUint32(8,true)===v.byteLength,'Expected a valid GLB 2.0 file.')
+  valid(v.byteLength>28&&v.getUint32(0,true)===0x46546c67&&v.getUint32(4,true)===2&&v.getUint32(8,true)===v.byteLength,'需要有效的 GLB 2.0 文件。')
   const jsonSize=v.getUint32(12,true)
-  valid(jsonSize>0&&jsonSize<=16e6&&jsonSize+28<=bytes.length&&v.getUint32(16,true)===0x4e4f534a,'Invalid GLB scene description.')
+  valid(jsonSize>0&&jsonSize<=16e6&&jsonSize+28<=bytes.length&&v.getUint32(16,true)===0x4e4f534a,'GLB 场景描述无效。')
   const raw=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+jsonSize)))
   const offset=jsonSize+28,length=v.getUint32(offset-8,true)
-  valid(length+offset<=bytes.length&&v.getUint32(offset-4,true)===0x004e4942&&raw.buffers?.length===1&&!raw.buffers[0].uri,'Choose a GLB with one embedded binary buffer.')
+  valid(length+offset<=bytes.length&&v.getUint32(offset-4,true)===0x004e4942&&raw.buffers?.length===1&&!raw.buffers[0].uri,'请选择包含一个内嵌二进制缓冲区的 GLB。')
   function values(idx,components,kind){
     const a=raw.accessors?.[idx],view=raw.bufferViews?.[a?.bufferView]
     const spec=encoding[a?.componentType]
-    valid(view&&view.buffer===0&&spec&&lanes[a.type]===components&&!a.sparse&&!view.extensions?.EXT_meshopt_compression,'Use ordinary uncompressed GLB geometry.')
+    valid(view&&view.buffer===0&&spec&&lanes[a.type]===components&&!a.sparse&&!view.extensions?.EXT_meshopt_compression,'请使用普通的未压缩 GLB 几何体。')
     const [method,size,range]=spec,n=a.count
-    valid(Number.isInteger(n)&&n>0&&n<=(kind==='index'?cornerLimit:pointLimit),scan?'Use a scan with at most 5 million vertices and 10 million triangles.':'Invalid GLB point count.')
+    valid(Number.isInteger(n)&&n>0&&n<=(kind==='index'?cornerLimit:pointLimit),scan?'请使用最多 500 万顶点、1000 万三角形的扫描模型。':'GLB 点数无效。')
     const stride=view.byteStride??components*size,start=a.byteOffset??0,base=view.byteOffset??0
     const end=start+(n-1)*stride+size*components
-    valid([stride,start,base,view.byteLength].every(x=>Number.isSafeInteger(x)&&x>=0)&&stride>=components*size&&end<=view.byteLength&&base+end<=length,'Truncated GLB accessor.')
-    if(kind==='index')valid([5121,5123,5125].includes(a.componentType)&&!a.normalized,'Invalid GLB triangle indices.')
+    valid([stride,start,base,view.byteLength].every(x=>Number.isSafeInteger(x)&&x>=0)&&stride>=components*size&&end<=view.byteLength&&base+end<=length,'GLB 访问器被截断。')
+    if(kind==='index')valid([5121,5123,5125].includes(a.componentType)&&!a.normalized,'GLB 三角形索引无效。')
     const result=kind==='index'?new Uint32Array(n):new Float32Array(n*components)
     for(let i=0,d=0;i<n;i++)for(let k=0;k<components;k++){
       const x=v[method](offset+base+start+i*stride+k*size,true)
@@ -85,21 +85,21 @@ export function readGLB(bytes,{scan=false}={}){
     return result
   }
   const nodes=raw.nodes||[]
-  valid(nodes.length>0&&nodes.length<64000,'Invalid scene node count.')
+  valid(nodes.length>0&&nodes.length<64000,'场景节点数量无效。')
   const parent=new Int32Array(nodes.length).fill(-1)
   for(const [i,node] of nodes.entries())for(const j of node.children||[]){
-    valid(Number.isInteger(j)&&j>=0&&j<nodes.length&&parent[j]<0,'Invalid GLB hierarchy.')
+    valid(Number.isInteger(j)&&j>=0&&j<nodes.length&&parent[j]<0,'GLB 层级无效。')
     parent[j]=i
   }
   const world=[]
   function matrix(i,depth=0){
-    valid(depth<512&&nodes[i],'Invalid GLB scene graph.')
+    valid(depth<512&&nodes[i],'GLB 场景图无效。')
     if(world[i])return world[i]
     const node=nodes[i]
     const m=node.matrix?new Matrix4().fromArray(node.matrix):
       new Matrix4().compose(new Vector3().fromArray(node.translation||[0,0,0]),new Quaternion().fromArray(node.rotation||[0,0,0,1]),new Vector3().fromArray(node.scale||[1,1,1]))
     if(parent[i]>=0)m.premultiply(matrix(parent[i],depth+1))
-    valid(m.elements.every(Number.isFinite),'Invalid GLB transforms.')
+    valid(m.elements.every(Number.isFinite),'GLB 变换无效。')
     return world[i]=m
   }
   const candidates=[]
@@ -114,7 +114,7 @@ export function readGLB(bytes,{scan=false}={}){
       candidates.push({name,i,prim,count,main})
     }
   }
-  valid(candidates.length,'The GLB contains no triangle geometry.')
+  valid(candidates.length,'GLB 不包含三角形几何体。')
   const {name,i,prim}=candidates.sort((a,b)=>Number(b.main)-Number(a.main)||b.count-a.count)[0]
   const positions=values(prim.attributes.POSITION,3)
   const p=new Vector3(),m=matrix(i)
@@ -122,7 +122,7 @@ export function readGLB(bytes,{scan=false}={}){
   for(let j=0;j<positions.length;j+=3)p.fromArray(positions,j).applyMatrix4(m).multiplyScalar(100).toArray(positions,j)
   const uv=!scan&&prim.attributes.TEXCOORD_0!=null?values(prim.attributes.TEXCOORD_0,2):new Float32Array(0)
   const triangles=prim.indices!=null?values(prim.indices,1,'index'):Uint32Array.from({length:positions.length/3},(_,i)=>i)
-  valid(triangles.length%3===0,'Incomplete triangle in GLB.')
+  valid(triangles.length%3===0,'GLB 中的三角形不完整。')
   const tex=scan?new Int32Array(0):uv.length?Int32Array.from(triangles):new Int32Array(triangles.length).fill(-1)
   const joints=new Map()
   const skin=raw.skins?.[nodes[i].skin]
@@ -137,7 +137,7 @@ export function readGLB(bytes,{scan=false}={}){
   return check({format:'GLB',name,positions,uv,triangles,tex,joints,primitiveCount:candidates.length},pointLimit,cornerLimit)
 }
 export async function readGeometry(file){
-  valid(file.size<=160e6&&file.size>0,'Choose a mesh up to 160 MB.')
+  valid(file.size<=160e6&&file.size>0,'请选择不超过 160 MB 的网格。')
   const bytes=new Uint8Array(await file.arrayBuffer())
   return bytes[0]===103&&bytes[1]===108?readGLB(bytes):readOBJ(bytes)
 }

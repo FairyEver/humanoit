@@ -52,7 +52,7 @@ async function load(request){
     if(!response.ok)throw Error('HTTP '+response.status)
     const data=new Uint8Array(await new Response(response.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())
     if(request!==controller)return
-    if(data.length!==8*1024*1024*4)throw Error('Invalid stocking mask size')
+    if(data.length!==8*1024*1024*4)throw Error('丝袜遮罩尺寸无效')
     setTearPixels(data)
     activate(full=texture(data,1024,8))
     for(const state of users)state.refresh?.()
@@ -97,7 +97,7 @@ export async function withTearPixels(items,bake){
   const token={slots:[]}
   retain(token)
   try{
-    if(!await loading)throw Error('Stocking tear artwork is unavailable. Reload the editor before exporting.')
+    if(!await loading)throw Error('丝袜破损图案尚不可用。导出前请重新加载编辑器。')
     return bake()
   }finally{release(token)}
 }

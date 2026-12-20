@@ -93,14 +93,14 @@ export function portableDentition(g,source){
   }
   const textures=maps.map((a,i)=>{
     const texture=new T.DataTexture(a,size,size)
-    texture.name=['Enamel and gingiva pigment','Dental surface normal','Dental roughness'][i]
+    texture.name=['牙釉质与牙龈色素','牙齿表面法线','牙齿粗糙度'][i]
     if(!i)texture.colorSpace=T.SRGBColorSpace
     texture.generateMipmaps=true;texture.magFilter=T.LinearFilter;texture.minFilter=T.LinearMipmapLinearFilter
     texture.needsUpdate=true
     return texture
   })
   const [map,normalMap,roughnessMap]=textures
-  const mat=new T.MeshStandardMaterial({name:'Enamel and gums',vertexColors:true,side:T.DoubleSide,
+  const mat=new T.MeshStandardMaterial({name:'牙釉质与牙龈',vertexColors:true,side:T.DoubleSide,
     map,normalMap,roughnessMap,metalnessMap:roughnessMap,roughness:1,metalness:0})
   return {mat,dispose(){for(const t of textures)t.dispose();mat.dispose()}}
 }

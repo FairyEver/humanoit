@@ -22,7 +22,7 @@ export function contactPanels(type,indices,groups){
       faces.push(lookup.get(k))
     }
   }
-  if(!faces.length)throw Error('Missing contact surface for '+type)
+  if(!faces.length)throw Error('缺少 '+type+' 的接触面。')
   return {
     indices:faces,
     sample(source){

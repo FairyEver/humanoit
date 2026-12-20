@@ -5,27 +5,27 @@ import {attr,button,div,h,icon,span} from './ui.js'
 export function accessNotice(access,signal){
   const title=h('h3')
   const hint=h('p')
-  const controls=attr(span('access-controls',icon('SlidersHorizontal')),{'role':'img','aria-label':'site controls'})
+  const controls=attr(span('access-controls',icon('SlidersHorizontal')),{'role':'img','aria-label':'站点控制'})
   const steps=h('ol','access-steps',
-    h('li','','Click ',controls,' beside ',h('strong','',location.hostname),' in the address bar.'),
-    h('li','','Turn on ',h('strong','','Apps on device'),'. If you don’t see it, open ',h('strong','','Site settings'),
-      ' and set it to ',h('strong','','Allow'),'.'))
-  const action=button('Request access',request,'','primary')
+    h('li','','在地址栏中点击 ',h('strong','',location.hostname),' 旁边的 ',controls,'。'),
+    h('li','','开启 ',h('strong','','设备上的应用'),'。如果没有看到该选项，请打开 ',h('strong','','网站设置'),
+      '，并将其设为 ',h('strong','','允许'),'。'))
+  const action=button('请求访问权限',request,'','primary')
   const message=attr(div('access-message',title,hint),{role:'status','aria-atomic':'true'})
   const notice=div('companion-access',div('access-heading',icon('TriangleAlert'),message),steps,action)
   let busy=false,tried=false
   function render(){
     notice.hidden=!access.needed
     if(notice.hidden)return
-    title.textContent=access.denied?'Access to Companion is blocked':'Allow access to Companion'
+    title.textContent=access.denied?'对伴侣服务的访问已被阻止':'允许访问伴侣服务'
     hint.textContent=access.denied?
-      (tried?'Access is still blocked. Check this site’s permissions.':'Allow this site to reach apps on your computer.'):
-      busy?'Choose Allow in the prompt near the address bar.':
-      tried?'No prompt? Follow the steps below.':
-      'Humanoit needs permission to reach Companion on this computer. Choose Allow when your browser asks.'
+      (tried?'访问仍被阻止。请检查此网站的权限。':'允许此网站访问你电脑上的应用。'):
+      busy?'请在地址栏附近的提示中选择“允许”。':
+      tried?'没有出现提示？请按以下步骤操作。':
+      'Humanoit 需要获得访问此电脑上伴侣服务的权限。浏览器询问时请选择“允许”。'
     notice.classList.toggle('can-request',!access.denied&&!tried)
     action.disabled=busy
-    action.lastElementChild.textContent=busy?'Waiting…':access.denied?'Check again':tried?'Try again':'Request access'
+    action.lastElementChild.textContent=busy?'正在等待…':access.denied?'重新检查':tried?'重试':'请求访问权限'
   }
   async function request(){
     busy=true

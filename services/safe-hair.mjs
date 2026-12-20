@@ -33,7 +33,7 @@ async function run(python,home,raw,job,signal){
       if(Number.isFinite(event.edge))edge=event.edge
     })
     try{await proc}catch(error){
-      if(error.killed)throw new SolveError('The local SAFE-Hair solve timed out.')
+      if(error.killed)throw new SolveError('本地 SAFE-Hair 求解超时。')
       if(rejection)throw new SolveError(rejection)
       throw error
     }
@@ -54,28 +54,28 @@ export function safeHairService(external){
   const jobs=new Map()
   let active
   async function start(input){
-    if(!input||Object.keys(input).length!==1)throw Error('Choose a JPEG or PNG portrait.')
+    if(!input||Object.keys(input).length!==1)throw Error('请选择 JPEG 或 PNG 肖像。')
     const raw=readPortrait(input.image)
     const hash=createHash('sha256').update(raw).digest('hex')
     for(const [task,job] of jobs){
       if(job.hash===hash&&!job.error)return {task}
     }
-    if(active)throw Error('A SAFE-Hair solve is already running. Wait for it to finish.')
-    if(!available())throw Error('Install the local SAFE-Hair runtime or set HUMANOIT_SAFE_HAIR_HOME.')
+    if(active)throw Error('已有 SAFE-Hair 求解正在运行，请等待完成。')
+    if(!available())throw Error('请安装本地 SAFE-Hair 运行时，或设置 HUMANOIT_SAFE_HAIR_HOME。')
     if(jobs.size>=4)jobs.delete(jobs.keys().next().value)
     const task=randomUUID()
-    const job={hash,status:{stage:'loading',message:'Reading the portrait'}}
+    const job={hash,status:{stage:'loading',message:'正在读取肖像'}}
     jobs.set(task,job)
     active=setup.prepare().then(()=>run(python,home,raw,job,lifetime.signal),
       error=>{throw new SolveError(error.message)}).then(bytes=>{job.bytes=bytes},error=>{
       job.error=error instanceof SolveError?error.message:
-        'SAFE-Hair failed while '+job.status.message.toLowerCase()+'. Check the local runtime.'
+        'SAFE-Hair 在“'+job.status.message+'”阶段失败。请检查本地运行时。'
     }).finally(()=>{active=null})
     return {task}
   }
   async function poll({task,pigment}={}){
     const job=jobs.get(task)
-    if(!job)throw Error('Unknown or expired SAFE-Hair job. Choose the portrait again.')
+    if(!job)throw Error('未知或已过期的 SAFE-Hair 任务。请重新选择肖像。')
     if(job.error)throw Error(job.error)
     // Only v1-aware clients request the optional evidence. Reuse the
     // same immutable solve on resume, including from an older editor.

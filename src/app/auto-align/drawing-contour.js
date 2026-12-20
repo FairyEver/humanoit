@@ -153,6 +153,6 @@ export async function refineContour(ctx,state,views,progress,visible){
       residual.push(1.4*(value(group[i-1])-2*value(group[i])+value(group[i+1])))
     return {model:m,residual}
   }
-  await solve(controls,evaluate,(n,i,total)=>progress(total?'Measuring body contours · '+(i+1)+'/'+total:'Checking contours · '+n))
+  await solve(controls,evaluate,(n,i,total)=>progress(total?'正在测量身体轮廓 · '+(i+1)+'/'+total:'正在检查轮廓 · '+n))
   return best
 }

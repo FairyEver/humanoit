@@ -17,7 +17,7 @@ export function drawingReferences({look,attachments}){
 }
 // The drawing solver only fits these two scopes. All other Auto Align
 // choices require photo landmarks, even on the Hands, Feet and Pose tabs.
-export const drawingScopes=[['both','Body + pose'],['body','Body only']]
+export const drawingScopes=[['both','体形 + 姿势'],['body','仅体形']]
 export function drawingBoard(state,face,fixed){
   return !face&&!fixed&&state.engine==='epic'&&!isRigged(state)&&drawingReferences(state)
 }
@@ -32,9 +32,9 @@ export function registerFace(eye,chin,targetEye,targetChin){
   // positive down. Target coordinates use metres and positive up.
   const height=(targetEye.y-targetChin.y)/(chin.y-eye.y)
   if(!Number.isFinite(height)||height<.01||height>100||chin.y-eye.y<.01)
-    throw Error('Mark the chin below the eye line.')
+    throw Error('请将下巴标记在眼线下方。')
   const x=targetEye.x-eye.x*height,y=targetEye.y+eye.y*height
-  if(![x,y].every(n=>Number.isFinite(n)&&Math.abs(n)<=100))throw Error('Crop the photo closer to the face.')
+  if(![x,y].every(n=>Number.isFinite(n)&&Math.abs(n)<=100))throw Error('请将照片裁剪得更靠近面部。')
   return {height,x,y,rotation:0}
 }
 const handPose=new Map(digitControls.filter(c=>c.area==='Hands'&&c.kind==='pose').map(c=>[c.id,c]))
@@ -43,37 +43,37 @@ const record=x=>x&&typeof x==='object'&&!Array.isArray(x)
 // Keep morphology, translations, leg joints and per-side settings out.
 function validateArmPose(pose){
   if(!record(pose)||!record(pose.angles)||!record(pose.digits)||
-    Object.keys(pose).some(k=>k!=='angles'&&k!=='digits'))throw Error('Invalid reference arm pose')
+    Object.keys(pose).some(k=>k!=='angles'&&k!=='digits'))throw Error('参考图手臂姿势无效')
   for(const [key,v] of Object.entries(pose.angles)){
     if(!/^(upperarm|lowerarm|hand)_[lr]$/.test(key)||!Array.isArray(v)||v.length!==3||
-      !v.every(n=>Number.isFinite(n)&&Math.abs(n)<=360))throw Error('Invalid reference arm joint')
+      !v.every(n=>Number.isFinite(n)&&Math.abs(n)<=360))throw Error('参考图手臂关节无效')
   }
   for(const [key,v] of Object.entries(pose.digits)){
     const c=handPose.get(key)
-    if(!c||!Number.isFinite(v)||v<c.min||v>c.max)throw Error('Invalid reference hand control')
+    if(!c||!Number.isFinite(v)||v<c.min||v>c.max)throw Error('参考图手部控制无效')
   }
 }
 export function validateReference(item,key){
   if(typeof item.name!=='string'||!Number.isFinite(item.height)||item.height<.01||item.height>100||
     ![item.x,item.y].every(v=>Number.isFinite(v)&&Math.abs(v)<=100)||typeof item.flip!=='boolean')
-    throw Error('Invalid reference image alignment')
+    throw Error('参考图图像对齐无效')
   if(item.rotation!==undefined&&(!Number.isFinite(item.rotation)||Math.abs(item.rotation)>180))
-    throw Error('Invalid reference rotation')
+    throw Error('参考图旋转无效')
   if(item.armPose!==undefined){
-    if(key&&key!=='referenceSide')throw Error('Only a side drawing can store a separate arm pose')
+    if(key&&key!=='referenceSide')throw Error('仅侧面绘图可保存独立的手臂姿势')
     validateArmPose(item.armPose)
   }
   if(item.camera!==undefined){
     const c=item.camera
     if(typeof c?.ortho!=='boolean'||Object.entries(cameraLimits).some(([key,[min,max]])=>
-      !Number.isFinite(c[key])||c[key]<min||c[key]>max))throw Error('Invalid reference camera')
+      !Number.isFinite(c[key])||c[key]<min||c[key]>max))throw Error('参考图相机无效')
   }
 }
 
 export function registration(crown,feet,bodyHeight){
   // Input points are measured in image heights from its top centre.
   const height=bodyHeight/(feet.y-crown.y)
-  if(!Number.isFinite(height)||height<=0||height>100||Math.abs(feet.x*height)>100)throw Error('Mark the feet below the top of the head.')
+  if(!Number.isFinite(height)||height<=0||height>100||Math.abs(feet.x*height)>100)throw Error('请将足部标记在头顶下方。')
   return {height,x:-feet.x*height,y:(feet.y-1)*height}
 }
 

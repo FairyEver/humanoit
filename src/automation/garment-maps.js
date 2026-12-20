@@ -15,11 +15,11 @@ const tiling={weaveNormalMap:'weaveTiling',detailNormal:'detailTiling',detailOcc
 const textures=m=>materialFields(m.shader,m.knitVersion).filter(field=>field.type==='texture')
 
 function target(ctx,{id,region}){
-  if(ctx.s.engine!=='epic')throw new CommandError('Choose a MetaHuman character to inspect the outfit.')
+  if(ctx.s.engine!=='epic')throw new CommandError('请选择 MetaHuman 角色以检查穿搭。')
   const item=ctx.s.wardrobe?.items.find(i=>i.id===id)
   if(!item||region&&!Object.hasOwn(item.regions,region))
-    throw new CommandError('Choose a worn layer and region from humanoit_list_outfit.')
-  if(surfaceFamily(item)==='jewelry')throw new CommandError('This accessory uses a fixed metal finish.')
+    throw new CommandError('请从 humanoit_list_outfit 中选择穿着图层和区域。')
+  if(surfaceFamily(item)==='jewelry')throw new CommandError('此配饰使用固定金属表面。')
   return item
 }
 
@@ -112,12 +112,12 @@ function commit(ctx,item,{region},updates){
   for(const [key,value] of Object.entries(updates))editRegion(staged,region,'material',key,value)
   const items=s.wardrobe.items.map(i=>i===item?staged:i)
   try{checkWardrobeSize({...s.wardrobe,items})}
-  catch{throw new CommandError('Reduce garment textures or layers to fit the wardrobe budget.')}
+  catch{throw new CommandError('请减少服装贴图或图层以符合衣橱预算。')}
   ctx.edit(()=>{
     for(const [key,r] of Object.entries(regions))item.regions[key].material=r.material
   },'commit',{panel:true})
   if(ctx.s!==s||!s.wardrobe.items.includes(item)||item.regions[region].material!==regions[region].material)
-    throw new CommandError('The editor rejected the garment map edit.')
+    throw new CommandError('编辑器拒绝了此服装贴图编辑。')
   const keys=Object.keys(updates).filter(key=>key!=='mapScale')
   const material=regions[region].material
   return {version:versionOf(ctx),id:item.id,region,keys,repeatMm:1000/material[tiling[keys[0]]??'mapScale']}
@@ -137,11 +137,11 @@ export async function run(ctx,name,args,{guard,signal,transfer=ctx}){
       discardUpload(transfer)
       const affected=region==='whole'?Object.values(item.regions):[item.regions[region]]
       if(!args.replace&&affected.some(r=>args.keys.some(k=>r.material[k])))
-        throw new CommandError('A requested channel has a project map. Choose other keys or set replace:true.')
+        throw new CommandError('所请求的通道已有项目贴图。请选择其他 key 或设置 replace:true。')
       return commit(ctx,item,args,{...textileMaps(args.weave,args.keys),mapScale:1000/args.repeatMm})
     }
     if(!textures(item.regions[region].material).some(f=>f.key===key))
-      throw new CommandError('Choose an editable map key from humanoit_inspect_garment_material.')
+      throw new CommandError('请从 humanoit_inspect_garment_material 中选择可编辑的贴图 key。')
     if(args.clear){
       discardUpload(transfer)
       return commit(ctx,item,args,{[key]:''})
@@ -150,16 +150,16 @@ export async function run(ctx,name,args,{guard,signal,transfer=ctx}){
     if(upload.nextOffset)return upload
     const {width,height,mime}=await decodeMap(upload.binary)
     guard()
-    if(ctx.s!==s||ctx.origin!==origin)throw new CommandError('The project changed during garment map import.')
+    if(ctx.s!==s||ctx.origin!==origin)throw new CommandError('服装贴图导入期间项目已更改。')
     ready(ctx,version)
     const uri='data:image/'+mime+';base64,'+upload.encoded
     if(Math.max(width,height)>512||uri.length>1_500_000)
-      throw new CommandError('Use a map up to 512 px per side and 1.5 million encoded characters.')
+      throw new CommandError('贴图每边最大 512 px，编码字符数最多 150 万。')
     return commit(ctx,target(ctx,args),args,{[key]:uri})
   }catch(error){
     discardUpload(transfer)
     signal.throwIfAborted()
     if(error instanceof CommandError)throw error
-    throw new CommandError('Could not set garment maps. Check the layer and image data and start again at offset 0.')
+    throw new CommandError('无法设置服装贴图。请检查图层和图像数据，并从偏移 0 重新开始。')
   }
 }

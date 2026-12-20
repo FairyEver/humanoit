@@ -34,9 +34,9 @@ export const hairPackage=Object.freeze({
 
 function managedFile(home,key){
   const path=join(home,key)
-  if(realpathSync(path)!==join(realpathSync(home),key))throw Error('Unexpected SAFE-Hair package link.')
+  if(realpathSync(path)!==join(realpathSync(home),key))throw Error('SAFE-Hair 扩展包链接异常。')
   const info=lstatSync(path)
-  if(!info.isFile()||!info.size)throw Error('Missing SAFE-Hair package file.')
+  if(!info.isFile()||!info.size)throw Error('缺少 SAFE-Hair 扩展包文件。')
   return info
 }
 
@@ -66,12 +66,12 @@ export async function writeHairReceipt(home,backend,signal){
 export function readHairReceipt(home){
   managedFile(home,'ready.json')
   const record=JSON.parse(readFileSync(join(home,'ready.json'),'utf8'))
-  if(!['metal','cuda','cpu'].includes(record?.backend))throw Error('Invalid SAFE-Hair backend.')
+  if(!['metal','cuda','cpu'].includes(record?.backend))throw Error('无效的 SAFE-Hair 后端。')
   // Existing installations predate the receipt format. Never record consent
   // retroactively. The same publisher files are still verified before solving.
   if(Object.keys(record).length===1)return record
   if(record.revision!==revision||!Array.isArray(record.hashes)||record.hashes.length!==templates.length||
-     !record.hashes.every(hash=>/^[a-f0-9]{64}$/.test(hash)))throw Error('Review the latest SAFE-Hair package.')
+     !record.hashes.every(hash=>/^[a-f0-9]{64}$/.test(hash)))throw Error('请查阅最新的 SAFE-Hair 扩展包条款。')
   return record
 }
 
@@ -92,16 +92,16 @@ export function packageVerifier(home){
     const receipt=readHairReceipt(home)
     if(receipt.hashes){
       const hashes=await templateHashes(home,signal)
-      if(hashes.some((hash,i)=>hash!==receipt.hashes[i]))throw Error('Invalid SAFE-Hair template.')
+      if(hashes.some((hash,i)=>hash!==receipt.hashes[i]))throw Error('无效的 SAFE-Hair 模板。')
     }
-    if(!await verifyHairAssets(home,signal))throw Error('Invalid SAFE-Hair source or model.')
-    if(before!==stamp(home))throw Error('SAFE-Hair files changed during verification.')
+    if(!await verifyHairAssets(home,signal))throw Error('无效的 SAFE-Hair 源文件或模型。')
+    if(before!==stamp(home))throw Error('SAFE-Hair 文件在校验期间发生了变化。')
     verified=before
   }
 }
 
 export function readPortrait(image){
-  const invalid='Choose a JPEG or PNG up to 12 MiB.'
+  const invalid='请选择 12 MiB 以下的 JPEG 或 PNG。'
   if(typeof image!=='string'||image.length>16*1024*1024+23)throw Error(invalid)
   const match=image.match(/^data:image\/(jpeg|png);base64,([A-Za-z0-9+/]+={0,2})$/)
   if(!match||match[2].length%4)throw Error(invalid)
@@ -118,7 +118,7 @@ export async function writePortrait(cwd,raw,signal){
 export async function readStrandResult(cwd,edge,colors=false){
   const path=join(cwd,'strands.bin')
   const info=await lstat(path)
-  const invalid='Invalid SAFE-Hair export.'
+  const invalid='无效的 SAFE-Hair 导出。'
   if(!info.isFile()||info.size<16||info.size>16+32768*(4+64*12)+(colors?maxPigmentBytes:0))throw Error(invalid)
   const bytes=await readFile(path)
   const n=bytes.readUInt32LE(0),t=bytes.readUInt32LE(4)

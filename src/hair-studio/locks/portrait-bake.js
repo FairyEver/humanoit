@@ -18,13 +18,13 @@ function encode(meta,arrays){
   const layout={}
   for(const [key,array] of Object.entries(arrays)){
     const type=types.get(array.constructor)
-    if(!type||!array.length)throw Error('Invalid portrait array '+key)
+    if(!type||!array.length)throw Error('无效的人像数组 '+key)
     layout[key]={type,offset:size,count:array.length}
     size=(size+array.byteLength+3)&~3
   }
   const header=strToU8(JSON.stringify({...meta,layout}))
   const start=(8+header.length+3)&~3
-  if(start+size>64*1024*1024)throw Error('Baked motion is too large. Choose a shorter clip or High detail · GLB.')
+  if(start+size>64*1024*1024)throw Error('烘焙运动数据过大。请选择更短的片段或“高细节 · GLB”。')
   const bytes=new Uint8Array(start+size),dv=new DataView(bytes.buffer)
   dv.setUint32(0,magic,true)
   dv.setUint32(4,header.length,true)
@@ -148,7 +148,7 @@ export function bakePortraitData(bake,fibers,look,options){
   const {rig,cards,bindings,exposure,optics,fiberLocks}=bake
   const count=fibers.ids.length,s=look.groom
   if(!validBindings(bindings,count)||!validExposure(exposure,count)||fiberLocks.length!==count)
-    throw Error('Rebuild locks to prepare the console export.')
+    throw Error('请重建发束以准备主机导出。')
   const packed=bakePortraitPose(rig.frames,options)
   validatePortraitPose(packed)
   const {data:poseData,index:poseIndex,...pose}=packed
@@ -161,12 +161,12 @@ export function bakePortraitData(bake,fibers,look,options){
     detail,info,flags,cells:cells(),masks:exposure.masks}
   if(support){
     if(!Array.isArray(support)||support.length!==pose.keys||support.some(a=>!(a instanceof Uint8Array)||a.length!==supportBytes))
-      throw Error('The support clip does not match this hair animation.')
+      throw Error('支撑片段与此毛发动画不匹配。')
     arrays.support=new Uint8Array(support.length*supportBytes)
     for(let i=0;i<support.length;i++)arrays.support.set(support[i],i*supportBytes)
   }
   if(scalp){
-    if(!(scalp instanceof Uint8Array)||scalp.length!==160*96)throw Error('Invalid scalp for console export.')
+    if(!(scalp instanceof Uint8Array)||scalp.length!==160*96)throw Error('主机导出使用的头皮无效。')
     arrays.scalp=scalp
   }
   const mips=[cards.atlas,...cards.atlas.mips]
@@ -188,7 +188,7 @@ export function bakePortraitData(bake,fibers,look,options){
 }
 
 export function portraitArchive(bake,fibers,look,options){
-  if(!options.player)throw Error('The playback module is unavailable.')
+  if(!options.player)throw Error('播放模块不可用。')
   const {meta,bytes}=bakePortraitData(bake,fibers,look,options)
   const {pose}=meta
   const info={file:'portrait.bin',format:'UHP1',bytes:bytes.length,

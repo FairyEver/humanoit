@@ -20,7 +20,7 @@ textures.set(detail,2)
 
 async function fileFor(key,folder='Runtime'){
   const path=join(await realpath(epicRoot),folder,key)
-  if(await realpath(path)!==path||!(await stat(path)).isFile())throw Error('Missing private file')
+  if(await realpath(path)!==path||!(await stat(path)).isFile())throw Error('缺少私有文件')
   return path
 }
 
@@ -47,7 +47,7 @@ export async function epicRequest(req,res,next){
       type='application/json'
     }else if(path===athletic){
       bytes=await readFile(await fileFor('Athletic.body','BodySources'))
-      if(createHash('sha256').update(bytes).digest('hex')!==sources.athletic)throw Error('Unexpected body archive')
+      if(createHash('sha256').update(bytes).digest('hex')!==sources.athletic)throw Error('身体归档异常')
       type='application/octet-stream'
     }else if(textures.has(path)){
       const index=textures.get(path)
@@ -61,7 +61,7 @@ export async function epicRequest(req,res,next){
     return res.end(req.method==='HEAD'?undefined:bytes)
   }catch{
     res.writeHead(404)
-    res.end('Private character data unavailable')
+    res.end('私有角色数据不可用')
   }
 }
 export const epicLocal={

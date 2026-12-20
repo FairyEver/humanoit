@@ -62,7 +62,7 @@ test('recognize binary Creator states by header and preserve editable face JSON'
   assert.equal(head.preset,registered)
   assert.equal(head.detailScale,.5)
   assert.equal(head.symmetry,false)
-  await assert.rejects(readIdentity(rig,archive.slice(0,-1)),/truncated/)
+  await assert.rejects(readIdentity(rig,archive.slice(0,-1)),/文件被截断/)
   const json=Buffer.from(JSON.stringify({version:1,head:{preset:'neutral',values:{eyeSize:20}}}))
   assert.equal((await readIdentity(rig,json)).values.eyeSize,20)
 })

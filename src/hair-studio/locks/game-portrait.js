@@ -176,7 +176,7 @@ export async function portraitGlb(bake,fibers,look,clip){
   })
   const vertices=meshes.reduce((s,g)=>s+g.lockIds.length,0)
   const triangles=meshes.reduce((s,g)=>s+g.indices.length/3,0)
-  if(vertices>budget||triangles>90000||bytes.length>24*1024**2)throw Error('Portrait hair exceeds the GLB budget')
+  if(vertices>budget||triangles>90000||bytes.length>24*1024**2)throw Error('人像毛发超出 GLB 预算')
   const directionSize=cards.atlas.mips[0].size
   const level={id:'portrait',file:'portrait.glb',minHeadPixels:270,budget,vertices,triangles,
     coreVertices:0,cards:cards.cards.length,strokes:detail.count,primitives:meshes.length,animatedJoints:rig.bones.length-1,

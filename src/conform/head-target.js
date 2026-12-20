@@ -1,13 +1,17 @@
 const n=24049
 const headLabels=[
-  'Nose tip','Nose bridge','Brow ridge','Left cheek','Right cheek',
-  'Right outer eye','Right upper lid','Right inner eye','Right lower lid','Right outer lid fold','Right mid lid fold','Right inner lid fold',
-  'Left inner eye','Left upper lid','Left outer eye','Left lower lid','Left outer lid fold','Left mid lid fold','Left inner lid fold',
-  'Right smile line','Right lip corner','Left lip corner','Left smile line','Right upper lip','Left upper lip','Right lower lip','Left lower lip',
-  'Right nose crease','Right nostril','Left nostril','Left nose crease','Chin crease','Front chin','Lower chin','Under chin',
-  'Lower throat','Right neck','Left neck','Right jaw','Right jaw angle','Right earlobe','Right helix','Right ear tip','Right upper ear','Right ear root','Right tragus','Right lower ear',
-  'Left jaw','Left jaw angle','Left earlobe','Left helix','Left ear tip','Left upper ear','Left ear root','Left tragus','Left lower ear',
-  'Occiput','Nape','Crown'
+  '鼻尖','鼻梁','眉骨','左脸颊','右脸颊',
+  '右眼外眼角','右上眼睑','右眼内眼角','右下眼睑','右上眼睑褶皱外段',
+  '右上眼睑褶皱中段','右上眼睑褶皱内段','左眼内眼角','左上眼睑','左眼外眼角',
+  '左下眼睑','左上眼睑褶皱外段','左上眼睑褶皱中段','左上眼睑褶皱内段','右鼻唇沟',
+  '右嘴角','左嘴角','左鼻唇沟','右上唇','左上唇',
+  '右下唇','左下唇','右鼻翼沟','右鼻孔','左鼻孔',
+  '左鼻翼沟','下巴褶皱','下巴前侧','下巴下侧','下巴下方',
+  '下喉部','右侧颈部','左侧颈部','右下颌','右下颌角',
+  '右耳垂','右耳轮','右耳尖','右耳上部','右耳根',
+  '右耳屏','右耳下部','左下颌','左下颌角','左耳垂',
+  '左耳轮','左耳尖','左耳上部','左耳根','左耳屏',
+  '左耳下部','枕骨','后颈','头顶'
 ]
 export const pointLabel=p=>p.region==='head'?headLabels[+p.name.slice(1)-1]||p.label:p.label
 // Approximate display only. The actual head fit starts from the key point

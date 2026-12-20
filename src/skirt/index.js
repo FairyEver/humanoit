@@ -43,8 +43,8 @@ function twill(){
   }
   const normalMap=new T.DataTexture(bytes,size,size)
   const map=new T.DataTexture(grain,size,size)
-  normalMap.name='Twill weave'
-  map.name='Spun thread'
+  normalMap.name='斜纹组织'
+  map.name='纺线'
   map.colorSpace=T.SRGBColorSpace
   for(const tex of [map,normalMap]){
     tex.wrapS=tex.wrapT=T.RepeatWrapping
@@ -98,18 +98,18 @@ function build(){
 
 export function createSkirt(body){
   const group=new T.Group()
-  group.name='Pleated dance skirt'
+  group.name='百褶舞蹈半身裙'
   const bones=Object.fromEntries(body.jointNames.map((name,i)=>[name,i]))
   const fit=makeFit(body,bones),axes=basis()
   const geometry=build(),surface=twill()
   const mat=new T.MeshPhysicalMaterial({
-    name:'Graphite twill and twin woven stripes',vertexColors:true,
+    name:'石墨色斜纹与双道织条',vertexColors:true,
     roughness:.713,metalness:.007,side:T.DoubleSide,
     sheen:.26,sheenRoughness:.69,sheenColor:new T.Color('#797888'),
     ...surface,normalScale:new T.Vector2(.39,.39)
   })
   const mesh=new T.Mesh(geometry,mat)
-  mesh.name='Knife pleats'
+  mesh.name='刀褶'
   mesh.castShadow=mesh.receiveShadow=true
   group.add(mesh)
   const {position,normal,color:colors,uv,skinIndex,skinWeight}=geometry.attributes

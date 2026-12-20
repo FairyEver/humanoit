@@ -13,11 +13,11 @@ export async function readEpic({bytes,onProgress=()=>{}}={}) {
   const compressed=bytes||await readRuntime('epic/form-v1.bin',{onProgress:p=>onProgress(.72*p)})
   onProgress(.74)
   const buffer=await decompress(compressed),view=new DataView(buffer)
-  if(view.getUint32(0)!==0x46524d41) throw new Error('Invalid body archive')
+  if(view.getUint32(0)!==0x46524d41) throw new Error('无效的身体存档')
   onProgress(.87)
   const length=view.getUint32(4,true),start=8+((length+3)&~3)
   const data=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,8,length)))
-  if(data.version!==1)throw new Error('Unsupported archive revision')
+  if(data.version!==1)throw new Error('不支持的存档版本')
   const types={f4:Float32Array,u4:Uint32Array,i2:Int16Array,u2:Uint16Array,u1:Uint8Array}
   for(const [key,[type,offset,count]] of Object.entries(data.arrays)){
     data[key]=new types[type](buffer,start+offset,count)

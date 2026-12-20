@@ -9,9 +9,9 @@ export function unpackAssembly(input){
   const raw=gunzipSync(input)
   const view=new DataView(raw.buffer,raw.byteOffset,raw.byteLength)
   const size=view.getUint32(4,true),offset=8+((size+3)&~3)
-  requireDNA(view.getUint32(0)===0x46424131&&offset<raw.byteLength,'Invalid assembly archive.')
+  requireDNA(view.getUint32(0)===0x46424131&&offset<raw.byteLength,'无效的装配体归档。')
   const table=JSON.parse(new TextDecoder().decode(raw.subarray(8,8+size)))
-  requireDNA(table.version===1&&table.counts.join()==='54412,13575,4597,1239','Incorrect assembly revision.')
+  requireDNA(table.version===1&&table.counts.join()==='54412,13575,4597,1239','装配体修订版本不正确。')
   const types={u2:Uint16Array,f4:Float32Array,u1:Uint8Array}
   for(const [name,[type,start,length]]of Object.entries(table.arrays)){
     table[name]=new types[type](raw.buffer,raw.byteOffset+offset+start,length)
@@ -23,11 +23,11 @@ export function unpackAssembly(input){
     for(let i=0;i<count;i++)indices[i]=r.u32()
     r.expect(count);r.take(4*count)
     r.expect(count)
-    for(const id of indices)requireDNA(r.u32()===id&&id<n,'Incorrect normal mapping.')
+    for(const id of indices)requireDNA(r.u32()===id&&id<n,'法线映射不正确。')
     const faces=new Int32Array(r.u32()*4)
     for(let k=0;k<faces.length;k+=4){
       const size=r.u32()
-      requireDNA(size===3||size===4,'Unrecognized body polygon.')
+      requireDNA(size===3||size===4,'无法识别的身体多边形。')
       for(let j=0;j<4;j++)faces[k+j]=j<size?indices[r.u32()]:-1
     }
     r.done()

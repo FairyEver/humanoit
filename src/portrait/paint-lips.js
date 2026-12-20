@@ -5,7 +5,7 @@ const bell=t=>Math.exp(-t*t)
 const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
 
 export async function lipMask(id){
-  if(id!=='Natural'&&id!=='Cupid'&&id!=='Hollywood')throw Error('Unknown lipstick style.')
+  if(id!=='Natural'&&id!=='Cupid'&&id!=='Hollywood')throw Error('未知的口红样式。')
   const data=new Uint8Array(size*size)
   const radius=174,softness=4.6
   const cupid=id==='Cupid',hollywood=id==='Hollywood'

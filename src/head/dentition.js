@@ -512,7 +512,7 @@ export function buildDentition(teeth={},cache){
     if(upper)append(barrier,true)
     arches.push({start,gums,wall,end:cursor})
   }
-  if(cursor!==vertices||face!==indices.length)throw Error('Invalid dental tessellation')
+  if(cursor!==vertices||face!==indices.length)throw Error('无效的牙齿网格细分')
   const relief=fitContacts(positions,indices,crowns,teeth.closedFrame,arches)
   // Keep the lower gum cuff seated when a long crown requires intrusion.
   const lower=arches[1]

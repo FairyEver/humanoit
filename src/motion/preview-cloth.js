@@ -38,14 +38,14 @@ export async function previewCloth({body,items,model,rebuild},samples,layouts,pr
       const display=displayMesh(cloth,pattern)
       const slots=layouts.map(l=>l.meshes.findIndex(m=>m.id===item.id))
       if(slots.some((i,k)=>i<0||layouts[k].meshes[i].count*3!==display.attrs.position.length))
-        throw Error('The pattern changed while preparing NeDO.')
+        throw Error('准备 NeDO 时版型已发生变化。')
       // The solved display overwrites the same slot. Save only the raw
       // particles, so changing fabric never feeds a settled pose back in.
       const poses=samples.map(s=>{
         const slot=slots[s.id]
         s.attachments??=[]
         const raw=s.attachments[slot]??=s.positions[6+slot].slice(0,cloth.positions.length)
-        if(raw.length!==cloth.positions.length)throw Error('Mismatched cloth attachments.')
+        if(raw.length!==cloth.positions.length)throw Error('布料附着数据不匹配。')
         return raw
       })
       parts.push({pattern,cloth,display,item,slots,poses})

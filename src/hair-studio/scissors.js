@@ -127,7 +127,7 @@ export function scissors(ctx,ui,brush){
       g.setLineDash([5,4]);g.lineWidth=1.5;g.strokeStyle='white';g.stroke()
       for(const {u} of hits.values())g.fillRect(start.x+u*dx-1.5,start.y+u*dy-2,3,4)
     }
-    const label=hits.size+' strand'+(hits.size===1?'':'s')
+    const label=hits.size+' 根发丝'
     const x=Math.max(0,Math.min(rect.width-110,end.x+12)),y=Math.max(0,Math.min(rect.height-26,end.y-34))
     g.fillStyle='#181727ee';g.beginPath();g.roundRect(x,y,110,26,6);g.fill()
     g.font='600 12px system-ui';g.fillStyle=hits.size?'#73ffdd':'white';g.fillText(label,x+10,y+17)
@@ -137,7 +137,7 @@ export function scissors(ctx,ui,brush){
     if(e.button!==0||e.altKey||drag||!studio.root.visible||!studio.view?.mesh.visible)return
     e.stopImmediatePropagation()
     if(ui.guideFilter?.size===0)return
-    if(stage.model?.preview||stage.model?.hairPlayback)return ctx.notify('Pause playback before cutting hair.')
+    if(stage.model?.preview||stage.model?.hairPlayback)return ctx.notify('修剪头发前请先暂停播放。')
     // Number controls commit on blur. Read the new radius/depth and any
     // newly fitted curves before freezing the stroke, even without Enter.
     if(document.activeElement?.matches('.groom-studio input[type=number]'))document.activeElement.blur()
@@ -170,11 +170,11 @@ export function scissors(ctx,ui,brush){
     if(drag.view!==studio.view||drag.filter!==ui.guideFilter)return cancel()
     const hits=preview(e)
     cancel()
-    if(!hits.size)return ctx.notify(brush?'No visible strands under the brush.':'No visible strands crossed the line.')
+    if(!hits.size)return ctx.notify(brush?'笔刷下没有可见发丝。':'线条没有穿过任何可见发丝。')
     const cuts=Array.from(hits,([key,{t}])=>[key,t])
     let trimmed
     ctx.edit(s=>{trimmed=s.look.groom;commitTrim(trimmed,cuts)})
-    if(brush&&trimmed===ctx.s.look.groom)ctx.notify('Trimmed '+hits.size+' strand'+(hits.size===1?'':'s')+'.')
+    if(brush&&trimmed===ctx.s.look.groom)ctx.notify('已修剪 '+hits.size+' 根发丝。')
   },opts)
   for(const event of ['pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{
     if(drag?.pointer===e.pointerId)cancel()

@@ -363,7 +363,7 @@ export async function refineFeet(ctx,state,views,progress,pose=true,calibrated=f
       return Number.isFinite(d)?w*d*Math.sqrt(2/(1+Math.hypot(1,d/10))):0
     })
     return {model:m,residual}
-  },()=>progress(calibrated?'Fitting projected ankles, insteps and toes':'Checking foot width, turnout and contact'))
+  },()=>progress(calibrated?'正在拟合投影后的脚踝、脚背与脚趾':'正在检查脚部宽度、外八角度与接触'))
   // A bind mesh with consistent normals can still have toes passing
   // through one another. Check the best results first in both poses.
   const foot=(anchor,i)=>anchor[i+1]<.20

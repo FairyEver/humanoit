@@ -4,8 +4,8 @@ export function pref(key,initial){try{return JSON.parse(localStorage.getItem(pre
 export function setPref(key,value){try{localStorage.setItem(prefix+key,JSON.stringify(value))}catch{}}
 
 export const textureSizes=[[512,'512 px'],[1024,'1K'],[2048,'2K'],[4096,'4K']]
-export const captureSizes=[[0,'Viewport resolution'],[2048,'2K · 2048 px'],[3840,'4K · 3840 px'],[6144,'6K · 6144 px']]
-export const units={cm:'Centimetres',mm:'Millimetres',in:'Inches'}
+export const captureSizes=[[0,'视口分辨率'],[2048,'2K · 2048 px'],[3840,'4K · 3840 px'],[6144,'6K · 6144 px']]
+export const units={cm:'厘米',mm:'毫米',in:'英寸'}
 const defaults={hideResearchHair:false,units:'cm',showEnds:false,ruler:true,allBones:false,textureSize:2048,captureSize:0,transparentPNG:false,'sitting.fullBake':true}
 export function preference(key){
   const fallback=defaults[key],value=pref(key,fallback)

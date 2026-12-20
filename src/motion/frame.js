@@ -53,7 +53,7 @@ export function animateIdentity(body,model,s,clip,{bodyTrack=true,faceTrack=true
   // A frame is saved as editable joint values. Corrective joints will be
   // solved by the body engine again as the body shape changes.
   function apply(project){
-    if(!frame)throw Error('Choose a preview frame first')
+    if(!frame)throw Error('请先选择一个预览帧')
     if(bodyMoves){
       delete project.poseGround
       delete project.footContact

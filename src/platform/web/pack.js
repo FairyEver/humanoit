@@ -16,7 +16,7 @@ const binary=(bytes,type='application/octet-stream')=>new Response(bytes,{header
 export const privateRoute=path=>allowed.has(path)||addonPaths.has(path)||/^(api|epic|dna|head|motion|posing|presets)\//.test(path)
 
 async function file(root,path){
-  if(!Object.hasOwn(files,path))throw Error('Unknown package file.')
+  if(!Object.hasOwn(files,path))throw Error('未知的扩展包文件。')
   if(root.read)return root.read(path)
   const parts=path.split('/'),name=parts.pop()
   for(const dir of parts)root=await root.getDirectoryHandle(dir)
@@ -31,9 +31,9 @@ export async function folderFiles(root){
 async function checked(root,key){
   const input=await file(root,key)
   const record=files[key]
-  if(!expectedHash(record,input.size))throw Error('Unexpected package size.')
+  if(!expectedHash(record,input.size))throw Error('扩展包文件大小异常。')
   const bytes=await input.arrayBuffer()
-  if(input.size!==bytes.byteLength||!matchesHash(record,bytes.byteLength,await digest(bytes)))throw Error('Unexpected package file.')
+  if(input.size!==bytes.byteLength||!matchesHash(record,bytes.byteLength,await digest(bytes)))throw Error('扩展包文件异常。')
   return bytes
 }
 export async function packResponse(root,path){
@@ -59,5 +59,5 @@ export async function packResponse(root,path){
     const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
     return binary(packBodyDetail(new Uint8Array(await new Response(stream).arrayBuffer()),2048))
   }
-  return new Response('Unavailable in the web editor',{status:404,headers})
+  return new Response('网页编辑器中不可用',{status:404,headers})
 }

@@ -7,7 +7,7 @@ const matrix=a=>new Matrix4().fromArray(a)
 const check=(ok,reason)=>{if(!ok)throw Error(reason)}
 const faceByIndex=new Map(customFaceLandmarks.map(mark=>[mark.index,mark]))
 const pointByIndex=new Map(customKeypoints.map(mark=>[mark.index,mark]))
-export const cameraTypes={face:'Face',surface:'Surface',joint:'Joint'}
+export const cameraTypes={face:'面部',surface:'表面',joint:'关节'}
 export const markType=p=>p.position?'face':p.isJoint?'joint':'surface'
 export const viewMarks=v=>[...v.landmarks,...v.constraints]
 export const viewCount=v=>v.landmarks.length+v.constraints.length
@@ -32,12 +32,12 @@ export function placeMark(view,type,index,xy,options={}){
 }
 const nameFace=m=>{
   const family=m.name.slice(3,-2),side=m.name.at(-1)
-  if(m.name.startsWith('pt_browmiddle_'))return (side==='e'?'Brow tail':'Inner brow')+(m.name.at(-2)==='l'?' · Left':' · Right')
-  if(m.name.startsWith('pt_frankfurt_'))return 'Frankfurt '+(m.name.at(-2)==='f'?'orbit':'ear')+(side==='r'?' · Left':' · Right')
-  if(m.name.startsWith('pt_outer_eyelid_'))return (m.name.at(-2)===side?'Outer':'Inner')+' lid'+(m.name.at(-2)==='l'?' · Left':' · Right')
-  const map={lip_lower_outer:'Lower lip',lip_upper_outer:'Upper lip',lip_philtrum:'Philtrum',ear_heel:'Ear heel',
-    ear_lobule_connection:'Lobe attachment',eye_corner_outer:'Outer eye',eye_corner_inner:'Inner eye',mentolabial_fold:'Chin fold',mouth_corner:'Mouth corner'}
-  return (map[family]||m.label)+({m:' · Centre',l:' · Left',r:' · Right'}[side]||'')
+  if(m.name.startsWith('pt_browmiddle_'))return (side==='e'?'眉尾':'眉头')+(m.name.at(-2)==='l'?' · 左':' · 右')
+  if(m.name.startsWith('pt_frankfurt_'))return '法兰克福'+(m.name.at(-2)==='f'?'眼眶':'耳')+(side==='r'?' · 左':' · 右')
+  if(m.name.startsWith('pt_outer_eyelid_'))return (m.name.at(-2)===side?'外':'内')+'眼睑'+(m.name.at(-2)==='l'?' · 左':' · 右')
+  const map={lip_lower_outer:'下唇',lip_upper_outer:'上唇',lip_philtrum:'人中',ear_heel:'耳跟',
+    ear_lobule_connection:'耳垂连接',eye_corner_outer:'外眼角',eye_corner_inner:'内眼角',mentolabial_fold:'颏唇沟',mouth_corner:'嘴角'}
+  return (map[family]||m.label)+({m:' · 中',l:' · 左',r:' · 右'}[side]||'')
 }
 const faceList=customFaceLandmarks.map(m=>({...m,label:nameFace(m)}))
 export function viewPoints(b,type,variant,includesFace=true){
@@ -88,16 +88,16 @@ export function saveViews(s){
 export function loadViews(input,target){
   const payload=typeof input==='string'?JSON.parse(input):input
   const valid=a=>Array.isArray(a)&&a.length===16&&a.every(x=>Number.isFinite(x)&&Math.abs(x)<1e8)&&Math.abs(matrix(a).determinant())>1e-20
-  check(['humanoit.views/1','ultrahuman.views/1'].includes(payload?.format)&&valid(payload.matrix),'Select a saved camera views file.')
-  check(payload.variant===target.variant,'These views use a different mesh layout.')
-  check(Array.isArray(payload.viewports)&&payload.viewports.length>0&&payload.viewports.length<=32,'Use 1 to 32 views.')
+  check(['humanoit.views/1','ultrahuman.views/1'].includes(payload?.format)&&valid(payload.matrix),'请选择已保存的相机视图文件。')
+  check(payload.variant===target.variant,'这些视图使用了不同的网格布局。')
+  check(Array.isArray(payload.viewports)&&payload.viewports.length>0&&payload.viewports.length<=32,'请使用 1 到 32 个视图。')
   const views=payload.viewports.map(v=>{
-    check(v&&valid(v.projectionMatrix)&&valid(v.matrixWorld)&&[v.width,v.height].every(x=>Number.isInteger(x)&&x>0&&x<=4096),'Invalid camera data.')
+    check(v&&valid(v.projectionMatrix)&&valid(v.matrixWorld)&&[v.width,v.height].every(x=>Number.isInteger(x)&&x>0&&x<=4096),'相机数据无效。')
     const next={width:v.width,height:v.height,matrixWorld:v.matrixWorld,projectionMatrix:v.projectionMatrix,landmarks:[],constraints:[]}
-    check(Array.isArray(v.constraints)&&Array.isArray(v.landmarks)&&viewCount(v)<=512,'Invalid camera target list.')
+    check(Array.isArray(v.constraints)&&Array.isArray(v.landmarks)&&viewCount(v)<=512,'相机目标列表无效。')
     if(v.autoFramed===true)next.autoFramed=true
     if(v.curves){
-      check(target.variant!=='body'||target.head,'Face contours require a head.')
+      check(target.variant!=='body'||target.head,'面部轮廓需要头部。')
       next.curves=checkedCurves(v,v.curves)
       if(v.alignCurves!=null)next.alignCurves=v.alignCurves!==false
       if(v.curveResampling!=null)next.curveResampling=v.curveResampling
@@ -106,12 +106,12 @@ export function loadViews(input,target){
     for(const m of marks){
       const type=markType(m)
       check((type==='face'?faceByIndex.has(m.index)&&(target.variant!=='body'||target.head):
-        target.variant!=='head'&&(type==='joint'||(pointByIndex.has(m.index)&&(target.variant!=='body'||target.head||m.index>=24049)))),'Unknown target for this surface.')
+        target.variant!=='head'&&(type==='joint'||(pointByIndex.has(m.index)&&(target.variant!=='body'||target.head||m.index>=24049)))),'此表面的目标未知。')
       const xy=targetPixel(v,m)
-      check(xy.every((x,i)=>Number.isFinite(x)&&x>=0&&x<=(i?v.height:v.width)),'Point outside the camera frame.')
+      check(xy.every((x,i)=>Number.isFinite(x)&&x>=0&&x<=(i?v.height:v.width)),'点位于相机画面之外。')
       placeMark(next,type,m.index,xy,m)
     }
-    check(viewCount(next)===marks.length,'Duplicate point in the same view.')
+    check(viewCount(next)===marks.length,'同一视图中存在重复点。')
     return next
   })
   const moved=moveViews(views,matrix(payload.matrix),target.matrix)
@@ -132,18 +132,19 @@ export function exampleMarkers(view,target,known){
 export const curveNames=Object.freeze(['eyelid_upper','eyelid_lower','lip_upper_outer','lip_philtrum','lip_lower_outer','nasolabial']
   .flatMap(family=>['r','l'].map(side=>'crv_'+family+'_'+side)))
 export function curveLabel(name){
-  const text=name.slice(4,-2).replaceAll('_',' ')
-  return text[0].toUpperCase()+text.slice(1)+(name.at(-1)==='l'?' · Left':' · Right')
+  const family=name.slice(4,-2)
+  const labels={eyelid_upper:'上眼睑',eyelid_lower:'下眼睑',lip_upper_outer:'上唇外缘',lip_philtrum:'人中',lip_lower_outer:'下唇外缘',nasolabial:'鼻唇沟'}
+  return (labels[family]||family.replaceAll('_',' '))+(name.at(-1)==='l'?' · 左':' · 右')
 }
 export function checkedCurves(view,curves){
-  check(Array.isArray(curves)&&curves.length<=curveNames.length,'Invalid number of contours.')
+  check(Array.isArray(curves)&&curves.length<=curveNames.length,'轮廓数量无效。')
   const seen=new Set()
   return curves.map(({name,points,confidence=1})=>{
-    check(curveNames.includes(name)&&!seen.has(name),'Unknown or duplicate face curve.')
+    check(curveNames.includes(name)&&!seen.has(name),'面部曲线未知或重复。')
     seen.add(name)
-    check(Number.isFinite(confidence)&&confidence>=0&&confidence<=1&&Array.isArray(points)&&points.length>=2&&points.length<=256,'Invalid face contour.')
+    check(Number.isFinite(confidence)&&confidence>=0&&confidence<=1&&Array.isArray(points)&&points.length>=2&&points.length<=256,'面部轮廓无效。')
     return {name,confidence,points:points.map(p=>{
-      check(Array.isArray(p)&&p.length===2&&p.every((x,i)=>Number.isFinite(x)&&x>=0&&x<=(i?view.height:view.width)),'Contour outside this view.')
+      check(Array.isArray(p)&&p.length===2&&p.every((x,i)=>Number.isFinite(x)&&x>=0&&x<=(i?view.height:view.width)),'轮廓位于此视图之外。')
       return p.slice()
     })}
   })

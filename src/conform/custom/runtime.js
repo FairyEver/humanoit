@@ -34,7 +34,7 @@ export function prepareSurface(input,weld=true,flip=false){
     if(a===b||b===c||a===c)continue
     indices[k++]=a;indices[k++]=flip?c:b;indices[k++]=flip?b:c
   }
-  if(count<3||!k)throw Error('The custom mesh has no usable triangles.')
+  if(count<3||!k)throw Error('自定义网格没有可用的三角形。')
   return {positions:out.subarray(0,count*3),triangles:indices.subarray(0,k)}
 }
 export async function instantiateCustom({model,masks}){

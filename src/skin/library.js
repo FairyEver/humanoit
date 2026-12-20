@@ -6,7 +6,7 @@ import {libraryId,skinSamples} from './parameters.js'
 // layer 1 holds the authored normal XY and a second slope from gray.
 export function packSample(color,gray,normal,size,overlap){
   if(!Number.isInteger(size)||!Number.isInteger(overlap)||overlap<2||2*overlap>=size||
-      [color,gray,normal].some(a=>a.length!==size*size*4))throw Error('Invalid skin sample dimensions.')
+      [color,gray,normal].some(a=>a.length!==size*size*4))throw Error('无效的皮肤样本尺寸（dimensions）。')
   const width=size-overlap,plane=width*width*4
   const pixels=new Uint8ClampedArray(plane*2)
   const blend=Float32Array.from({length:width},(_,i)=>i<overlap?.5-.5*Math.cos(Math.PI*i/overlap):1)
@@ -37,7 +37,7 @@ export function packSample(color,gray,normal,size,overlap){
 async function readMap(key){
   const image=await createImageBitmap(await contentImage(key),{colorSpaceConversion:'none'})
   try{
-    if(image.width!==2048||image.height!==2048)throw Error('Invalid skin map.')
+    if(image.width!==2048||image.height!==2048)throw Error('无效的皮肤贴图。')
     const canvas=document.createElement('canvas')
     canvas.width=canvas.height=2048
     const g=canvas.getContext('2d')
@@ -108,7 +108,7 @@ export function librarySlot(notify,load=acquire){
     start(selected.item)
   }
   function start(item){
-    notify('Loading '+item.title+'…')
+    notify('正在加载 '+item.title+'…')
     const job=load(item).then(sample=>{
       if(disposed||requested!==job){sample.release();return}
       current=sample
@@ -120,13 +120,13 @@ export function librarySlot(notify,load=acquire){
     },()=>{
       if(disposed||requested!==job)return
       failed=!!selected
-      notify(failed?item.title+' is missing or invalid. Showing procedural skin. Check Settings → Integrations → Packages.':'')
+      notify(failed?item.title+' 缺失或无效，当前显示程序化皮肤。请检查 设置 → 集成 → 扩展包（Packages）。':'')
     }).finally(()=>{if(requested===job)requested=null})
     requested=job
   }
   async function ready(){
     while(requested)await requested
-    if(failed)throw Error(selected.item.title+' is unavailable. Download it in Packages or choose Procedural before baking.')
+    if(failed)throw Error(selected.item.title+' 不可用（unavailable）。请先在 设置 → 集成 → 扩展包（Packages） 中下载，或选择程序化皮肤后再烘焙。')
   }
   function retry(event){
     if(!failed||event.detail!==selected?.item.id)return

@@ -31,6 +31,7 @@ import {moods,defaultKeyElevation,localLights} from '../studio/rig-light.js'
 import {wardrobeItems} from '../wardrobe/index.js'
 import {digitControls,digitPresets} from '../extremities/index.js'
 import {lookFor,poseChoices,poseLabels} from './models.js'
+import {tMaterialGroup} from '../i18n/zh-CN.js'
 const hair=['#161618','#352729','#583c35','#7b4731','#975b3d','#ce9c67','#d7c4a7','#d3d1ca']
 const fabric=['#242431','#474e5d','#755a78','#557777','#294a64','#8c374b','#c89e76','#e5dfd7']
 const lipColors=['#be826b','#ae6f62','#af565f','#903b48','#9a2342','#932735','#793641','#744a46']
@@ -42,7 +43,8 @@ const outfit=s=>{studio(s);s.look.clothing=true}
 const look=s=>s.look
 function polishControls(ctx,nail='Toenail'){
   const creator=creatorOn(ctx.s.look)
-  const label=creator?nail:'Nail'
+  const nailName=nail==='Fingernail'?'手指甲':'脚趾甲'
+  const display=creator?nailName:'指甲'
   const color=nail+'TintColor',strength=nail+'TintIntensity'
   const skin=s=>skinFor(s.look,s.preset).Skin
   const read=()=>creator?'#'+new Color().fromArray(skin(ctx.s)[color]).getHexString():ctx.s.look.nailColor??defaults.nailColor
@@ -58,8 +60,8 @@ function polishControls(ctx,nail='Toenail'){
     set(s,intensity(s)||100)
   },phase)
   return [
-    nixiePicker(ctx,label+' color',read,paint),
-    slider(ctx,{label:label+' polish',min:0,max:100,step:1,unit:'%'},()=>intensity(ctx.s),
+    nixiePicker(ctx,display+'颜色',read,paint),
+    slider(ctx,{label:display+'光泽',min:0,max:100,step:1,unit:'%'},()=>intensity(ctx.s),
       (v,phase)=>ctx.editPolish(s=>set(s,v),phase),{saved:intensity})
   ]
 }
@@ -71,8 +73,8 @@ export function stylePanel(ctx){
   const field=(id,label,min=0,max=100,init=0,unit='%')=>component(ctx,{id,label,min,max,step:1,unit,default:init},look,{onSet:visible})
   const set=(key,v)=>ctx.edit(s=>{s.look[key]=v;visible(s)},'commit',{panel:true})
   const style=(id,label,colors)=>picker(ctx,id,label,colors,visible)
-  if(ctx.tab==='Clothing'&&!epic&&hasClothing(s)&&s.look.clothing===false)panel.append(div('pad',button('Show clothing',()=>ctx.edit(outfit,'commit',{panel:true}),'Eye','secondary fill')))
-  else if(ctx.tab!=='Clothing'&&ctx.s.look.shade!=='studio')panel.append(div('pad',button('View materials',()=>ctx.edit(visible,'commit',{panel:true}),'Eye','secondary fill')))
+  if(ctx.tab==='Clothing'&&!epic&&hasClothing(s)&&s.look.clothing===false)panel.append(div('pad',button('显示服装',()=>ctx.edit(outfit,'commit',{panel:true}),'Eye','secondary fill')))
+  else if(ctx.tab!=='Clothing'&&ctx.s.look.shade!=='studio')panel.append(div('pad',button('查看材质',()=>ctx.edit(visible,'commit',{panel:true}),'Eye','secondary fill')))
   if(ctx.sub==='Makeup')return makeupPanel(ctx)
   if(ctx.sub==='Skin'){
     if(ctx.s.look.shade!=='studio')return panel
@@ -88,7 +90,7 @@ export function stylePanel(ctx){
       },phase,{scene:false})
     })
     ctx.watch(ctx.skinInspector.refresh)
-    if(creatorOn(ctx.s.look))ctx.skinInspector.root.prepend(info('This project uses a retired skin library. Its original settings are preserved. The preview uses procedural skin.'))
+    if(creatorOn(ctx.s.look))ctx.skinInspector.root.prepend(info('此项目使用已停用的皮肤库。其原始设置已保留。预览使用程序化皮肤。'))
     return ctx.skinInspector.root
   }
   if(ctx.sub==='Textures'){panel.append(texturePanel(ctx));return panel}
@@ -97,25 +99,25 @@ export function stylePanel(ctx){
     for(const [key,list] of Object.entries(groups)){
       if(key==='Nails'){
         const fields=creatorOn(s.look)?[...polishControls(ctx,'Fingernail'),...polishControls(ctx)]:polishControls(ctx)
-        panel.append(section(ctx,key,fields))
+        panel.append(section(ctx,tMaterialGroup(key),fields))
         continue
       }
       if(key==='Eyes'){
-        panel.append(div('pad',button('Iris, pupil and cornea',()=>ctx.switchTab('Eyes',false,'Iris'),'Eye','secondary fill')))
+        panel.append(div('pad',button('虹膜、瞳孔和角膜',()=>ctx.switchTab('Eyes',false,'Iris'),'Eye','secondary fill')))
         continue
       }
       const rows=list.map(c=>c.type==='color'?style(c.id,c.label,palette[c.id]||hair):component(ctx,c,look,{onSet:visible}))
-      panel.append(section(ctx,key,rows,key==='Brows'))
+      panel.append(section(ctx,tMaterialGroup(key),rows,key==='Brows'))
     }
     return panel
   }
   if(ctx.sub==='Hairstyle')return hairPanel(ctx,hair)
   if(ctx.sub==='Brows & lashes'){
-    panel.append(div('pad stack',titleRow('Eyebrows',epic?button('Shape and thickness',()=>{
+    panel.append(div('pad stack',titleRow('眉毛',epic?button('形状与粗细',()=>{
       Object.assign(precisionState(ctx),{mode:'Regions',region:'Brows'})
       ctx.switchTab('Face',false,'Precision')
-    },'','link'):null),style('browColor','Brow color',hair),
-      field('browDensity','Density',0,100,68),field('browLength','Brow length'),field('browSoftness','Brow softness')),lashPanel(ctx))
+    },'','link'):null),style('browColor','眉毛颜色',hair),
+      field('browDensity','密度',0,100,68),field('browLength','眉毛长度'),field('browSoftness','眉毛柔和度')),lashPanel(ctx))
     return panel
   }
   if(ctx.sub==='Scene'){
@@ -126,21 +128,21 @@ export function stylePanel(ctx){
       return pressed(chip,id===s.look.light)
     })
     const params=[
-      ['lightAngle','Light rotation',-180,180,0,'°'],['keyElevation','Key elevation',-30,80,moods[s.look.light]?.elevation??defaultKeyElevation,'°'],
-      ['exposure','Exposure',-2,2,0,'EV',.05],['keyPower','Key light',0,200,100,'%'],
-      ['keyShadow','Key shadow strength',0,100,76,'%'],
-      ['keyWarmth','Key warmth',-100,100,0,'%'],['fillPower','Fill light',0,200,100,'%'],
-      ['edgePower',s.look.rimIndependent===true?'Back light':'Rim light',0,200,100,'%'],
-      ['ambientPower','Ambient light',0,200,100,'%']
+      ['lightAngle','光照旋转',-180,180,0,'°'],['keyElevation','主光高度',-30,80,moods[s.look.light]?.elevation??defaultKeyElevation,'°'],
+      ['exposure','曝光',-2,2,0,'EV',.05],['keyPower','主光',0,200,100,'%'],
+      ['keyShadow','主光阴影强度',0,100,76,'%'],
+      ['keyWarmth','主光色温',-100,100,0,'%'],['fillPower','补光',0,200,100,'%'],
+      ['edgePower',s.look.rimIndependent===true?'背光':'轮廓光',0,200,100,'%'],
+      ['ambientPower','环境光',0,200,100,'%']
     ].map(([id,label,min,max,v,unit,step=1])=>component(ctx,{id,label,min,max,unit,step,default:v},look))
-    panel.append(qualityPanel(ctx),div('pad stack',titleRow('Light rig'),div('mood-grid',options),params,
-      toggle('Ground shadow',s.look.floor!==false,v=>ctx.edit(s=>s.look.floor=v))),closeLightPanel(ctx))
+    panel.append(qualityPanel(ctx),div('pad stack',titleRow('灯光配置'),div('mood-grid',options),params,
+      toggle('地面阴影',s.look.floor!==false,v=>ctx.edit(s=>s.look.floor=v))),closeLightPanel(ctx))
     const tints=['#ffb277','#ffd4ac','#ffebd9','#ffffff','#e4efff','#c8e5ff','#b3cbff']
     for(const {label,color,controls} of localLights){
       const rows=controls.map(c=>component(ctx,c,look,{aria:label+' '+c.label.toLowerCase()}))
       panel.append(section(ctx,label,[
-        info('Move the light in the scene. Set intensity to zero to turn it off.'),
-        ...rows,colorPicker(ctx,'Light color',tints,()=>ctx.s.look[color]??'#ffffff',
+        info('在场景中移动灯光。将强度设为零即可关闭。'),
+        ...rows,colorPicker(ctx,'灯光颜色',tints,()=>ctx.s.look[color]??'#ffffff',
           (value,phase)=>ctx.edit(s=>s.look[color]=value,phase))
       ]))
     }
@@ -153,16 +155,16 @@ export function stylePanel(ctx){
     if(item)choices.push({id:'custom',name:item.name})
     const list=choices.length>1?[select(label,choices,s.look[key],v=>set(key,v))]:[]
     const current=s.look[key]
-    const footer=div('split',button('Import GLB',()=>ctx.addGarment(key),'Upload','link'))
-    if(item)footer.append(button('Remove file',()=>ctx.removeGarment(key),'X','link'))
+    const footer=div('split',button('导入 GLB',()=>ctx.addGarment(key),'Upload','link'))
+    if(item)footer.append(button('移除文件',()=>ctx.removeGarment(key),'X','link'))
     if(current!=='none'&&current!=='custom'){
-      if(key==='outer')list.push(field('outerFit','Ease',-100,100))
-      if(key==='bottom')list.push(field('bottomFit','Ease',-100,100),field('bottomLength','Length',-100,100))
-      if(key==='head')list.push(style('scarfColor','Scarf',fabric))
+      if(key==='outer')list.push(field('outerFit','松量',-100,100))
+      if(key==='bottom')list.push(field('bottomFit','松量',-100,100),field('bottomLength','长度',-100,100))
+      if(key==='head')list.push(style('scarfColor','围巾',fabric))
     }
     if(key==='bottom'&&current==='none'&&s.look.skirt){
-      list.push(toggle('Pleated overskirt',s.look.skirt,v=>set('skirt',v)))
-      list.push(field('skirtLength','Length',-100,100))
+      list.push(toggle('百褶罩裙',s.look.skirt,v=>set('skirt',v)))
+      list.push(field('skirtLength','长度',-100,100))
     }
     list.push(footer)
     return section(ctx,label,list,true)
@@ -170,19 +172,25 @@ export function stylePanel(ctx){
   // Old mesh garments still use these colors. Empty slots have no fabric.
   const {outer,bottom,head,skirt}=s.look
   if(epic&&(outer==='warmup'||bottom==='trousers'||bottom==='longskirt'||head==='scarf'||skirt)){
-    panel.append(div('pad stack',outer==='warmup'&&style('top','Top',fabric),
-      (bottom==='trousers'||bottom==='longskirt'||skirt)&&style('shorts','Bottom',fabric),style('trim','Trim',fabric)))
+    panel.append(div('pad stack',outer==='warmup'&&style('top','上装',fabric),
+      (bottom==='trousers'||bottom==='longskirt'||skirt)&&style('shorts','下装',fabric),style('trim','饰边',fabric)))
   }
-  if(epic)panel.append(slot('outer','Outer layer'),slot('bottom','Bottom'),slot('head','Headwear'))
-  if(!epic||s.look.stockings>0)panel.append(section(ctx,'Hosiery',[field('stockings','Opacity'),field('stockTop','Cuff height',0,100,54)],true))
-  panel.append(section(ctx,'Fabric',[field('details','Weave',0,100,74)]))
+  if(epic)panel.append(slot('outer','外层'),slot('bottom','下装'),slot('head','头饰'))
+  if(!epic||s.look.stockings>0)panel.append(section(ctx,'袜类',[field('stockings','不透明度'),field('stockTop','袜口高度',0,100,54)],true))
+  panel.append(section(ctx,'面料',[field('details','织纹',0,100,74)]))
   return epic&&ctx.tab==='Clothing'?clothingPanel(ctx,panel):panel
 }
-const sides=[['left','Left'],['both','Mirrored'],['right','Right']]
+const sides=[['left','左侧'],['both','镜像'],['right','右侧']]
 export const overallSizes={
-  Hands:[['hands','Hand size']],
-  Feet:[['length','Foot length'],['feet','Foot width'],['instep','Instep'],['ankles','Ankle width']]
+  Hands:[['hands','手部尺寸']],
+  Feet:[['length','足长'],['feet','足宽'],['instep','脚背'],['ankles','脚踝宽度']]
 }
+const groupNames={
+  'Proportions':'比例','Toe gaps':'趾间隙','Plantar response':'足底响应','Toe springs':'脚趾弹簧','Individual springs':'独立弹簧','Nails':'指甲',
+  'Gesture':'手势','Action':'动作','Wrist':'手腕','Palm':'手掌','Ankle':'脚踝','Sole':'足底','Thumb':'拇指','Index':'食指','Middle':'中指','Ring':'无名指','Little':'小指',
+  'Big toe':'大脚趾','Second toe':'第二趾','Third toe':'第三趾','Fourth toe':'第四趾','Little toe':'小趾'
+}
+const groupTitle=group=>groupNames[group]||group
 export function partsPanel(ctx){
   if(ctx.sub==='Measure')return measurePanel(ctx)
   const area=ctx.tab,pose=ctx.sub==='Pose',kind=pose?'pose':'shape'
@@ -224,15 +232,15 @@ export function partsPanel(ctx){
       }
     },'commit',{panel:true})
   }
-  const laterality=choose('Edit side',sides,ctx.side,v=>{
+  const laterality=choose('编辑侧',sides,ctx.side,v=>{
     if(ctx.footLift.side&&v!=='both'&&ctx.footLift.side!==v)ctx.footLift.cancel()
     ctx.setDigitSide(v)
   })
   const panel=div('param-body')
-  const top=div('pad stack',laterality,div('split',button('Focus '+(area==='Feet'?'foot':'hand'),()=>ctx.focus(area.toLowerCase()),'Focus','link'),
-    button('Reset '+kind,()=>restore(subset),'RotateCcw','link')))
-  if(ctx.side==='both')top.append(info('Each change applies to both sides. Other left and right values stay independent.'))
-  else top.append(button('Copy to '+(ctx.side==='left'?'right':'left'),()=>ctx.edit(s=>{
+  const top=div('pad stack',laterality,div('split',button('聚焦'+(area==='Feet'?'足部':'手部'),()=>ctx.focus(area.toLowerCase()),'Focus','link'),
+    button('重置'+(kind==='pose'?'姿势':'造型'),()=>restore(subset),'RotateCcw','link')))
+  if(ctx.side==='both')top.append(info('每项更改同时应用于两侧。其他左右数值保持独立。'))
+  else top.append(button('复制到'+(ctx.side==='left'?'右侧':'左侧'),()=>ctx.edit(s=>{
     const to=ctx.side==='left'?'right':'left'
     if(hands)copyHandSurface(s,ctx.side,to)
     if(surface){
@@ -257,7 +265,7 @@ export function partsPanel(ctx){
   if(hands)panel.append(handDetailPanel(ctx))
   if(surface)panel.append(toeOutline(ctx),restPanel(ctx))
   else if(area==='Feet')panel.append(restPanel(ctx))
-  if(!pose)panel.append(section(ctx,'Overall size · both sides',overallSizes[area].map(([id,label])=>
+  if(!pose)panel.append(section(ctx,'整体尺寸 · 两侧',overallSizes[area].map(([id,label])=>
     component(ctx,{id,label,min:-100,max:100,step:1,unit:'%'},s=>s.detail,{inspect:true,onSet:s=>s.custom=true})),true))
   const groups=Object.entries(groupBy(subset))
   // Surface the opt-in plate switch before the individual nail parameters.
@@ -267,7 +275,7 @@ export function partsPanel(ctx){
     groups.sort(([a],[b])=>rank(a)-rank(b))
   }
   for(const [group,fields] of groups){
-    const reset=tool('RotateCcw','Reset '+group,e=>{
+    const reset=tool('RotateCcw','重置 '+groupTitle(group),e=>{
       e.preventDefault();restore(fields,group==='Nails')
     },'reset-section')
     const channels=['Red','Green','Blue'].map(channel=>plate+channel)
@@ -278,7 +286,7 @@ export function partsPanel(ctx){
           '#'+channels.map(k=>Math.round(read(k)).toString(16).padStart(2,'0')).join(''):
           ctx.s.look.nailColor??defaults.nailColor
         const paint=(s,hex)=>channels.forEach((key,i)=>put(s,key,parseInt(hex.slice(1+i*2,3+i*2),16)))
-        const color=nixiePicker(ctx,'Local plate color',current,(hex,phase)=>ctx.edit(s=>{
+        const color=nixiePicker(ctx,'局部甲片颜色',current,(hex,phase)=>ctx.edit(s=>{
           paint(s,hex)
           if(!read(c.id))put(s,c.id,40)
         },phase),plateOff)
@@ -287,7 +295,7 @@ export function partsPanel(ctx){
           put(s,c.id,v)
         },phase),{saved:s=>saved(s,c.id),restore:()=>restore(fields.filter(f=>f===c||channels.includes(f.id))),
           disabled:plateOff})
-        return div('stack',color,amount,info('Local polish affects only the selected raised '+nail.toLowerCase()+'s. Set it to zero to use the shared polish.'))
+        return div('stack',color,amount,info('局部光泽仅作用于所选凸起的'+(nail==='Fingernail'?'手指甲':'脚趾甲')+'。设为零即使用共享光泽。'))
       }
       if(c.id===plate+'s'){
         const control=toggle(c.label,read(c.id),v=>ctx.edit(s=>put(s,c.id,v?100:0),'commit'))
@@ -300,41 +308,42 @@ export function partsPanel(ctx){
         return control
       }
       return slider(ctx,c,()=>read(c.id),(v,p)=>ctx.edit(s=>put(s,c.id,v),p),{
-        inspect:{side,valid:()=>ctx.side===side},aria:group+' '+c.label,saved:s=>saved(s,c.id),restore:()=>restore([c]),
+        inspect:{side,valid:()=>ctx.side===side},aria:groupTitle(group)+' '+c.label,saved:s=>saved(s,c.id),restore:()=>restore([c]),
         disabled:c.plate||c.fingerPlate?plateOff:undefined,
-        title:()=>(c.plate||c.fingerPlate)&&plateOff()?'Enable raised '+nail.toLowerCase()+'s in Nails':group+' · '+c.label
+        title:()=>(c.plate||c.fingerPlate)&&plateOff()?'在“指甲”中启用凸起的'+(nail==='Fingernail'?'手指甲':'脚趾甲'):groupTitle(group)+' · '+c.label
       })
     })
-    if(group==='Plantar response')list.unshift(info('Raise pressure deformation to soften the heel, ball and toe pads under load.'))
-    if(group==='Toe springs')list.unshift(info('Raise spring response to let unloaded toes bend and flatten against the floor. Posed bends stay locked.'))
-    if(group==='Individual springs')list.unshift(info('Each toe scales the resting curvature in Toe springs.'))
-    if(group==='Toe gaps')list.unshift(info('Master and pair adjustments multiply from the resting gaps, limited to 0.25–2×. Contact can change the result.'))
+    if(group==='Plantar response')list.unshift(info('提高压力形变可让承重时的脚跟、前掌和趾垫更柔软。'))
+    if(group==='Toe springs')list.unshift(info('提高弹簧响应可让离地的脚趾弯曲并贴向地面。已摆好的弯曲保持锁定。'))
+    if(group==='Individual springs')list.unshift(info('每根脚趾按比例缩放“脚趾弹簧”中的静止曲率。'))
+    if(group==='Toe gaps')list.unshift(info('主控与成对调整从静止间隙起相乘，范围限制在 0.25–2×。接触可能改变结果。'))
     if(group==='Nails'){
-      const scope=creatorOn(ctx.s.look)?hands?'both hands':'both feet':'all fingernails and toenails'
-      list.splice(1,0,...polishControls(ctx,nail),info('Polish applies to '+scope+'. '+(hands?
-        'Adjust the free edge, tilt and taper in each finger section.':'Adjust raised plates in each toe section. Hosiery hides the plates.')))
+      const scope=creatorOn(ctx.s.look)?hands?'双手':'双脚':'所有手指甲和脚趾甲'
+      list.splice(1,0,...polishControls(ctx,nail),info('光泽应用于'+scope+'。'+(hands?
+        '在各手指分区中调整游离缘、倾斜和收尖。':'在各脚趾分区中调整凸起甲片。袜类会遮住甲片。')))
       if(!hands&&ctx.s.look.clothing!==false&&ctx.s.look.stockings>0)
-        list.push(button('Remove hosiery',()=>ctx.edit(s=>{s.look.stockings=0},'commit',{panel:true}),'Eye','secondary fill'))
+        list.push(button('移除袜类',()=>ctx.edit(s=>{s.look.stockings=0},'commit',{panel:true}),'Eye','secondary fill'))
     }
-    panel.append(section(ctx,group,list,['Gesture','Action','Palm','Sole','Thumb','Big toe','Nails'].includes(group),reset))
+    panel.append(section(ctx,groupTitle(group),list,['Gesture','Action','Palm','Sole','Thumb','Big toe','Nails'].includes(group),reset))
   }
   if(surface)panel.append(footDetailPanel(ctx))
   return panel
 }
 const spineGroups={
-  'Pelvis & lower back':[['pelvis','Pelvic tilt'],['spine_01','Lower lumbar'],['spine_02','Upper lumbar']],
-  'Rib cage':[['spine_03','Mid back'],['spine_04','Chest pitch'],['spine_05','Upper back']],
-  'Neck & head':[['neck_01','Lower neck'],['neck_02','Upper neck'],['head','Head pitch']]
+  'Pelvis & lower back':[['pelvis','骨盆倾斜'],['spine_01','下腰段'],['spine_02','上腰段']],
+  'Rib cage':[['spine_03','中背段'],['spine_04','胸部俯仰'],['spine_05','上背段']],
+  'Neck & head':[['neck_01','下颈段'],['neck_02','上颈段'],['head','头部俯仰']]
 }
+const spineTitles={'Pelvis & lower back':'骨盆与下背','Rib cage':'胸廓','Neck & head':'颈部与头部'}
 function poseTools(ctx){
-  const show=toggle('Show skeleton',ctx.poseBones!==false,v=>{ctx.poseBones=v;ctx.repaint()})
+  const show=toggle('显示骨骼',ctx.poseBones!==false,v=>{ctx.poseBones=v;ctx.repaint()})
   ctx.watch(()=>show.querySelector('input').checked=ctx.poseBones!==false)
-  const mirror=toggle('Mirror edits',ctx.poseMirror,v=>{ctx.poseMirror=v;ctx.repaint()})
-  mirror.title='Reflect movement and rotation across the body. Turn off to edit one side.'
+  const mirror=toggle('镜像编辑',ctx.poseMirror,v=>{ctx.poseMirror=v;ctx.repaint()})
+  mirror.title='在身体另一侧镜像动作与旋转。关闭后可单独编辑一侧。'
   ctx.watch(()=>mirror.querySelector('input').checked=ctx.poseMirror)
   const tools=div('pad stack',div('split',show,mirror))
-  if(ctx.sub==='Skeleton')tools.append(button('Joint visibility',()=>ctx.preferences('overlays'),'Settings','link'))
-  tools.append(info('Drag a dot to pose. Select a bone, then drag its ring to twist. Shift-drag to edit one side.'))
+  if(ctx.sub==='Skeleton')tools.append(button('关节可见性',()=>ctx.preferences('overlays'),'Settings','link'))
+  tools.append(info('拖动圆点进行摆姿。选中骨骼后拖动其环来扭转。按住 Shift 拖动可单独编辑一侧。'))
   return tools
 }
 function posturePanel(ctx){
@@ -349,13 +358,13 @@ function posturePanel(ctx){
       },phase)
       const saved=s=>s.angles[joint]?.[2]??0
       return slider(ctx,{label,unit:'°',min:-25,max:25,step:.1},read,set,{
-        saved,tip:joint+' · local Z',
+        saved,tip:joint+' · 局部 Z',
         bounds:()=>({min:Math.min(-25,read(),saved(ctx.origin.state)),max:Math.max(25,read(),saved(ctx.origin.state))})
       })
     })
-    panel.append(section(ctx,group,rows,true))
+    panel.append(section(ctx,spineTitles[group]||group,rows,true))
   }
-  panel.append(div('pad',button('Clear posture offsets',()=>ctx.edit(s=>{
+  panel.append(div('pad',button('清除体态偏移',()=>ctx.edit(s=>{
     for(const [key] of Object.values(spineGroups).flat()){
       const [x,y]=s.angles[key]??[0,0]
       if(x||y)s.angles[key]=[x,y,0]
@@ -380,19 +389,19 @@ export function posePanel(ctx){
       cards.append(b)
     }
     const stack=div('pad stack',cards)
-    if(epic&&s.pose==='sitting'&&ctx.motion.hasClip('Sitting'))stack.append(button('Play seated motion',()=>{
+    if(epic&&s.pose==='sitting'&&ctx.motion.hasClip('Sitting'))stack.append(button('播放坐姿动画',()=>{
       ctx.creatorSequence=false
       ctx.switchTab('Pose',true,'Motion')
       ctx.motion.selectClip('Sitting')
     },'Play','primary fill'))
-    if(epic)stack.append(component(ctx,{id:'amount',label:'Pose strength',unit:'%',min:0,max:100,step:1,default:100},s=>s))
-    stack.append(toggle('Pose correctives',s.correctives,v=>ctx.edit(s=>s.correctives=v)))
+    if(epic)stack.append(component(ctx,{id:'amount',label:'姿势强度',unit:'%',min:0,max:100,step:1,default:100},s=>s))
+    stack.append(toggle('姿势修正',s.correctives,v=>ctx.edit(s=>s.correctives=v)))
     panel.append(stack)
   }
   if(ctx.sub==='Skeleton'){
     const tools=div('pad stack')
     const all=ctx.body.jointNames.map(k=>[k,k.replace(/_/g,' ')])
-    const picker=select('Selected joint',[['','Select a joint'],...all],ctx.joint||'',v=>ctx.selectJoint(v||null))
+    const picker=select('已选关节',[['','选择关节'],...all],ctx.joint||'',v=>ctx.selectJoint(v||null))
     const field=picker.querySelector('select')
     ctx.watch(()=>{if(field.value!==(ctx.joint||''))field.value=ctx.joint||''})
     tools.append(picker)
@@ -400,14 +409,15 @@ export function posePanel(ctx){
   }
   if(epic){
     const groups={'Spine & neck':choices.slice(0,5),'Left side':choices.slice(5,13),'Right side':choices.slice(13)}
-    for(const [key,list] of Object.entries(groups))panel.append(section(ctx,key,list.map(([id,name])=>angleGroup(ctx,id,name)),key==='Spine & neck'&&ctx.sub==='Preview'))
-  }else panel.append(section(ctx,'Pose offsets',choices.map(([id,label])=>{
-    const other=choices.find(([,name])=>name===label.replace(/^(Left|Right)/,side=>side==='Left'?'Right':'Left'))?.[0]
+    const titles={'Spine & neck':'脊柱与颈部','Left side':'左侧','Right side':'右侧'}
+    for(const [key,list] of Object.entries(groups))panel.append(section(ctx,titles[key],list.map(([id,name])=>angleGroup(ctx,id,name)),key==='Spine & neck'&&ctx.sub==='Preview'))
+  }else panel.append(section(ctx,'姿势偏移',choices.map(([id,label])=>{
+    const other=choices.find(([,name])=>name===label.replace(/^(左|右|Left|Right)/,side=>side==='左'?'右':side==='右'?'左':side==='Left'?'Right':'Left'))?.[0]
     return component(ctx,{id,label,min:-90,max:90,step:1,unit:'°'},s=>s.angles,{
       onSet(s,value){if(ctx.poseMirror&&other&&other!==id)s.angles[other]=value}
     })
   }),true))
-  panel.append(div('pad',button('Clear pose offsets',()=>ctx.edit(s=>{s.angles={};s.translations={};s.poseOffsets=null;delete s.poseGround;delete s.fittedArms;delete s.keepRootHeight;delete s.footContact},'commit',{panel:true}),'RotateCcw','secondary fill')))
+  panel.append(div('pad',button('清除姿势偏移',()=>ctx.edit(s=>{s.angles={};s.translations={};s.poseOffsets=null;delete s.poseGround;delete s.fittedArms;delete s.keepRootHeight;delete s.footContact},'commit',{panel:true}),'RotateCcw','secondary fill')))
   return panel
 }
 export function jointProperties(ctx,id,end=null){
@@ -419,21 +429,21 @@ export function jointProperties(ctx,id,end=null){
       if(ctx.joint!==id||ctx.boneEnd!==end)return
       ctx.joint=ctx.boneEnd=null
       ctx.guides.paint()
-      const picker=ctx.dom.editor.querySelector('[aria-label="Selected joint"]')
+      const picker=ctx.dom.editor.querySelector('[aria-label="已选关节"]')
       if(picker)picker.value=''
     },
     render(watch){
-      const controls=div('pad stack'),rotation=angleGroup(ctx,id,'Rotation · °','angles',watch)
-      if(end)controls.append(rotation,info('Drag the ring to twist along the bone. The fields show local rotation.'))
-      else if(freeMove(id))controls.append(angleGroup(ctx,id,'Translation · cm','translations',watch),rotation)
+      const controls=div('pad stack'),rotation=angleGroup(ctx,id,'旋转 · °','angles',watch)
+      if(end)controls.append(rotation,info('拖动环可沿骨骼扭转。字段显示局部旋转。'))
+      else if(freeMove(id))controls.append(angleGroup(ctx,id,'平移 · cm','translations',watch),rotation)
       else{
         const index=ctx.body.jointNames.indexOf(id)*3
         for(const [i,axis] of ['X','Y','Z'].entries())
-          controls.append(propertyReadout(watch,'Position '+axis,()=>fmt(ctx.model.joints[index+i]*100,2)+' cm'))
-        const remove=button('Remove old translation',()=>ctx.edit(s=>delete s.translations[id]),'RotateCcw','secondary small')
+          controls.append(propertyReadout(watch,'位置 '+axis,()=>fmt(ctx.model.joints[index+i]*100,2)+' cm'))
+        const remove=button('移除旧平移',()=>ctx.edit(s=>delete s.translations[id]),'RotateCcw','secondary small')
         watch(()=>remove.hidden=!ctx.s.translations[id])
-        controls.append(remove,info('Drag the dot to move this joint within reach. Select a connecting bone to twist it.'),
-          section(ctx,'Local angles',[rotation]))
+        controls.append(remove,info('拖动圆点可在可达范围内移动此关节。选中相连骨骼可扭转。'),
+          section(ctx,'局部角度',[rotation]))
       }
       return controls
     }
@@ -442,7 +452,7 @@ export function jointProperties(ctx,id,end=null){
 function angleGroup(ctx,id,name,field='angles',watch=ctx.watch){
   const move=field==='translations',scale=move?100:1,limit=move?400:180
   const cells=div('axis-values')
-  const reset=tool('RotateCcw','Reset '+name,()=>ctx.edit(s=>restoreKeys(s[field],ctx.origin.state[field],[id])),'reset-section')
+  const reset=tool('RotateCcw','重置 '+name,()=>ctx.edit(s=>restoreKeys(s[field],ctx.origin.state[field],[id])),'reset-section')
   for(const [i,axis] of ['X','Y','Z'].entries()){
     const el=attr(h('input'),{type:'number','aria-label':name+' '+axis,min:-limit,max:limit,step:move?.1:1})
     const set=(v,phase)=>ctx.edit(s=>{
@@ -455,7 +465,7 @@ function angleGroup(ctx,id,name,field='angles',watch=ctx.watch){
     el.onfocus=()=>el.select()
     watch(()=>{if(document.activeElement!==el)el.value=fmt((ctx.s[field][id]?.[i]||0)*scale,move?2:1)})
     const grip=span('axis-'+i,axis)
-    grip.title='Drag horizontally'
+    grip.title='水平拖动'
     grip.onpointerdown=e=>{
       const start=e.clientX,v=+el.value;grip.setPointerCapture(e.pointerId)
       grip.onpointermove=evt=>set(v+Math.round(evt.clientX-start)*(move?.1:1),'drag')

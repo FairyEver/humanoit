@@ -37,15 +37,15 @@ export function buildTarget(b,mesh,head,options){
   const cm=nativeHeight*scale
   const face=variant==='head'
   if(face&&!(nativeHeight>0&&Number.isFinite(cm)&&cm>=5&&cm<=140))
-    throw Error('Check the units. The head should be 5–140 cm high.')
+    throw Error('请检查单位。头部高度应在 5–140 cm 之间。')
   if(!face&&!(nativeHeight>0&&Number.isFinite(cm)&&cm>=30&&cm<=380))
-    throw Error('Check the up axis, units and height. The fitted surface should be 30–380 cm tall.')
+    throw Error('请检查上轴、单位和高度。待贴合表面高度应在 30–380 cm 之间。')
   const matrix=factor=>frame.clone().multiply(new Matrix4().makeScale(factor*scale,factor*scale,factor*scale)).setPosition(...offset)
   const m=matrix(unit)
   const positionsCm=transform(mesh.positions,m)
   const extra=head?{positionsCm:transform(head.positions,matrix(hu)),triangles:head.triangles}:null
   const spans=extent(positionsCm).span
-  if(spans.some(x=>x<.01||x>600))throw Error('The input surface is flat or has extreme proportions. Check the units and orientation.')
+  if(spans.some(x=>x<.01||x>600))throw Error('输入表面是平的或比例极端。请检查单位和朝向。')
   const alignment=face?approximateHead(b,positionsCm,extent,options.aligned):alignCustom(b,positionsCm,{variant,head:extra})
   const rig=rigFromFile(b,mesh)
   if(rig){
@@ -73,10 +73,10 @@ export async function demoScan(b,variant='combined'){
       points[j+2]+=weight(x-3,2)*weight(y-147.5,3)*weight(z-14,3)*.55
     }
     const data=await reduceScan(points,selectSection(b.triangles,true),14800)
-    return {...data,name:'Head sample',format:'OBJ',known:points}
+    return {...data,name:'头部示例',format:'OBJ',known:points}
   }
   const data=await reduceScan(p,new Uint32Array(b.triangles),23000)
-  return {...data,name:'Studio sample',format:'OBJ'}
+  return {...data,name:'影棚示例',format:'OBJ'}
 }
 export function deltaPreview(fit,weight=1,neutral=false){
   const start=neutral?fit.restPositionsCm:fit.reconstructedPositionsCm

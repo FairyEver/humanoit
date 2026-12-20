@@ -151,6 +151,6 @@ export function curlStroke({out,zones},groups=[],input,{zone,guideFilter}={}){
     changed++
     if(result.limited)limited++
   }
-  if(!hits.length)throw Error('No curlable guides. Check the section, lock selection and curl start.')
+  if(!hits.length)throw Error('没有可卷曲的引导线。请检查分区、发束选择和卷曲起点。')
   return {stroke:{op:'Shape',hits},changed,limited}
 }

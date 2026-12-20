@@ -9,11 +9,11 @@ export const sourceHost='https://cdn.unrealengine.com/dependencies'
 export const revision=pins.revision
 export const sourceManifest='https://github.com/UnrealEngine/UnrealEngine/blob/'+revision+'/Engine/Build/Commit.gitdeps.xml'
 const labels={
-  body:['Body model','Prepare the body mesh, bone weights and shape controls from body DNA.'],
-  head:['Face model','Build the neutral head, expressions and surface detail. Requires Python with NumPy.'],
-  rig:['Rig and fitting','Build skinning and fitting data. Requires Python with NumPy.'],
-  dna:['DNA and posing','Prepare DNA templates and posing data. Requires Python with NumPy.'],
-  maps:['Skin shading','Bake occlusion and skin detail locally from the body model.']
+  body:['身体模型','根据身体 DNA 准备身体网格、骨骼权重与形态控制。'],
+  head:['面部模型','构建中性头部、表情与表面细节。需要带 NumPy 的 Python。'],
+  rig:['绑定与适配','构建蒙皮与适配数据。需要带 NumPy 的 Python。'],
+  dna:['DNA 与姿势','准备 DNA 模板与姿势数据。需要带 NumPy 的 Python。'],
+  maps:['皮肤着色','在本地根据身体模型烘焙遮蔽与皮肤细节。']
 }
 export const generatedKeys=new Map()
 export const characterPackages={}

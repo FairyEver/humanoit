@@ -3,7 +3,8 @@
   --sub:var(--pg-text-2);--faint:#978d84;--line:var(--pg-border);--hair:#332f2b;
   --fill:var(--pg-sunken);--hover:var(--pg-hover);--accent:var(--pg-accent-2);
   --strong:#ffb492;--soft:#49352c;--gap:12px;--head:46px;
-  --mono:'JetBrains Mono',monospace;
+  --pg-interface-font:"IBM Plex Sans","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --mono:'JetBrains Mono','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',monospace;
 }
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--pg-border-3) transparent}
 body,h1,h2,h3,p,figure,hr{margin:0}
@@ -383,8 +384,8 @@ button.danger{color:#ed8a7e}button.primary.danger{background:#ae3755;color:white
 @container stage (max-width:670px){
  .stage :is(.show-clothes,.show-hair){font-size:0;gap:0;margin:0 3px}
  .stage :is(.show-clothes,.show-hair) .tlabel:after{font-size:11px;margin-left:4px}
- .show-clothes .tlabel:after{content:"Clothes"}
- .show-hair .tlabel:after{content:"Hair"}
+ .show-clothes .tlabel:after{content:"服装"}
+ .show-hair .tlabel:after{content:"发型"}
 }
 @container stage (max-width:610px){
  .stage-right .snap,.cam-selector>.ic:first-child{display:none}
@@ -511,7 +512,7 @@ button.danger{color:#ed8a7e}button.primary.danger{background:#ae3755;color:white
 
 /* Keep the reset destination visible while scrolling through the tool panel. */
 .checkpoint{display:flex;align-items:center;gap:8px;padding:4px 10px;border-bottom:1px solid var(--line);background:var(--fill)}
-.reset-destination{flex:1;color:var(--sub);font-size:11.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.reset-destination{flex:1;color:var(--sub);font-size:11.5px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .checkpoint .save-point{height:24px;color:var(--strong);gap:5px}
 .checkpoint .ic{width:13px;height:13px}
 .param-tools{display:flex;align-items:center;grid-column:3;grid-row:1;gap:2px}

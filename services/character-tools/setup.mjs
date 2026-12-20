@@ -22,7 +22,7 @@ const probe=[
   'from scipy.interpolate import RBFInterpolator',
   'sys.version_info>=(3,10) or sys.exit(1)'
 ].join('; ')
-const overrideHelp='Set HUMANOIT_CHARACTER_PYTHON to an absolute Python path with NumPy and SciPy, or clear it to use automatic setup.'
+const overrideHelp='请将 HUMANOIT_CHARACTER_PYTHON 设为包含 NumPy 和 SciPy 的 Python 绝对路径，或清空它以使用自动设置。'
 
 async function verify(python,signal){
   signal?.throwIfAborted()
@@ -44,9 +44,9 @@ const previousRevision={
 
 async function plan(){
   const target=pythonTargets[process.platform+'-'+process.arch]
-  if(!target)throw new SetupError('Automatic Python setup supports Apple silicon, Intel Mac, Windows x64 and Linux on x64 or ARM64. '+overrideHelp)
+  if(!target)throw new SetupError('自动 Python 设置支持 Apple 芯片、Intel Mac、Windows x64，以及 x64 或 ARM64 的 Linux。'+overrideHelp)
   if(process.platform==='darwin'&&parseInt(release())<23)
-    throw new SetupError('Automatic Python setup requires macOS 14 or newer. '+overrideHelp)
+    throw new SetupError('自动 Python 设置需要 macOS 14 或更高版本。'+overrideHelp)
   const requirements=fileURLToPath(new URL(target.wheels+'.txt',import.meta.url))
   const revision=createHash('sha256').update(JSON.stringify([version,pythonVersion,target]))
     .update(await readFile(requirements)).digest('hex').slice(0,16)
@@ -83,14 +83,14 @@ async function pythonFor({install,progress,signal}){
     const existing=await current(root,'character-tools-'+previous)
     if(await verify(existing,signal))return existing
   }
-  if(!install)throw new SetupError('Python conversion tools are missing or incomplete. Run setup.mjs --install.')
+  if(!install)throw new SetupError('Python 转换工具缺失或不完整。请运行 setup.mjs --install。')
   await mkdir(root,{recursive:true,mode:0o700})
   const base=await privateDirectory(root,folder)
   const home=await mkdtemp(join(base,'py-'))
   const marker=home+'.ready'
   try{
     await installManagedPython(home,{signal,progress,
-      wheels:()=>({requirements,message:'Installing NumPy and SciPy'}),
+      wheels:()=>({requirements,message:'正在安装 NumPy 和 SciPy'}),
       check:({python,run})=>run(python,['-IB','-c',probe])
     })
     signal?.throwIfAborted()
@@ -101,13 +101,13 @@ async function pythonFor({install,progress,signal}){
     await rm(home,{recursive:true,force:true,maxRetries:3})
     await rm(marker,{force:true})
     signal?.throwIfAborted()
-    throw new SetupError(error.code?'Cannot write the local Python environment. Check permissions and free disk space.':error.message)
+    throw new SetupError(error.code?'无法写入本地 Python 环境。请检查权限和可用磁盘空间。':error.message)
   }
 }
 
 async function prepare({install,signal,progress=()=>{}}){
   signal?.throwIfAborted()
-  progress({message:'Checking character conversion tools'})
+  progress({message:'正在检查角色转换工具'})
   const python=await pythonFor({install,signal,progress})
   useCharacterPython(python)
   return {python}
@@ -123,14 +123,14 @@ export function checkCharacterTools(options={}){
 
 async function main([action,...rest]){
   if(!['--check','--install'].includes(action)||rest.length)
-    throw Error('Use setup.mjs --check or --install.')
+    throw Error('请使用 setup.mjs --check 或 --install。')
   const result=await prepare({install:action==='--install',progress:({message})=>console.log(message)})
-  console.log('Character Python ready at '+result.python)
+  console.log('角色 Python 已就绪：'+result.python)
 }
 
 if(process.argv[1]?.endsWith('setup.mjs')&&realpathSync(process.argv[1])===fileURLToPath(import.meta.url)){
   main(process.argv.slice(2)).catch(error=>{
-    console.error('Character tools unavailable. '+error.message)
+    console.error('角色工具不可用。'+error.message)
     process.exitCode=1
   })
 }

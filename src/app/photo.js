@@ -77,7 +77,7 @@ export function capture(ctx,{size=preference('captureSize'),transparent=preferen
     try{
       if(transparent)for(const floor of floors)floor.visible=false
       const canvas=photo(ctx,Infinity,false,transparent,res)
-      canvas.toBlob(v=>v?resolve(v):reject(Error('PNG encoding failed')),'image/png')
+      canvas.toBlob(v=>v?resolve(v):reject(Error('PNG 编码失败')),'image/png')
     }finally{
       floors.forEach((floor,i)=>floor.visible=show[i])
       stage.render()

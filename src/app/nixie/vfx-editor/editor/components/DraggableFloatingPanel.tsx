@@ -274,7 +274,7 @@ export function DraggableFloatingPanel({
         <button
           className="pg-floating-panel-close"
           type="button"
-          title="Close"
+          title="关闭"
           onClick={onClose}
         >
           <X className="size-3" />

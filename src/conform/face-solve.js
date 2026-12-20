@@ -16,11 +16,11 @@ function valid(points,count){
 }
 
 export async function solveFace(target){
-  if(!target?.head)throw Error('Select a head before solving facial regions.')
+  if(!target?.head)throw Error('求解面部区域前请先选择头部。')
   for(const [key,count] of Object.entries(parts)){
     const points=target[key]
     if(points==null)continue
-    if(!valid(points,count))throw Error('Invalid '+key+' points. Check the template units.')
+    if(!valid(points,count))throw Error('无效的 '+key+' 点。请检查模板单位。')
   }
   const model=await readFaceFitModel()
   const observed=new Uint8Array(model.mean.length/3)
@@ -36,7 +36,7 @@ export async function solveFace(target){
   }
   const {change,patches}=fitRegions(model,observed,displacement)
   if(!change.every(Number.isFinite)||patches.some(row=>!row.every(x=>Number.isFinite(x)&&Math.abs(x)<500)))
-    throw Error('The facial solve failed. Check pose and alignment.')
+    throw Error('面部求解失败。请检查姿势和对齐。')
   // Each mesh needs a distinct buffer for transfer out of the face worker.
   const delta={}
   let k=0

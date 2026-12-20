@@ -9,7 +9,7 @@ if(data){
   for(let c=0,p=0;c<4;c++){
     let index=c
     while(index<tearMasksLow.length){
-      if(p+2>spans.length)throw Error('Invalid stocking contact data.')
+      if(p+2>spans.length)throw Error('丝袜接触数据无效。')
       index+=4*spans.charCodeAt(p++)
       for(let count=spans.charCodeAt(p++);count>0;count--){
         tearMasksLow[index]=spans.charCodeAt(p++)

@@ -217,16 +217,16 @@ export function groupTracks(input,target){
   const {out,ids,holds,zones,keys,sourceLocks,inner}=input
   const n=ids.length
   if(n>20000||out.length!==n*stride||keys.length!==n||
-    (sourceLocks&&sourceLocks.length!==n)||(inner&&inner.length!==n))throw Error('Invalid lock inputs')
+    (sourceLocks&&sourceLocks.length!==n)||(inner&&inner.length!==n))throw Error('无效的发束输入')
   const order=Array.from({length:n},(_,i)=>i).sort((a,b)=>keys[a]-keys[b]||a-b)
   const data=new Float32Array(n*shapeSize),rows=new Array(n)
   const seams=new Map(),arc=new Float64Array(N)
   for(const i of order){
     const id=ids[i]
-    if(id>=holds.length||id>=zones.length||zones[id]>3||!Number.isFinite(holds[id]))throw Error('Invalid lock guide')
+    if(id>=holds.length||id>=zones.length||zones[id]>3||!Number.isFinite(holds[id]))throw Error('无效的发束引导线')
     const row=rows[i]=data.subarray(i*shapeSize,(i+1)*shapeSize)
     const seam=describe(input,i,row,arc)
-    if(!Number.isFinite(arc[N-1]))throw Error('Invalid lock coordinates')
+    if(!Number.isFinite(arc[N-1]))throw Error('无效的发束坐标')
     append(seams,seam,i)
   }
   return {nodes:partition(rows,seams,Math.min(n,target),sourceLocks,keys),rows}

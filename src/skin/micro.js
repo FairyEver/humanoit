@@ -6,7 +6,7 @@ let owners=0,pending
 async function load(){
   const response=await fetch((import.meta.env?.BASE_URL||'./')+'studio/micro-normal.bin')
   const bytes=new Uint8Array(await response.arrayBuffer())
-  if(!response.ok||bytes.length!==1024*1024*4)throw Error('Invalid baked skin micro-normal map')
+  if(!response.ok||bytes.length!==1024*1024*4)throw Error('无效的烘焙皮肤微观法线贴图')
   const tex=new T.DataTexture(bytes,1024,1024,T.RGBAFormat)
   tex.name='Pore slopes • cavity • second moment'
   tex.wrapS=tex.wrapT=T.RepeatWrapping

@@ -26,10 +26,11 @@ export function motionPlayback(ctx){
   const demos=typeof __HUMANOIT_MOTION_DEMOS__==='undefined'?[]:__HUMANOIT_MOTION_DEMOS__
   if(demos.includes('Sitting.bin'))clips.Sitting=sitting
   if(demos.includes('Dance.glb')){
-    clips.SunDance={label:'Dance · toe contact',length:41.43333,fps:30,frames:1244,planted:true,rightToe:true}
-    clips.Dance={label:'Dance',length:41.43333,fps:30,frames:1244,planted:true}
+    clips.SunDance={label:'舞蹈 · 脚趾接触',length:41.43333,fps:30,frames:1244,planted:true,rightToe:true}
+    clips.Dance={label:'舞蹈',length:41.43333,fps:30,frames:1244,planted:true}
   }
-  const label=id=>clips[id].label||labelOfClip(id)
+  const clipNames={Idle:'待机',SunDance:'日光舞',Dance:'舞蹈',Footsie:'足部测试'}
+  const label=id=>clips[id].label||clipNames[id]||labelOfClip(id)
   let serial=0,analysis,paintStrip=()=>{}
   function tag(){
     return JSON.stringify([selected,ready?.planted,ctx.dynamics.settings(),ctx.dynamics.tools()])
@@ -43,12 +44,12 @@ export function motionPlayback(ctx){
     if(id===paired)return sequences.load()
     if(id==='Sitting'&&!clips[id].sampler){
       const [response,idle]=await Promise.all([fetch('./motion/Sitting.bin'),loadClip('Idle')])
-      if(!response.ok)throw Error('Sitting capture could not be loaded.')
+      if(!response.ok)throw Error('无法加载坐姿捕捉。')
       clips[id]=seatedTrack(await response.arrayBuffer(),idle)
     }
     if((id==='Dance'||id==='SunDance')&&!clips[id].bind){
       const response=await fetch('./motion/Dance.glb')
-      if(!response.ok)throw Error('Dance motion could not be loaded.')
+      if(!response.ok)throw Error('无法加载舞蹈动作。')
       Object.assign(clips[id],await readMotion(await response.arrayBuffer()))
     }
     return builtins[id]?loadClip(id):clips[id]
@@ -110,7 +111,7 @@ export function motionPlayback(ctx){
   function prepareTake(){
     const speech=selected==='Voice',seated=ready.seated&&bodyTrack()
     const take=seated?undefined:{clip:ready,voice:speech,
-      id:speech?voice.item.id:selected===paired?sequences.key:selected,label:speech?'voice':selected===paired?'sequence':label(selected),
+      id:speech?voice.item.id:selected===paired?sequences.key:selected,label:speech?'语音':selected===paired?'序列':label(selected),
       body:bodyTrack(),face:speech||(selected===paired?!!ready.face:mode!=='body')}
     loading=true
     baker.request(seated?'Sitting':ready.footsie?'Footsie':'Take',{immediate:true,bodyOnly:mode==='body',direction,fullTake:seated?fullTake:true,take})
@@ -293,7 +294,7 @@ export function motionPlayback(ctx){
             pause()
             try{draw()}catch(e){fail(e)}
           }
-          audio.onerror=()=>fail(Error('This recording cannot be played in your browser. Try WAV or MP3.'))
+          audio.onerror=()=>fail(Error('浏览器无法播放此录音。请尝试 WAV 或 MP3。'))
           audio.src=URL.createObjectURL(new Blob([clip.audioBytes],{type:voice.item.mime}))
           voice.configure(audio)
         }
@@ -373,7 +374,7 @@ export function motionPlayback(ctx){
     }
     stop(false)
     ctx.edit(s=>active.apply(s),'commit',{panel:true})
-    ctx.notify(body?'Kept frame '+frame+' as editable joint values':'Expression applied to the face')
+    ctx.notify(body?'已将第 '+frame+' 帧保留为可编辑关节数值':'表情已应用到面部')
   }
   // GLB and project export use authored state. PNG captures the live frame.
   async function still(fn){
@@ -403,13 +404,13 @@ export function motionPlayback(ctx){
     }catch(e){ctx.error(e)}
   }
   function contacts(){
-    const area=div('pad stack dyn-tools',h('h3','','Contact timeline'))
-    const solve=button('Solve full clip',async()=>{
-      if(!ready?.body||!enabled||!bodyTrack()||!ctx.dynamics.enabled)return ctx.notify('Play a body clip with Dynamics enabled first.')
+    const area=div('pad stack dyn-tools',h('h3','','接触时间轴'))
+    const solve=button('解算完整片段',async()=>{
+      if(!ready?.body||!enabled||!bodyTrack()||!ctx.dynamics.enabled)return ctx.notify('请先播放启用动力学的身体片段。')
       pause()
-      await ctx.task('Solving contacts…',async()=>{
+      await ctx.task('正在解算接触…',async()=>{
         const track=await solveContacts(ctx.runtime.root,ctx.model,ctx.s,ready,ctx.dynamics.settings(),ctx.dynamics.committedTools(),(i,n)=>{
-          ctx.dom.busy.textContent='Solving contacts '+i+' / '+n
+          ctx.dom.busy.textContent='正在解算接触 '+i+' / '+n
           return new Promise(resolve=>setTimeout(resolve,0))
         })
         analysis={...track,key:tag(),model:ctx.model}
@@ -426,13 +427,13 @@ export function motionPlayback(ctx){
       strip.hidden=!valid
       if(!valid){
         lastSolve=null
-        note.textContent='Live detection runs as you play. Solve the clip to inspect left and right support and replay contact history when scrubbing.'
+        note.textContent='实时检测会在播放时运行。解算片段后可检查左右支撑，并在拖动进度时回放接触历史。'
         return
       }
       const {samples}=analysis
       if(lastSolve!==analysis){
         lastSolve=analysis
-        note.textContent='Left above, right below. Click a contact to inspect it. Brighter means more load.'
+        note.textContent='上方为左侧，下方为右侧。点击接触点可检查。颜色越亮表示负载越大。'
         g.clearRect(0,0,900,96)
         for(let i=0;i<samples.length;i++)for(let s=0;s<2;s++){
           g.globalAlpha=clamp(samples[i].loads[s]*.5,.06,1)
@@ -444,54 +445,54 @@ export function motionPlayback(ctx){
       strip.style.setProperty('--at',(100*time/ready.length)+'%')
     }
     paintStrip()
-    area.append(solve,strip,note,h('h3','','Contact overrides'),ctx.dynamics.shot(),
-      button('Edit physical response',()=>ctx.switchTab('Dynamics',true,'Material'),'Activity','secondary fill'))
+    area.append(solve,strip,note,h('h3','','接触覆盖'),ctx.dynamics.shot(),
+      button('编辑物理响应',()=>ctx.switchTab('Dynamics',true,'Material'),'Activity','secondary fill'))
     return area
   }
   function bakePanel(){
-    const area=div('pad stack dyn-tools dyn-bake',h('h3','','Body motion cache'))
+    const area=div('pad stack dyn-tools dyn-bake',h('h3','','身体动作缓存'))
     if(!enabled||!ready?.body||!bodyTrack()){
-      area.append(info('Open a body animation in Library first.'))
+      area.append(info('请先在库中打开身体动画。'))
       return area
     }
     const field=(name,value)=>attr(h('input'),{type:'number','aria-label':name,min:0,max:ready.length,step:'any',value})
-    const from=field('Start (s)',0),end=field('End (s)',ready.length),summary=info('')
+    const from=field('起点 (s)',0),end=field('终点 (s)',ready.length),summary=info('')
     let fps=ready.footsie?ready.fps:30
-    const rate=select('Bake rate',['15','24','30','60'],fps,x=>fps=+x)
-    const go=button('Bake and download',async()=>{
+    const rate=select('烘焙帧率',['15','24','30','60'],fps,x=>fps=+x)
+    const go=button('烘焙并下载',async()=>{
       pause()
       const item=ready,key=selected
       let baked
-      await ctx.task('Baking motion…',async()=>{
+      await ctx.task('正在烘焙动作…',async()=>{
         const config=ctx.dynamics.enabled?ctx.dynamics.settings():null
         const tools=ctx.dynamics.committedTools()
         tools.impulse=null
         const bytes=await bakeMotion(ctx.runtime.root,ctx.model,ctx.s,item,{
           fps,start:+from.value,end:+end.value,settings:config,tools,
           progress:async(i,n)=>{
-            ctx.dom.busy.textContent='Baking frame '+i+' / '+n
+            ctx.dom.busy.textContent='正在烘焙帧 '+i+' / '+n
             await new Promise(resolve=>setTimeout(resolve,0))
           }
         })
         const decoded=openBake(bytes,ctx.model,ctx.runtime.root)
         decoded.sample(0);decoded.sample(decoded.length)
         baked='Local'+(++serial)
-        clips[baked]={...decoded,baked:true,bytes,label:label(key)+' · baked'}
+        clips[baked]={...decoded,baked:true,bytes,label:label(key)+' · 已烘焙'}
         download(bytes,slug(ctx.s.name+' '+label(key))+'.uhmotion')
       })
       if(baked){
         ctx.switchSub('Library')
         await start(baked,0,0)
-        ctx.notify('Opened the baked surface · '+(clips[baked].bytes.length/1048576).toFixed(1)+' MiB')
+        ctx.notify('已打开烘焙表面 · '+(clips[baked].bytes.length/1048576).toFixed(1)+' MiB')
       }
     },'Download','primary fill')
     function estimate(){
       const n=Math.max(0,Math.floor((+end.value- +from.value)*fps)+1)
-      summary.textContent=n.toLocaleString()+' samples · '+(n*ctx.model.positions.byteLength/2097152).toFixed(1)+' MiB before compression'
+      summary.textContent=n.toLocaleString()+' 个采样 · '+(n*ctx.model.positions.byteLength/2097152).toFixed(1)+' MiB 压缩前'
     }
     area.oninput=area.onchange=estimate;estimate()
-    area.append(row('Start (s)',from),row('End (s)',end),row('Frame rate',rate),summary,go,
-      info('Includes solved body vertices and world joints. Reopen .uhmotion on this same character. Face tracks, hair and garments are separate.'))
+    area.append(row('起点 (s)',from),row('终点 (s)',end),row('帧率',rate),summary,go,
+      info('包含已解算的身体顶点和世界关节。请在同一角色上重新打开 .uhmotion。面部轨道、头发和服装是独立的。'))
     return area
   }
   function panel(){
@@ -537,49 +538,49 @@ export function motionPlayback(ctx){
       return area
     }
     const headline=span('motion-heading'),sub=span('motion-sub')
-    const timeline=attr(h('input','motion-time'),{type:'range',min:0,max:1,step:'any','aria-label':'Animation time'})
+    const timeline=attr(h('input','motion-time'),{type:'range',min:0,max:1,step:'any','aria-label':'动画时间'})
     let resume=0
     timeline.onpointerdown=()=>{resume=direction;pause()}
     timeline.oninput=()=>seek(+timeline.value)
     timeline.onchange=()=>{if(resume){start(selected,resume,+timeline.value);resume=0}}
     timeline.onpointercancel=()=>{resume=0}
-    const previous=tool('ChevronLeft','Previous frame',()=>step(-1))
-    const next=tool('ChevronRight','Next frame',()=>step(1))
-    const reverse=tool('Play','Play in reverse',()=>direction===-1?pause():start(selected,-1),'reverse')
-    const forward=tool('Play','Play animation',()=>direction===1?pause():start(selected,1),'forward')
-    const end=tool('X','Stop animation',cancelPreview)
+    const previous=tool('ChevronLeft','上一帧',()=>step(-1))
+    const next=tool('ChevronRight','下一帧',()=>step(1))
+    const reverse=tool('Play','反向播放',()=>direction===-1?pause():start(selected,-1),'reverse')
+    const forward=tool('Play','播放动画',()=>direction===1?pause():start(selected,1),'forward')
+    const end=tool('X','停止动画',cancelPreview)
     const clock=span('motion-clock'),count=span('motion-frames')
-    const rate=select('Playback speed',[[.25,'0.25×'],[.5,'0.5×'],[1,'1×'],[1.5,'1.5×'],[2,'2×']],speed,x=>speed=+x,'slim')
-    const loop=toggle('Loop',repeat,x=>repeat=x)
+    const rate=select('播放速度',[[.25,'0.25×'],[.5,'0.5×'],[1,'1×'],[1.5,'1.5×'],[2,'2×']],speed,x=>speed=+x,'slim')
+    const loop=toggle('循环',repeat,x=>repeat=x)
     const transport=div('motion-transport',div('split',clock,count),timeline,
       div('motion-buttons',previous,reverse,forward,next,end,rate))
-    const tracks=choose('Preview tracks',[['both','Both'],['body','Body'],['face','Face']],mode,v=>{
+    const tracks=choose('预览轨道',[['both','两者'],['body','身体'],['face','面部']],mode,v=>{
       mode=v
       if(enabled&&ready){clearPreview();player=null;prepareTake()}
       sync()
     })
-    const planting=toggle('Keep one foot grounded',!!clips[selected].planted,value=>{
+    const planting=toggle('保持单脚着地',!!clips[selected].planted,value=>{
       if(ready?.external){ready.planted=value;clearPreview();player=null;prepareTake()}
     })
     const trackSettings=div('motion-tracks',tracks,planting,loop)
-    const apply=button('Keep this frame',keep,'Check','secondary fill')
-    const feetFocus=button('Feet',()=>{ctx.side='both';ctx.focus('feet')},'Footprints','secondary')
-    const focus=button('Face',()=>ctx.focus('head'),'ScanFace','secondary')
-    const full=button('Body',()=>ctx.focus(selected==='Sitting'||selected==='Footsie'?'full':'far'),'PersonStanding','secondary')
+    const apply=button('保留此帧',keep,'Check','secondary fill')
+    const feetFocus=button('足部',()=>{ctx.side='both';ctx.focus('feet')},'Footprints','secondary')
+    const focus=button('面部',()=>ctx.focus('head'),'ScanFace','secondary')
+    const full=button('身体',()=>ctx.focus(selected==='Sitting'||selected==='Footsie'?'full':'far'),'PersonStanding','secondary')
     const hero=div('pad stack motion-main',div('motion-title',div('',headline,sub),div('motion-look',full,feetFocus,focus)),transport,trackSettings,apply)
     const stockings=ctx.s.wardrobe?.items.filter(item=>item.type==='stocking')??[]
-    const feet=button('Feet',()=>{ctx.side='both';ctx.focus('feet')},'Footprints','secondary')
-    const wear=toggle('Stockings',stockings.some(item=>item.visible),visible=>ctx.edit(s=>{
+    const feet=button('足部',()=>{ctx.side='both';ctx.focus('feet')},'Footprints','secondary')
+    const wear=toggle('袜类',stockings.some(item=>item.visible),visible=>ctx.edit(s=>{
       for(const item of s.wardrobe.items)if(item.type==='stocking')item.visible=visible
     }))
-    const setup=button('Apply Sitting pose and foot detail',()=>{
+    const setup=button('应用坐姿与足部细节',()=>{
       stop(false)
       ctx.edit(setupSitting,'commit',{panel:true})
       ctx.crop='full';ctx.side='both'
       ctx.view.restore(sittingView(ctx.s.camera,ctx.stage.figure.geometry.boundingBox.max.y/1.295))
       ctx.updateView()
-    },'PersonStanding','secondary fill','Replace pose offsets and apply the captured skin and pink toenails')
-    const bakeAll=button('Playback settings',()=>ctx.preferences('playback'),'Settings','link')
+    },'PersonStanding','secondary fill','替换姿势偏移并应用捕捉的皮肤和粉色趾甲')
+    const bakeAll=button('播放设置',()=>ctx.preferences('playback'),'Settings','link')
     const seatedTools=div('stack',bakeAll,div('split',feet,wear),setup)
     hero.insertBefore(seatedTools,apply)
     area.append(hero)
@@ -590,19 +591,20 @@ export function motionPlayback(ctx){
       else{
         area.append(div('pad stack',ctx.dynamics.compare()))
         if(ctx.sub==='Contacts')area.append(contacts())
-        else area.append(div('pad',button('Import GLB, FBX or bake',addFile,'FileUp','secondary fill')))
+        else area.append(div('pad',button('导入 GLB、FBX 或烘焙文件',addFile,'FileUp','secondary fill')))
       }
     }
     let footsieSeconds
     const captures=Object.keys(clips).filter(k=>!builtins[k]&&!clips[k].footTest&&(library||clips[k].seated||clips[k].footsie))
     const groups=library&&ctx.sub!=='Library'?[]:[['Motion capture',captures],...clipGroups]
+    const groupLabel=group=>group==='Motion capture'?'动作捕捉':group
     for(const [group,list] of groups){
       if(!list.length)continue
       const grid=div('motion-list'+(list.length===3||group==='Motion capture'?' technical':''))
       for(const id of list){
         const name=label(id),animated=!id.endsWith('Pose')
         const key=attr(button(name,()=>selectClip(id,!matchMedia('(prefers-reduced-motion: reduce)').matches),animated?'Play':'Smile','motion-item'),{
-          'aria-label':name+(animated?' preview':' pose'),'data-clip':id
+          'aria-label':name+(animated?' 预览':' 姿势'),'data-clip':id
         })
         if(id==='Footsie'){
           footsieSeconds=span('motion-seconds')
@@ -610,11 +612,11 @@ export function motionPlayback(ctx){
         }else if(animated)key.append(span('motion-seconds',clips[id].length.toFixed(1)+'s'))
         buttons.push([key,id]);grid.append(key)
       }
-      const section=div('motion-group',h('h3','',group),grid)
+      const section=div('motion-group',h('h3','',groupLabel(group)),grid)
       if(group==='Motion capture')hero.after(section)
       else area.append(section)
     }
-    if(!library||ctx.sub==='Library')area.append(div('pad',info('Preview only. Keep a frame to save the pose with the project. Space plays or pauses. Esc restores your pose.')))
+    if(!library||ctx.sub==='Library')area.append(div('pad',info('仅预览。保留帧可将姿势保存到项目。空格播放或暂停。Esc 恢复原有姿势。')))
     syncPanel=()=>{
       const item=clips[selected],isPose=selected.endsWith('Pose')
       const running=!!direction&&enabled
@@ -624,36 +626,36 @@ export function motionPlayback(ctx){
       wear.hidden=!stockings.length
       setup.hidden=ctx.s.pose==='sitting'&&!!ctx.s.look.footDetail?.left&&!!ctx.s.digits.left?.toePlates
       headline.textContent=label(selected)
-      sub.textContent=loading?'Loading tracks…':isPose?'Facial pose':(enabled?running?'Playing':'Paused':'Ready')+' · '+item.fps+' fps'
-      if(loading&&ready)sub.textContent='Preparing animation…'
-      else if(takePlayer)sub.textContent=takePlayer.buffering?'Buffering motion…':(running?'Playing':'Paused')+' · Baked'+(measuredRate?' · '+measuredRate+' fps':'')
+      sub.textContent=loading?'正在加载轨道…':isPose?'面部姿势':(enabled?running?'播放中':'已暂停':'就绪')+' · '+item.fps+' fps'
+      if(loading&&ready)sub.textContent='正在准备动画…'
+      else if(takePlayer)sub.textContent=takePlayer.buffering?'正在缓冲动作…':(running?'播放中':'已暂停')+' · 已烘焙'+(measuredRate?' · '+measuredRate+' fps':'')
       if(footsieSeconds&&clips.Footsie.length&&!footsieSeconds.textContent)
         footsieSeconds.textContent=clips.Footsie.length.toFixed(1)+'s'
       timeline.max=item.length;timeline.value=time
       timeline.style.setProperty('--progress',(item.length?100*time/item.length:0)+'%')
-      timeline.setAttribute('aria-valuetext',time.toFixed(2)+' seconds')
+      timeline.setAttribute('aria-valuetext',time.toFixed(2)+' 秒')
       clock.textContent=time.toFixed(2)+' / '+item.length.toFixed(2)+' s'
-      count.textContent='Frame '+(Math.min(item.frames,Math.round(time*item.fps)+1))+' / '+item.frames
+      count.textContent='帧 '+(Math.min(item.frames,Math.round(time*item.fps)+1))+' / '+item.frames
       transport.hidden=isPose
       trackSettings.hidden=isPose
       tracks.hidden=!!item.external||!!item.baked||!!item.footsie
       planting.hidden=!item.external
       planting.querySelector('input').checked=!!item.planted
       apply.hidden=!!item.baked
-      if(item.baked)sub.textContent='Baked surface · '+item.fps+' fps'
+      if(item.baked)sub.textContent='烘焙表面 · '+item.fps+' fps'
       for(const [btn,id] of buttons)pressed(btn,id===selected)
       for(const b of tracks.children)pressed(b,b.dataset.id===mode)
       apply.disabled=!enabled||loading||!!takePlayer?.buffering;end.disabled=!enabled&&!loading
-      apply.lastChild.textContent=isPose?(enabled?'Keep expression':'Preview expression'):'Keep this frame'
+      apply.lastChild.textContent=isPose?(enabled?'保留表情':'预览表情'):'保留此帧'
       if(isPose&&!enabled&&!loading){
         apply.disabled=false;apply.onclick=()=>selectClip(selected)
       }else apply.onclick=keep
-      for(const [btn,dir,text] of [[forward,1,'Play animation'],[reverse,-1,'Play in reverse']]){
+      for(const [btn,dir,text] of [[forward,1,'播放动画'],[reverse,-1,'反向播放']]){
         const iconName=direction===dir?'Pause':'Play'
         if(btn.dataset.symbol!==iconName){
           btn.replaceChildren(icon(iconName))
           btn.dataset.symbol=iconName
-          btn.setAttribute('aria-label',btn.title=direction===dir?'Pause animation':text)
+          btn.setAttribute('aria-label',btn.title=direction===dir?'暂停动画':text)
         }
       }
       pressed(reverse,direction===-1)

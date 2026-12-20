@@ -33,7 +33,7 @@ function evaluate(rest){
       centers[i+1]=rest.centers[i+1]+delta[k+1]
       centers[i+2]=rest.centers[i+2]+delta[k+2]
       twist[s]=delta[k+3]
-      if(!Number.isFinite(centers[i]+centers[i+1]+centers[i+2]+twist[s]))throw Error('Invalid portrait motion')
+      if(!Number.isFinite(centers[i]+centers[i+1]+centers[i+2]+twist[s]))throw Error('无效的人像运动')
     }
     followCurlAxes(rest,centers)
     frame=transportFrames(rest,centers,frame,twist)
@@ -62,19 +62,19 @@ function evaluate(rest){
 export function bakePortraitPose(frames,{motion,fan,fps=30,loop=false,clipName='Baked swing'}={}){
   const count=frames?.centers?.length/3,locks=count/N,keys=motion?.length
   if(!Number.isInteger(locks)||locks<1||locks>limit||!Array.isArray(frames.kinds)||frames.kinds.length!==locks)
-    throw Error('Invalid portrait lock count')
-  for(const kind of frames.kinds)if(typeof kind!=='string'||!kind)throw Error('Invalid portrait lock kind')
+    throw Error('无效的人像发束数量')
+  for(const kind of frames.kinds)if(typeof kind!=='string'||!kind)throw Error('无效的人像发束类型')
   for(const name of ['centers','tangents','normals','binormals','twist','axes']){
     const a=frames[name]
     if(name==='axes'&&a===undefined&&!frames.kinds.includes('curl'))continue
     if(!(a instanceof Float32Array)||a.length!==count*(name==='twist'?1:3)||!a.every(Number.isFinite))
-      throw Error('Invalid portrait frame '+name)
+      throw Error('无效的人像帧 '+name)
   }
   if(!Array.isArray(motion)||!validClip({keys,fps,loop,clipName})||
-    fan!==undefined&&(!Array.isArray(fan)||fan.length!==keys))throw Error('Invalid portrait clip')
+    fan!==undefined&&(!Array.isArray(fan)||fan.length!==keys))throw Error('无效的人像片段')
   for(let k=0;k<keys;k++){
     if(!(motion[k] instanceof Float32Array)||motion[k].length!==count*4||
-      fan&&(!(fan[k] instanceof Uint8Array)||fan[k].length!==count))throw Error('Mismatched portrait motion')
+      fan&&(!(fan[k] instanceof Uint8Array)||fan[k].length!==count))throw Error('人像运动不匹配')
   }
 
   // Two passes bound temporary memory to a pair of poses. The first
@@ -97,12 +97,12 @@ export function bakePortraitPose(frames,{motion,fan,fps=30,loop=false,clipName='
       }
       if(changed&&!index[s]){
         index[s]=1
-        if(count+(++stride)*(keys-1)>maxSamples)throw Error('Portrait animation exceeds 4096². Shorten the clip or lower its frame rate.')
+        if(count+(++stride)*(keys-1)>maxSamples)throw Error('人像动画超出 4096²。请缩短片段或降低帧率。')
       }
     }
   }
   const step=high.map((v,i)=>fround(max(1e-6,v-origin[i])/65535))
-  if(!validBounds(origin,step))throw Error('Invalid portrait pose bounds')
+  if(!validBounds(origin,step))throw Error('无效的人像姿态边界')
   const fixed=count-stride,samples=fixed+stride*keys
   // Every complete row has 2,048 records. At most 32 KiB of padding
   // removes a texture-size query and integer divisions per vertex.
@@ -141,17 +141,17 @@ export function validatePortraitPose(pose){
     samples!==fixed+stride*keys||samples>maxSamples||
     height!==ceil(2*samples/limit)||width!==min(2*samples,limit)||
     !(index instanceof Uint32Array)||index.length!==count||
-    !(data instanceof Uint16Array)||data.length!==width*height*4)throw Error('Invalid portrait pose layout')
+    !(data instanceof Uint16Array)||data.length!==width*height*4)throw Error('无效的人像姿态布局')
   let pin=0,free=fixed
   for(let i=0;i<count;i++){
     const entry=index[i],expected=(entry&1)?2*(free++)+1:2*(pin++)
-    if(entry!==expected)throw Error('Invalid portrait pose index')
+    if(entry!==expected)throw Error('无效的人像姿态索引')
   }
-  if(pin!==fixed||free!==count)throw Error('Invalid portrait fixed station count')
+  if(pin!==fixed||free!==count)throw Error('无效的人像固定站点数量')
   for(let i=0;i<8*samples;i+=8){
     const x=data[i+4]-32767.5,y=data[i+5]-32767.5,z=data[i+6]-32767.5,w=data[i+7]-32767.5
     if(data[i+3]<256||abs((x*x+y*y+z*z+w*w)/32767.5**2-1)>.0001)
-      throw Error('Invalid portrait pose sample')
+      throw Error('无效的人像姿态采样')
   }
   return true
 }

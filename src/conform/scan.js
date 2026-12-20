@@ -31,17 +31,17 @@ function compact(p,t){
 export async function reduceScan(positions,triangles,budget=380000,progress=()=>{}){
   const originalPoints=positions.length/3,originalFaces=triangles.length/3
   if(originalPoints<=budget&&originalFaces<=budget*2)return {positions,triangles,originalPoints,originalFaces}
-  progress('Merging duplicated seam vertices…')
+  progress('正在合并重复的接缝顶点…')
   const merged=compact(positions,triangles.slice())
-  if(!merged.triangles.length)throw Error('The scan contains only collapsed triangles.')
+  if(!merged.triangles.length)throw Error('扫描模型只包含折叠的三角形。')
   if(merged.positions.length<=3*budget&&merged.triangles.length<=6*budget)return {...merged,originalPoints,originalFaces}
-  progress('Reducing '+originalPoints.toLocaleString('en-US')+' vertices for fitting…')
+  progress('正在为贴合精简 '+originalPoints.toLocaleString('en-US')+' 个顶点…')
   await solver.ready
   // Stop by either the geometry error threshold or the triangle budget.
   // Keep the measured error bound available to the caller.
   const [index,error]=solver.simplify(merged.triangles,merged.positions,3,Math.floor(budget*1.82)*3,.002)
   const [remap,count]=solver.compactMesh(index)
-  if(!count||count>400000||index.length>2400000)throw Error('This scan cannot be reduced cleanly. Export a joined surface under 400,000 points.')
+  if(!count||count>400000||index.length>2400000)throw Error('无法干净地精简此扫描模型。请导出少于 400,000 个点的合并表面。')
   const p=new Float32Array(3*count),q=merged.positions
   for(let i=0;i<remap.length;i++){
     const id=remap[i]

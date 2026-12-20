@@ -34,9 +34,9 @@ export function cameraPanel(ctx,draft,change){
     fields[key]=el
     return h('label','camera-pair',span('',label),div('camera-box',el,span('',unit)))
   }
-  const far=pair('Far view plane','far',.01,100000,'cm',1,z=>apply({far:z}))
-  const infinite=toggle('Infinite far plane',false,on=>apply({far:on?0:8000}))
-  const ortho=toggle('Orthographic',false,on=>apply({ortho:on}))
+  const far=pair('远裁剪面','far',.01,100000,'cm',1,z=>apply({far:z}))
+  const infinite=toggle('无限远平面',false,on=>apply({far:on?0:8000}))
+  const ortho=toggle('正交投影',false,on=>apply({ortho:on}))
   const status=span('camera-status')
   function refresh(){
     current=readOptics(draft.camera,ctx.stage.cropGate||ctx.stage.camera.aspect,api)
@@ -47,15 +47,15 @@ export function cameraPanel(ctx,draft,change){
     if(!current.far)fields.far.value=''
     fields.far.placeholder='∞'
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(Math.abs(current.focal-[35,50,100][i])<.001)))
-    status.textContent=current.legacy?'Saved framing · equivalent lens':'Super 35 · '+fmt(api.defaults[3])+' mm'
+    status.textContent=current.legacy?'已保存取景 · 等效镜头':'Super 35 · '+fmt(api.defaults[3])+' mm'
   }
   body.append(status,presets,
-    pair('Focal length','focal',1,1000,'mm',1,v=>apply({fov:api.field(v)})),
-    pair('Field of view','fov',1,170,'°',.1),
-    pair('Near view plane','near',.001,100,'cm',.1),
+    pair('焦距','focal',1,1000,'mm',1,v=>apply({fov:api.field(v)})),
+    pair('视场角','fov',1,170,'°',.1),
+    pair('近裁剪面','near',.001,100,'cm',.1),
     far,div('split',infinite,ortho),
-    pair('Navigation speed','speed',.1,4,'×',.1),
-    button('Reset camera defaults',()=>apply(creatorCamera(api)),'RotateCcw','secondary fill'))
+    pair('导航速度','speed',.1,4,'×',.1),
+    button('重置相机默认值',()=>apply(creatorCamera(api)),'RotateCcw','secondary fill'))
   refresh()
   return body
 }

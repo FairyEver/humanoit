@@ -14,8 +14,8 @@ function collect(transfer,{wizardId,revision,nodeId,slot,chunk}){
   const pending=offset===0?{key,data:''}:transfers.get(transfer)
   transfers.delete(transfer)
   if(pending?.key!==key||offset!==pending.data.length)
-    throw new CommandError('Preview upload changed or interrupted. Start again at offset 0.')
-  if(offset+data.length>maxEncoded)throw new CommandError('Preview exceeds 12 MiB.')
+    throw new CommandError('预览上传已更改或被中断。请从偏移 0 重新开始。')
+  if(offset+data.length>maxEncoded)throw new CommandError('预览超过 12 MiB。')
   pending.data+=data
   if(final)return {mimeType,data:pending.data}
   transfers.set(transfer,pending)
@@ -23,10 +23,10 @@ function collect(transfer,{wizardId,revision,nodeId,slot,chunk}){
 }
 
 export function previewFile({mimeType,data},slot){
-  if(data.length>maxEncoded)throw new CommandError('Preview exceeds 12 MiB. Try a smaller image.')
+  if(data.length>maxEncoded)throw new CommandError('预览超过 12 MiB。请尝试更小的图像。')
   let bytes
   try{bytes=atob(data)}
-  catch{throw new CommandError('Invalid image encoding. Start again at offset 0.')}
+  catch{throw new CommandError('无效的图像编码。请从偏移 0 重新开始。')}
   const suffix={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[mimeType]
   return new File([Uint8Array.from(bytes,c=>c.charCodeAt(0))],slot+'.'+suffix,{type:mimeType})
 }
@@ -59,7 +59,7 @@ export async function dispatchWizard(command,ctx,name,args,options){
     if(hair)nodes.hair={...nodes.hair,nextStep:hair}
     const nextStep=headStep(result.state)
     if(nextStep)nodes.head={...nodes.head,nextStep:!files&&result.state.tripo?
-      {label:'Project files needed',action:'Ask for project file access to check the Head scan. Never generate a replacement.'}:nextStep}
+      {label:'需要项目文件权限',action:'请求项目文件访问权限以检查头部扫描。切勿生成替代品。'}:nextStep}
     return {...result,state:{...result.state,nodes}}
   }
   if(name!=='humanoit_wizard_publish')return command(name,args,signal)
@@ -67,17 +67,17 @@ export async function dispatchWizard(command,ctx,name,args,options){
   const {wizardId,revision,nodeId,slot,capture}=args
   const current=await command('humanoit_wizard_poll',{wizardId,since:revision},signal)
   guard()
-  if(current.revision!==revision)throw new CommandError('Wizard changed. Poll before publishing a new preview.')
+  if(current.revision!==revision)throw new CommandError('向导已更改。发布新预览前请先轮询。')
   // Reuse the existing publish/capture request shape so paired clients can
   // request matched views without renegotiating tools or sending image data.
   if(slot==='fit-preview'){
     if(!isFittingBranch(nodeId)||!capture||args.chunk)
-      throw new CommandError('Use fit-preview with capture:{} on Body, Head, Hair, Clothing or an apparel item.')
+      throw new CommandError('请在 Body、Head、Hair、Clothing 或服装项上使用 fit-preview 和 capture:{}。')
     return command('humanoit_wizard_update',{wizardId,revision,event:{type:'fitPreview',nodeId}},signal)
   }
   const legacyTriptych=slot==='comparison'&&nodeId==='head'&&capture?.angle==='triptych'&&capture.focus==='head'
   if(slot==='comparison'&&isFittingBranch(nodeId)&&!legacyTriptych)
-    throw new CommandError('Use slot "fit-preview" and capture:{} for the approved front and left comparison. Use "triptych" for a three-angle Head render.')
+    throw new CommandError('请使用槽位 "fit-preview" 和 capture:{} 进行已批准的正面与左侧对比。三角度头部渲染请使用 "triptych"。')
   let image
   if(capture){
     const controls=await import('./controls.js')

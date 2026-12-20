@@ -87,7 +87,7 @@ test('covered downloads require agreement, reuse it for one revision and fail cl
   assert.equal(dialogs.length,0)
   const first=download('fixture','a.obj'),second=download('fixture','b.glb')
   assert.equal(dialogs.length,1)
-  assert.match(dialogs[0].innerHTML,/royalty obligations/)
+  assert.match(dialogs[0].innerHTML,/版税义务/)
   assert.match(dialogs[0].innerHTML,/Unreal-Engine.txt/)
   dialogs[0].finish('')
   assert.deepEqual(await Promise.all([first,second]),[false,false])
@@ -116,7 +116,7 @@ test('export disclosures describe the selected format and never interpolate proj
   }})
   t.after(()=>{if(old)Object.defineProperty(globalThis,'document',old);else delete globalThis.document})
   const ask=createExportConsent()
-  for(const [key,expected] of [['obj',/OBJ.*topology/],['game',/reduced skeleton/],['maps',/textures/],['<img src=x>',/Character exports/]]){
+  for(const [key,expected] of [['obj',/OBJ.*拓扑/],['game',/精简骨架/],['maps',/贴图/],['<img src=x>',/角色导出/]]){
     assert.equal(await ask(key),false)
     assert.match(prompts.at(-1),expected)
     assert.doesNotMatch(prompts.at(-1),/<img/)

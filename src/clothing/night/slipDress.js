@@ -10,12 +10,12 @@ export const clearance=.00125
 const sectors=192
 const jersey={roughness:.85,weaveTiling:17,weaveNormalStrength:.3,weaveContrast:.035}
 export const regions={
-  whole:{name:'Whole',fabric:'jersey',color:'#1b1d1d',fit:{ease:0,length:100},material:jersey},
-  bodice:{name:'Bodice',fabric:'jersey',color:'#1d1f1f',material:jersey},
-  skirt:{name:'Gathered skirt',fabric:'jersey',color:'#1b1d1d',material:jersey},
-  trim:{name:'Elastic and binding',fabric:'jersey',color:'#1c1e1e',material:{roughness:.76}},
-  straps:{name:'Shoulder straps',fabric:'woven',color:'#171619',material:{roughness:.73}},
-  lace:{name:'Scalloped lace',fabric:'lace',color:'#100f11',material:{roughness:.86,laceDensity:.63,laceScale:76,opacity:1}}
+  whole:{name:'整体',fabric:'jersey',color:'#1b1d1d',fit:{ease:0,length:100},material:jersey},
+  bodice:{name:'上身',fabric:'jersey',color:'#1d1f1f',material:jersey},
+  skirt:{name:'抽褶裙身',fabric:'jersey',color:'#1b1d1d',material:jersey},
+  trim:{name:'松紧与包边',fabric:'jersey',color:'#1c1e1e',material:{roughness:.76}},
+  straps:{name:'肩带',fabric:'woven',color:'#171619',material:{roughness:.73}},
+  lace:{name:'扇贝边蕾丝',fabric:'lace',color:'#100f11',material:{roughness:.86,laceDensity:.63,laceScale:76,opacity:1}}
 }
 
 // The binding returns around the shoulder as a narrow, flattened cord.

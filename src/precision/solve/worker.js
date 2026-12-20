@@ -13,7 +13,7 @@ onmessage=async({data:{file,base,points,doc,turn,direct,fitBite,review}})=>{
   try{
     if(file){
       globalThis.conformRoot=base
-      say('Reading triangles…')
+      say('正在读取三角面…')
       const bytes=new Uint8Array(await file.arrayBuffer())
       sha256=globalThis.crypto?.subtle?await fingerprint(bytes):undefined
       g=prepare(bytes[0]===103?readGLB(bytes,{scan:true}):readOBJ(bytes))
@@ -24,14 +24,14 @@ onmessage=async({data:{file,base,points,doc,turn,direct,fitBite,review}})=>{
       postMessage({rgba,sha256},[rgba.buffer])
       return
     }
-    say('Loading the face rig…')
+    say('正在加载面部绑定…')
     // The scan preview works before character packages are installed.
     const [{loadHead},{previewBody}]=await Promise.all([
       import('../../head/index.js'),import('../preview-body.js')
     ])
     const data=await readEpic({bytes:await readRuntime('epic/form-v1.bin')})
     const head=await loadHead(data,{bytes:await readRuntime('head/model-v1.bin')})
-    if(!head.hasIdentity(doc.head.preset))throw Error('Select a built-in identity before fitting.')
+    if(!head.hasIdentity(doc.head.preset))throw Error('请先选择内置身份再进行拟合。')
     if(direct)await head.enableCreator()
     const positions=doc.restPositions??(doc.previewBody==='asian'?await previewBody(data):data.anchor)
     const pose=settings=>head.apply({positions},settings).positions
@@ -41,7 +41,7 @@ onmessage=async({data:{file,base,points,doc,turn,direct,fitBite,review}})=>{
     let registration
     try{registration=await register(g,current,points)}
     catch(error){postMessage({markError:error.message});return}
-    say('Indexing the aligned face…')
+    say('正在索引已对齐的面部…')
     const bvh=targetSurface(g,registration)
     const args={data,pose,head:doc.head,bvh,fitBite,rig:head}
     const fit=fitSurface({...args,onStep:entry=>postMessage({entry})})

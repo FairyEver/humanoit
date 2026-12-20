@@ -1,44 +1,45 @@
 // Surface controls use the reference mesh as a material coordinate system.
 // Distances in these profiles are millimetres on that mesh, independent of pose.
-import {toes,toeLabels} from './controls.js'
+import {toes} from './controls.js'
 import {dorsalContours} from './dorsal-contours.js'
 import {createToeOcclusion} from './toe-occlusion.js'
 import {normals} from '../math/mesh.js'
 
+const toeNames=['大脚趾','第二脚趾','第三脚趾','第四脚趾','小脚趾']
 const toeTone=toes.flatMap((id,i)=>[
-  [id+'Lightness',toeLabels[i]+' lightness',0,-50,50],
-  [id+'Warmth',toeLabels[i]+' warmth',0,-75,75],
-  [id+'PadLightness',toeLabels[i]+' pad lightness',0,-100,100]
+  [id+'Lightness',toeNames[i]+'亮度',0,-50,50],
+  [id+'Warmth',toeNames[i]+'暖度',0,-75,75],
+  [id+'PadLightness',toeNames[i]+'趾腹垫亮度',0,-100,100]
 ])
 export const toeToneIds=toeTone.map(([id])=>id)
-const toeJoints=toes.map((id,i)=>[id+'JointRelief',toeLabels[i]+' joint relief',0,0,100])
+const toeJoints=toes.map((id,i)=>[id+'JointRelief',toeNames[i]+'关节起伏',0,0,100])
 export const toeJointIds=toeJoints.map(([id])=>id)
 
 export const footFields=[
-  ['tendon','Extensor tendons',86],['tendonFlex','Tendon response',0],['muscle','Muscle fullness',67],
-  ['bone','Bone definition',80],['cushion','Soft tissue depth',0,0,100],['achilles','Achilles tendon',84],
-  ['toeExtensors','Tendon reach',0,0,100],['tendonLight','Tendon lightness',0,0,100],['outerSweep','Outer ridge',0],
-  ['lateralChannel','Outer ankle channel',0,0,100],
-  ['tipSmoothness','Toe tip smoothing',0,0,100],
-  ['fineRelief','Fine tendon relief',0],['crestLight','Light through raised skin',0,0,100],
-  ['ankleHollow','Ankle hollow',0,0,100],['ankleRidge','Ankle ridge',0,0,100],
-  ['medialWarmth','Inner instep warmth',0,-100,100],['outerFlush','Outer forefoot warmth',0,-100,100],
-  ['veins','Dorsal veins',65],['width','Vein width',93,40,160],
-  ['trunk','Trunk offset',0,-14,14,'mm'],['arch','Branch junction',0,-18,18,'mm'],
-  ['trunkSlant','Vein slant',0,-9,9,'mm'],['branchRelief','Shallow branches',0,0,100],
-  ['pattern','Vein layout',0,0,100],['branches','Fine branches',100],
-  ['veinRelief','Vein relief',100],['veinColor','Vein color',100],
-  ['lightness','Foot lightness',0,-100,100],['saturation','Foot saturation',0,-100,100],
-  ['toneHeight','Tone blend height',200,130,200,'mm'],
-  ['warmth','Toe and heel warmth',78],['tipWarmth','Toe tips',0,-100,100],
-  ['knuckleWarmth','Toe knuckles',0,-100,100],['cuticleWarmth','Nail folds',0,-100,100],['soleWarmth','Sole warmth',0,-100,100],
-  ['nailOcclusion','Nail fold occlusion',0,0,100],['toeOcclusion','Shadows between toes',0,0,100],
-  ['toeShadowRange','Toe shadow reach',10.5,4,10.5,'mm'],
-  ['studySkin','Fitted complexion',0,0,100],['pigment','Pigment variation',77],['matte','Matte finish',0,0,100],
-  ['toeMatte','Matte toes',0,0,100],['rose','Rosy instep',0,-100,100],
-  ['wrinkles','Flexion lines',88],['roughness','Local roughness',64],
+  ['tendon','伸肌腱',86],['tendonFlex','肌腱响应',0],['muscle','肌肉饱满度',67],
+  ['bone','骨骼轮廓',80],['cushion','软组织厚度',0,0,100],['achilles','跟腱',84],
+  ['toeExtensors','肌腱延伸',0,0,100],['tendonLight','肌腱亮度',0,0,100],['outerSweep','外侧隆起',0],
+  ['lateralChannel','脚踝外侧沟',0,0,100],
+  ['tipSmoothness','趾尖平滑度',0,0,100],
+  ['fineRelief','细肌腱起伏',0],['crestLight','隆起皮肤透光',0,0,100],
+  ['ankleHollow','脚踝凹陷',0,0,100],['ankleRidge','脚踝隆起',0,0,100],
+  ['medialWarmth','足背内侧暖度',0,-100,100],['outerFlush','前掌外侧暖度',0,-100,100],
+  ['veins','足背静脉',65],['width','静脉宽度',93,40,160],
+  ['trunk','主干偏移',0,-14,14,'mm'],['arch','分支交汇',0,-18,18,'mm'],
+  ['trunkSlant','静脉倾斜',0,-9,9,'mm'],['branchRelief','浅层分支',0,0,100],
+  ['pattern','静脉分布',0,0,100],['branches','细分支',100],
+  ['veinRelief','静脉起伏',100],['veinColor','静脉颜色',100],
+  ['lightness','足部亮度',0,-100,100],['saturation','足部饱和度',0,-100,100],
+  ['toneHeight','色调过渡高度',200,130,200,'mm'],
+  ['warmth','脚趾与脚跟暖度',78],['tipWarmth','趾尖',0,-100,100],
+  ['knuckleWarmth','趾关节',0,-100,100],['cuticleWarmth','甲褶',0,-100,100],['soleWarmth','脚底暖度',0,-100,100],
+  ['nailOcclusion','甲褶遮蔽阴影',0,0,100],['toeOcclusion','趾间阴影',0,0,100],
+  ['toeShadowRange','趾间阴影范围',10.5,4,10.5,'mm'],
+  ['studySkin','拟合肤色',0,0,100],['pigment','色素变化',77],['matte','哑光质感',0,0,100],
+  ['toeMatte','哑光脚趾',0,0,100],['rose','足背红润',0,-100,100],
+  ['wrinkles','屈曲纹路',88],['roughness','局部粗糙度',64],
   ...toeTone,...toeJoints,
-  ['pressure','Pressure response',82],['recovery','Recovery time',.72,.1,3,'s']
+  ['pressure','受压响应',82],['recovery','恢复时间',.72,.1,3,'s']
 ].map(([id,label,value,min=0,max=150,unit='%'])=>({id,label,value,min,max,unit,step:unit==='s'?.01:id==='toeShadowRange'?.5:1}))
 const preset=Object.fromEntries(footFields.map(f=>[f.id,f.value]))
 export const sourceFootDetail={left:{...preset,trunk:-3,arch:3},right:{...preset,trunk:3,arch:-4,veins:58}}

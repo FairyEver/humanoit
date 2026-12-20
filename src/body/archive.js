@@ -4,12 +4,12 @@ const classes = { u8: Uint8Array, i16: Int16Array, u16: Uint16Array, u32: Uint32
 
 function unpack(buffer) {
   const view = new DataView(buffer)
-  if (view.getUint32(0) !== 0x464d5231) throw new Error('Invalid Humanoit model header')
+  if (view.getUint32(0) !== 0x464d5231) throw new Error('无效的 Humanoit 模型文件头')
   const headerSize = view.getUint32(4, true)
   if (headerSize > 1e6 || headerSize % 4 || headerSize + 8 >= view.byteLength)
-    throw new Error('Invalid model table')
+    throw new Error('无效的模型表')
   const json = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 8, headerSize)))
-  if (json.format !== 1) throw new Error('Unsupported Humanoit model version')
+  if (json.format !== 1) throw new Error('不支持的 Humanoit 模型版本')
   const object = Object.create(null)
   Object.assign(object, {
     source: json.source,
@@ -24,7 +24,7 @@ function unpack(buffer) {
       !Number.isSafeInteger(offset) ||
       offset < 0
     )
-      throw new Error('Malformed model table')
+      throw new Error('模型表格式错误')
     object[name] = new classes[kind](buffer, 8 + headerSize + offset, count)
   }
   if (
@@ -36,7 +36,7 @@ function unpack(buffer) {
     object.parents.length !== 127 ||
     object.uv.length !== object.baseIndex.length * 2
   )
-    throw new Error('Unexpected MHR topology')
+    throw new Error('意外的 MHR 拓扑结构')
   return object
 }
 
@@ -47,8 +47,8 @@ export async function readArchive({ url, onProgress, signal, bytes } = {}) {
     source = new Response(bytes).body
   } else {
     const response = url ? await fetch(url, { signal }) : await packFetch(new URL('body/momentum.fmr', document.baseURI), { signal })
-    if (!url && response.status===404) throw Error('This project requires the Momentum Human Rig package. See Settings → Packages.')
-    if (!response.ok) throw new Error('Model unavailable (HTTP ' + response.status + ')')
+    if (!url && response.status===404) throw Error('此项目需要 Momentum Human Rig 资源包。请前往 设置 → 扩展包。')
+    if (!response.ok) throw new Error('模型不可用（HTTP ' + response.status + '）')
     const total = Number(response.headers.get('Content-Length')) || 42592437
     let seen = 0,
       prior = -1

@@ -7,17 +7,17 @@ export function digitLibrary(part,validate){
   const prefix=part+':'
   function key(id){
     if(typeof id!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id))
-      throw Error('Invalid '+part+' preset ID.')
+      throw Error('无效的 '+part+' 预设 ID。')
     return prefix+id
   }
   function label(input){
     const name=typeof input==='string'?input.trim():''
-    if(!name||name.length>64)throw Error('Choose a '+part+' preset name of 1 to 64 characters.')
+    if(!name||name.length>64)throw Error('请为 '+part+' 预设命名，长度为 1 到 64 个字符。')
     return name
   }
   function read(row,storageKey){
     if(!row||key(row.id)!==storageKey||!Number.isSafeInteger(row.updated)||row.updated<0)
-      throw Error('Invalid saved '+part+' preset.')
+      throw Error('已保存的 '+part+' 预设无效。')
     return {id:row.id,name:label(row.name),identity:validate(row.identity),updated:row.updated}
   }
 
@@ -64,7 +64,7 @@ export function digitLibrary(part,validate){
       return request
     })
     if(problem)throw problem
-    if(!row)throw Error('This '+part+' preset is no longer in your library.')
+    if(!row)throw Error('该 '+part+' 预设已不在你的资源库中。')
     return row
   }
   async function rename(id,name){return change(id,label(name))}

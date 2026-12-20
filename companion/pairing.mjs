@@ -19,7 +19,7 @@ function readConnections(file){
       if(/^[a-f0-9]{64}$/.test(hash)&&typeof origin==='string')saved.set(hash,origin)
     }
   }catch(error){
-    if(error.code!=='ENOENT')console.warn('Could not read saved Companion connections. Connect again to approve this editor.')
+    if(error.code!=='ENOENT')console.warn('无法读取已保存的伴侣服务连接。请重新连接以授权此编辑器。')
   }
   return saved
 }
@@ -88,9 +88,9 @@ function page(res,body,script=''){
   res.setHeader('Content-Security-Policy',`default-src 'none'; connect-src 'self'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`)
   res.setHeader('Content-Type','text/html; charset=utf-8')
   res.end(`<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Humanoit Companion</title>
+<title>Humanoit 伴侣服务</title>
 <style nonce="${nonce}">
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1b1917;color:#f9f4ef;font:14px/1.5 system-ui,sans-serif}
@@ -107,14 +107,14 @@ button:hover{filter:brightness(1.1)}
 button:focus-visible{outline:2px solid white;outline-offset:3px}
 button:disabled{opacity:.5;cursor:default}
 </style></head>
-<body><main><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="3"/><path d="M8 21h8m-4-4v4M7 10l3 3 6-6"/></svg>Humanoit Companion</header>
+<body><main><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="3"/><path d="M8 21h8m-4-4v4M7 10l3 3 6-6"/></svg>Humanoit 伴侣服务</header>
 ${body}</main>${script?`<script nonce="${nonce}">${script}</script>`:''}</body></html>`)
 }
 
 export function readyPage(res){
-  page(res,`<h1>Ready to connect</h1>
-<p>Return to Humanoit in your browser. If it doesn’t reconnect automatically, choose Connect. Allow local network access if prompted, then check the editor address before approving.</p>
-<p>Keep Humanoit Companion running while using native features. You can close this tab.</p>`)
+  page(res,`<h1>已就绪，可以连接</h1>
+<p>请回到浏览器中的 Humanoit。如果未自动重新连接，请选择“连接”。如出现提示，请允许本地网络访问，并在授权前核对编辑器地址。</p>
+<p>使用本地功能时请保持 Humanoit 伴侣服务运行。可以关闭此标签页。</p>`)
 }
 
 export function connectPage(res,query,origins,grants){
@@ -125,18 +125,18 @@ export function connectPage(res,query,origins,grants){
   if(!challenge)return res.writeHead(429).end()
   // origin is a canonical, validated web origin. All other substitutions are
   // restricted to UUID/base64url characters. The URL never carries a grant.
-  page(res,`<h1>Allow this editor to connect?</h1>
+  page(res,`<h1>允许此编辑器连接吗？</h1>
 <code>${origin}</code>
-<p>This site can bake cloth and voice, process hair locally and change your provider settings. It can read verified character packages and install models or hair software. AI tools can send images to Google or Tripo and incur charges.</p>
-<p role="status">Only allow a site you trust. ${remember?'This browser can reconnect after Companion restarts until you choose Disconnect in Humanoit.':'Access ends when you disconnect, quit Companion or the temporary session expires.'}</p>
-<footer><button id="cancel">Cancel</button><button id="allow">Allow connection</button></footer>`,`
+<p>此站点可以运行布料与语音烘焙、在本地处理头发，并更改你的服务商设置。它可以读取已验证的角色资源包，并安装模型或发型软件。AI 工具可能会将图片发送至 Google 或 Tripo 并产生费用。</p>
+<p role="status">仅允许你信任的站点。${remember?'在 Humanoit 中选择“断开连接”之前，此浏览器可在伴侣服务重启后重新连接。':'断开连接、退出伴侣服务或临时会话过期后，访问将结束。'}</p>
+<footer><button id="cancel">取消</button><button id="allow">允许连接</button></footer>`,`
 const allow=document.querySelector('#allow')
 const statusText=document.querySelector('[role=status]')
 const editor=window.opener
 document.querySelector('#cancel').onclick=()=>window.close()
 function retry(){
   allow.disabled=true
-  statusText.textContent='Return to the editor and choose Connect again.'
+  statusText.textContent='请返回编辑器并再次选择“连接”。'
 }
 if(!editor||editor.closed)retry()
 allow.onclick=async event=>{

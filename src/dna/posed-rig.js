@@ -11,19 +11,19 @@ function driverRecords(payload,reference){
   skip()
   const n=r.u32()
   for(let i=0;i<n;i++)skip()
-  r.expect(drivers.length,'RBF solver')
+  r.expect(drivers.length,'RBF 求解器')
   return drivers.map(([joint,radius,cut,normalize,axis,poses,original])=>{
     const end=r.u32()+r.p
     r.take(r.u32())
-    r.expect(4,'RBF input')
+    r.expect(4,'RBF 输入')
     r.take(8)
-    r.expect(poses.length,'reference pose')
-    for(const id of poses)requireDNA(id===r.u16(),'Unsupported RBF pose order.')
-    r.expect(original.length,'RBF quaternion')
+    r.expect(poses.length,'参考姿势')
+    for(const id of poses)requireDNA(id===r.u16(),'不支持的 RBF 姿势顺序。')
+    r.expect(original.length,'RBF 四元数')
     const samples=new Float32Array(original.length)
     for(let k=0;k<samples.length;k++){
       samples[k]=data.getFloat32(r.p)
-      requireDNA(Math.abs(r.float()-original[k])<1e-6,'Unsupported RBF driver order.')
+      requireDNA(Math.abs(r.float()-original[k])<1e-6,'不支持的 RBF 驱动顺序。')
     }
     r.take(end-r.p)
     return [joint,radius,cut,normalize,axis,poses,samples]

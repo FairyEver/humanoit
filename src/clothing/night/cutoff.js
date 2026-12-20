@@ -5,14 +5,14 @@ import {grid,settle,crease,bell,mix,smooth,snap} from '../sand-finish.js'
 const {PI,sin,cos,sqrt,abs}=Math
 const denim=(name,color)=>({name,fabric:'denim',color,material:{weaveNormalStrength:.42,weaveContrast:.13,weaveTiling:32,roughness:.77}})
 export const regions={
-  whole:{...denim('Whole','#1e1e1f'),fit:{ease:0,length:100}},
-  legs:denim('Denim','#1e1e1f'),
-  pockets:denim('Patch pockets','#1b1b1c'),
-  waistband:{...denim('Waistband','#1b1b1c'),fit:{height:50}},
-  seams:denim('Felled seams','#212122'),
-  stitch:{name:'Topstitch',fabric:'woven',color:'#686663'},
-  fringe:{name:'Loose threads',fabric:'woven',color:'#a8a6a1',fit:{scale:100}},
-  snaps:{name:'Button and rivets',fabric:'woven',color:'#a39480',material:{metalness:.85,roughness:.42}}
+  whole:{...denim('整体','#1e1e1f'),fit:{ease:0,length:100}},
+  legs:denim('牛仔布','#1e1e1f'),
+  pockets:denim('贴袋','#1b1b1c'),
+  waistband:{...denim('腰头','#1b1b1c'),fit:{height:50}},
+  seams:denim('包缝','#212122'),
+  stitch:{name:'明线',fabric:'woven',color:'#686663'},
+  fringe:{name:'毛边线头',fabric:'woven',color:'#a8a6a1',fit:{scale:100}},
+  snaps:{name:'纽扣与铆钉',fabric:'woven',color:'#a39480',material:{metalness:.85,roughness:.42}}
 }
 
 // The front and back quarters meet along the rise, fan out at the fork,

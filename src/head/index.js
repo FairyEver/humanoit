@@ -83,7 +83,7 @@ function toAnchor(anchor,db,vertices,out=new Float32Array(vertices.length)){
  * the returned rest.head to portrait.update via m.head or m.rest.head.
  */
 export async function loadHead(data,options={}){
-  if(!data?.anchor||data.anchor.length!==54412*3)throw Error('The face template requires the welded Epic body')
+  if(!data?.anchor||data.anchor.length!==54412*3)throw Error('面部模板需要已焊接的 Epic 身体')
   const db=await readHead(options)
   const nativePresets=readLibrary(db)
   const listing=markerSet(db),identity=createIdentity(db,listing)
@@ -121,7 +121,7 @@ export async function loadHead(data,options={}){
     return info
   }
   function editRegion(h,before,mark,field,value,soft){
-    if(!db.regions)throw Error('The Creator transform tool is still loading.')
+    if(!db.regions)throw Error('Creator 变换工具仍在加载。')
     return applyTransformEdit(db,identity,h,before,mark,field,value,soft)
   }
   const rig=createRig(db,data.anchor),relief=createRelief(db)
@@ -223,7 +223,7 @@ export async function loadHead(data,options={}){
   // Immutable local face binding in the DNA reference frame. Joined rigs
   // remap the 27 shared body joints by name, never by storage index.
   function binding(settings={}){
-    if(db.jointNames?.length!==JOINTS)throw Error('The face binding tables need to be refreshed.')
+    if(db.jointNames?.length!==JOINTS)throw Error('面部绑定数据表需要刷新。')
     const fit=neutral(settings),base=delta
     return {...fit,jointNames:db.jointNames.slice(),mask:db.mask.slice(),transform:db.fit.slice(),
       channels:(raw,output)=>evaluateChannels(db,styleSmile(db,raw,settings.smileStyle),output,settings.anatomy),raw:pose=>express(pose,fit.head,base)}
@@ -296,7 +296,7 @@ export async function loadHead(data,options={}){
     }
   }
   function couple(rest,settings={},inspectTeeth=false,preview){
-    if(!db.regions)throw Error('Load the Creator solver before fitting a face to a body.')
+    if(!db.regions)throw Error('将面部拟合到身体前请先加载 Creator 求解器。')
     weld??=createWeld(db,createCoupling(db,data),anchor,toAnchor)
     presentation(settings,inspectTeeth,preview)
     return weld(rest,cached,recipe)

@@ -11,106 +11,106 @@ import {HEAD,JOINTS} from './archive.js'
 
 const shapes={
   Brows:[
-    ['rimDepth','Orbital rim support',[35,22,108,27,19,24,0,0,3.4]]
+    ['rimDepth','眶缘支撑',[35,22,108,27,19,24,0,0,3.4]]
   ],
   Outline:[
-    ['glabellaDepth','Between brows',[0,20,119,15,15,18,0,0,6.5]],
-    ['foreheadPlane','Forehead depth',[0,44,116,47,35,33,0,0,10.5]],
-    ['foreheadRound','Forehead curvature',[0,53,113,48,28,25,0,0,5],[0,32,117,41,16,20,0,0,-1]],
-    ['templeCurve','Temple fullness',[64,34,66,21,34,40,4,0,1]],
-    ['upperWidth','Upper cheek width',[65,-13,77,24,25,39,5,0,0]],
-    ['taper','Lower face taper',[46,-81,83,28,27,49,-6,0,0],[28,-97,99,21,18,27,-2,0,0]],
-    ['jawFlare','Jaw flare',[62,-66,48,20,29,29,6,-1,0]],
-    ['jawSlope','Jawline slope',[46,-87,76,22,23,33,0,6,0],[23,-101,94,17,18,29,0,-2,0]],
-    ['jawSet','Jaw contour projection',[24,-89,91,53,30,50,0,0,5]],
-    ['underJaw','Under-jaw lift',[0,-116,66,43,20,38,0,5,0]]
+    ['glabellaDepth','眉间',[0,20,119,15,15,18,0,0,6.5]],
+    ['foreheadPlane','额头深度',[0,44,116,47,35,33,0,0,10.5]],
+    ['foreheadRound','额头弧度',[0,53,113,48,28,25,0,0,5],[0,32,117,41,16,20,0,0,-1]],
+    ['templeCurve','太阳穴饱满度',[64,34,66,21,34,40,4,0,1]],
+    ['upperWidth','上脸颊宽度',[65,-13,77,24,25,39,5,0,0]],
+    ['taper','下面部收窄',[46,-81,83,28,27,49,-6,0,0],[28,-97,99,21,18,27,-2,0,0]],
+    ['jawFlare','下颌外扩',[62,-66,48,20,29,29,6,-1,0]],
+    ['jawSlope','下颌线斜率',[46,-87,76,22,23,33,0,6,0],[23,-101,94,17,18,29,0,-2,0]],
+    ['jawSet','下颌轮廓投影',[24,-89,91,53,30,50,0,0,5]],
+    ['underJaw','下颌下方提升',[0,-116,66,43,20,38,0,5,0]]
   ],
   'Upper jaw':[
     // Separate inclinations on either side of the subnasale. The common
     // nasal base translation and upper arch projection remain independent.
-    ['columellaTilt','Nose base tilt',[0,-37,132,9,6,10,0,2.65,-.6],[0,-26,142,9,6,8,0,-.65,.4]],
-    ['philtrumSlope','Upper lip inclination',[0,-46,126,11,6,10,0,0,-1.95],[0,-57,128,13,5,8,0,0,.85]],
-    ['upperEversion','Upper lip curvature',[0,-59,129,13,3.6,7,0,0,1.75],[0,-54,129,11,3.4,8,0,0,-.7]],
-    ['maxillaSpan','Maxillary width',[23,-38,111,21,21,23,3.4,0,0]],
-    ['malarShelf','Cheek support',[37,-29,108,19,13,21,.8,1.6,3.2]],
-    ['paranasal','Beside nose',[16,-38,119,10,12,15,0,0,2.6]],
-    ['canineHollow','Canine hollow',[23,-48,114,9,10,14,0,0,-2.1]],
-    ['alveolarCurve','Upper lip support',[9,-53,125,14,8,15,0,.35,1.9],[20,-56,117,8,9,13,0,0,-.85]],
-    ['upperLipSpan','Upper mouth width',[20,-53,120,13,10,18,2.3,0,0]]
+    ['columellaTilt','鼻底倾斜',[0,-37,132,9,6,10,0,2.65,-.6],[0,-26,142,9,6,8,0,-.65,.4]],
+    ['philtrumSlope','上唇倾角',[0,-46,126,11,6,10,0,0,-1.95],[0,-57,128,13,5,8,0,0,.85]],
+    ['upperEversion','上唇弧度',[0,-59,129,13,3.6,7,0,0,1.75],[0,-54,129,11,3.4,8,0,0,-.7]],
+    ['maxillaSpan','上颌宽度',[23,-38,111,21,21,23,3.4,0,0]],
+    ['malarShelf','脸颊支撑',[37,-29,108,19,13,21,.8,1.6,3.2]],
+    ['paranasal','鼻侧',[16,-38,119,10,12,15,0,0,2.6]],
+    ['canineHollow','犬齿区凹陷',[23,-48,114,9,10,14,0,0,-2.1]],
+    ['alveolarCurve','上唇支撑',[9,-53,125,14,8,15,0,.35,1.9],[20,-56,117,8,9,13,0,0,-.85]],
+    ['upperLipSpan','上口部宽度',[20,-53,120,13,10,18,2.3,0,0]]
   ],
   'Lower jaw':[
-    ['jawBorder','Jawline definition'],
-    ['neckSide','Side of throat',[47,-123,34,14,16,16,7.5,0,2]],
-    ['throatPlane','Upper neck depth',[36,-117,44,24,17,18,0,0,5.2]],
-    ['chinFloor','Chin underside fullness',[13,-111,83,22,10,18,0,-3.6,0]],
-    ['upperNeck','Upper neck width',[42,-110,41,19,22,24,5,0,0]],
-    ['neckTaper','Neck taper below jaw'],
-    ['neckJunction','Jaw to neck transition',[42,-104,46,17,19,24,-4,1,-1],[28,-111,61,17,16,16,-1,3,-1]],
-    ['chinFold','Lip to chin transition',[0,-78,119,19,6,11,0,1.1,-1.5],[0,-88,119,20,9,13,0,0,1.9]],
-    ['ramusHeight','Ramus contour height',[57,-72,47,19,23,26,0,-4.8,0]],
-    ['ramusLean','Ramus tilt',[56,-75,52,17,23,28,0,0,4.4],[59,-43,39,15,13,18,0,0,-1.3]],
-    ['angleSpan','Jaw corner width',[54,-80,55,16,14,24,4.6,0,0]],
-    ['gonialAngle','Corner angle',[54,-82,53,16,17,19,1,-3.1,-1.3],[40,-95,80,15,13,19,0,2,0]],
-    ['masseter','Jaw muscle fullness',[54,-58,69,13,23,24,3.8,0,1]],
-    ['mandibleBow','Jaw body curvature',[37,-94,84,17,13,20,2.5,-3.6,0]],
-    ['preJaw','Contour beside chin',[25,-99,98,11,13,19,1.75,-2.4,1.4]],
-    ['chinBaseArc','Chin base curve',[13,-106,101,10,12,19,0,2.4,0],[0,-107,107,9,12,15,0,-1.5,0]],
-    ['throatSet','Throat setback',[0,-118,66,32,16,18,0,1.1,-4.4]],
-    ['submentalCurve','Under-chin curve',[0,-110,86,26,11,16,0,3.1,0],[0,-111,105,17,10,10,0,-.85,0]]
+    ['jawBorder','下颌线清晰度'],
+    ['neckSide','喉侧',[47,-123,34,14,16,16,7.5,0,2]],
+    ['throatPlane','上颈部深度',[36,-117,44,24,17,18,0,0,5.2]],
+    ['chinFloor','下巴下方饱满度',[13,-111,83,22,10,18,0,-3.6,0]],
+    ['upperNeck','上颈部宽度',[42,-110,41,19,22,24,5,0,0]],
+    ['neckTaper','下颌下方颈部收窄'],
+    ['neckJunction','下颌至颈部过渡',[42,-104,46,17,19,24,-4,1,-1],[28,-111,61,17,16,16,-1,3,-1]],
+    ['chinFold','嘴唇至下巴过渡',[0,-78,119,19,6,11,0,1.1,-1.5],[0,-88,119,20,9,13,0,0,1.9]],
+    ['ramusHeight','下颌支轮廓高度',[57,-72,47,19,23,26,0,-4.8,0]],
+    ['ramusLean','下颌支倾斜',[56,-75,52,17,23,28,0,0,4.4],[59,-43,39,15,13,18,0,0,-1.3]],
+    ['angleSpan','下颌角宽度',[54,-80,55,16,14,24,4.6,0,0]],
+    ['gonialAngle','下颌角角度',[54,-82,53,16,17,19,1,-3.1,-1.3],[40,-95,80,15,13,19,0,2,0]],
+    ['masseter','咬肌饱满度',[54,-58,69,13,23,24,3.8,0,1]],
+    ['mandibleBow','下颌体弧度',[37,-94,84,17,13,20,2.5,-3.6,0]],
+    ['preJaw','下巴侧轮廓',[25,-99,98,11,13,19,1.75,-2.4,1.4]],
+    ['chinBaseArc','下巴底部曲线',[13,-106,101,10,12,19,0,2.4,0],[0,-107,107,9,12,15,0,-1.5,0]],
+    ['throatSet','喉部后缩',[0,-118,66,32,16,18,0,1.1,-4.4]],
+    ['submentalCurve','下巴下方曲线',[0,-110,86,26,11,16,0,3.1,0],[0,-111,105,17,10,10,0,-.85,0]]
   ],
   Cheeks:[
-    ['cheekPeak','Cheekbone width',[53,-22,100,17,19,21,3.4,0,1.4]],
-    ['cheekLift','Cheek apex height',[47,-26,103,24,21,28,0,4.5,0]],
-    ['apple','Front cheek volume',[33,-25,110,20,19,23,.5,0,4.5]],
-    ['hollow','Cheek hollow',[51,-49,91,20,23,24,-3,0,-3.6]],
-    ['lowerPad','Lower cheek volume',[40,-65,103,22,19,20,2.5,0,3.4]],
-    ['cheekCurve','Cheek to chin curvature'],
-    ['smileLine','Smile fold',[24,-46,116,6,11,13,0,0,-1.4],[29,-55,110,6,11,13,0,0,-1.3]],
-    ['dimple','Dimple depth',[31,-61,109,6,7,12,0,0,-2.1]]
+    ['cheekPeak','颧骨宽度',[53,-22,100,17,19,21,3.4,0,1.4]],
+    ['cheekLift','颧骨最高点高度',[47,-26,103,24,21,28,0,4.5,0]],
+    ['apple','前脸颊体积',[33,-25,110,20,19,23,.5,0,4.5]],
+    ['hollow','脸颊凹陷',[51,-49,91,20,23,24,-3,0,-3.6]],
+    ['lowerPad','下脸颊体积',[40,-65,103,22,19,20,2.5,0,3.4]],
+    ['cheekCurve','脸颊至下巴弧度'],
+    ['smileLine','笑纹',[24,-46,116,6,11,13,0,0,-1.4],[29,-55,110,6,11,13,0,0,-1.3]],
+    ['dimple','酒窝深度',[31,-61,109,6,7,12,0,0,-2.1]]
   ],
   Chin:[
-    ['chinPad','Chin pad fullness',[0,-94,117,20,12,17,0,0,3.6]],
-    ['chinSquare','Chin squareness',[17,-102,102,15,15,26,2.8,-3,1.2]],
-    ['chinPoint','Chin point',[0,-109,105,15,18,27,0,-4,1],[14,-104,103,15,14,20,-1.5,1,0]],
-    ['chinRise','Chin base height',[0,-109,95,32,20,36,0,5,0]],
-    ['chinCleft','Central cleft',[0,-96,118,5,9,13,0,0,-1.6]],
-    ['chinGroove','Fold below lip',[0,-80,119,18,6,14,0,0,-2.2]],
-    ['chinTilt','Chin angle',[0,-103,106,24,14,21,0,0,3],[0,-88,117,21,11,17,0,0,-1.5]]
+    ['chinPad','下巴垫饱满度',[0,-94,117,20,12,17,0,0,3.6]],
+    ['chinSquare','下巴方正度',[17,-102,102,15,15,26,2.8,-3,1.2]],
+    ['chinPoint','下巴尖',[0,-109,105,15,18,27,0,-4,1],[14,-104,103,15,14,20,-1.5,1,0]],
+    ['chinRise','下巴底部高度',[0,-109,95,32,20,36,0,5,0]],
+    ['chinCleft','中央沟',[0,-96,118,5,9,13,0,0,-1.6]],
+    ['chinGroove','下唇沟',[0,-80,119,18,6,14,0,0,-2.2]],
+    ['chinTilt','下巴角度',[0,-103,106,24,14,21,0,0,3],[0,-88,117,21,11,17,0,0,-1.5]]
   ],
   Nose:[
-    ['bridgeSpan','Bridge width',[6,-10,123,7,16,16,1.8,0,0]],
-    ['dorsum','Bridge curvature',[0,-14,135,10,10,15,0,0,2.6]],
-    ['supratip','Dip above tip',[0,-21,139,9,6,11,0,0,-1.5]],
-    ['tipSpan','Tip width',[5,-28,137,6,8,12,1.8,0,0]],
-    ['tipRound','Tip projection',[0,-28,141,10,8,10,0,0,2.6]],
-    ['tipLift','Tip height',[0,-28,139,12,11,13,0,3,0]],
-    ['wingFlare','Wing flare',[17,-32,121,8,9,11,2.5,0,1]],
-    ['rimLift','Nostril rim height',[11,-36,123,7,6,10,0,1.9,0]],
-    ['rimCover','Nostril coverage',[8,-34,130,5.8,5.5,6,0,-2.2,1.05],[10,-38,120,6,5,5,0,.9,0]],
-    ['tipBase','Tip underside',[0,-35,136,9,6,8,0,-1.8,1.5]],
-    ['nostrilSpan','Nostril opening',[13,-37,122,5,6,9,1,0,0],[6,-37,125,5,5,8,-.85,0,0]],
-    ['septum','Columella drop',[0,-39,128,6,7,11,0,-2,0]],
-    ['alarSpan','Nasal wing span',[19,-31,123,11,12,16,4.2,0,0]],
-    ['nasalDrop','Lower nose position',[0,-36,130,23,19,27,0,-4.7,0]],
-    ['noseBase','Nasal base depth',[0,-39,125,15,9,15,0,0,2.6]]
+    ['bridgeSpan','鼻梁宽度',[6,-10,123,7,16,16,1.8,0,0]],
+    ['dorsum','鼻梁弧度',[0,-14,135,10,10,15,0,0,2.6]],
+    ['supratip','鼻尖上方凹陷',[0,-21,139,9,6,11,0,0,-1.5]],
+    ['tipSpan','鼻尖宽度',[5,-28,137,6,8,12,1.8,0,0]],
+    ['tipRound','鼻尖投影',[0,-28,141,10,8,10,0,0,2.6]],
+    ['tipLift','鼻尖高度',[0,-28,139,12,11,13,0,3,0]],
+    ['wingFlare','鼻翼外扩',[17,-32,121,8,9,11,2.5,0,1]],
+    ['rimLift','鼻孔缘高度',[11,-36,123,7,6,10,0,1.9,0]],
+    ['rimCover','鼻孔遮盖',[8,-34,130,5.8,5.5,6,0,-2.2,1.05],[10,-38,120,6,5,5,0,.9,0]],
+    ['tipBase','鼻尖底部',[0,-35,136,9,6,8,0,-1.8,1.5]],
+    ['nostrilSpan','鼻孔开度',[13,-37,122,5,6,9,1,0,0],[6,-37,125,5,5,8,-.85,0,0]],
+    ['septum','鼻小柱下垂',[0,-39,128,6,7,11,0,-2,0]],
+    ['alarSpan','鼻翼宽度',[19,-31,123,11,12,16,4.2,0,0]],
+    ['nasalDrop','鼻下位置',[0,-36,130,23,19,27,0,-4.7,0]],
+    ['noseBase','鼻底深度',[0,-39,125,15,9,15,0,0,2.6]]
   ],
   Lips:[
-    ['lipSpan','Lip corner span',[26,-64,112,15,12,18,4.6,0,0]],
-    ['lipLevel','Lip seam height',[0,-63,119,36,16,26,0,3.6,0]],
-    ['bow','Cupid’s bow',[6,-55,128,5,5,10,0,1.6,.25],[0,-56,129,4,5,10,0,-1,0]],
-    ['bowWidth','Bow width',[6,-55,128,7,7,15,2,0,0]],
-    ['philtrum','Philtrum depth',[0,-49,127,4,7,11,0,0,-1.35]],
-    ['upperRoll','Upper lip roll',[0,-59,128,16,5,11,0,.5,2],[15,-60,124,9,5,8,0,.25,.8]],
-    ['upperEdge','Upper lip height',[0,-55,128,19,6,14,0,2.3,0]],
-    ['upperArc','Upper lip sides',[15,-58,124,8,5,11,0,1.7,.3]],
-    ['lipPeak','Centre tubercle',[0,-62,127,7,5,8,0,-1.2,1.4]],
-    ['sealArc','Lip seam curve',[0,-64,123,14,5,14,0,1.6,0],[16,-64,117,9,6,14,0,-.8,0]],
-    ['lowerRoll','Lower lip roll',[0,-69,126,17,6,12,0,-.45,2.3]],
-    ['lowerEdge','Lower lip height',[0,-74,124,20,7,14,0,-2.5,0]],
-    ['lowerPadLip','Lower lip sides',[13,-70,123,8,6,11,0,-1.5,1]],
-    ['cornerRise','Corner curve',[24,-65,111,10,9,14,0,2.8,0]],
-    ['cornerInset','Corner depth',[24,-65,111,11,12,14,0,0,-2.7]],
-    ['cornerSpan','Corner width',[24,-65,111,14,12,18,3.1,0,0]],
+    ['lipSpan','嘴角跨度',[26,-64,112,15,12,18,4.6,0,0]],
+    ['lipLevel','唇缝高度',[0,-63,119,36,16,26,0,3.6,0]],
+    ['bow','唇峰',[6,-55,128,5,5,10,0,1.6,.25],[0,-56,129,4,5,10,0,-1,0]],
+    ['bowWidth','唇峰宽度',[6,-55,128,7,7,15,2,0,0]],
+    ['philtrum','人中深度',[0,-49,127,4,7,11,0,0,-1.35]],
+    ['upperRoll','上唇卷度',[0,-59,128,16,5,11,0,.5,2],[15,-60,124,9,5,8,0,.25,.8]],
+    ['upperEdge','上唇高度',[0,-55,128,19,6,14,0,2.3,0]],
+    ['upperArc','上唇两侧',[15,-58,124,8,5,11,0,1.7,.3]],
+    ['lipPeak','中央唇珠',[0,-62,127,7,5,8,0,-1.2,1.4]],
+    ['sealArc','唇缝曲线',[0,-64,123,14,5,14,0,1.6,0],[16,-64,117,9,6,14,0,-.8,0]],
+    ['lowerRoll','下唇卷度',[0,-69,126,17,6,12,0,-.45,2.3]],
+    ['lowerEdge','下唇高度',[0,-74,124,20,7,14,0,-2.5,0]],
+    ['lowerPadLip','下唇两侧',[13,-70,123,8,6,11,0,-1.5,1]],
+    ['cornerRise','嘴角曲线',[24,-65,111,10,9,14,0,2.8,0]],
+    ['cornerInset','嘴角深度',[24,-65,111,11,12,14,0,0,-2.7]],
+    ['cornerSpan','嘴角宽度',[24,-65,111,14,12,18,3.1,0,0]],
     ...lipProfiles
   ]
 }
@@ -125,14 +125,14 @@ for(const [region,rows] of Object.entries(supportControls)){
     paired:['archCant','archYaw','archAdvance','maxillaAdvance','maxillaLift','maxillaPitch','mandibleAdvance','chinShift','pivotHeight','pivotDepth','openingGlide','sideGlide'].includes(id)}))
 }
 anatomy.Brows.unshift(...[
-  ['browInnerY','Inner lift'],['browOuterY','Outer lift'],['browPeakY','Brow lift / lower'],['browSpan','Lateral movement']
+  ['browInnerY','内侧提升'],['browOuterY','外侧提升'],['browPeakY','眉部升降'],['browSpan','横向移动']
 ].map(([id,label])=>({id,label})))
 anatomy.Brows.push(...[
-  ['hairStart','Inner end spacing'],['hairEnd','Tail length'],['hairApex','Arch position'],
-  ['hairHead','Inner end height'],['hairDip','Inner brow slope'],['hairPeak','Arch lift'],['hairBend','Arch sharpness'],['hairTail','Hair tail drop'],
-  ['hairInnerWidth','Inner thickness'],['hairMidWidth','Arch thickness'],['hairOuterWidth','Tail thickness'],
-  ['hairBodyY','Body height'],['hairBrush','Upright growth'],['hairTuft','Clumping'],
-  ['hairGauge','Strand thickness'],['hairFan','Tail spread'],['hairSpread','Follicle spread']
+  ['hairStart','内端间距'],['hairEnd','眉尾长度'],['hairApex','眉峰位置'],
+  ['hairHead','内端高度'],['hairDip','眉头斜率'],['hairPeak','眉峰高度'],['hairBend','眉峰锐度'],['hairTail','眉尾下垂'],
+  ['hairInnerWidth','内端粗细'],['hairMidWidth','眉峰粗细'],['hairOuterWidth','眉尾粗细'],
+  ['hairBodyY','眉身高度'],['hairBrush','竖立生长'],['hairTuft','聚束'],
+  ['hairGauge','毛干粗细'],['hairFan','眉尾散开'],['hairSpread','毛囊分布']
 ].map(([id,label])=>({id,label,groom:true})))
 function controlValue(id,value){
   const x=Math.max(-100,Math.min(100,Number(value)||0))

@@ -47,10 +47,10 @@ const round=x=>Math.round(x*1e5)/1e5||0
 export function relaxStroke({positions,anchor,triangles,head,projection,pins,initial={}},
   {radius=12,strength=40,mirror=false,mode='Smooth'}={}){
   if(!Number.isFinite(radius)||radius<2||radius>40||!Number.isFinite(strength)||strength<1||strength>100||
-    typeof mirror!=='boolean'||!['Smooth','Restore'].includes(mode))throw Error('Invalid smoothing brush.')
+    typeof mirror!=='boolean'||!['Smooth','Restore'].includes(mode))throw Error('无效的平滑笔刷。')
   const n=Math.min(HEAD,positions.length/3),mesh=graph(triangles,n)
   const det=projection.determinant()
-  if(!Number.isFinite(det)||!det)throw Error('Cannot smooth this head projection.')
+  if(!Number.isFinite(det)||!det)throw Error('无法平滑此头部投影。')
   const inverse=projection.clone().invert()
   const weights=new Float32Array(n)
   for(let i=0;i<n;i++)if(head.canDetail(i)&&!pins.has(i))weights[i]=relaxWeight(anchor,i)
@@ -94,7 +94,7 @@ export function relaxStroke({positions,anchor,triangles,head,projection,pins,ini
     return rows
   }
   function dab(center,passes=1){
-    if(!Number.isInteger(passes)||passes<1||passes>32)throw Error('Invalid smoothing pass count.')
+    if(!Number.isInteger(passes)||passes<1||passes>32)throw Error('无效的平滑次数。')
     if(!canDab(center))return null
     const rows=footprint(center)
     next.set(p)

@@ -11,7 +11,7 @@ export async function solve(controls,evaluate,progress){
   let x=new Float64Array(controls.initial??params.length)
   let state=change(x),current=evaluate(state).residual
   const start=norm(current)
-  if(!Number.isFinite(start))throw Error('Invalid projected landmarks.')
+  if(!Number.isFinite(start))throw Error('投影标志点无效。')
   let cost=start+penalty*norm(x),cols
   const refresh=controls.refresh??(probe===2?3:Infinity)
   for(let iteration=0;iteration<iterations&&params.length&&cost>.0001;iteration++){

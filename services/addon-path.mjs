@@ -6,7 +6,7 @@ import files from './pack-files.json' with {type:'json'}
 
 export function addonPath(name){
   const key=addonPaths.get(name)??'Addons/'+name
-  if(!Object.hasOwn(files,key))throw Error('Unknown add-on.')
+  if(!Object.hasOwn(files,key))throw Error('未知的附加组件。')
   return join(epicRoot,key)
 }
 export function addonOutput(name){

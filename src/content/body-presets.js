@@ -4,7 +4,7 @@ import {animeFit} from './anime.js'
 import petiteRaw from '../survey/petite.raw.json' with {type:'json'}
 
 export const petite={
-  id:'asian',name:'Petite',fit:'petite',recommendedFill:'realistic',outfit:['sandShorts','sandTop'],
+  id:'asian',name:'娇小',fit:'petite',recommendedFill:'realistic',outfit:['sandShorts','sandTop'],
   sourceRaw:petiteRaw,whiteness:.70,skinBodyDefinition:10,
   detail:{
     length:-57,abdomen:-22,
@@ -16,7 +16,7 @@ export const petite={
 }
 
 const anime={
-  ...petite,id:'anime',base:petite.id,name:'Anime',thumb:'./thumbs/bodies/anime.webp',
+  ...petite,id:'anime',base:petite.id,name:'动漫',thumb:'./thumbs/bodies/anime.webp',
   recommendedFill:'anime',face:'anime',drawingFit:true,
   detail:{
     ...petite.detail,survey:{...petite.detail.survey,...animeFit.survey},

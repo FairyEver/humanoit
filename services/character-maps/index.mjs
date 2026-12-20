@@ -13,7 +13,7 @@ const [aoKey,skinKey]=recipe.outputs
 
 export async function checkMaps({signal}={}){
   signal?.throwIfAborted()
-  if(endianness()!=='LE')return {available:false,reason:'The shading bake requires a little-endian machine.'}
+  if(endianness()!=='LE')return {available:false,reason:'着色烘焙需要小端序机器。'}
   return {available:true}
 }
 
@@ -21,7 +21,7 @@ function bodyMesh(body){
   validate(body,files['Runtime/epic/form-v1.bin'])
   const raw=gunzipSync(body,{maxOutputLength:23428560})
   const size=raw.readUInt32LE(4),header=JSON.parse(raw.toString('utf8',8,8+size))
-  if(raw.toString('ascii',0,4)!=='FRMA'||header.version!==1)throw Error('Unsupported body archive.')
+  if(raw.toString('ascii',0,4)!=='FRMA'||header.version!==1)throw Error('不支持的身体归档。')
   const start=raw.byteOffset+8+((size+3)&~3)
   function array(key,Type){
     const [,offset,count]=header.arrays[key]
@@ -92,13 +92,13 @@ export async function convertMaps({body,outputs,signal,progress=()=>{}}){
     progress(message)
     signal?.throwIfAborted()
   }
-  step('Checking body geometry for skin shading')
+  step('正在检查身体几何以生成皮肤着色')
   const targets=new Set()
   for(const key of recipe.outputs){
     const path=outputs?.[key]
     if(!path||!isAbsolute(path)||targets.has(resolve(path))||
       await lstat(path).catch(e=>{if(e.code!=='ENOENT')throw e}))
-      throw Error('Expected a new, distinct absolute path for '+key)
+      throw Error('需要为 '+key+' 指定新的、互不相同的绝对路径')
     targets.add(resolve(path))
   }
   const mesh=bodyMesh(body)
@@ -106,11 +106,11 @@ export async function convertMaps({body,outputs,signal,progress=()=>{}}){
   if(!status.available)throw Error(status.reason)
   const created=[]
   try{
-    step('Baking ambient occlusion and cavities')
+    step('正在烘焙环境光遮蔽与凹陷')
     const ao=await bake(mesh,false,signal)
-    step('Baking skin thickness and curvature')
+    step('正在烘焙皮肤厚度与曲率')
     const skin=await bake(mesh,true,signal)
-    step('Writing verified skin shading maps')
+    step('正在写入已验证的皮肤着色贴图')
     for(const [key,data] of [[aoKey,ao],[skinKey,skin]]){
       const path=outputs[key]
       await mkdir(dirname(path),{mode:0o700,recursive:true})

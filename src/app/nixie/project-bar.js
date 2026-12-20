@@ -6,19 +6,19 @@ import {catalog,projectStore} from '../project-catalog.js'
 import {hasNewContent} from '../../platform/content.js'
 import './project-bar.css'
 
-const pathOf=p=>p.file?p.path??(p.folder??projectStore.folder)+p.file:p.id?'Saved in this browser':'Unsaved project'
+const pathOf=p=>p.file?p.path??(p.folder??projectStore.folder)+p.file:p.id?'保存在此浏览器中':'未保存的项目'
 
 function projectList(ctx,anchor){
-  const dialog=attr(h('dialog','pg-project-list'),{'aria-label':'Switch project'})
+  const dialog=attr(h('dialog','pg-project-list'),{'aria-label':'切换项目'})
   const list=div('pg-project-options')
   const opened=ctx.files.projects()
   function option(row,action){
     return button(row.name,()=>{dialog.close();action()},row.current?'Check':'BriefcaseBusiness',
       'pg-project-option',row.name+' · '+pathOf(row))
   }
-  list.append(span('pg-welcome-section-label','Open projects'),
+  list.append(span('pg-welcome-section-label','打开的项目'),
     ...opened.map(p=>option(p,()=>ctx.files.switchTo(p.session))))
-  const browse=button('Browse projects…',()=>{dialog.close();ctx.files.show()},'FolderOpen','link')
+  const browse=button('浏览项目…',()=>{dialog.close();ctx.files.show()},'FolderOpen','link')
   dialog.append(list,browse)
   document.body.append(dialog)
   const rect=anchor.getBoundingClientRect()
@@ -37,7 +37,7 @@ function projectList(ctx,anchor){
   catalog().then(rows=>{
     if(!dialog.open)return
     const recent=rows.filter(row=>!opened.some(p=>row.file?row.file===p.file&&row.folderId===p.folderId:row.id===p.id))
-    if(recent.length)list.append(span('pg-welcome-section-label','Recent projects'),
+    if(recent.length)list.append(span('pg-welcome-section-label','最近的项目'),
       ...recent.map(row=>option(row,()=>ctx.files.open(row))))
   }).catch(e=>list.append(div('pg-project-error',e.message)))
 }
@@ -45,11 +45,11 @@ function projectList(ctx,anchor){
 export function projectBar(ctx){
   const logo=attr(h('img'),{alt:'',src:'./humanoit.png'})
   const openMenu=e=>ctx.menu(e.currentTarget)
-  const brand=attr(button('',openMenu,'','brand','File menu'),{'aria-haspopup':'menu','aria-label':'Humanoit menu'})
+  const brand=attr(button('',openMenu,'','brand','文件菜单'),{'aria-haspopup':'menu','aria-label':'Humanoit 菜单'})
   brand.append(logo,editorName())
-  const menu=attr(tool('Menu','Project menu',openMenu,'file-menu'),{'aria-haspopup':'menu',title:'File menu'})
-  const name=attr(h('input','project-name'),{'aria-label':'Project name',maxlength:80,spellcheck:false})
-  const tabs=attr(div('pg-project-tabs'),{'aria-label':'Open projects',role:'group'})
+  const menu=attr(tool('Menu','项目菜单',openMenu,'file-menu'),{'aria-haspopup':'menu',title:'文件菜单'})
+  const name=attr(h('input','project-name'),{'aria-label':'项目名称',maxlength:80,spellcheck:false})
+  const tabs=attr(div('pg-project-tabs'),{'aria-label':'打开的项目',role:'group'})
   const reveal=()=>tabs.querySelector('.active')?.scrollIntoView({block:'nearest',inline:'nearest'})
   new ResizeObserver(reveal).observe(tabs)
   ctx.renameProject=()=>{
@@ -72,28 +72,28 @@ export function projectBar(ctx){
     if(e.key==='Enter')name.blur()
     if(e.key==='Escape'){e.stopPropagation();name.value=ctx.s.name;name.blur()}
   }
-  const picker=attr(tool('ChevronDown','Switch project',()=>projectList(ctx,picker),'pg-project-select'),
+  const picker=attr(tool('ChevronDown','切换项目',()=>projectList(ctx,picker),'pg-project-select'),
     {'aria-haspopup':'dialog','aria-expanded':false})
   const switcher=div('pg-project-switcher',tabs,picker)
-  const settings=attr(button('Settings',()=>ctx.preferences(),'Settings','pg-app-btn'),{'aria-label':'Settings',title:'Settings'})
-  const open=attr(button('Open',()=>ctx.files.show(),'FolderOpen','pg-app-btn open-project'),{'aria-label':'Open project',title:'Open project (⌘O)'})
-  const mcp=attr(button('MCP',()=>ctx.preferences('mcp'),'Link2','pg-app-btn mcp-settings','AI assistant settings'),
-    {'aria-label':'AI assistant settings'})
+  const settings=attr(button('设置',()=>ctx.preferences(),'Settings','pg-app-btn'),{'aria-label':'设置',title:'设置'})
+  const open=attr(button('打开',()=>ctx.files.show(),'FolderOpen','pg-app-btn open-project'),{'aria-label':'打开项目',title:'打开项目 (⌘O)'})
+  const mcp=attr(button('MCP',()=>ctx.preferences('mcp'),'Link2','pg-app-btn mcp-settings','AI 助手设置'),
+    {'aria-label':'AI 助手设置'})
   const sync=()=>{
     mcp.hidden=!ctx.assistant.enabled
-    mcp.title=ctx.assistant.status+' · Open AI assistant settings'
+    mcp.title=ctx.assistant.status+' · 打开 AI 助手设置'
     mcp.dataset.connected=String(ctx.assistant.paired)
   }
   ctx.assistant.changes.addEventListener('change',sync)
   sync()
   const nixie=attr(h('a','pg-app-btn pg-editor-link',icon('Sparkles'),span('','NixieFX',icon('ArrowUpRight'))),
     {href:'https://nixiefx.com/editor/',target:'_blank',rel:'noopener noreferrer',
-      title:'Open NixieFX particle editor in a new tab','aria-label':'NixieFX particle editor (opens in a new tab)'})
-  const news=attr(button('New content',()=>ctx.preferences('packages'),'Download','pg-app-btn pg-new-content'),
-    {'aria-label':'New content',title:'Review new Humanoit content in Packages'})
+      title:'在新标签页中打开 NixieFX 粒子编辑器','aria-label':'NixieFX 粒子编辑器（在新标签页中打开）'})
+  const news=attr(button('新内容',()=>ctx.preferences('packages'),'Download','pg-app-btn pg-new-content'),
+    {'aria-label':'新内容',title:'在扩展包中查看 Humanoit 的新内容'})
   news.hidden=true
-  const wizard=attr(button('Open wizard',()=>ctx.closeWizard?ctx.closeWizard():ctx.newHuman(),'Waypoints','pg-app-btn pg-open-wizard'),
-    {'aria-label':'Open wizard',title:'Open wizard','aria-pressed':false})
+  const wizard=attr(button('新建角色向导',()=>ctx.closeWizard?ctx.closeWizard():ctx.newHuman(),'Waypoints','pg-app-btn pg-open-wizard'),
+    {'aria-label':'打开新建角色向导',title:'打开新建角色向导','aria-pressed':false})
   const actions=div('pg-app-actions',nixie,mcp,news,wizard,settings,open)
   let reviewed=false
   const hideNews=()=>{reviewed=true;news.hidden=true}
@@ -105,7 +105,7 @@ export function projectBar(ctx){
   function widget(session){
     const label=button('',()=>ctx.files.switchTo(session),'','pg-project-tab-name')
     label.ondblclick=()=>{if(label.getAttribute('aria-current')==='true')ctx.renameProject()}
-    const close=tool('X','Close project',()=>ctx.files.close(session),'pg-project-close')
+    const close=tool('X','关闭项目',()=>ctx.files.close(session),'pg-project-close')
     const el=div('pg-project-tab',label,close)
     tabs.append(el)
     const item={el,label,close}
@@ -122,7 +122,7 @@ export function projectBar(ctx){
       const {el,label,close}=widgets.get(p.session)||widget(p.session)
       if(label.textContent!==p.name){
         label.replaceChildren(span('',p.name))
-        close.title='Close '+p.name
+        close.title='关闭 '+p.name
         close.setAttribute('aria-label',close.title)
       }
       const title=p.name+' · '+pathOf(p)
@@ -130,7 +130,7 @@ export function projectBar(ctx){
       el.classList.toggle('active',p.current)
       if(label.ariaCurrent!==String(p.current))label.ariaCurrent=String(p.current)
       if(p.current){
-        const title=p.name+' · Humanoit Editor'
+        const title=p.name+' · Humanoit 编辑器'
         if(document.title!==title)document.title=title
         if(selected!==p.session){
           selected=p.session

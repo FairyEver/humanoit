@@ -11,7 +11,7 @@ let pending
 async function topology(){
   const bytes=await readRuntime('epic/state-lods.bin')
   const data=gunzipSync(bytes)
-  if(await fingerprint(data)!==sha)throw Error('Incorrect body normal topology.')
+  if(await fingerprint(data)!==sha)throw Error('身体法线拓扑不正确。')
   const dv=new DataView(data.buffer,data.byteOffset,data.byteLength)
   let p=0
   const rows=[null]

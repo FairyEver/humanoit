@@ -28,9 +28,18 @@ const playback=eyePlayback(()=>stage.canvas,sample=>{
 })
 const params=new URLSearchParams(location.search)
 const format=x=>+x.toFixed(2)
+const tabNames={Points:'特征点',Shape:'造型',Look:'外观',Pose:'表情',Photo:'参考图',Measure:'测量'}
+const groupNames={Eyes:'眼睛',Brows:'眉毛',Nose:'鼻子',Lips:'嘴唇',Contour:'轮廓',Ears:'耳朵'}
+const lookGroupNames={Skin:'皮肤',Eyes:'眼睛',Brows:'眉毛',Lips:'嘴唇',Nails:'指甲',Makeup:'妆容'}
+const shapeGroupNames={Proportions:'比例',Brows:'眉毛',Eyes:'眼睛',Nose:'鼻子',Cheeks:'脸颊',Mouth:'嘴部',Ears:'耳朵','Jaw and chin':'下颌与下巴'}
+const lookFieldNames={hair:'发型',light:'光线',lashes:'睫毛'}
+const hairNames={bun:'发髻',crop:'短发',none:'无'}
+const lightNames={daylight:'日光',nocturne:'夜境',sand:'沙色',graphite:'石墨',softbox:'柔光箱'}
+const dentalPresetNames={Natural:'自然','Front pair':'前牙双颗',Spaced:'稀疏',Pointed:'尖牙',Uneven:'不齐',Rounded:'圆润'}
+const angleNames={Front:'正面','¾':'¾',Profile:'侧面',Reverse:'反向侧面'}
 const root=$('#app')
 const host=div('viewport'),overlay=div('overlay'),panel=div('controls'),context=div('context'),tools=div('tools')
-const title=attr(h('input','name'),{'aria-label':'Face name',maxlength:100})
+const title=attr(h('input','name'),{'aria-label':'脸型名称',maxlength:100})
 const preview=div('preview'),status=attr(div('status'),{role:'status'})
 let timeout
 function notify(message){status.textContent=message;clearTimeout(timeout);timeout=setTimeout(()=>status.textContent='',3800)}
@@ -48,7 +57,7 @@ const value=id=>layer().points[id]??[0,0,0,definition.get(id)?.r??definition.get
 function write(id,v){
   const other=pair(id),same=other===id
   const p=layer().points
-  if(Object.keys(p).length+Number(!p[id])+Number(mirror&&!same&&!p[other])>maxPoints){notify('Point limit reached');return}
+  if(Object.keys(p).length+Number(!p[id])+Number(mirror&&!same&&!p[other])>maxPoints){notify('已达到特征点上限');return}
   const [x,y,z,r]=v.map(format)
   p[id]=[mirror&&same?0:x,y,z,r]
   if(mirror&&!same)p[other]=[-x,y,z,r]
@@ -146,7 +155,7 @@ function line(label,get,set,min,max,step=1,unit='',id=''){
     checkpoint()
   }
   const slider=attr(h('input'),{type:'range',min,max,step,'aria-label':label})
-  const number=attr(h('input'),{type:'number',min,max,step:'any','aria-label':label+' value'})
+  const number=attr(h('input'),{type:'number',min,max,step:'any','aria-label':label+' 数值'})
   const field=stepper(slider,number,span('u',unit),label,d=>{
     slider.value=+slider.value+d*step
     input(slider);finish()
@@ -171,33 +180,33 @@ function line(label,get,set,min,max,step=1,unit='',id=''){
 const caption=t=>h('h3','',t)
 function pointPanel(){
   const features=div('groups')
-  for(const name of Object.keys(groups))features.append(pressed(button(name,()=>{
+  for(const name of Object.keys(groups))features.append(pressed(button(groupNames[name]??name,()=>{
     group=name;active=groups[name][0][0];visible=true;baseline=false;inspector();paint(false)
   }),name===group))
   const options=[...new Set([...groups[group].flatMap(([v])=>[v,pair(v)]),...Object.keys(layer().points).map(Number),active])]
-  const pick=select('Point',options.map(i=>[i,locationName(head,i)]),active,id=>{active=+id;visible=true;baseline=false;inspector();paint()})
+  const pick=select('特征点',options.map(i=>[i,locationName(head,i)]),active,id=>{active=+id;visible=true;baseline=false;inspector();paint()})
   const actions=div('actions',
-    pressed(button('Mirror',()=>{mirror=!mirror;inspector()},'FlipHorizontal2'),mirror),
-    button('Pin',()=>{visible=true;write(active,[0,0,0,value(active)[3]]);update()},'Pin'),
-    button('Clear',()=>{forget();update()},'RotateCcw'))
-  panel.append(caption('Feature'),features,caption('Control point'),pick,actions)
-  for(const [i,label] of ['Horizontal','Vertical','Depth','Radius'].entries()){
+    pressed(button('镜像',()=>{mirror=!mirror;inspector()},'FlipHorizontal2'),mirror),
+    button('固定',()=>{visible=true;write(active,[0,0,0,value(active)[3]]);update()},'Pin'),
+    button('清除',()=>{forget();update()},'RotateCcw'))
+  panel.append(caption('五官'),features,caption('控制点'),pick,actions)
+  for(const [i,label] of ['水平','垂直','深度','半径'].entries()){
     panel.append(line(label,()=>value(active)[i],v=>{const p=value(active).slice();p[i]=v;write(active,p)},i===3?4:-20,i===3?90:20,i===3?1:.05,'mm','point'+i))
   }
-  panel.append(div('hint','Drag a dot to reshape the face. Shift-drag changes depth. Pin holds a point at its original position. Clear removes its constraint.'),
-    caption('Detail layer · '+Object.keys(layer().points).length+' / '+maxPoints+' points'),
-    line('Strength',()=>100*layer().strength,x=>layer().strength=x/100,0,100,1,'%'),
-    button('Clear layer',()=>{layer().points={};active=groups[group][0][0];update()},'Trash2','wide'))
+  panel.append(div('hint','拖动圆点可重塑面部。按住 Shift 拖动可调整深度。“固定”会将点保持在原始位置，“清除”会移除其约束。'),
+    caption('细节图层 · '+Object.keys(layer().points).length+' / '+maxPoints+' 个点'),
+    line('强度',()=>100*layer().strength,x=>layer().strength=x/100,0,100,1,'%'),
+    button('清除图层',()=>{layer().points={};active=groups[group][0][0];update()},'Trash2','wide'))
 }
 function drawMeasures(){
-  panel.replaceChildren(caption('Distances · mm'))
+  panel.replaceChildren(caption('距离 · mm'))
   for(const m of stage.measure())panel.append(div('metric',m.label,span('',m.value.toFixed(2))))
-  panel.append(div('hint','These distances follow the current expression. Switch to Neutral for identity measurements.'))
+  panel.append(div('hint','这些距离会随当前表情变化。如需测量身份特征，请切换到中性表情。'))
 }
 function inspector(){
   balance?.cancel()
   panel.replaceChildren()
-  for(const b of context.children)pressed(b,b.textContent===tab)
+  for(const b of context.children)pressed(b,b.dataset.tab===tab)
   if(tab==='Shape')panel.append(balance.root)
   if(tab==='Points')pointPanel()
   function eyeTools(side){
@@ -207,7 +216,7 @@ function inspector(){
       if(phase!=='drag')checkpoint()
       paint()
     })
-    const label=side==='Both'?'Frame eyes':'Frame '+side.toLowerCase()+' eye'
+    const label=side==='Both'?'对焦双眼':side==='Left'?'对焦左眼':'对焦右眼'
     panel.append(target.root,playback.control,button(label,()=>frameEyes(side),'Focus','wide'))
   }
   function dentalTools(enter=false){
@@ -219,7 +228,7 @@ function inspector(){
       for(const b of previewBar.children)pressed(b,b.dataset.pose===pose)
       paint()
     }
-    for(const [name,pose] of [['Inspect','teeth'],['Smile','smile'],['Laugh','laugh']]){
+    for(const [name,pose] of [['检查','teeth'],['微笑','smile'],['大笑','laugh']]){
       const b=pressed(button(name,()=>selectPose(pose)),expression===pose)
       b.dataset.pose=pose;previewBar.append(b)
     }
@@ -241,26 +250,26 @@ function inspector(){
       input.value='#'+new Color(...material()[key]).getHexString()
       input.oninput=()=>{set(key,[...new Color(input.value).toArray(),1]);paint()}
       input.onchange=checkpoint
-      return div('row colour',label,input,tool('RotateCcw','Reset '+label.toLowerCase(),()=>{set(key,[1,1,1,1]);update()}))
+      return div('row colour',label,input,tool('RotateCcw','重置'+label,()=>{set(key,[1,1,1,1]);update()}))
     }
-    const more=h('details','dental',h('summary','','Smile style'),...smileControls.slice(1).map(smileField),
-      button('Reset smile style',()=>{delete model.smileStyle;update()},'RotateCcw','wide'))
-    panel.append(caption('Preview'),previewBar,
-      div('actions',button('Frame mouth',frameMouth,'Focus'),button('As edited',()=>selectPose(''))),
-      smileField(smileControls[0]),more,caption('Teeth and gums'),
+    const more=h('details','dental',h('summary','','微笑风格'),...smileControls.slice(1).map(smileField),
+      button('重置微笑风格',()=>{delete model.smileStyle;update()},'RotateCcw','wide'))
+    panel.append(caption('预览'),previewBar,
+      div('actions',button('对焦嘴部',frameMouth,'Focus'),button('按当前编辑',()=>selectPose(''))),
+      smileField(smileControls[0]),more,caption('牙齿与牙龈'),
       ...enamelControls.map(c=>adjust(c,material,v=>set(c.id,v))),
-      div('hint','Whiteness runs from ivory to bright. Gum tone runs from red to pink.'),
-      tint('TeethColor','Teeth color'),tint('GumColor','Gum color'),
-      caption('Dental identity'),div('groups',Object.keys(dentalPresets).map(name=>
-        button(name,()=>{setDentalPreset(model,name);update()}))),
+      div('hint','白度从象牙色过渡到亮白。牙龈色调从红色过渡到粉色。'),
+      tint('TeethColor','牙齿颜色'),tint('GumColor','牙龈颜色'),
+      caption('牙齿特征'),div('groups',Object.keys(dentalPresets).map(name=>
+        button(dentalPresetNames[name]??name,()=>{setDentalPreset(model,name);update()}))),
       ...crownControls.map(toothField),...head.teethControls.filter(c=>['spacing','length','canine','variation'].includes(c.id)).map(toothField),
-      button('Reset dental identity',()=>{setDentalPreset(model,'Natural');update()},'RotateCcw','wide'))
+      button('重置牙齿特征',()=>{setDentalPreset(model,'Natural');update()},'RotateCcw','wide'))
   }
   function jawTools(dental=false){
     if(dental){
       const fold=h('details','dental')
-      fold.append(h('summary','','Bite and teeth'),div('hint','These affect both sides. Choose Teeth above to see the dental arches.'))
-      for(const c of [{id:'jawOpen',label:'Jaw open',min:0,max:1,step:.001,default:0},...head.teethControls]){
+      fold.append(h('summary','','咬合与牙齿'),div('hint','这些设置会同时影响两侧。请在上方选择“牙齿”以查看牙弓。'))
+      for(const c of [{id:'jawOpen',label:'张口',min:0,max:1,step:.001,default:0},...head.teethControls]){
         const model=doc.head
         fold.append(line(c.label,()=>model.teeth?.[c.id]??c.default,value=>{
           model.teeth??={}
@@ -268,14 +277,14 @@ function inspector(){
           model.teeth[c.id]=value
         },c.min,c.max,c.step,'','teeth-'+c.id))
       }
-      fold.append(button('Reset teeth',()=>{doc.head.teeth={};update()},'RotateCcw','wide'))
+      fold.append(button('重置牙齿',()=>{doc.head.teeth={};update()},'RotateCcw','wide'))
       panel.append(fold);return
     }
     const actions=div('groups')
-    for(const [label,pose] of [['As edited',''],['Neutral','neutral'],['Teeth','teeth']]){
+    for(const [label,pose] of [['按当前编辑',''],['中性','neutral'],['牙齿','teeth']]){
       actions.append(pressed(button(label,()=>{expression=pose;refreshPreview();inspector();paint()}),expression===pose))
     }
-    panel.append(caption('Preview'),actions)
+    panel.append(caption('预览'),actions)
   }
   if(tab==='Pose'||(tab==='Shape'&&!anatomyPanel(panel,doc.head,line,inspector,update,eyeTools,jawTools,dentalTools))){
     const pose=tab==='Pose',h=doc.head
@@ -286,44 +295,44 @@ function inspector(){
       const choices={...head.presets,...head.nativePresets}
       const source=Object.keys(choices).find(id=>id!==h.preset&&id!=='neutral')
       if(Array.isArray(blend)&&blend.length===1&&blend[0].preset){
-        panel.append(caption('Identity blend'),faceSelect('Blend source',choices,blend[0].preset,id=>{blend[0].preset=id;update()}),
-          line('Blend amount',()=>blend[0].weight*100,v=>blend[0].weight=v/100,0,100,1,'%'))
-      }else if(!blend&&source)panel.append(button('Blend another face',()=>{h.blend??={};h.blend.global=[{preset:source,weight:0}];update()},'Blend','wide'))
+        panel.append(caption('身份混合'),faceSelect('混合来源',choices,blend[0].preset,id=>{blend[0].preset=id;update()}),
+          line('混合比例',()=>blend[0].weight*100,v=>blend[0].weight=v/100,0,100,1,'%'))
+      }else if(!blend&&source)panel.append(button('混合另一张脸',()=>{h.blend??={};h.blend.global=[{preset:source,weight:0}];update()},'Blend','wide'))
     }
     const field=pose?'expression':'values'
     const values=h[field]??={}
     if(typeof values==='string')h[field]={...allExpressionPresets[values]?.values}
     const defaults=pose?{}:allPresets[h.preset]?.values
     let last=''
-    panel.append(button(pose?'Reset expression':'Reset shape sliders',()=>{h[field]={};if(pose)expression='';refreshPreview();update()},'RotateCcw','wide'))
+    panel.append(button(pose?'重置表情':'重置造型滑块',()=>{h[field]={};if(pose)expression='';refreshPreview();update()},'RotateCcw','wide'))
     for(const c of list){
-      if(last!==c.group)panel.append(caption(last=c.group))
+      if(last!==c.group){last=c.group;panel.append(caption(shapeGroupNames[last]??last))}
       panel.append(line(c.label,()=>h[field][c.id]??defaults?.[c.id]??0,v=>{
         if(pose&&expression){expression='';refreshPreview()}
         h[field][c.id]=v
       },c.min,c.max,c.step,'',c.id))
-      if(pose&&c.id==='smile')panel.append(line('Smile compression',()=>h.smileCompression??0,v=>h.smileCompression=v,0,100,1,'%'))
+      if(pose&&c.id==='smile')panel.append(line('微笑压缩',()=>h.smileCompression??0,v=>h.smileCompression=v,0,100,1,'%'))
     }
   }
   if(tab==='Look'){
     const l=doc.look
-    panel.append(caption('Preview body'),select('Preview body',{anchor:'Neutral',asian:names.asian},doc.previewBody??'anchor',v=>{
+    panel.append(caption('预览身体'),select('预览身体',{anchor:'中性',asian:names.asian},doc.previewBody??'anchor',v=>{
       if(v==='asian')doc.previewBody=v
       else delete doc.previewBody
       checkpoint();paint()
     }))
-    for(const [k,options] of [['hair',['bun','crop','none']],['light',['daylight','nocturne','sand','graphite','softbox']],['lashes',[{id:'none',label:'None'},...head.lashes]]]){
+    for(const [k,options] of [['hair',['bun','crop','none'].map(id=>[id,hairNames[id]??id])],['light',['daylight','nocturne','sand','graphite','softbox'].map(id=>[id,lightNames[id]??id])],['lashes',[{id:'none',label:'无'},...head.lashes]]]){
       const target=k==='lashes'?doc.head:l
-      panel.append(caption(k),select(k,options,target[k]??'default',v=>{target[k]=v;checkpoint();paint()}))
+      panel.append(caption(lookFieldNames[k]??k),select(lookFieldNames[k]??k,options,target[k]??'default',v=>{target[k]=v;checkpoint();paint()}))
     }
     let last=''
-    panel.append(caption('Preview lighting'),
-      line('Diffuse spread',()=>l.portraitScatter,v=>l.portraitScatter=v,0,100),
-      line('Contrast',()=>l.portraitContrast,v=>l.portraitContrast=v,0,100),
-      line('Key angle',()=>l.portraitAngle,v=>l.portraitAngle=v,-90,90,1,'°'))
-    for(const c of [{id:'skin',label:'Skin',type:'color',group:'Skin'},{id:'hairColor',label:'Hair',type:'color',group:'Skin'},...appearanceControls,...accents.map(c=>({...c,group:"Makeup"}))]){
+    panel.append(caption('预览光照'),
+      line('漫射扩散',()=>l.portraitScatter,v=>l.portraitScatter=v,0,100),
+      line('对比度',()=>l.portraitContrast,v=>l.portraitContrast=v,0,100),
+      line('主光角度',()=>l.portraitAngle,v=>l.portraitAngle=v,-90,90,1,'°'))
+    for(const c of [{id:'skin',label:'皮肤',type:'color',group:'Skin'},{id:'hairColor',label:'头发',type:'color',group:'Skin'},...appearanceControls,...accents.map(c=>({...c,group:"Makeup"}))]){
       if(c.group==='Nails')continue
-      if(last!==c.group)panel.append(caption(last=c.group))
+      if(last!==c.group){last=c.group;panel.append(caption(lookGroupNames[last]??last))}
       if(c.type==='color'){
         const input=attr(h('input'),{type:'color','aria-label':c.label})
         input.value=l[c.id];input.oninput=()=>{l[c.id]=input.value;paint()};input.onchange=checkpoint
@@ -333,48 +342,48 @@ function inspector(){
   }
   if(tab==='Measure')drawMeasures()
   if(tab==='Photo'){
-    panel.append(caption('3D reference'),button('Fit from GLB or OBJ',()=>file('.glb,.obj',async f=>{
+    panel.append(caption('3D 参考图'),button('从 GLB 或 OBJ 拟合',()=>file('.glb,.obj',async f=>{
       const {fitDialog}=await import('./solve/panel.js')
       fitDialog(f,structuredClone(doc),head.direct,result=>{
         doc.head=result;expression='';baseline=align=add=false
-        header();update();notify('Applied surface fit. Undo restores your previous shape.')
+        header();update();notify('已应用曲面拟合。撤销可恢复之前的造型。')
       })
-    }),'ScanFace','wide'),div('hint','Fit editable shape sliders to a local head mesh. Keep the current expression and appearance.'))
+    }),'ScanFace','wide'),div('hint','将可编辑的造型滑块拟合到本地头部网格，并保留当前表情与外观。'))
     const p=slot()
-    panel.append(caption(p===photos[0]?'Front reference':'Profile reference'),
-      button('Choose image',()=>file('image/*',async f=>{
+    panel.append(caption(p===photos[0]?'正面参考图':'侧面参考图'),
+      button('选择图片',()=>file('image/*',async f=>{
         if(p.url.startsWith('blob:'))URL.revokeObjectURL(p.url)
         Object.assign(p,initialPhoto(),{url:URL.createObjectURL(f),scale:view.height*.85})
         align=true;inspector();paint(false)
       }),'Image','wide'),
-      div('hint','Use separate front and profile references. Switch views above the portrait. Images stay in this tab.'))
-    if(p.url)panel.append(pressed(button('Align image',()=>{align=!align;inspector();paint(false)},'Move','wide'),align),
-      div('hint','While aligning, drag to position and scroll to scale. Drag the gizmo to orbit.'),
-      line('Opacity',()=>p.opacity*100,x=>p.opacity=x/100,0,100,1,'%'),
-      line('Image width',()=>p.scale,x=>p.scale=x,10,8000,.5,'mm'),
-      line('Rotation',()=>p.angle,x=>p.angle=x,-180,180,.1,'°'),
-      button('Remove image',()=>{if(p.url.startsWith('blob:'))URL.revokeObjectURL(p.url);Object.assign(p,initialPhoto());align=false;inspector();paint(false)},'Trash2','wide'))
-    panel.append(caption('Camera'),line('Horizontal turn',()=>view.yaw*180/Math.PI,x=>view.yaw=x*Math.PI/180,-100,100,.1,'°'),
-      line('Vertical tilt',()=>view.pitch*180/Math.PI,x=>view.pitch=x*Math.PI/180,-45,45,.1,'°'),
-      line('Roll',()=>view.roll*180/Math.PI,x=>view.roll=x*Math.PI/180,-45,45,.1,'°'))
+      div('hint','正面与侧面参考图需分别设置。可在人像上方切换视角。图片仅保留在当前标签页中。'))
+    if(p.url)panel.append(pressed(button('对齐图片',()=>{align=!align;inspector();paint(false)},'Move','wide'),align),
+      div('hint','对齐时拖动可定位，滚轮可缩放。拖动导航球可环绕观察。'),
+      line('不透明度',()=>p.opacity*100,x=>p.opacity=x/100,0,100,1,'%'),
+      line('图片宽度',()=>p.scale,x=>p.scale=x,10,8000,.5,'mm'),
+      line('旋转角度',()=>p.angle,x=>p.angle=x,-180,180,.1,'°'),
+      button('移除图片',()=>{if(p.url.startsWith('blob:'))URL.revokeObjectURL(p.url);Object.assign(p,initialPhoto());align=false;inspector();paint(false)},'Trash2','wide'))
+    panel.append(caption('相机'),line('水平旋转',()=>view.yaw*180/Math.PI,x=>view.yaw=x*Math.PI/180,-100,100,.1,'°'),
+      line('垂直俯仰',()=>view.pitch*180/Math.PI,x=>view.pitch=x*Math.PI/180,-45,45,.1,'°'),
+      line('滚转',()=>view.roll*180/Math.PI,x=>view.roll=x*Math.PI/180,-45,45,.1,'°'))
   }
   bindColors(panel)
   tools.replaceChildren(
     playback.quick,
-    pressed(tool('Waypoints','Show points',()=>{if(tab!=='Points'){tab='Points';visible=true;align=false}else visible=!visible;inspector();paint(false)}),visible&&tab==='Points'),
-    pressed(tool('Plus','Add surface point',()=>{tab='Points';visible=true;align=false;add=!add;inspector();paint(false);if(add)notify('Click the skin to add a point')}),add),
-    pressed(tool('Box','Clay shading',()=>{clay=!clay;inspector();paint()}),clay),
-    pressed(tool('Layers','Compare without detail layer',()=>{baseline=!baseline;inspector();paint()}),baseline),
-    tool('Focus','Fit portrait',()=>orient(view.yaw)))
+    pressed(tool('Waypoints','显示特征点',()=>{if(tab!=='Points'){tab='Points';visible=true;align=false}else visible=!visible;inspector();paint(false)}),visible&&tab==='Points'),
+    pressed(tool('Plus','添加表面点',()=>{tab='Points';visible=true;align=false;add=!add;inspector();paint(false);if(add)notify('点击皮肤以添加特征点')}),add),
+    pressed(tool('Box','泥塑着色',()=>{clay=!clay;inspector();paint()}),clay),
+    pressed(tool('Layers','对比（不带细节图层）',()=>{baseline=!baseline;inspector();paint()}),baseline),
+    tool('Focus','适配人像',()=>orient(view.yaw)))
 }
 function file(accept,cb){
   const el=attr(h('input'),{type:'file',accept})
   el.onchange=async()=>{try{if(el.files[0])await cb(el.files[0])}catch(e){notify(e.message)}}
   el.click()
 }
-function save(){localStorage.setItem(sharedKey,JSON.stringify(doc));notify('Saved to Humanoit. Open Face → Precision → Face files.')}
+function save(){localStorage.setItem(sharedKey,JSON.stringify(doc));notify('已保存到 Humanoit。请前往「面部 → 精调 → 脸型文件」打开。')}
 function refreshPreview(){
-  preview.replaceChildren(select('Expression preview',[['','As edited'],...Object.entries(head.expressionPresets).map(([k,p])=>[k,p.label])],expression,x=>{expression=x;if(tab==='Shape')inspector();paint()}))
+  preview.replaceChildren(select('表情预览',[['','按当前编辑'],...Object.entries(head.expressionPresets).map(([k,p])=>[k,p.label])],expression,x=>{expression=x;if(tab==='Shape')inspector();paint()}))
 }
 function frameMouth(){
   Object.assign(view,{yaw:0,pitch:0,roll:0,x:0,y:63,height:Math.max(58,101*host.clientHeight/host.clientWidth)})
@@ -392,17 +401,17 @@ function orient(yaw){
   align=false;inspector();paint(false)
 }
 function header(){
-  const undoBtn=tool('Undo2','Undo',()=>travel(true)),redoBtn=tool('Redo2','Redo',()=>travel(false))
+  const undoBtn=tool('Undo2','撤销',()=>travel(true)),redoBtn=tool('Redo2','重做',()=>travel(false))
   undoBtn.id='undo';redoBtn.id='redo'
-  const open=tool('FileUp','Import face',()=>file('.json',async f=>{
+  const open=tool('FileUp','导入脸型',()=>file('.json',async f=>{
     const data=await readFaceFile(f)
     await head.enableCreator()
     doc=parseFace(data,head);expression='';header();update()
   }))
-  const exp=tool('Download','Export face',()=>download(faceJSON(doc),doc.name+'.face.json','application/json'))
-  const brand=div('brand',attr(h('img'),{src:'./humanoit.png',alt:'',width:24,height:24}),'Humanoit',span('','Face Studio'))
-  title.onchange=()=>{doc.name=title.value.trim()||'Untitled face';update()}
-  const preset=faceSelect('Base identity',{...head.presets,...head.nativePresets},selectedPreset(doc.head),v=>{
+  const exp=tool('Download','导出脸型',()=>download(faceJSON(doc),doc.name+'.face.json','application/json'))
+  const brand=div('brand',attr(h('img'),{src:'./humanoit.png',alt:'',width:24,height:24}),'Humanoit',span('','脸型工作室'))
+  title.onchange=()=>{doc.name=title.value.trim()||'未命名脸型';update()}
+  const preset=faceSelect('基础身份',{...head.presets,...head.nativePresets},selectedPreset(doc.head),v=>{
     if(head.presets[v]?.settings||allPresets[doc.head.recipe]?.settings||allPresets[doc.head.preset]?.settings){
       doc.head=faceDocument(faceSettings(v,doc.head)).head
       baseline=add=false
@@ -411,8 +420,8 @@ function header(){
     }
     update()
   })
-  $('#bar').replaceChildren(brand,title,div('spacer'),undoBtn,redoBtn,open,exp,button('Save face',save,'Save','primary'))
-  $('#base').replaceChildren(div('base-title',caption('Base identity')),preset)
+  $('#bar').replaceChildren(brand,title,div('spacer'),undoBtn,redoBtn,open,exp,button('保存脸型',save,'Save','primary'))
+  $('#base').replaceChildren(div('base-title',caption('基础身份')),preset)
   refreshPreview()
 }
 function events(){
@@ -423,10 +432,10 @@ function events(){
     let id=e.target.dataset.vertex
     if(add){
       id=stage.pick(e.clientX-left,e.clientY-top)
-      if(id==null)return notify('Choose a point on the face')
+      if(id==null)return notify('请在面部选择一个点')
       const added=newPoints(head,layer(),+id,mirror)
-      if(Object.keys(added).some(i=>!head.canDetail(+i)))return notify('Choose a point on the editable face.')
-      if(Object.keys(layer().points).length+Object.keys(added).length>maxPoints)return notify('Point limit reached')
+      if(Object.keys(added).some(i=>!head.canDetail(+i)))return notify('请选择面部可编辑区域的点。')
+      if(Object.keys(layer().points).length+Object.keys(added).length>maxPoints)return notify('已达到特征点上限')
       Object.assign(layer().points,added)
       add=false;baseline=false;active=+id;update()
     }
@@ -487,11 +496,11 @@ async function boot(){
     const raw=params.has('from')?localStorage.getItem('forma.face.entry'):localStorage.getItem(draftKey)
     if(raw){await head.enableCreator();doc=parseFace(JSON.parse(raw),head)}
     if(params.has('from'))doc.look.hair='none'
-  }catch(e){notify('Could not restore this face. '+e.message)}
+  }catch(e){notify('无法恢复此脸型。'+e.message)}
   const bar=h('header');bar.id='bar'
   const base=div('base');base.id='base'
   host.append(img,overlay)
-  const angles=div('angles',...Object.entries({Front:0,'¾':.68,Profile:Math.PI/2,Reverse:-Math.PI/2}).map(([k,y])=>button(k,()=>orient(y))))
+  const angles=div('angles',...Object.entries({Front:0,'¾':.68,Profile:Math.PI/2,Reverse:-Math.PI/2}).map(([k,y])=>button(angleNames[k]??k,()=>orient(y))))
   // The reference-photo workspace is orthographic to keep overlays registered.
   gizmo=navigation({stage,view:{
     rotate(dx,dy){
@@ -507,13 +516,13 @@ async function boot(){
       view.roll=0;align=false;inspector();paint(false)
     }
   }})
-  const wrap=div('wrap',host,angles,tools,preview,status,gizmo.root,div('instructions','Drag to pan  ·  Drag gizmo to orbit  ·  Scroll to zoom'))
+  const wrap=div('wrap',host,angles,tools,preview,status,gizmo.root,div('instructions','拖动平移  ·  拖动导航球旋转  ·  滚轮缩放'))
   const side=h('aside','',base,context,panel)
   root.replaceChildren(bar,wrap,handle(root,side,false,'face'),side)
-  for(const t of ['Points','Shape','Look','Pose','Photo','Measure'])context.append(button(t,()=>{
+  for(const t of ['Points','Shape','Look','Pose','Photo','Measure']){const b=button(tabNames[t]??t,()=>{
     if(['Points','Measure','Photo'].includes(t))playback.set('off')
     tab=t;align=add=false;visible=true;inspector();panel.scrollTop=0;paint(false)
-  }))
+  });b.dataset.tab=t;context.append(b)}
   if(params.has('from'))history.replaceState(null,'',location.pathname)
   events();header();orient(0);update()
   if(params.get('region')==='Eyes')frameEyes()

@@ -8,14 +8,14 @@ const {sin,cos,PI,abs}=Math
 const flannel=(name,fit={})=>({name,fabric:'woven',color:'#845e6a',fit,
   material:{roughness:.88,weaveTiling:15,weaveContrast:.15,weaveNormalStrength:.62}})
 export const regions={
-  whole:flannel('Whole',{length:100,ease:0}),
-  body:flannel('Shirttails'),
-  sleeves:flannel('Sleeves',{length:100,ease:0}),
-  cuffs:flannel('Barrel cuffs'),
-  facing:flannel('Folded placket'),
-  pocket:flannel('Bias pocket'),
-  seams:{name:'Topstitching',fabric:'woven',color:'#402f38'},
-  snaps:{name:'Buttons',fabric:'woven',color:'#282429',material:{roughness:.29,metalness:.31,weaveNormalStrength:.05,weaveContrast:0}}
+  whole:flannel('整体',{length:100,ease:0}),
+  body:flannel('衬衫下摆'),
+  sleeves:flannel('衣袖',{length:100,ease:0}),
+  cuffs:flannel('筒形袖口'),
+  facing:flannel('翻折门襟'),
+  pocket:flannel('斜裁口袋'),
+  seams:{name:'明线',fabric:'woven',color:'#402f38'},
+  snaps:{name:'纽扣',fabric:'woven',color:'#282429',material:{roughness:.29,metalness:.31,weaveNormalStrength:.05,weaveContrast:0}}
 }
 
 // Two repeats of a brushed 2/2 twill. The checks, nap and loose end fibres

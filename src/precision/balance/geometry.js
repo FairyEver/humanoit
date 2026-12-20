@@ -2,12 +2,12 @@
 // fractions. Vertical coordinates run from the eye line to the chin base.
 // RF values are approximations read from the supplied 497 x 618 diagram.
 export const links=[
-  {key:'eyeSpace',name:'Eye spacing',mark:3896,rf:185/387},
-  {key:'noseWidth',name:'Nose width',mark:11424,rf:84/387},
-  {key:'mouthWidth',name:'Mouth width',mark:6135,rf:134/387},
-  {key:'jawWidth',name:'Jaw width',mark:5339,rf:304/387},
-  {key:'noseLength',name:'Nose base',mark:17148,vertical:true,rf:142/307},
-  {key:'mouthHeight',name:'Lip line',mark:12691,vertical:true,rf:196/307}
+  {key:'eyeSpace',name:'眼距',mark:3896,rf:185/387},
+  {key:'noseWidth',name:'鼻宽',mark:11424,rf:84/387},
+  {key:'mouthWidth',name:'嘴宽',mark:6135,rf:134/387},
+  {key:'jawWidth',name:'下颌宽',mark:5339,rf:304/387},
+  {key:'noseLength',name:'鼻底高度',mark:17148,vertical:true,rf:142/307},
+  {key:'mouthHeight',name:'唇线高度',mark:12691,vertical:true,rf:196/307}
 ]
 export const rf=Object.fromEntries(links.map(x=>[x.key,x.rf]))
 const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2]

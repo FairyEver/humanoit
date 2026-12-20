@@ -19,16 +19,16 @@ export async function libraryStatus(item,signal){
   const result=await localFetch('packages',libraryStatusRoute,{
     signal,cache:'no-store',headers:{'X-Humanoit':item.revision}
   },{interactive:false})
-  if(!result.ok)throw Error('Could not check the local content library.')
+  if(!result.ok)throw Error('无法检查本地内容库。')
   const data=await result.json()
   if(data?.installed===false)return 'missing'
   if(data?.installed===true&&data.bytes===item.bytes)return 'installed'
-  throw Error('Unexpected library status. Check Companion and try again.')
+  throw Error('内容库状态异常。请检查伴侣服务并重试。')
 }
 
 export function requestContentFile(key,signal){
   const entry=contentFiles.get(key)
-  if(!entry)throw Error('Unknown library file.')
+  if(!entry)throw Error('未知的内容库文件。')
   return localFetch('packages',libraryRoute,{signal,cache:'no-store',
     headers:{'X-Humanoit':entry.item.revision+':'+entry.index}},{interactive:false})
 }
@@ -37,17 +37,17 @@ export function requestContentFile(key,signal){
 // existed. The tab owns the Companion grant and can verify the maps directly.
 // Workers and the local development server use the existing asset routes.
 export async function contentImage(key){
-  if(!contentFiles.has(key))throw Error('Unknown library file.')
+  if(!contentFiles.has(key))throw Error('未知的内容库文件。')
   if(web&&currentCompanion()){
     const response=await requestContentFile(key)
-    if(!response.ok)throw Error('Library file is unavailable.')
+    if(!response.ok)throw Error('内容库文件不可用。')
     const bytes=await response.arrayBuffer()
-    if(!matchesHash(files[key],bytes.byteLength,await digest(bytes)))throw Error('Invalid library file.')
+    if(!matchesHash(files[key],bytes.byteLength,await digest(bytes)))throw Error('无效的内容库文件。')
     return new Blob([bytes],{type:'image/png'})
   }
   const url=(import.meta.env?.BASE_URL||'./')+key.slice('Addons/'.length)
   const response=await fetch(url,{mode:'same-origin',redirect:'error',cache:'no-store'})
-  if(!response.ok)throw Error('Library file is unavailable.')
+  if(!response.ok)throw Error('内容库文件不可用。')
   return response.blob()
 }
 

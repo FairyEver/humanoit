@@ -1,8 +1,8 @@
 // Server-rendered, aggregate numbers only. No external resources or scripts.
 export function usageLogin(message=''){
   return `<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Humanoit · Sign in</title>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Humanoit · 登录</title>
 <style>
 *{box-sizing:border-box}
 body{display:grid;place-items:center;min-height:100svh;margin:0;padding:24px;background:#191816;color:#f8f5ee;font:15px/1.5 system-ui,sans-serif}
@@ -16,11 +16,11 @@ p{color:#c3bdb5;font-size:14px}
 button{cursor:pointer;background:#ffb47c;color:#211913;font-weight:650;border:0;margin-top:20px}
 </style>
 <form action="/usage/login" method="post">
-<h1>Humanoit / Usage</h1>
-<label>Dashboard password<input type="password" name="password" autocomplete="current-password" required autofocus></label>
+<h1>Humanoit / 使用统计</h1>
+<label>仪表板密码<input type="password" name="password" autocomplete="current-password" required autofocus></label>
 ${message?'<p role="alert">'+message+'</p>':''}
-<p>Stay signed in on this browser for 30 days.</p>
-<button>Sign in</button></form></html>`
+<p>在此浏览器保持登录 30 天。</p>
+<button>登录</button></form></html>`
 }
 
 export function usagePage({daily,week,month,all}){
@@ -30,8 +30,8 @@ export function usagePage({daily,week,month,all}){
   const peak=Math.max(...recent.map(d=>d.active))
   const cells=values=>values.map(n=>'<td>'+number(n)+'</td>').join('')
   return `<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Humanoit · Usage</title>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Humanoit · 使用统计</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0 auto;padding:36px 22px;max-width:1060px;background:#191816;color:#f8f5ee;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
@@ -54,24 +54,24 @@ tbody tr:hover{background:#292624}tbody tr:first-child>*{color:#ffc494}
 .daily tr>*:nth-child(6){font-weight:700}
 footer{margin-top:22px}footer p{margin:6px 0}
 </style>
-<header><h1>Humanoit / Usage</h1><div class="legend"><a href="/usage/daily.csv">Download daily CSV</a>
-<form method="post" action="/usage/logout"><button>Sign out</button></form></div></header>
-<h2>Active today · ${today.day} UTC</h2>
+<header><h1>Humanoit / 使用统计</h1><div class="legend"><a href="/usage/daily.csv">下载每日 CSV</a>
+<form method="post" action="/usage/logout"><button>退出登录</button></form></div></header>
+<h2>今日活跃 · ${today.day} UTC</h2>
 <strong>${number(today.active)}</strong>
-<div class="legend"><span><i class="new"></i>${number(today.newActive)} new</span><span><i class="back"></i>${number(today.returningActive)} returning</span></div>
-<div class="chart" role="img" aria-label="Daily active browsers, oldest to newest. Values in the daily table.">
-${recent.reverse().map(d=>`<div class="bar" title="${d.day} · ${d.newActive} new, ${d.returningActive} returning" style="height:${100*d.active/(peak||1)}%"><div class="new" style="flex:${d.newActive}"></div><div class="back" style="flex:${d.returningActive}"></div></div>`).join('')}
+<div class="legend"><span><i class="new"></i>${number(today.newActive)} 新增</span><span><i class="back"></i>${number(today.returningActive)} 回访</span></div>
+<div class="chart" role="img" aria-label="每日活跃浏览器，从最早到最新。数值见每日表格。">
+${recent.reverse().map(d=>`<div class="bar" title="${d.day} · 新增 ${d.newActive}，回访 ${d.returningActive}" style="height:${100*d.active/(peak||1)}%"><div class="new" style="flex:${d.newActive}"></div><div class="back" style="flex:${d.returningActive}"></div></div>`).join('')}
 </div>
-<p>${recent[0].day} – ${today.day} · Peak of ${number(peak)} active browsers per day</p>
-<h2>Unique browsers</h2>
-<div class="scroll"><table><thead><tr><th>Period</th><th>Visited</th><th>Editor ready</th><th>Active</th></tr></thead>
-<tbody>${[['Today',today],['Last 7 days',week],['Last 30 days',month],['All time',all]].map(([label,d])=>`<tr><th>${label}</th>${cells([d.visitors,d.ready,d.active])}</tr>`).join('')}</tbody></table></div>
-<h2>Daily activity</h2>
-<p>Each period includes today so far. Tracking started on ${daily.at(-1).day} UTC.</p>
-<div class="scroll"><table class="daily"><thead><tr><th>Date (UTC)</th><th>Visitors</th><th>New visitors</th><th>Returning</th><th>Editor ready</th><th>Active</th><th>New active</th><th>Returning active</th></tr></thead>
+<p>${recent[0].day} – ${today.day} · 每日活跃浏览器峰值 ${number(peak)}</p>
+<h2>唯一浏览器</h2>
+<div class="scroll"><table><thead><tr><th>周期</th><th>访问</th><th>编辑器就绪</th><th>活跃</th></tr></thead>
+<tbody>${[['今日',today],['最近 7 天',week],['最近 30 天',month],['全部时间',all]].map(([label,d])=>`<tr><th>${label}</th>${cells([d.visitors,d.ready,d.active])}</tr>`).join('')}</tbody></table></div>
+<h2>每日活动</h2>
+<p>每个周期都包含截至今日的数据。统计始于 ${daily.at(-1).day} UTC。</p>
+<div class="scroll"><table class="daily"><thead><tr><th>日期 (UTC)</th><th>访问者</th><th>新访问者</th><th>回访者</th><th>编辑器就绪</th><th>活跃</th><th>新增活跃</th><th>回访活跃</th></tr></thead>
 <tbody>${daily.slice(0,30).map(d=>`<tr><th>${d.day}</th>${cells([d.visitors,d.newVisitors,d.returningVisitors,d.ready,d.active,d.newActive,d.returningActive])}</tr>`).join('')}</tbody></table></div>
-<footer><p>Active means a click, key press or scroll after the editor was ready. A visit alone includes people who stopped at setup.</p>
-<p>New visitors first visited that day. New active browsers first interacted that day, even if they visited earlier.</p>
-<p>Counts approximate people. Different devices or cleared storage can count twice. Privacy preferences can exclude visits.</p></footer>
+<footer><p>活跃指编辑器就绪后发生了点击、按键或滚动。仅访问包括停留在设置阶段的人。</p>
+<p>新访问者指当天首次访问的人。新增活跃浏览器指当天首次交互的人，即使之前访问过。</p>
+<p>计数为近似人数。不同设备或清除存储可能被计为两次。隐私偏好设置可能导致访问未被统计。</p></footer>
 </html>`
 }

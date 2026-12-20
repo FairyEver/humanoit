@@ -12,25 +12,25 @@ const {atan2,sqrt,min,max,floor}=Math
 function readStrands(buffer){
   const view=ArrayBuffer.isView(buffer)?new DataView(buffer.buffer,buffer.byteOffset,buffer.byteLength):
     buffer instanceof ArrayBuffer?new DataView(buffer):null
-  if(!view||view.byteLength<16||view.getUint32(12,true)!==0x31464853)throw Error('Invalid SAFE-Hair file.')
+  if(!view||view.byteLength<16||view.getUint32(12,true)!==0x31464853)throw Error('无效的 SAFE-Hair 文件。')
   const n=view.getUint32(0,true),t=view.getUint32(4,true),rgb=view.getUint32(8,true)
   if(n<guides||n>follicles||t<2||t>64||rgb>0xffffff||view.byteLength<16+4*n*(1+3*t))
-    throw Error('Invalid SAFE-Hair strand data.')
+    throw Error('无效的 SAFE-Hair 发丝数据。')
   const pigment=readPortraitPigment(view,16+4*n*(1+3*t),n,t)
   const ids=new Uint32Array(n),seen=new Uint8Array(follicles)
   const coord=i=>view.getFloat32(16+4*(n+i),true)
   for(let i=0;i<n;i++){
     const id=ids[i]=view.getUint32(16+4*i,true)
-    if(id>=follicles||seen[id])throw Error('Invalid SAFE-Hair follicle IDs.')
+    if(id>=follicles||seen[id])throw Error('无效的 SAFE-Hair 毛囊 ID。')
     seen[id]=1
     const start=i*t*3
     let moved=false
     for(let j=0;j<t*3;j++){
       const x=coord(start+j)
-      if(!Number.isFinite(x)||Math.abs(x)>5000)throw Error('Invalid SAFE-Hair coordinates.')
+      if(!Number.isFinite(x)||Math.abs(x)>5000)throw Error('无效的 SAFE-Hair 坐标。')
       if(!moved&&x!==coord(start+j%3))moved=true
     }
-    if(!moved)throw Error('Empty SAFE-Hair strand.')
+    if(!moved)throw Error('空的 SAFE-Hair 发丝。')
   }
   return {n,t,ids,coord,pigment,color:'#'+rgb.toString(16).padStart(6,'0')}
 }
@@ -220,7 +220,7 @@ export function portraitChoice(groom,color,match,look){
 
 export function fitSafeHair(buffer,scalpRadius){
   const source=readStrands(buffer)
-  if(typeof scalpRadius!=='function')throw Error('A scalp is required to fit SAFE-Hair.')
+  if(typeof scalpRadius!=='function')throw Error('贴合 SAFE-Hair 需要头皮。')
   const {n,t,ids,coord,color}=source
   const fit=register(source,scalpRadius)
   const origin=scalpOrigin.map((v,d)=>v*1000+fit[3+d])
@@ -232,7 +232,7 @@ export function fitSafeHair(buffer,scalpRadius){
     const x=coord(start)*fit[0]+fit[3],y=coord(start+1)*fit[1]+fit[4],z=coord(start+2)*fit[2]+fit[5]
     const radius=scalpRadius(atan2(x,z),atan2(y,Math.hypot(x,z)))
     const snap=radius/Math.hypot(x,y,z)-1
-    if(!Number.isFinite(snap)||!(radius>0))throw Error('Unable to fit SAFE-Hair to the scalp.')
+    if(!Number.isFinite(snap)||!(radius>0))throw Error('无法将 SAFE-Hair 贴合到头皮。')
     const offset=[x*snap,y*snap,z*snap]
     // Preserve the common root-to-tip parameter for editing and motion.
     // The studio binds these radial roots to the exact skin triangles.
@@ -241,7 +241,7 @@ export function fitSafeHair(buffer,scalpRadius){
       for(let d=0;d<3;d++){
         const k=start+a*3+d,p=coord(k)*(1-w)+coord(k+3)*w
         const value=(origin[d]+p*fit[d]+offset[d]*fade[j])*.001
-        if(Math.abs(value)>5)throw Error('Invalid fitted SAFE-Hair coordinates.')
+        if(Math.abs(value)>5)throw Error('无效的 SAFE-Hair 贴合坐标。')
         paths[i*stride+j*3+d]=value
       }
     }

@@ -5,7 +5,7 @@ import {HEAD,JOINTS,LIDS} from './archive.js'
 function sharedJoints(db,body){
   const byName=new Map(body.jointNames.map((name,i)=>[name,i]))
   if(byName.size!==body.jointNames.length||db.jointNames.length!==JOINTS)
-    throw Error('Invalid joint names in the face or body rig.')
+    throw Error('面部或身体绑定中的关节名称无效。')
   const root=new Uint16Array(JOINTS),shared=[]
   for(let j=0;j<JOINTS;j++){
     const target=byName.get(db.jointNames[j])
@@ -14,11 +14,11 @@ function sharedJoints(db,body){
       shared.push([3*j,3*target])
     }else{
       const parent=db.parents[j]
-      if(!(parent>=0&&parent<j))throw Error('Invalid face joint hierarchy.')
+      if(!(parent>=0&&parent<j))throw Error('无效的面部关节层级。')
       root[j]=root[parent]
     }
   }
-  if(shared.length!==27||!byName.has('head'))throw Error('The face and body skeletons do not match.')
+  if(shared.length!==27||!byName.has('head'))throw Error('面部与身体骨架不匹配。')
   return {shared,root}
 }
 
@@ -62,7 +62,7 @@ function radius(points,start,mask){
 }
 
 function checkCoordinates(points,count){
-  for(let i=0;i<count;i++)if(!(Math.abs(points[i])<100))throw Error('Non-finite or extreme body coordinates.')
+  for(let i=0;i<count;i++)if(!(Math.abs(points[i])<100))throw Error('身体坐标非有限值或超出范围。')
 }
 
 export function createCoupling(db,body){
@@ -77,11 +77,11 @@ export function createCoupling(db,body){
   // Joints and body vertices are in metres, face coordinates in centimetres.
   function evaluate(joints,positions,projected){
     if(joints.length!==3*body.jointNames.length||positions.length<3*HEAD||projected.length!==mean.length)
-      throw Error('Expected a matching body and face in rest pose.')
+      throw Error('需要处于静置姿态且相匹配的身体与面部。')
     checkCoordinates(joints,joints.length)
     checkCoordinates(positions,3*HEAD)
     const bodyScale=100*radius(positions,0,mask)/reference
-    if(!(bodyScale>.05&&bodyScale<10))throw Error('Could not align this head and body.')
+    if(!(bodyScale>.05&&bodyScale<10))throw Error('无法对齐此头部与身体。')
     const scale=.01*bodyScale
     for(const [j,target] of shared)for(let c=0;c<3;c++)
       offsets[j+c]=joints[target+c]-scale*(mean[j+c]+projected[j+c])
@@ -104,7 +104,7 @@ export function createCoupling(db,body){
       }
       vertices[i]=x;vertices[i+1]=y;vertices[i+2]=z
     }
-    if(!vertices.every(Number.isFinite))throw Error('Invalid joined face projection.')
+    if(!vertices.every(Number.isFinite))throw Error('无效的合并面部投影。')
     return {vertices,bodyScale}
   }
   return {evaluate}

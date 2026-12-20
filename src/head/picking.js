@@ -68,16 +68,16 @@ export async function createPicker(anchor,triangles,db){
   function update(model){
     if(last===model&&tree)return
     const {positions,head}=model
-    if(!head||!positions||positions.length<3*HEAD)throw Error('Choose a character with a fitted head.')
+    if(!head||!positions||positions.length<3*HEAD)throw Error('请选择已拟合头部的角色。')
     last=undefined
     for(let i=0;i<3*HEAD;i++)points[i]=100*positions[i]
     align(positions,head.anchor)
     for(const [name,start,end] of parts){
       const raw=head[name]
-      if(raw?.length!==3*(end-start))throw Error('Choose a character with a fitted head.')
+      if(raw?.length!==3*(end-start))throw Error('请选择已拟合头部的角色。')
       for(let i=0;i<raw.length;i+=3)p.fromArray(raw,i).applyMatrix4(group.matrix).multiplyScalar(100).toArray(points,3*start+i)
     }
-    for(const n of points)if(!Number.isFinite(n))throw Error('Cannot query a non-finite head.')
+    for(const n of points)if(!Number.isFinite(n))throw Error('无法查询非有限数值的头部。')
     if(!tree)tree=new MeshBVH(geometry)
     else tree.refit()
     normals(points,geometry.index.array,directions)

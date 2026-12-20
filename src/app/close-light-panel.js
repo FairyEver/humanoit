@@ -21,38 +21,38 @@ export function closeLightPanel(ctx){
     return s[id]??hex((moods[s.light]??moods.nocturne)[lamp][0])
   },(value,phase)=>ctx.edit(s=>s.look[id]=value,phase))
   const keyFlag=()=>[
-    toggle('Key flag',look.keyFlag===true,on=>ctx.edit(s=>{
+    toggle('主光挡板',look.keyFlag===true,on=>ctx.edit(s=>{
       if(on)s.look.keyFlag=true
       else delete s.look.keyFlag
     },'commit',{panel:true})),
     look.keyFlag===true&&[
-      info('Shade part of the beam with a flag. Depth moves it inward and shift slides it sideways. Sizes use the beam diameter.'),
+      info('用挡板遮挡部分光束。深度控制向内移动，偏移控制横向滑动。尺寸以光束直径为单位。'),
       ...keyFlagControls.map(c=>component(ctx,c,source)),
-      nixiePicker(ctx,'Flag filter',()=>ctx.s.look.keyFlagColor??'#000000',
+      nixiePicker(ctx,'挡板滤镜',()=>ctx.s.look.keyFlagColor??'#000000',
         (value,phase)=>ctx.edit(s=>s.look.keyFlagColor=value,phase)),
-      info('Black blocks the light. White lets it through. A color filters the light behind the flag.')
+      info('黑色阻挡光线，白色让光线通过。颜色会对挡板后的光线进行滤色。')
     ]
   ]
   const spotlight=(role,name)=>{
     const flag=role+'Spot',point=role+'Target'
     const aim=()=>ctx.edit(s=>s.look[point]=target())
-    const enable=toggle(name+' spotlight',look[flag]===true,on=>ctx.edit(s=>{
+    const enable=toggle(name+'聚光灯',look[flag]===true,on=>ctx.edit(s=>{
       if(on){
         s.look[flag]=true
         s.look[point]??=target()
       }else delete s.look[flag]
     },'commit',{panel:true}))
     return [enable,look[flag]===true&&[
-      button('Aim '+role+' at view center',aim,'Focus','secondary fill'),
-      role==='fill'&&control('fillAngle','Fill rotation',-180,180,45,'°',.5),
-      role==='fill'&&control('fillElevation','Fill elevation',-30,80,25,'°',.5),
-      control(role+'Distance',name+' distance',25,300,60,'cm',.5),
-      role==='key'&&control('keyDiameter','Key diameter',0,keyDiameterLimit,0,'mm'),
-      role==='key'&&info('A wider key softens cast shadows on skin. Contact stays sharp. Set the diameter to zero for the original shadow.'),
-      control(role+'Cone',name+' beam angle',8,144,48,'°',.5),
-      control(role+'Feather',name+' soft edge',0,100,12,'%'),
+      button('将'+name+'对准视图中心',aim,'Focus','secondary fill'),
+      role==='fill'&&control('fillAngle','补光旋转',-180,180,45,'°',.5),
+      role==='fill'&&control('fillElevation','补光高度',-30,80,25,'°',.5),
+      control(role+'Distance',name+'距离',25,300,60,'cm',.5),
+      role==='key'&&control('keyDiameter','主光直径',0,keyDiameterLimit,0,'mm'),
+      role==='key'&&info('更宽的主光会柔化皮肤上的投射阴影，接触阴影保持锐利。将直径设为零可恢复原始阴影。'),
+      control(role+'Cone',name+'光束角',8,144,48,'°',.5),
+      control(role+'Feather',name+'边缘柔化',0,100,12,'%'),
       role==='key'&&keyFlag()
-    ],tint(role+'Color',name+' color',role)]
+    ],tint(role+'Color',name+'颜色',role)]
   }
   const reset=()=>ctx.edit(s=>{
     delete s.look.keyColor
@@ -60,10 +60,10 @@ export function closeLightPanel(ctx){
     delete s.look.rimColor
     delete s.look.ambientColor
   })
-  return div('',section(ctx,'Close-up lighting',[
-    spot&&info('The aim stays fixed as you orbit. Center a new area and aim again to move a light.'),
-    spotlight('key','Key'),spotlight('fill','Fill'),
-    toggle('Independent rim',rim,on=>ctx.edit(s=>{
+  return div('',section(ctx,'特写灯光',[
+    spot&&info('环绕视角时瞄准点保持固定。将新区域居中并重新对准即可移动灯光。'),
+    spotlight('key','主光'),spotlight('fill','补光'),
+    toggle('独立轮廓光',rim,on=>ctx.edit(s=>{
       if(on){
         // The first switch keeps the current lighting. Later switches
         // restore the separately authored direction and brightness.
@@ -73,30 +73,30 @@ export function closeLightPanel(ctx){
       }else delete s.look.rimIndependent
     },'commit',{panel:true})),
     rim&&[
-      control('rimAngle','Rim rotation',-180,180,0,'°',.5),
-      control('rimElevation','Rim elevation',-80,80,defaultRimElevation,'°',.5),
-      control('rimPower','Rim intensity',0,200,100,'%',.5),
-      tint('rimColor','Rim color','edge')
+      control('rimAngle','轮廓光旋转',-180,180,0,'°',.5),
+      control('rimElevation','轮廓光高度',-80,80,defaultRimElevation,'°',.5),
+      control('rimPower','轮廓光强度',0,200,100,'%',.5),
+      tint('rimColor','轮廓光颜色','edge')
     ],
-    tint('ambientColor','Ambient color','hemi'),
-    button('Use scene colors',reset,'RotateCcw','link')
-  ],spot||rim),section(ctx,'Nail reflections',[
-    control('polishPower','Nail reflections',0,200,0,'%'),
-    info('Studio reflections follow the rounded surfaces of raised fingernails and toenails.'),
-    toggle('Strip lights on fingernails',strip,on=>ctx.edit(s=>{
+    tint('ambientColor','环境光颜色','hemi'),
+    button('使用场景颜色',reset,'RotateCcw','link')
+  ],spot||rim),section(ctx,'指甲反射',[
+    control('polishPower','指甲反射',0,200,0,'%'),
+    info('工作室反射会跟随凸起手指甲和脚趾甲的圆弧表面。'),
+    toggle('手指甲条形灯',strip,on=>ctx.edit(s=>{
       if(on)s.look.polishStrip=true
       else delete s.look.polishStrip
     },'commit',{panel:true})),
-    strip&&info('With the key spotlight on, the close strip follows its aim and distance.'),
-    control('polishAngle','Reflection angle',-180,180,0,'°',reflectionStep(look.polishAngle)),
-    control('polishElevation','Reflection height',-80,80,28,'°',reflectionStep(look.polishElevation)),
-    control('polishSize','Reflection size',45,180,100,'%')
-  ],look.polishPower>0),section(ctx,'Backdrop',[
-    toggle('Solid backdrop',!!look.backdrop,on=>ctx.edit(s=>{
+    strip&&info('开启主光聚光灯后，近距条形灯会跟随其瞄准点和距离。'),
+    control('polishAngle','反射角度',-180,180,0,'°',reflectionStep(look.polishAngle)),
+    control('polishElevation','反射高度',-80,80,28,'°',reflectionStep(look.polishElevation)),
+    control('polishSize','反射大小',45,180,100,'%')
+  ],look.polishPower>0),section(ctx,'背景',[
+    toggle('纯色背景',!!look.backdrop,on=>ctx.edit(s=>{
       if(on)s.look.backdrop='#181818'
       else delete s.look.backdrop
     },'commit',{panel:true})),
-    look.backdrop&&nixiePicker(ctx,'Backdrop color',()=>ctx.s.look.backdrop,
+    look.backdrop&&nixiePicker(ctx,'背景颜色',()=>ctx.s.look.backdrop,
       (value,phase)=>ctx.edit(s=>s.look.backdrop=value,phase))
   ],!!look.backdrop))
 }

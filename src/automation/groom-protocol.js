@@ -25,7 +25,7 @@ const mm=z.number().min(-60).max(60)
 
 export const commands={
   humanoit_list_hairstyles:{
-    description:'Read current hair and list editable cuts, installed package styles and authorized Projects/Hairstyles .hair files. Requires project access. Use current.revision as expected for edits.',
+    description:'读取当前发型，并列出可编辑修剪、已安装扩展包样式和已授权 Projects/Hairstyles 中的 .hair 文件。需要项目访问权限。编辑时使用 current.revision 作为 expected。',
     inputSchema:z.strictObject({offset:z.int().nonnegative().optional()}),
     outputSchema:z.strictObject({
       current,styles:z.array(z.strictObject({id,name:z.string().max(255),source:z.enum(['preset','package','workspace'])})).max(100),
@@ -33,24 +33,24 @@ export const commands={
     }),readOnly:true
   },
   humanoit_apply_hairstyle:{
-    description:'Replace the active hairstyle with a listed style, binding it to the head. Undoable. The none choice removes hair. Check researchOnly before using or exporting. Requires project access.',
+    description:'用列出的样式替换当前发型，并将其绑定到头部。可撤销。选择 none 会移除头发。使用或导出前请检查 researchOnly。需要项目访问权限。',
     inputSchema:z.strictObject({id,expected:revision}),outputSchema:current
   },
   humanoit_curl_hair:{
-    description:'Add coherent curls to existing visible hair, including custom paths, in one undoable edit. List hairstyles for current.revision and groups. Scope by name or zone. Omit groups to protect short locks. Pitch and radius in mm, start and flatness 0–1. Repeated calls stack. Capture both settled views. Requires project access.',
+    description:'在一次可撤销编辑中为现有可见头发（包括自定义路径）添加连贯卷曲。列出发型以获取 current.revision 和 groups。可按名称或区域限定范围。省略 groups 可保护短发束。Pitch 和半径单位为毫米，start 和 flatness 为 0–1。重复调用会叠加。请拍摄两个稳定后的视图。需要项目访问权限。',
     inputSchema:z.strictObject({expected:revision,zone:z.enum(['all','fringe','sides','back']).default('all'),curl:curlSchema}),
     outputSchema:z.strictObject({current,changed:z.int(),limited:z.int()})
   },
   humanoit_groom_hair:{
-    description:'Change applied Hair Studio sliders or comb guides in one undo step. Zones accept length, volume, curl, part (sweep) and hold. Other settings are global. Root lengths use mm. Enable strandDetail for dye and strand detail. Requires project access.',
+    description:'在一个撤销步骤中更改已应用的 Hair Studio 滑块或梳理引导线。区域接受 length、volume、curl、part（偏移）和 hold。其他设置为全局设置。根部长度使用毫米。启用 strandDetail 以设置染发和发丝细节。需要项目访问权限。',
     inputSchema:z.strictObject({
       expected:revision,zone:z.enum(['all','fringe','sides','back']).default('all'),
       changes:finish.optional(),
-      trimMm:z.int().nonnegative().optional().describe('Global trim from the original ends up to current.trim.maxMm. Use 0 to restore. Only available on finished strand-only styles.'),
+      trimMm:z.int().nonnegative().optional().describe('从原始发梢起的全局修剪量，最大为 current.trim.maxMm。使用 0 恢复。仅适用于已完成的纯发丝样式。'),
       comb:z.strictObject({
-        t:z.number().min(0).max(1).describe('Center of stroke from root (0) to tip (1).'),
-        deltaMm:z.tuple([mm,mm,mm]).describe('Portrait-local movement, X across, Y up, Z forward.'),
-        side:z.enum(['left','right']).optional().describe('Left selects negative portrait X, right positive X. Omit for both.')
+        t:z.number().min(0).max(1).describe('笔触中心，从发根（0）到发梢（1）。'),
+        deltaMm:z.tuple([mm,mm,mm]).describe('肖像局部移动，X 为横向，Y 为向上，Z 为向前。'),
+        side:z.enum(['left','right']).optional().describe('left 选择肖像负 X，right 选择正 X。省略则作用于两侧。')
       }).optional()
     }).refine(({changes,zone,comb,trimMm})=>
       (!!comb||trimMm!==undefined||!!changes&&Object.keys(changes).length>0)&&

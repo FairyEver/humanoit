@@ -19,18 +19,19 @@ export function pipelinePicker(ctx,watch,session){
     session.change('fill',next)
     sync()
   }
-  const label='Fill render pipeline'
+  const label='填充渲染管线'
   const list=select(label,fillChoices,fillPipeline(read()).id,id=>edit(look=>selectFillPipeline(look,id)))
-  const buttonEl=button('Settings',()=>pipelineDialog(ctx,session?{read,edit}:null),'SlidersHorizontal','secondary')
+  const buttonEl=button('设置',()=>pipelineDialog(ctx,session?{read,edit}:null),'SlidersHorizontal','secondary')
   buttonEl.setAttribute('aria-haspopup','dialog')
-  const face=toggle('Anime face rig',read().animeFace===true,v=>edit(look=>{look.animeFace=v}))
-  const hint=info('Switch to Full to preview this renderer and adjust its settings.')
+  const face=toggle('动漫面部绑定',read().animeFace===true,v=>edit(look=>{look.animeFace=v}))
+  $('input',face).setAttribute('aria-label','动漫面部绑定')
+  const hint=info('切换到完整模式以预览此渲染器并调整其设置。')
   const field=$('select',list)
   function sync(){
     const look=read(),p=fillPipeline(look)
     if(field.value!==p.id)field.value=p.id
-    const title=p.label+' settings'
-    if(buttonEl.title!==title)attr(buttonEl,{title,'aria-label':title})
+    const title=p.label+' 设置'
+    if(buttonEl.title!==title||buttonEl.getAttribute('aria-label')!==title)attr(buttonEl,{title,'aria-label':title})
     face.hidden=p.id!=='anime'||!ctx.body.head
     $('input',face).checked=!!look.animeFace
     buttonEl.disabled=!session&&previewMode(look).id!=='studio'
@@ -47,11 +48,12 @@ export function pipelineDialog(ctx,session){
   const hasFace=session?look.animeFace&&ctx.body.head:ctx.stage.figure.animeFaceActive||ctx.stage.reference?.figure.animeFaceActive
   const scatterOff=p.id==='realistic'&&currentQuality(ctx.s.look.quality)?.flags.bSubsurfaceScattering===false
   const unavailable=f=>f.requiresAnimeFace&&!hasFace
-  const faceHint='Enable Anime face rig in Viewport settings → Advanced to adjust face shading.'
+  const faceHint='在视口设置 → 高级中启用动漫面部绑定以调整面部着色。'
   const refresh=[]
   const controls={watch(fn){refresh.push(fn);fn()}}
   let live=false
-  const {main,dialog,close}=ctx.modal(p.label+' settings',{cls:'pipeline-settings',onDismiss:discard})
+  const {main,dialog,close}=ctx.modal(p.label+' 设置',{cls:'pipeline-settings',onDismiss:discard})
+  dialog.setAttribute('aria-label',p.label+' 设置')
   // The native Escape action closes a dialog without clicking a button.
   dialog.addEventListener('cancel',discard)
   dialog.addEventListener('close',discard,{once:true})
@@ -100,7 +102,7 @@ export function pipelineDialog(ctx,session){
     for(const update of refresh)update()
     preview()
   }
-  const reset=button('Reset',()=>loadSettings(pipelineValues(p)),'RotateCcw','link','Restore '+p.label+' defaults')
+  const reset=button('重置',()=>loadSettings(pipelineValues(p)),'RotateCcw','link','恢复 '+p.label+' 默认值')
   function apply(){
     const changed=p.fields.some(f=>draft[f.id]!==values[f.id])
     discard()
@@ -114,13 +116,13 @@ export function pipelineDialog(ctx,session){
   for(const f of p.fields){
     if(f.group){
       const preset=p.preset&&!fields.length
-        ?button(p.preset.label,()=>loadSettings(p.preset.settings),'Sun','link','Preview portrait lighting, surface detail and diffusion')
+        ?button(p.preset.label,()=>loadSettings(p.preset.settings),'Sun','link','预览人像灯光、表面细节与漫射')
         :null
       fields.push(titleRow(f.group,preset))
     }
-    if(f.id==='diffusion'&&scatterOff)fields.push(info('Enable Subsurface scattering in the active quality profile to preview diffusion.'))
+    if(f.id==='diffusion'&&scatterOff)fields.push(info('请在当前质量档中启用次表面散射以预览漫射。'))
     fields.push(field(f))
   }
   main.append(info(description),div('pipeline-fields',fields),
-    div('modal-bottom',reset,button('Cancel',close,'','secondary'),button('Apply',apply,'','primary')))
+    div('modal-bottom',reset,button('取消',close,'','secondary'),button('应用',apply,'','primary')))
 }

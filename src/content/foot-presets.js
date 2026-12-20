@@ -10,8 +10,8 @@ function preset({id,name,description,digits,curl,tip,detail}){
 
 export const builtInFeet=[
   {
-    id:'defined-instep',name:'Defined instep',
-    description:'A slender instep with subtle branching veins and an outward turn at the big toe.',
+    id:'defined-instep',name:'足背分明',
+    description:'纤细的脚背，带有细腻的分支血管纹路，大脚趾略微向外偏转。',
     curl:[3,8,11,7,12],tip:36,
     digits:{
       toeFan:-58,toeCompliance:100,toeSideFill:100,toeGather:100,metatarsalFan:-2,ankleWidth:-8.066,
@@ -87,8 +87,8 @@ export const builtInFeet=[
     }
   },
   {
-    id:'soft-porcelain',name:'Soft Porcelain',
-    description:'A longer second toe with three curled outer toes and soft pink nail beds.',
+    id:'soft-porcelain',name:'柔瓷',
+    description:'第二脚趾修长，外侧三趾自然卷曲，趾甲床呈柔粉色。',
     curl:[2,6,28,32,18],tip:57,
     digits:{
       toeFan:-58,toeCompliance:100,toeSideFill:58.56,toeGather:100,metatarsalFan:-2,
@@ -130,8 +130,8 @@ export const builtInFeet=[
     }
   },
   {
-    id:'forefoot-contact',name:'Forefoot contact',
-    description:'Rounded pads, warm joints and close-set toes under load.',
+    id:'forefoot-contact',name:'前掌着地',
+    description:'圆润的趾垫、暖色调关节，以及受力时紧靠的脚趾。',
     curl:[5,10,12,14,8],tip:32,
     digits:{
       toeFan:-58,toeCompliance:100,toeSideFill:92,toeGather:100,metatarsalFan:-2,padCompression:48,

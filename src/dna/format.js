@@ -13,12 +13,12 @@ export function equalBytes(a,b){
 }
 export async function fileBytes(input){
   if(typeof input?.arrayBuffer==='function'){
-    requireDNA(input.size>0&&input.size<=FILE_LIMIT,'Choose a body DNA file under 32 MB.')
+    requireDNA(input.size>0&&input.size<=FILE_LIMIT,'请选择小于 32 MB 的身体 DNA 文件。')
     input=await input.arrayBuffer()
   }
   const bytes=ArrayBuffer.isView(input)?new Uint8Array(input.buffer,input.byteOffset,input.byteLength):
     input instanceof ArrayBuffer?new Uint8Array(input):null
-  requireDNA(bytes&&bytes.byteLength>0&&bytes.byteLength<=FILE_LIMIT,'Choose a body DNA file under 32 MB.')
+  requireDNA(bytes&&bytes.byteLength>0&&bytes.byteLength<=FILE_LIMIT,'请选择小于 32 MB 的身体 DNA 文件。')
   return bytes
 }
 
@@ -30,7 +30,7 @@ export class Reader{
   }
   take(size){
     const end=this.p+size
-    requireDNA(end<=this.bytes.length,'Truncated or damaged file.')
+    requireDNA(end<=this.bytes.length,'文件已被截断或损坏。')
     const begin=this.p
     this.p=end
     return this.bytes.subarray(begin,end)
@@ -38,41 +38,41 @@ export class Reader{
   u16(){
     const p=this.p
     this.p+=2
-    if(this.p>this.bytes.length)throw new Error('Body DNA · Missing 16-bit value.')
+    if(this.p>this.bytes.length)throw new Error('Body DNA · 缺少 16 位数值。')
     return this.view.getUint16(p)
   }
   u32(){
     const p=this.p
     this.p+=4
-    if(this.p>this.bytes.length)throw new Error('Body DNA · Missing 32-bit value.')
+    if(this.p>this.bytes.length)throw new Error('Body DNA · 缺少 32 位数值。')
     return this.view.getUint32(p)
   }
   float(limit=1e4){
     const p=this.p
     this.p+=4
-    if(this.p>this.bytes.length)throw new Error('Body DNA · Missing float.')
+    if(this.p>this.bytes.length)throw new Error('Body DNA · 缺少浮点数值。')
     const value=this.view.getFloat32(p)
-    requireDNA(Math.abs(value)<=limit,'Invalid coordinate, weight or rotation.')
+    requireDNA(Math.abs(value)<=limit,'坐标、权重或旋转值无效。')
     return value
   }
   text(max=1024){
     const size=this.u32()
-    requireDNA(size<=max,'Text entry exceeds the safety limit.')
+    requireDNA(size<=max,'文本条目超出安全限制。')
     return decode.decode(this.take(size))
   }
-  expect(n,what='vector'){
-    requireDNA(this.u32()===n,'Wrong '+what+' count.')
+  expect(n,what='向量'){
+    requireDNA(this.u32()===n,what+' 数量不正确。')
   }
   xyz(n,limit=1e4){
     const data=new Float32Array(n*3)
     for(let j=0;j<3;j++){
-      this.expect(n,'XYZ coordinate')
+      this.expect(n,'XYZ 坐标')
       for(let i=j;i<data.length;i+=3)data[i]=this.float(limit)
     }
     return data
   }
   done(){
-    requireDNA(this.p===this.bytes.length,'Unexpected bytes at end of layer.')
+    requireDNA(this.p===this.bytes.length,'图层末尾有多余字节。')
   }
 }
 
@@ -84,7 +84,7 @@ export class Writer{
   }
   grow(n){
     if(n+this.p<=this.bytes.length)return
-    requireDNA(n+this.p<=FILE_LIMIT,'Result too large.')
+    requireDNA(n+this.p<=FILE_LIMIT,'结果过大。')
     const next=new Uint8Array(Math.max(this.bytes.length*2,this.p+n))
     next.set(this.bytes)
     this.bytes=next
@@ -108,23 +108,23 @@ export class Writer{
 
 export function directory(bytes){
   const r=new Reader(bytes)
-  requireDNA(decode.decode(r.take(3))==='DNA','This is not an Epic DNA file.')
+  requireDNA(decode.decode(r.take(3))==='DNA','这不是 Epic DNA 文件。')
   const version=r.u16()+'.'+r.u16()
-  requireDNA(version==='2.5','Expected MetaHuman body DNA 2.5. Received '+version+'.')
+  requireDNA(version==='2.5','需要 MetaHuman 身体 DNA 2.5，实际为 '+version+'。')
   const count=r.u32(),layers=new Map()
-  requireDNA(count>=4&&count<=32,'Invalid section count.')
+  requireDNA(count>=4&&count<=32,'区段数量无效。')
   const spans=[]
   for(let i=0;i<count;i++){
     const key=decode.decode(r.take(4)),revision=r.u32(),offset=r.u32(),size=r.u32()
-    requireDNA(!layers.has(key)&&/^[a-z0-9]{4}$/.test(key),'Repeated or invalid section.')
-    requireDNA(offset>=11+16*count&&offset+size<=bytes.length,'Invalid section offset.')
+    requireDNA(!layers.has(key)&&/^[a-z0-9]{4}$/.test(key),'区段重复或无效。')
+    requireDNA(offset>=11+16*count&&offset+size<=bytes.length,'区段偏移量无效。')
     spans.push([offset,offset+size])
     layers.set(key,{key,revision,payload:bytes.subarray(offset,offset+size)})
   }
   spans.sort((a,b)=>a[0]-b[0])
-  for(let i=1;i<spans.length;i++)requireDNA(spans[i-1][1]<=spans[i][0],'Overlapping sections.')
+  for(let i=1;i<spans.length;i++)requireDNA(spans[i-1][1]<=spans[i][0],'区段相互重叠。')
   for(const key of ['desc','defn','bhvr','geom']){
-    requireDNA(layers.get(key)?.revision===0x10001,'Missing or incompatible '+key+' layer.')
+    requireDNA(layers.get(key)?.revision===0x10001,'缺少或不兼容的 '+key+' 图层。')
   }
   return {version,layers}
 }
@@ -144,17 +144,17 @@ export function assemble(parts,values){
 export function descriptor(data,expectedLods=4){
   const r=new Reader(data)
   const name=r.text(4096),identity=r.take(6),n=r.u32(),meta=new Map()
-  requireDNA(n<=256,'Too many descriptor fields.')
+  requireDNA(n<=256,'描述符字段过多。')
   for(let i=0;i<n;i++){
     const key=r.text(),value=r.text(1024*1024)
-    requireDNA(!meta.has(key),'Repeated metadata field.')
+    requireDNA(!meta.has(key),'元数据字段重复。')
     meta.set(key,value)
   }
   const start=r.p
   const units=[r.u16(),r.u16()],axes=[r.u16(),r.u16(),r.u16()]
   const lods=r.u16(),first=r.u16(),complexity=r.text(),database=r.text()
-  requireDNA(units.join()==='0,0'&&axes.join()==='0,2,4','Expected centimetres, degrees and Y-up coordinates.')
-  requireDNA(lods===expectedLods&&first===0,expectedLods===8?'Expected all eight face LODs.':'This editor needs four body LODs including LOD 0.')
+  requireDNA(units.join()==='0,0'&&axes.join()==='0,2,4','需要厘米、角度和 Y 轴向上坐标。')
+  requireDNA(lods===expectedLods&&first===0,expectedLods===8?'需要全部 8 个面部 LOD。':'此编辑器需要 4 个身体 LOD（包含 LOD 0）。')
   r.done()
   return {name,identity,meta,units,axes,lods,complexity,database,settings:data.subarray(start)}
 }

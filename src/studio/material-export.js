@@ -7,6 +7,7 @@ const maps=[
   ['BaseColor',0,null,'sRGB'],['Normal',2,null,'linear'],['Roughness',1,1,'linear'],
   ['Cavity',3,1,'linear'],['Occlusion',3,0,'linear'],['GarmentMask',3,2,'linear']
 ]
+const channelTitle={BaseColor:'基础色',Normal:'法线',Roughness:'粗糙度',Cavity:'腔隙',Occlusion:'遮蔽',GarmentMask:'服装遮罩',Metallic:'金属度'}
 // gl.readPixels starts at the lower left. PNGs start at the upper left.
 // Keep padding and use neutral values outside painted/expanded chart edges.
 export function tilePixels(source,w,h,name,component){
@@ -29,12 +30,12 @@ export function tilePixels(source,w,h,name,component){
 }
 async function encode(canvas,data,w,h){
   canvas.getContext('2d',{alpha:false}).putImageData(new ImageData(data,w,h),0,0)
-  const png=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG encoding failed.')),'image/png'))
+  const png=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG 编码失败。')),'image/png'))
   return new Uint8Array(await png.arrayBuffer())
 }
 export async function textureBundle(stage,size,{faceOnly=false,progress=()=>{}}={}){
   await stage.figure.surface.library.ready()
-  if(stage.figure.body.engine!=='epic')throw Error('Use the MetaHuman topology to bake individual tiles.')
+  if(stage.figure.body.engine!=='epic')throw Error('请使用 MetaHuman 拓扑以烘焙单独的贴图块。')
   const geometry=exportGeometry(stage.figure)
   const canvas=document.createElement('canvas')
   const files={}
@@ -48,7 +49,7 @@ export async function textureBundle(stage,size,{faceOnly=false,progress=()=>{}}=
   try{
     for(const tile of faceOnly?[0]:[0,1]){
       const region=tile?'Body':'Face',id=1001+tile
-      progress('Baking '+region.toLowerCase()+' textures…')
+      progress('正在烘焙 '+(region==='Body'?'身体':'面部')+' 贴图…')
       await new Promise(r=>requestAnimationFrame(r))
       const {maps:images,w,h}=bakeOutfit(stage,geometry,size,{tile})
       const item={region,id,width:w,height:h,maps:{}}
@@ -60,20 +61,20 @@ export async function textureBundle(stage,size,{faceOnly=false,progress=()=>{}}=
         if(!tile&&name==='GarmentMask')continue
         const filename=region+'/'+name+'.'+id+'.png'
         item.maps[name]={filename,colorSpace}
-        progress('Encoding '+region.toLowerCase()+' · '+name)
+        progress('正在编码 '+(region==='Body'?'身体':'面部')+' · '+(channelTitle[name]??name))
         files[filename]=await encode(canvas,tilePixels(images[index],w,h,name,component),w,h)
       }
     }
     files['materials.json']=strToU8(JSON.stringify(descriptor,null,2))
     files['README.txt']=strToU8([
-      'Humanoit surface maps','',
-      'Use these with the matching neutral OBJ templates or DNA UVs.',
-      'The face occupies tile 1001. The body occupies tile 1002 when included.',
-      'Use sRGB for BaseColor. Treat all other PNGs as linear data.',
-      'Normals use the OpenGL positive green convention. Flip green in a DirectX material.',
-      'Cavity contains local creases, occlusion contains the longer-range baked shadow.',
-      'The garment mask identifies the integrated outfit. Separate wardrobe meshes are in the GLB.',
-      'The display shader also uses view-dependent effects that are absent from static maps.',
+      'Humanoit 表面贴图','',
+      '请配合对应的中性 OBJ 模板或 DNA UV 使用。',
+      '面部位于 1001 号贴图块；包含身体时，身体位于 1002 号贴图块。',
+      'BaseColor 使用 sRGB，其余 PNG 均按线性数据读取。',
+      '法线采用 OpenGL 绿色正向约定；在 DirectX 材质中请翻转绿色通道。',
+      'Cavity 存储局部褶皱，Occlusion 存储范围更大的烘焙阴影。',
+      '服装遮罩用于标识内置服装；独立的服装网格位于 GLB 中。',
+      '显示着色器还包含静态贴图中没有的视角相关效果。',
       ...epicExportNotice
     ].join('\n'))
     return zipSync(files,{level:0})

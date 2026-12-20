@@ -24,11 +24,11 @@ export function alignPhoto(view,[a,b,c,d]){
 }
 
 async function photo(file,signal){
-  if(file.size>32e6)throw Error('Choose a photo smaller than 32 MB.')
+  if(file.size>32e6)throw Error('请选择小于 32 MB 的照片。')
   const header=new Uint8Array(await file.slice(0,12).arrayBuffer())
   const type=header[0]===137&&header[1]===80?'image/png':header[0]===255&&header[1]===216?'image/jpeg':
     String.fromCharCode(...header.slice(8))==='WEBP'?'image/webp':null
-  if(!type)throw Error('Choose a PNG, JPEG or WebP photo.')
+  if(!type)throw Error('请选择 PNG、JPEG 或 WebP 格式的照片。')
   if(signal.aborted)return
   const image=new Image(),url=URL.createObjectURL(file.slice(0,file.size,type))
   const cancel=()=>image.removeAttribute('src')
@@ -39,7 +39,7 @@ async function photo(file,signal){
     if(image.naturalWidth*image.naturalHeight>48e6)throw Error()
     return image
   }catch{
-    throw Error('Choose a readable photo up to 48 megapixels.')
+    throw Error('请选择可正常读取且不超过 4800 万像素的照片。')
   }finally{
     signal.removeEventListener('abort',cancel)
     URL.revokeObjectURL(url)
@@ -134,7 +134,7 @@ export function referenceTools(ctx,ui,area){
     }else{
       canvas.parentElement.append(target)
       document.addEventListener('keydown',key,true)
-      prompt.textContent='Photo · Pick the first point'
+      prompt.textContent='照片 · 选择第一个点'
       pin.hidden=true
     }
     refresh()
@@ -148,28 +148,28 @@ export function referenceTools(ctx,ui,area){
       const v=view(),x=point.x-v.x,y=point.y-v.y,a=v.angle*Math.PI/180
       if(Math.abs(x*Math.cos(a)+y*Math.sin(a))>v.size*aspect()*.5||
         Math.abs(y*Math.cos(a)-x*Math.sin(a))>v.size*.5){
-        prompt.textContent='Pick a point inside the photo'
+        prompt.textContent='请在照片内部选择点'
         return
       }
     }
     if(n%2&&h*Math.hypot(point.x-points[n-1].x,point.y-points[n-1].y)<8){
-      prompt.textContent='Choose the second point farther away'
+      prompt.textContent='请选择距离更远的第二个点'
       return
     }
     points.push(point)
     if(n===3){
       const next=alignPhoto(view(),points)
       if(next){state.placements[state.part]=next;showPhoto()}
-      else ctx.notify('Those points are too far apart in scale. Try aligning again.',true)
+      else ctx.notify('这些点的缩放差异过大，请重新对齐。',true)
       align(null)
       return
     }
     pin.hidden=n===1
-    prompt.textContent=['Photo · Pick the second point','Model · Match the first point','Model · Match the second point'][n]
+    prompt.textContent=['照片 · 选择第二个点','模型 · 匹配第一个点','模型 · 匹配第二个点'][n]
     place()
   }
 
-  const open=button('Open photo',async()=>{
+  const open=button('打开照片',async()=>{
     const request=loading=new AbortController()
     refresh()
     try{
@@ -184,7 +184,7 @@ export function referenceTools(ctx,ui,area){
       if(loading===request){loading=null;refresh()}
     }
   },'Image','secondary')
-  const remove=tool('Trash2','Remove photo',()=>{
+  const remove=tool('Trash2','移除照片',()=>{
     loading?.abort();loading=null
     state.image=null
     state.placements={}
@@ -196,30 +196,30 @@ export function referenceTools(ctx,ui,area){
     else showPhoto()
     refresh()
   }
-  const hide=tool('Eye','Hide photo overlay',toggle)
-  const show=tool('EyeOff','Show photo overlay',toggle)
-  const parts=choose('Photo area',[['whole','Whole'],['left','Left half'],['right','Right half']],state.part,part=>{
+  const hide=tool('Eye','隐藏照片叠加层',toggle)
+  const show=tool('EyeOff','显示照片叠加层',toggle)
+  const parts=choose('照片区域',[['whole','整体'],['left','左半'],['right','右半']],state.part,part=>{
     state.part=part
     state.placements[part]??=fit()
     showPhoto()
     refresh()
   })
-  const mark=button('Align points',()=>align([]),'ScanLine','secondary')
-  const cancel=button('Cancel alignment',()=>align(null),'X','secondary fill')
-  const reset=button('Reset',()=>{state.placements[state.part]=fit();showPhoto();refresh()},'RotateCcw','secondary')
+  const mark=button('对齐点位',()=>align([]),'ScanLine','secondary')
+  const cancel=button('取消对齐',()=>align(null),'X','secondary fill')
+  const reset=button('重置',()=>{state.placements[state.part]=fit();showPhoto();refresh()},'RotateCcw','secondary')
   const fields=[],bindings={watch(fn){fields.push(fn);fn()}}
   function field(label,key,step=1){
     const [min,max]=bounds[key]??[0,100],source=()=>key==='opacity'?state:view()
     return slider(bindings,{label,min,max,step,unit:key==='angle'?'°':'%',unitsPerPixel:step===1?1:.2},
-      ()=>source()[key],value=>{source()[key]=value;state.visible=true;place();visibility()},{aria:'Photo '+label.toLowerCase()})
+      ()=>source()[key],value=>{source()[key]=value;state.visible=true;place();visibility()},{aria:'照片'+label})
   }
-  const controls=div('stack',parts,field('Opacity','opacity'),div('groom-row',mark,reset),
-    info('Pick two points on the photo, then match them on the model. Esc cancels.'),
-    field('Size','size',.1),field('Horizontal','x',.1),field('Vertical','y',.1),field('Rotation','angle',.1))
+  const controls=div('stack',parts,field('不透明度','opacity'),div('groom-row',mark,reset),
+    info('在照片上选取两个点，然后在模型上匹配这两个点。按 Esc 取消。'),
+    field('大小','size',.1),field('水平','x',.1),field('垂直','y',.1),field('旋转','angle',.1))
   const actions=div('groom-row hair-reference-actions',open,remove)
   const views=div('hair-reference-views')
   function slot(name){
-    const label=name.toLowerCase()
+    const label=name==='Front'?'正面':'侧面'
     function save(){
       const {image,part,opacity,visible}=state
       state.slots[name]={camera:saveReferenceView(ctx),image,part,opacity,visible,placement:image&&{...view()}}
@@ -235,10 +235,10 @@ export function referenceTools(ctx,ui,area){
         y:placement.y*scale,angle:placement.angle}
       refresh()
     }
-    const store=button('Save '+label,save,'Camera','secondary')
-    const load=button(name,recall,'','secondary','Recall '+label+' camera and overlay')
-    const replace=tool('RefreshCw','Update '+label+' view',save)
-    const clear=tool('X','Clear '+label+' view',()=>{delete state.slots[name];refresh()})
+    const store=button('保存'+label,save,'Camera','secondary')
+    const load=button(label,recall,'','secondary','恢复'+label+'相机和叠加层')
+    const replace=tool('RefreshCw','更新'+label+'视图',save)
+    const clear=tool('X','清除'+label+'视图',()=>{delete state.slots[name];refresh()})
     views.append(div('hair-reference-view',store,load,replace,clear))
     return ()=>{
       store.hidden=!!state.slots[name]
@@ -247,8 +247,8 @@ export function referenceTools(ctx,ui,area){
     }
   }
   const slots=[slot('Front'),slot('Profile')]
-  const note=info('Save the current camera and overlay for each view. Photos and view slots stay in this session.')
-  const box=section(ctx,'Photo overlay',[actions,views,controls,cancel,note],false,div('hair-reference-visibility',hide,show))
+  const note=info('为每个视图保存当前相机和叠加层。照片和视图槽位仅在本次会话中保留。')
+  const box=section(ctx,'照片叠加层',[actions,views,controls,cancel,note],false,div('hair-reference-visibility',hide,show))
   box.addEventListener('toggle',()=>{if(!box.open&&points)align(null)})
   area.append(box)
   const resize=new ResizeObserver(place)
@@ -263,7 +263,7 @@ export function referenceTools(ctx,ui,area){
     slots.forEach(update=>update())
     cancel.hidden=!points
     mark.disabled=open.disabled=!!loading
-    open.querySelector('span').textContent=state.image?'Replace photo':'Open photo'
+    open.querySelector('span').textContent=state.image?'替换照片':'打开照片'
     remove.hidden=!state.image
     controls.hidden=!state.image||!!points
     for(const b of parts.children)pressed(b,b.dataset.id===state.part)

@@ -4,9 +4,11 @@ import {Color} from 'three'
 import {div,h,span,button,tool,toggle,row,slider,section,pressed,attr,choose,titleRow,clamp,fmt,info} from './ui.js'
 import {lashTypes,dentalDefaults,lashDefaults} from '../portrait/head-properties.js'
 import {lashPaletteURL} from './lash-palette.js'
+import {tDentalPreset} from '../i18n/zh-CN.js'
 import './dental-panel.css'
 
-const label=id=>id==='none'?'None':id==='default'?'Natural':id.replace(/([a-z])([A-Z])/g,'$1 $2')
+const lashLabels={none:'无',default:'自然',ShortSparse:'短稀疏',ShortFine:'短细',ShortThin:'短薄',LongSlightCurl:'长微翘',LongCurl:'长卷翘',LongThickCurl:'长浓卷翘'}
+const label=id=>lashLabels[id]??id.replace(/([a-z])([A-Z])/g,'$1 $2')
 // Offsets from the center of thumbs/features/teeth.webp at 336 x 257.
 const diagram={
   narrow:[-140,-30],recession:[-56,-49,1],canine:[-87,-20,1],length:[24,-20,1],
@@ -20,7 +22,7 @@ function materialFields(ctx,key,defaults){
     ctx.edit(s=>{s.look[key]={...get(),...values};s.look.shade='studio'},phase,{panel})
   }
   const field=(id,label=id)=>slider(ctx,{id,label,min:0,max:1,step:.001},()=>get()[id],(v,p)=>write({[id]:Math.fround(v)},p),
-    {places:3,continuous:true,aria:(key==='creatorLashes'?'Eyelash ':'Dental ')+label.toLowerCase(),saved:s=>s.look[key]?.[id]??defaults[id]})
+    {places:3,continuous:true,aria:(key==='creatorLashes'?'睫毛 ':'牙齿 ')+label,saved:s=>s.look[key]?.[id]??defaults[id]})
   function tint(id,name){
     const input=attr(h('input'),{type:'color','aria-label':name}),value=span('eye-hex')
     const update=phase=>write({[id]:[...new Color(input.value).toArray(),1]},phase)
@@ -31,7 +33,7 @@ function materialFields(ctx,key,defaults){
       value.textContent=input.value.toUpperCase()
     })
     return row(name,div('eye-color',h('label','eye-color-input',input),value,
-      tool('RotateCcw','Reset '+name.toLowerCase(),()=>write({[id]:structuredClone(ctx.origin.state.look[key]?.[id]??defaults[id])}))),'color-row')
+      tool('RotateCcw','重置 '+name,()=>write({[id]:structuredClone(ctx.origin.state.look[key]?.[id]??defaults[id])}))),'color-row')
   }
   return {get,field,tint,write}
 }
@@ -45,9 +47,9 @@ export function lashPanel(ctx){
     s.look.shade='studio'
   },'commit',{panel:true})
   const active=ctx.s.head.lashes||'default'
-  const list=attr(div('lash-tiles'),{role:'group','aria-label':'Eyelash shape'})
+  const list=attr(div('lash-tiles'),{role:'group','aria-label':'睫毛形状'})
   for(const name of [...lashTypes,'default']){
-    const pic=name==='none'?span('mk-off'):name==='default'?span('lash-default','Natural'):
+    const pic=name==='none'?span('mk-off'):name==='default'?span('lash-default','自然'):
       attr(h('img'),{src:'./thumbs/features/'+name+'.webp',alt:'',draggable:false})
     const b=attr(pressed(h('button','mk-tile',pic),name===active),{'aria-label':label(name),title:label(name),type:'button'})
     b.dataset.lash=name;b.onclick=()=>select(name)
@@ -56,7 +58,7 @@ export function lashPanel(ctx){
   if(isRigged(ctx.s)){list.inert=true;list.title=lockMessage;list.style.opacity='.45'}
   const puck=span('lash-point')
   const pad=attr(div('lash-color',attr(h('img'),{src:lashPaletteURL(),alt:'',draggable:false}),puck),
-    {role:'group','aria-label':'Melanin and redness'})
+    {role:'group','aria-label':'黑色素与红度'})
   ctx.watch(()=>{puck.style.left=m.get().Melanin*100+'%';puck.style.top=m.get().Redness*100+'%'})
   const pick=(e,phase)=>{
     const {x,y,width,height}=pad.getBoundingClientRect()
@@ -67,18 +69,18 @@ export function lashPanel(ctx){
   pad.onpointerup=e=>{if(pad.hasPointerCapture(e.pointerId)){pad.releasePointerCapture(e.pointerId);pick(e,'end')}}
   pad.onpointercancel=()=>m.write({Melanin:m.get().Melanin,Redness:m.get().Redness},'end')
   const enabled=active!=='none'
-  const controls=div('pad stack',titleRow('Eyelashes',span('mk-selection',label(active)),tool('Focus','Frame eyelashes',()=>ctx.focus('eyes'))),list)
-  if(enabled&&active!=='default')controls.append(toggle('Enable grooms',m.get().bEnableGrooms,v=>m.write({bEnableGrooms:v},'commit',true)))
+  const controls=div('pad stack',titleRow('睫毛',span('mk-selection',label(active)),tool('Focus','聚焦睫毛',()=>ctx.focus('eyes'))),list)
+  if(enabled&&active!=='default')controls.append(toggle('启用睫毛束',m.get().bEnableGrooms,v=>m.write({bEnableGrooms:v},'commit',true)))
   if(enabled&&(active==='default'||m.get().bEnableGrooms))controls.append(
-    m.field('UpperLength','Upper length'),m.field('LowerLength','Lower length'),
-    m.field('FibreWidth','Thickness'),m.field('Curl'),m.field('Fan','Outer sweep'),m.field('Clumping'))
-  if(enabled)controls.append(m.tint('DyeColor','Dye color'),div('lash-picker',pad,div('lash-fields',m.field('Melanin'),m.field('Redness'))),m.field('Roughness'))
+    m.field('UpperLength','上睫毛长度'),m.field('LowerLength','下睫毛长度'),
+    m.field('FibreWidth','粗细'),m.field('Curl','卷翘'),m.field('Fan','外展'),m.field('Clumping','簇聚'))
+  if(enabled)controls.append(m.tint('DyeColor','染色'),div('lash-picker',pad,div('lash-fields',m.field('Melanin','黑色素'),m.field('Redness','红度'))),m.field('Roughness','粗糙度'))
   return div('makeup-panel creator-eye-panel lash-panel',controls)
 }
 
 export function featurePanel(ctx){
   const lashes=ctx.featureTool==='lashes'
-  const switcher=choose('Head model',[['teeth','Teeth','Smile'],['lashes','Eyelashes','Eye']],lashes?'lashes':'teeth',id=>{
+  const switcher=choose('头部模型',[['teeth','牙齿','Smile'],['lashes','睫毛','Eye']],lashes?'lashes':'teeth',id=>{
     if(ctx.featureTool===id)return
     ctx.featureTool=id;ctx.teethVisible=true
     ctx.refreshDental();ctx.panel();ctx.repaint();ctx.focus(ctx.featureCrop())
@@ -97,7 +99,7 @@ export function featurePanel(ctx){
       if(diagram[c.id]&&on)highlight(c.id)
     }
   })
-  const arch=attr(div('dental-map',attr(h('img'),{src:'./thumbs/features/teeth.webp',alt:'',draggable:false})),{role:'group','aria-label':'Bite and tooth position'})
+  const arch=attr(div('dental-map',attr(h('img'),{src:'./thumbs/features/teeth.webp',alt:'',draggable:false})),{role:'group','aria-label':'咬合与牙齿位置'})
   const readout=span('dental-property'),num=span('dental-number')
   const highlights=new Map()
   function highlight(id){
@@ -110,7 +112,7 @@ export function featurePanel(ctx){
   for(const [id,[x,y,vertical]] of Object.entries(diagram)){
     const c=get(id)
     const b=attr(h('button','bite-handle'+(vertical?' vertical':'')),{
-      type:'button',role:'slider','aria-label':'Diagram · '+c.label,'aria-orientation':vertical?'vertical':'horizontal',
+      type:'button',role:'slider','aria-label':'图示 · '+c.label,'aria-orientation':vertical?'vertical':'horizontal',
       'aria-valuemin':c.min,'aria-valuemax':c.max,title:c.label
     })
     b.append(span('bite-axis'),span('bite-knob'))
@@ -155,17 +157,17 @@ export function featurePanel(ctx){
     highlights.set(id,b);arch.append(b)
   }
   ctx.watch(()=>highlight(ctx.toothSelection??'length'))
-  const show=toggle('Show teeth',ctx.teethVisible!==false,on=>{
+  const show=toggle('显示牙齿',ctx.teethVisible!==false,on=>{
     ctx.teethVisible=on;ctx.refreshDental();ctx.panel(true);ctx.repaint()
   })
-  const modes=choose('Dental preview',[['','Inspect'],['smile','Smile'],['laugh','Laugh']],ctx.dentalPose||'',id=>{
+  const modes=choose('牙齿预览',[['','检查'],['smile','微笑'],['laugh','大笑']],ctx.dentalPose||'',id=>{
     ctx.dentalPose=id;ctx.teethVisible=true;ctx.refreshDental();ctx.panel(true);ctx.repaint()
   })
-  const preview=div('pad stack',div('dental-tools',show,tool('Focus','Frame mouth',()=>ctx.focus('mouth'))),modes)
+  const preview=div('pad stack',div('dental-tools',show,tool('Focus','聚焦嘴部',()=>ctx.focus('mouth'))),modes)
   if(ctx.teethVisible!==false&&!ctx.dentalPose){
-    preview.append(field({id:'jawOpen',label:'Jaw open',min:0,max:1,step:.001}))
+    preview.append(field({id:'jawOpen',label:'张开下颌',min:0,max:1,step:.001}))
     if(!isRigged(ctx.s))preview.append(arch,div('bite-summary',readout,num,
-      tool('RotateCcw','Reset selected tooth control',()=>write(get(ctx.toothSelection),ctx.origin.state.head.teeth[ctx.toothSelection]??0))))
+      tool('RotateCcw','重置所选牙齿控制',()=>write(get(ctx.toothSelection),ctx.origin.state.head.teeth[ctx.toothSelection]??0))))
   }
   panel.append(preview)
   const m=materialFields(ctx,'creatorDental',dentalDefaults)
@@ -182,23 +184,23 @@ export function featurePanel(ctx){
     }
     ctx.edit(s=>{(s.head.smileStyle??={})[c.id]=v},p,{panel:switched})
   },{saved:s=>s.head.smileStyle?.[c.id]??0}))
-  if(!isRigged(ctx.s))panel.append(section(ctx,'Smile style',[smile[0],info('Smile and Laugh preview your settings without changing the saved pose.'),
+  if(!isRigged(ctx.s))panel.append(section(ctx,'微笑风格',[smile[0],info('微笑和大笑会预览你的设置，但不会更改已保存的姿势。'),
     ...smile.slice(1)],true))
-  panel.append(section(ctx,'Teeth material',[...tones,info('Whiteness runs from ivory to bright. Gum tone runs from red to pink.'),
-    m.tint('TeethColor','Teeth color'),m.tint('GumColor','Gum color'),
-    m.tint('PlaqueColor','Plaque color'),m.field('PlaqueAmount','Plaque amount')],true))
+  panel.append(section(ctx,'牙齿材质',[...tones,info('牙齿白度从象牙色到亮白。牙龈色调从红色到粉色。'),
+    m.tint('TeethColor','牙齿颜色'),m.tint('GumColor','牙龈颜色'),
+    m.tint('PlaqueColor','牙菌斑颜色'),m.field('PlaqueAmount','牙菌斑量')],true))
   if(isRigged(ctx.s)){
     preview.append(info(lockMessage))
   }else{
-    const styles=div('dental-styles',Object.keys(dentalPresets).map(name=>button(name,
+    const styles=div('dental-styles',Object.keys(dentalPresets).map(name=>button(tDentalPreset(name),
       ()=>ctx.edit(s=>setDentalPreset(s.head,name),'commit',{panel:true}),'','secondary')))
     const identity=[styles,...crownControls.map(field),field(get('length')),field(get('spacing')),field(get('canine')),field(get('variation'))]
     if(data().variant!=null){
-      const legacy=info('Saved variation '+data().variant+' is mixed directly. Moving Variation switches to the continuous range.')
+      const legacy=info('已保存的变体 '+data().variant+' 为直接混合。调整变体将切换到连续范围。')
       ctx.watch(()=>legacy.hidden=data().variant==null);identity.push(legacy)
     }
-    panel.append(section(ctx,'Dental identity',identity,true),
-      section(ctx,'Bite and wear',controls.filter(c=>!['length','spacing','canine','variation'].includes(c.id)).map(field),true))
+    panel.append(section(ctx,'牙齿特征',identity,true),
+      section(ctx,'咬合与磨损',controls.filter(c=>!['length','spacing','canine','variation'].includes(c.id)).map(field),true))
   }
   return panel
 }

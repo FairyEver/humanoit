@@ -321,10 +321,10 @@ function mesh(items,frames,budget,maxCards,minRows,widthScale){
  */
 export function buildCards(input,clusters,frames,options={}){
   const {vertexBudget=30000,size=1024,minRows=2,widthScale=1,contourOnly=false}=options
-  if(!Number.isInteger(vertexBudget)||vertexBudget<4)throw Error('Need at least four hair card vertices')
-  if(!Number.isInteger(size)||size<8||size>4096)throw Error('Invalid hair atlas size')
-  if(!Number.isInteger(minRows)||minRows<2||minRows>N||2*minRows>vertexBudget)throw Error('Invalid minimum card rows')
-  if(!(widthScale>0&&widthScale<=3))throw Error('Invalid card width scale')
+  if(!Number.isInteger(vertexBudget)||vertexBudget<4)throw Error('至少需要四个毛发面片顶点')
+  if(!Number.isInteger(size)||size<8||size>4096)throw Error('无效的毛发图集尺寸')
+  if(!Number.isInteger(minRows)||minRows<2||minRows>N||2*minRows>vertexBudget)throw Error('无效的面片最小行数')
+  if(!(widthScale>0&&widthScale<=3))throw Error('无效的面片宽度缩放')
   const maxCards=Math.floor(size/6)**2
   const limit=min(maxCards,max(1,Math.floor(vertexBudget/max(12,2*(minRows+2)))))
   const groups=batches(clusters,frames,limit,contourOnly)

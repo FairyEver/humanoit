@@ -65,9 +65,9 @@ function fittedPatches(db,template,fit){
   const patches=[]
   for(const p of db.patches){
     const row=fit[p.index]
-    if(!Array.isArray(row)||row.length!==8+p.modes||!row.every(x=>Number.isFinite(x)&&Math.abs(x)<500)||row[0]<.1||row[0]>5)throw Error('Invalid fitted region '+p.id)
+    if(!Array.isArray(row)||row.length!==8+p.modes||!row.every(x=>Number.isFinite(x)&&Math.abs(x)<500)||row[0]<.1||row[0]>5)throw Error('无效的拟合区域 '+p.id)
     const quaternion=new Quaternion().fromArray(row,4)
-    if(Math.abs(quaternion.length()-1)>.001)throw Error('Invalid fitted rotation '+p.id)
+    if(Math.abs(quaternion.length()-1)>.001)throw Error('无效的拟合旋转 '+p.id)
     quaternion.normalize()
     const e=new Euler().setFromQuaternion(quaternion,'ZYX')
     patches.push({scale:row[0],translation:row.slice(1,4),rotation:[e.x/RAD,e.y/RAD,e.z/RAD],quaternion,
@@ -175,7 +175,7 @@ export function createIdentity(db,listing){
   }
   function applyStep(state,settings){
     if(settings.resetNeck){
-      if(!db.regions)throw Error('Load the Creator solver before aligning the neck.')
+      if(!db.regions)throw Error('对齐颈部前请先加载 Creator 求解器。')
       return db.regions.blend(state,'neck',[{src:source({preset:'neutral'}),weight:1}],'both',true,true)
     }
     const blend=settings.blend||{}

@@ -25,7 +25,7 @@ function coefficients(samples){
   ])
   for(let i=0;i<n;i++){
     const scale=a[i][i]
-    if(scale<1e-8)throw Error('Insufficient nail bed samples')
+    if(scale<1e-8)throw Error('甲床采样不足。')
     for(let j=i;j<a[i].length;j++)a[i][j]/=scale
     for(let k=0;k<n;k++)if(k!==i){
       const factor=a[k][i]

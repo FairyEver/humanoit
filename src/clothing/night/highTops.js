@@ -7,17 +7,17 @@ export {pose} from './highTops-pose.js'
 
 const rubber={roughness:.59,weaveNormalStrength:0,weaveContrast:0}
 export const regions={
-  whole:{name:'Whole',fabric:'woven',color:'#18191c',fit:{ease:0,height:50}},
-  canvas:{name:'Canvas',fabric:'woven',color:'#121212',material:{roughness:.8,weaveTiling:20,weaveContrast:.18}},
-  tongue:{name:'Tongue',fabric:'woven',color:'#111214',material:{roughness:.88}},
-  piping:{name:'Binding',fabric:'woven',color:'#181716'},
-  sole:{name:'Rubber',fabric:'woven',color:'#b7b4ac',material:rubber},
-  cap:{name:'Toe cap',fabric:'woven',color:'#c0c1bc',material:rubber},
-  bumper:{name:'Textured bumper',fabric:'woven',color:'#c0beb4',material:rubber},
-  stripe:{name:'Foxing stripe',fabric:'woven',color:'#18171a',material:rubber},
-  laces:{name:'Laces',fabric:'woven',color:'#cdcbc7',material:{weaveTiling:22,roughness:.89}},
-  stitches:{name:'Topstitch',fabric:'woven',color:'#bbb8ad'},
-  eyelets:{name:'Eyelets',fabric:'woven',color:'#e7e4da',material:{metalness:.64,roughness:.29,weaveNormalStrength:0}}
+  whole:{name:'整体',fabric:'woven',color:'#18191c',fit:{ease:0,height:50}},
+  canvas:{name:'帆布',fabric:'woven',color:'#121212',material:{roughness:.8,weaveTiling:20,weaveContrast:.18}},
+  tongue:{name:'鞋舌',fabric:'woven',color:'#111214',material:{roughness:.88}},
+  piping:{name:'包边',fabric:'woven',color:'#181716'},
+  sole:{name:'橡胶',fabric:'woven',color:'#b7b4ac',material:rubber},
+  cap:{name:'鞋头包头',fabric:'woven',color:'#c0c1bc',material:rubber},
+  bumper:{name:'纹理防撞条',fabric:'woven',color:'#c0beb4',material:rubber},
+  stripe:{name:'围条饰线',fabric:'woven',color:'#18171a',material:rubber},
+  laces:{name:'鞋带',fabric:'woven',color:'#cdcbc7',material:{weaveTiling:22,roughness:.89}},
+  stitches:{name:'明线',fabric:'woven',color:'#bbb8ad'},
+  eyelets:{name:'孔眼',fabric:'woven',color:'#e7e4da',material:{metalness:.64,roughness:.29,weaveNormalStrength:0}}
 }
 
 const last=[

@@ -15,7 +15,7 @@ const firstFit={
 const firstSurface={bustLift:14,bustSpan:14,bustDepth:3,bustFill:1,bustSize:-6,
   seatLift:13,seatDepth:2,belly:-8,shoulderSlope:9,softness:79}
 export function sectionLabel(level){
-  const region=level<190?'Head':level<270?'Neck':level<340?'Shoulders':level<440?'Chest':level<520?'Waist':level<710?'Pelvis':level<900?'Thigh':level<990?'Knee':level<1200?'Calf':level<1300?'Ankle':'Foot'
+  const region=level<190?'头部':level<270?'颈部':level<340?'肩部':level<440?'胸部':level<520?'腰部':level<710?'骨盆':level<900?'大腿':level<990?'膝部':level<1200?'小腿':level<1300?'脚踝':'足部'
   return `${region} · y ${level+110} px`
 }
 
@@ -49,27 +49,27 @@ export function mergeSections(defaults,saved){
 // Edit a private copy so the preset and every other project stay unchanged.
 export function sectionEditor(host,defaults,saved,onEdit){
   const panel=document.createElement('details')
-  const axes=['Width','Depth']
+  const axes=['宽度','深度']
   const options=defaults.rows.map(([level],i)=>{
     return `<option value="${i}">${sectionLabel(level)}</option>`
   })
-  panel.innerHTML=`<summary>Reference sections</summary>
-    <div class="pair"><select aria-label="Reference section">${options.join('')}</select><button type="button">Restore section</button></div>
-    ${axes.map((name,i)=>`<div class="row"><div class="pair"><label for="section-${i}">${name} adjustment</label><output></output></div>
+  panel.innerHTML=`<summary>参考截面</summary>
+    <div class="pair"><select aria-label="参考截面">${options.join('')}</select><button type="button">恢复截面</button></div>
+    ${axes.map((name,i)=>`<div class="row"><div class="pair"><label for="section-${i}">${name}调整</label><output></output></div>
     <div class="track"><span>−30%</span><input type="range" id="section-${i}" min="-30" max="30" step=".5"><span>+30%</span></div></div>`).join('')}
-    <div class="row">Levels use the original image coordinates. Each adjustment blends into neighboring sections.</div>`
+    <div class="row">层级使用原始图像坐标。每项调整都会混合到相邻截面。</div>`
   host.prepend(panel)
   const pick=panel.querySelector('select')
   const fields=[...panel.querySelectorAll('input')]
   const output=panel.querySelectorAll('output')
   let shape=mergeSections(defaults,saved)
   const sculpt=document.createElement('details')
-  sculpt.innerHTML=`<summary>Torso shaping</summary>
+  sculpt.innerHTML=`<summary>躯干造型</summary>
     ${surfaceControls.map(([id,label,min,max,unit='mm'])=>`<div class="row">
       <div class="pair"><label for="surface-${id}">${label}</label><output></output></div>
       <div class="track"><span>${min}${unit}</span><input id="surface-${id}" type="range" min="${min}" max="${max}" step="1"><span>${max}${unit}</span></div>
     </div>`).join('')}
-    <div class="row"><button type="button">Restore torso shaping</button></div>`
+    <div class="row"><button type="button">恢复躯干造型</button></div>`
   host.prepend(sculpt)
   const inputs=sculpt.querySelectorAll('input'),labels=sculpt.querySelectorAll('output')
   surfaceControls.forEach(([id,,min,max],i)=>{

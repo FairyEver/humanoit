@@ -69,7 +69,7 @@ export function scalpField(body,head){
 const neckLatitude=-.91,neckCos=Math.cos(neckLatitude)
 
 export function fromScalp(data){
-  if(data.length!==w*h)throw Error('Invalid fitted scalp dimensions')
+  if(data.length!==w*h)throw Error('无效的头皮贴合尺寸')
   function project(points,k,margin=.002){
     const x=points[k],y=points[k+1]-scalpOrigin[1],z=points[k+2]-scalpOrigin[2]
     const r2=x*x+y*y+z*z

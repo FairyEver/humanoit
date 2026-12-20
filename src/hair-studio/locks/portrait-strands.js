@@ -117,10 +117,10 @@ function sample(out,base,a,b,arc){
 
 export function portraitStrands(bake,fibers,{vertexBudget=28000,radius=.0001,guideWidths}={}){
   if(!Number.isInteger(vertexBudget)||vertexBudget<0||vertexBudget>65535||
-     !Number.isFinite(radius)||radius<=0)throw Error('Invalid portrait strand budget or radius')
+     !Number.isFinite(radius)||radius<=0)throw Error('无效的人像发丝预算或半径')
   const {out,ids}=fibers
   if(out.length!==ids.length*stride||bake.fiberLocks.length!==ids.length||ids.length>65535)
-    throw Error('Invalid portrait strand bindings')
+    throw Error('无效的人像发丝绑定')
   const positions=[],normals=[],tangents=[],indices=[],uv=[],weights=[],lockIds=[],stations=[],fiberIds=[]
   const bins=candidates(bake,fibers),whole=ids.length*2*N<=vertexBudget
   const spent=[0,0,0,0],share=[.24,.28,.23,.25],cursor=[0,0,0,0]

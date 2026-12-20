@@ -43,7 +43,7 @@ export function identityMixer(data,fit,presets) {
   let previous
   return function solve(values,options={}){
     const {source,prior,sourceRaw,blend,reference=false,native,solved}=options
-    if(reference&&!native)throw Error('Enable the Creator solver before evaluating a reference body')
+    if(reference&&!native)throw Error('评估参考身体前请先启用 Creator 求解器')
     if(!source&&!prior&&!sourceRaw&&!reference)return fit.fit(values,refined)
     const engine=reference?native:null
     let base

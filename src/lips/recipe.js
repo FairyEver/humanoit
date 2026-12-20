@@ -13,11 +13,11 @@ const finish=[...appearanceControls,...accents].filter(c=>c.group==='Lips')
 const sides=['left','right']
 const pick=(keys,obj,defaults)=>Object.fromEntries(keys.map(k=>[k,obj?.[k]??defaults?.[k]??0]))
 const expression=head=>typeof head.expression==='string'?allExpressionPresets[head.expression]?.values:head.expression
-const invalid=()=>Error('Invalid lip preset.')
+const invalid=()=>Error('无效的嘴唇预设。')
 const object=v=>v&&typeof v==='object'&&!Array.isArray(v)
 
 export function captureLipPreset(s){
-  if(s.engine!=='epic'||!s.head)throw Error('Select a Creator face to save lips.')
+  if(s.engine!=='epic'||!s.head)throw Error('请选择 Creator 面部以保存嘴唇。')
   const {head,look}=s
   const material=Object.fromEntries(finish.map(c=>[c.id,look[c.id]??c.default??0]))
   if(look.lipMap!=null)material.lipMap=look.lipMap

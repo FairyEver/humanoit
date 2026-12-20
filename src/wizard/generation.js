@@ -14,9 +14,9 @@ const slots={
 
 export function generationPlan({state,nodeId,job,prompt='',imageIds}){
   const master=job==='master'
-  if(!Object.hasOwn(slots,job)||nodeId!==(master?'ideation':'previews'))throw Error('Unknown image job for this stage.')
+  if(!Object.hasOwn(slots,job)||nodeId!==(master?'ideation':'previews'))throw Error('此阶段未知的图片任务。')
   if(!state.started||state.paused||!['ready','working','error'].includes(state.nodes[nodeId].status))
-    throw Error('This stage is not ready for generation.')
+    throw Error('此阶段尚未准备好生成。')
   const {ideation,previews}=state.nodes
   const refs=[],lines=[
     'Create a high fidelity character reference on a seamless middle gray background. Use even diffuse lighting. No text, labels, grid, borders or props.',
@@ -28,7 +28,7 @@ export function generationPlan({state,nodeId,job,prompt='',imageIds}){
     lines.push('Compose one person from the references. Show a single front view, standing comfortably with arms slightly apart. Include the entire person from crown to soles with a margin. Reproduce the full outfit, shoes, accessories and hairstyle in fine detail.')
     if(brief?.text)lines.push('Original brief: '+brief.text)
   }else{
-    if(ideation.status!=='approved'||!ideation.outputs.master)throw Error('Approve the master before generating views.')
+    if(ideation.status!=='approved'||!ideation.outputs.master)throw Error('请先通过主图再生成各视图。')
     refs.push(ideation.outputs.master)
     const [kind,view]=job.split('-'),back=view==='back'
     lines.push(
@@ -58,18 +58,18 @@ export function generationPlan({state,nodeId,job,prompt='',imageIds}){
     refs.push(...(imageIds??[]))
   }
   const ids=[...new Set(refs)]
-  if(!ids.length||ids.length>14)throw Error('Choose 1–14 references including any automatic inputs.')
-  if(ids.some(id=>!Object.hasOwn(state.images,id)))throw Error('An image is missing from this wizard.')
+  if(!ids.length||ids.length>14)throw Error('请选择 1–14 张参考图（包含自动输入）。')
+  if(ids.some(id=>!Object.hasOwn(state.images,id)))throw Error('此向导中缺少一张图片。')
   if(prompt.trim())lines.push('Additional direction: '+prompt.trim())
   const text=lines.join('\n')
-  if(text.length>16000)throw Error('Shorten the brief or the additional direction.')
+  if(text.length>16000)throw Error('请缩短说明或补充要求。')
   return {ids,prompt:text,aspectRatio:master?'9:16':'16:9'}
 }
 
 // Re-encode locally to leave photo metadata behind. Fit multiple large
 // originals into one request without silently dropping a reference.
 export async function reference(url,budget){
-  if(!url?.startsWith('blob:'))throw Error('A reference is unavailable. Attach it again.')
+  if(!url?.startsWith('blob:'))throw Error('参考图不可用，请重新附加。')
   const image=new Image()
   image.src=url
   await image.decode()
@@ -82,25 +82,25 @@ export async function reference(url,budget){
     g.fillRect(0,0,canvas.width,canvas.height)
     g.drawImage(image,0,0,canvas.width,canvas.height)
     const data=canvas.toDataURL('image/jpeg',0.96)
-    if(data==='data:,')throw Error('Unable to prepare a reference.')
+    if(data==='data:,')throw Error('无法准备参考图。')
     if(data.length<=budget)return data
     scale*=0.95*Math.sqrt(budget/data.length)
   }
-  throw Error('Choose fewer or smaller references.')
+  throw Error('请选择更少或更小的参考图。')
 }
 
 async function splitSheet(job,data,signal){
-  if(typeof data!=='string'||!/^data:image\/(png|jpeg|webp);base64,/.test(data))throw Error('Nano Banana returned no usable image.')
+  if(typeof data!=='string'||!/^data:image\/(png|jpeg|webp);base64,/.test(data))throw Error('Nano Banana 未返回可用图片。')
   const image=new Image()
   image.src=data
   await image.decode()
   const width=image.naturalWidth,height=image.naturalHeight
   if(job==='master'){
-    if(height<=width)throw Error('Expected a vertical standing portrait.')
+    if(height<=width)throw Error('应返回竖向站立人像。')
     const blob=await (await fetch(data,{signal})).blob()
     return {master:new File([blob],'master.'+blob.type.split('/')[1],{type:blob.type})}
   }
-  if(width<=height)throw Error('Expected a landscape sheet with two side-by-side views.')
+  if(width<=height)throw Error('应返回包含两个并排视图的横向图片。')
   const half=Math.floor(width/2),files={}
   const canvas=document.createElement('canvas')
   canvas.height=height
@@ -109,7 +109,7 @@ async function splitSheet(job,data,signal){
     canvas.width=index?width-half:half
     canvas.getContext('2d').drawImage(image,-index*half,0)
     const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
-    if(!png)throw Error('Could not crop the generated views.')
+    if(!png)throw Error('无法裁剪生成的视图。')
     files[slot]=new File([png],slot+'.png',{type:'image/png'})
   }
   return files
@@ -130,7 +130,7 @@ export async function generate(options){
     body:JSON.stringify({requestId:crypto.randomUUID(),prompt,aspectRatio,images,imageSize:'2K'})
   },{interactive:false})
   const result=await response.json().catch(()=>null)
-  if(!response.ok||!result)throw Error(result?.error||'Cannot generate images. Check Companion and Nano Banana settings.')
+  if(!response.ok||!result)throw Error(result?.error||'无法生成图片。请检查伴侣服务和 Nano Banana 设置。')
   const files=await splitSheet(job,result.image,signal)
   signal?.throwIfAborted()
   return files

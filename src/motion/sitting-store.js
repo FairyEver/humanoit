@@ -18,7 +18,7 @@ function open(){
       req.result.createObjectStore('sizes')
     }
     req.onsuccess=()=>resolve(req.result)
-    req.onblocked=req.onerror=()=>reject(Error('Preview storage unavailable'))
+    req.onblocked=req.onerror=()=>reject(Error('预览存储不可用'))
   })
 }
 // Quantize each position stream to 0.05 mm, falling back to the source
@@ -151,10 +151,10 @@ export function sittingCache(key,hair,budget=limit){
       // with the result of a cold seek from a different worker.
       const locks=hair&&{hair,checkpoint,motion:packedMotion,support:samples.map(s=>s.support)}
       if(locks){
-        if(!validFans(samples))throw Error('Invalid lock fan track')
+        if(!validFans(samples))throw Error('发束扇形轨道无效')
         if(samples[0]?.fan){
           if(packedMotion?.length!==samples.length||packedMotion.some(p=>lockMotionLength(p)!==samples[0].motion.length))
-            throw Error('Lock fan does not match motion packet')
+            throw Error('发束扇形数据与运动数据包不匹配')
           locks.fan=samples.map(s=>s.fan)
         }
       }

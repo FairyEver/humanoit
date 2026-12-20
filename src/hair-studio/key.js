@@ -4,10 +4,10 @@ import {packFlowMap} from './flow-map.js'
 // Read base color before lighting, including KHR_texture_transform, tint and COLOR_0.
 function sampler(mat,attrs,cache){
   const map=mat.map,uv=attrs[map?.channel?'uv'+map.channel:'uv'],pixel=new T.Vector2()
-  if(map&&!uv)throw Error('The mannequin texture has no matching UV coordinates.')
+  if(map&&!uv)throw Error('头模贴图没有匹配的 UV 坐标。')
   if(map&&!cache.has(map)){
     const image=map.image
-    if(!image?.width||image.width*image.height>16777216)throw Error('Use an embedded base color texture up to 4K.')
+    if(!image?.width||image.width*image.height>16777216)throw Error('请使用不超过 4K 的内嵌基础色贴图。')
     const canvas=document.createElement('canvas')
     canvas.width=image.width;canvas.height=image.height
     const ctx=canvas.getContext('2d')
@@ -42,7 +42,7 @@ export function sampleBust(root){
   const a=new T.Vector3(),b=a.clone(),c=a.clone(),p=a.clone()
   let count=0
   root.traverse(o=>{if(o.isMesh)count+=(o.geometry.index||o.geometry.attributes.position).count/3})
-  if(!Number.isInteger(count)||!count||count>200000)throw Error('Choose a triangulated mannequin GLB under 200k faces.')
+  if(!Number.isInteger(count)||!count||count>200000)throw Error('请选择少于 20 万面的三角化头模 GLB。')
   const n=Math.max(1,Math.min(6,Math.floor(Math.sqrt(180000/count))))
   const uvs=new Float32Array(count*n*n*6)
   root.traverse(o=>{
@@ -110,8 +110,8 @@ export function isolateHair(samples,key,threshold=defaultThreshold){
     }
   }
   const ratio=removed/mask.length
-  const error=!removed||ratio<.01?'No clear mannequin color. Check the texture and key.':
-    !kept.length||ratio>.995?'No usable hair remains. Adjust the key.':''
+  const error=!removed||ratio<.01?'未检测到明显的头模颜色，请检查贴图和键色。':
+    !kept.length||ratio>.995?'没有可用的头发残留，请调整键色。':''
   let flowMap
   if(samples.flowMap){
     const uv=new Uint16Array(kept.length*2),source=samples.flowMap.uv
@@ -128,7 +128,7 @@ export function isolateHair(samples,key,threshold=defaultThreshold){
     flowMap={...samples.flowMap,uv,coverage}
   }
   const warning=threshold>defaultThreshold&&likelySkin>removed*1.4?
-    'Some mannequin color remains. Lower the threshold if the shoulders are visible.':''
+    '仍残留部分头模颜色。如果肩部可见，请降低阈值。':''
   return {mask,ratio,error,warning,flowMap,positions:new Float32Array(vertices),indices:new Uint32Array(kept)}
 }
 

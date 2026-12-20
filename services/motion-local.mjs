@@ -34,7 +34,7 @@ export async function motionRequest(req,res,next){
     }finally{await handle.close()}
   }catch{/* Keep local filenames private. */}
   res.writeHead(404)
-  res.end('Motion unavailable')
+  res.end('动态不可用')
 }
 
 export const localMotion={

@@ -5,15 +5,15 @@ export function confirmResetTests(ctx){
   const wardrobe=project.wardrobe
   if(!wardrobe?.items.length||ctx.loading||ctx.pending)return Promise.resolve(false)
   const selected=wardrobe.selected,items=wardrobe.items.slice()
-  const {dialog,main,close}=ctx.modal('Reset all tests?',{cls:'pg-project-modal'})
+  const {dialog,main,close}=ctx.modal('重置所有测试？',{cls:'pg-project-modal'})
   const title=dialog.querySelector('h2')
   title.classList.add('pg-modal-title')
   title.prepend(span('pg-modal-title-icon danger',icon('TriangleAlert',16)))
-  const message=info('This discards unbaked tears and repairs, releases test pins and resets temporary draping across the outfit. Baked damage and drapes stay in place.')
+  const message=info('这将放弃所有未烘焙的破损与修补，释放测试固定点，并重置整套穿搭的临时垂坠。已烘焙的破损与垂坠会保留。')
   message.id='reset-tests-message'
   attr(dialog,{'aria-describedby':message.id})
-  const cancel=button('Cancel',close,'','secondary')
-  const reset=button('Reset all tests',()=>dialog.close('reset'),'RotateCcw','primary danger')
+  const cancel=button('取消',close,'','secondary')
+  const reset=button('重置所有测试',()=>dialog.close('reset'),'RotateCcw','primary danger')
   main.append(message,div('modal-bottom',cancel,reset))
   cancel.focus()
 

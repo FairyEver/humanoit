@@ -17,9 +17,9 @@ async function prepareTools(release){
   const {pack,root}=companionPaths()
   if(!missingCharacter(await availableMountedFiles(pack,root)).length)return
   const {setupCharacterTools}=await load('character-tools/setup.mjs')
-  console.log('Preparing local tools for the character editor…')
+  console.log('正在为角色编辑器准备本地工具…')
   await setupCharacterTools({progress:({message})=>console.log(message)})
-  console.log('Choose Download in the editor to review and install the character files and decoder.')
+  console.log('请在编辑器中选择“下载”，查看并安装角色文件和解码器。')
 }
 
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex')
@@ -30,7 +30,7 @@ function restartCommand(release,hash){
   const node=quote(process.execPath)
   if(windows)return "& { $entry="+quote(join(release,'install.mjs'))+
     "; if ((Get-FileHash -Algorithm SHA256 -LiteralPath $entry).Hash -ne '"+hash+
-    "') { throw 'Companion changed. Use the command from the editor.' }; & "+node+" $entry }"
+    "') { throw '伴侣服务已变更，请使用编辑器提供的命令。' }; & "+node+" $entry }"
   const check=process.platform==='linux'?'sha256sum':'shasum -a 256'
   return "(cd "+quote(release)+" && echo '"+hash+"  install.mjs' | "+check+" -c - && exec "+node+" ./install.mjs)"
 }
@@ -48,17 +48,17 @@ async function verifyExisting(release,installerHash){
     for(const [name,hash] of Object.entries(hashes)){
       const file=join(release,name)
       if(await realpath(file)!==file||!(await lstat(file)).isFile()||digest(await readFile(file))!==hash)
-        throw Error('Changed file')
+        throw Error('文件已变更')
     }
   }catch{
-    throw Error('The local copy has changed. Move '+release+' aside and try again.')
+    throw Error('本地副本已变更。请将 '+release+' 移开后重试。')
   }
 }
 
 async function install(root){
   const temp=dirname(source)
   if(basename(source)!=='Humanoit Companion'||!/^humanoit\.[a-zA-Z0-9]{8,32}$/.test(basename(temp))||
-    dirname(temp)!==await realpath(tmpdir()))throw Error('Use the install command from the editor.')
+    dirname(temp)!==await realpath(tmpdir()))throw Error('请使用编辑器提供的安装命令。')
   const archive=join(temp,'companion.zip')
   const version=digest(await readFile(archive)).slice(0,16)
   await mkdir(root,{recursive:true,mode:0o700})
@@ -81,20 +81,20 @@ async function install(root){
 
 async function start(){
   const [major,minor]=process.versions.node.split('.').map(Number)
-  if(major<22||major===22&&minor<12)throw Error('Install Node.js 22.12 or later and try again.')
+  if(major<22||major===22&&minor<12)throw Error('请安装 Node.js 22.12 或更高版本后重试。')
   // Same data root and absolute-path rule as services/humanoit-home.mjs.
   // Resolved here because no installed module may load before verifyExisting
   // has checked it. Reject a relative root before anything is written.
   const home=process.env.HUMANOIT_HOME
   if(home&&!(windows?/^(?:[A-Za-z]:[\\/]|[\\/]{2})/.test(home):home.startsWith('/')))
-    throw Error('HUMANOIT_HOME requires an absolute path.')
+    throw Error('HUMANOIT_HOME 必须是绝对路径。')
   const root=join(home||join(homedir(),'Humanoit'),'Companion')
   const restart=/^[a-f0-9]{16}$/.test(basename(source))&&dirname(source)===await realpath(root)
   const installerHash=digest(await readFile(entry))
   const release=restart?source:await install(root)
   await verifyExisting(release,installerHash)
   process.chdir(release)
-  console.log((restart?'Starting Humanoit Companion from ':'Humanoit Companion installed in ')+release)
+  console.log((restart?'正在从以下位置启动 Humanoit 伴侣服务：':'Humanoit 伴侣服务已安装至：')+release)
   // The release can already be present if setup was interrupted. Only a
   // completed tools pass earns the marker, independent of the editor files.
   const marker=join(release,'.setup-complete')
@@ -102,10 +102,10 @@ async function start(){
   if(!ready){
     await prepareTools(release)
     await mkdir(marker,{recursive:true})
-  }else if(!ready.isDirectory())throw Error('Unexpected setup marker at '+marker)
-  console.log('Keep this window open. Return to the editor and click Connect if prompted. Press Ctrl+C to stop.')
-  console.log('To restart later, run '+restartCommand(release,installerHash))
+  }else if(!ready.isDirectory())throw Error('意外的设置标记：'+marker)
+  console.log('请保持此窗口打开。返回编辑器并在提示时点击“连接”。按 Ctrl+C 可停止。')
+  console.log('稍后如需重新启动，请运行 '+restartCommand(release,installerHash))
   const {startCompanion}=await import(pathToFileURL(join(release,'companion/main.mjs')))
   await startCompanion(release)
 }
-start().catch(error=>{console.error('Companion setup failed. '+error.message);process.exitCode=1})
+start().catch(error=>{console.error('伴侣服务设置失败。'+error.message);process.exitCode=1})

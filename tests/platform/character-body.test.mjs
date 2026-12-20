@@ -32,10 +32,10 @@ test('the converter rejects wrong files, including same-size inputs, and does no
   const root=await temp(t),source=join(root,'source'),output=join(root,'target')
   await writeFile(source,'other revision')
   await writeFile(output,'original')
-  await assert.rejects(convertBody({source:'relative',output}),/absolute paths/)
-  await assert.rejects(convertBody({source,output}),/Unexpected body model/)
+  await assert.rejects(convertBody({source:'relative',output}),/绝对路径/)
+  await assert.rejects(convertBody({source,output}),/身体模型大小或文件类型异常/)
   await truncate(source,bodyInput.bytes)
-  await assert.rejects(convertBody({source,output}),/verified UE/)
+  await assert.rejects(convertBody({source,output}),/经过校验的 UE 5\.9 body_model\.dna/)
   assert.equal(await readFile(output,'utf8'),'original')
 })
 
@@ -94,7 +94,7 @@ test('an isolated body install produces the original FRMA payload and reuses it 
       receivePack:()=>assert.fail('unexpected network request')}
     const controller=new AbortController()
     await assert.rejects(installCharacter('body',{...options,signal:controller.signal,progress:event=>{
-      if(event.message?.includes('deformation weights'))controller.abort()
+      if(event.message?.includes('变形权重'))controller.abort()
     }}),{name:'AbortError'})
     assert.deepEqual(await readdir(join(root,managedFolder)),['sources'])
     await installCharacter('body',options)
@@ -108,7 +108,7 @@ test('an isolated body install produces the original FRMA payload and reuses it 
     const data=await readEpic({bytes:new Uint8Array(await response.arrayBuffer())})
     assert.equal(data.vertexCount,54412)
     assert.equal(data.basis.length,3968298)
-    assert.ok(events.some(e=>e.message?.includes('deformation weights')))
+    assert.ok(events.some(e=>e.message?.includes('变形权重')))
     await rm(cache,{recursive:true})
     events.length=0
     await installCharacter('body',options)

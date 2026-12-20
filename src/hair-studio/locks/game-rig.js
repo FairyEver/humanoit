@@ -57,11 +57,11 @@ function chains(centers,groups,limit){
 }
 
 export function clipFor(locks,{motion,fps=30,clipName,sample=false,loop=false}){
-  if(!(Number.isFinite(fps)&&fps>0&&fps<=1000))throw Error('Invalid hair frame rate')
+  if(!(Number.isFinite(fps)&&fps>0&&fps<=1000))throw Error('无效的毛发帧率')
   if(motion!==undefined){
     if(!Array.isArray(motion)||motion.length<2||!motion.every(f=>
       f instanceof Float32Array&&f.length===locks*N*4&&f.every(Number.isFinite)))
-      throw Error('The animation does not match the fitted hair locks.')
+      throw Error('动画与贴合后的发束不匹配。')
     // Dynamic supplies distinct periodic keys. glTF plays the time of
     // the final authored key, so append the closing key explicitly.
     const frames=loop?[...motion,motion[0]]:motion

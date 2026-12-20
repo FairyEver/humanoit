@@ -19,11 +19,11 @@ export async function runtimeZip(files,bake,fibers,{signal,scalp}={}){
     return await new Promise((resolve,reject)=>{
       abort=()=>reject(signal.reason)
       signal?.addEventListener('abort',abort,{once:true})
-      worker.onerror=e=>reject(Error(e.message||'Runtime hair exporter failed'))
-      worker.onmessageerror=()=>reject(Error('Could not read the runtime package'))
+      worker.onerror=e=>reject(Error(e.message||'运行时毛发导出器失败'))
+      worker.onmessageerror=()=>reject(Error('无法读取运行时包'))
       worker.onmessage=({data})=>{
         if(data.bytes instanceof Uint8Array&&data.bytes.length)resolve(data.bytes)
-        else reject(Error(data.error||'Empty runtime package'))
+        else reject(Error(data.error||'运行时包为空'))
       }
       worker.postMessage(job)
     })

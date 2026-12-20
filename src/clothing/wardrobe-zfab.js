@@ -3,7 +3,7 @@ import {unzipSync} from 'fflate'
 
 const decoder=new TextDecoder('utf-8',{fatal:true})
 const view=bytes=>new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
-const check=condition=>{if(!condition)throw Error('Invalid or unsupported .zfab fabric.')}
+const check=condition=>{if(!condition)throw Error('.zfab 面料无效或不受支持。')}
 const number=n=>Number.isFinite(n)&&Math.abs(n)<=1e9
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v))
 const curves=['listNonlinearSuK','listNonlinearSvK','listNonlinearHK','listNonlinearLeftShearK']
@@ -86,7 +86,7 @@ export function normalizeZfab(input){
     }
   }
   check(Object.keys(values).length<=128&&required.every(key=>number(values[key])&&values[key]>=0))
-  return {name:input.name.trim().slice(0,96)||'Imported fabric',values}
+  return {name:input.name.trim().slice(0,96)||'导入的面料',values}
 }
 export function physicalRecord(file){
   const raw=fields(file.get('mapPhysical')),values={}
@@ -102,7 +102,7 @@ export function readZfab(input){
   try{
     return physicalRecord(fields(extractRecord(bytes,'.fab')))
   }catch{
-    throw Error('Cannot read the physical properties. Choose a supported .zfab fabric.')
+    throw Error('无法读取物理属性。请选择受支持的 .zfab 面料。')
   }
 }
 
@@ -119,7 +119,7 @@ export function physicalPreview({values:v}){
   }
 }
 export function applyZfab(item,key,bytes){
-  if(!item.pattern||!Object.hasOwn(item.regions,key))throw Error('Select a pattern or panel to load a fabric.')
+  if(!item.pattern||!Object.hasOwn(item.regions,key))throw Error('请先选择版型或裁片再加载面料。')
   const source=readZfab(bytes)
   const preview=physicalPreview(source)
   for(const region of key==='whole'?Object.values(item.regions):[item.regions[key]]){

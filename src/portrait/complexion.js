@@ -6,15 +6,15 @@ import {smooth,bell,spot,random,sat} from './surface.js'
 import {lipBounds} from './pigment.js'
 
 const groups={
-  Skin:[['skinTexture','Texture',65],['skinRoughness','Roughness',52],['skinFlush','Flush',32],['skinFreckles','Freckles',8]],
-  Eyes:[['eyeColor','Iris color','#845229'],['eyeIris','Iris size',50],['eyePupil','Pupil size',40],
-    ['eyeRing','Limbal ring',55],['eyeVeins','Veins',40],['eyeVesselReach','Vessel reach',65],['eyeIrisDepth','Iris depth',55],['eyeWetness','Wetness',62]],
-  Brows:[['browColor','Brow color','#392322'],['browDensity','Density',68],['browLength','Brow length',0],['browSoftness','Brow softness',0]],
-  Lips:[['lipColor','Lip color','#af565f'],['lipLowerColor','Lower lip color','#af565f'],['lipLowerMix','Lower lip mix',0],
-    ['lipTint','Tint',15],['lipGloss','Gloss',28],['lipGradient','Gradient tint',0],['lipFeather','Edge softness',60],
-    ['lipScattering','Light at the seam',0],['lipDefinition','Fold definition',0],
-    ['lipCorners','Corner fade',55],['lipFine','Lip relief',30],['lipMapStrength','Captured surface',100],['lipBounce','Lift baked lip shadows',0]],
-  Nails:[['nailColor','Nail color','#edc5b7'],['nailTint','Polish',18]]
+  Skin:[['skinTexture','纹理',65],['skinRoughness','粗糙度',52],['skinFlush','泛红',32],['skinFreckles','雀斑',8]],
+  Eyes:[['eyeColor','虹膜颜色','#845229'],['eyeIris','虹膜大小',50],['eyePupil','瞳孔大小',40],
+    ['eyeRing','角膜缘环',55],['eyeVeins','血丝',40],['eyeVesselReach','血管延伸',65],['eyeIrisDepth','虹膜深度',55],['eyeWetness','湿润度',62]],
+  Brows:[['browColor','眉毛颜色','#392322'],['browDensity','密度',68],['browLength','眉毛长度',0],['browSoftness','眉毛柔和度',0]],
+  Lips:[['lipColor','嘴唇颜色','#af565f'],['lipLowerColor','下唇颜色','#af565f'],['lipLowerMix','下唇混合',0],
+    ['lipTint','染色',15],['lipGloss','唇彩',28],['lipGradient','渐变染色',0],['lipFeather','边缘柔和度',60],
+    ['lipScattering','唇缝高光',0],['lipDefinition','唇褶清晰度',0],
+    ['lipCorners','嘴角渐隐',55],['lipFine','唇部起伏',30],['lipMapStrength','捕捉表面',100],['lipBounce','提亮烘焙唇部阴影',0]],
+  Nails:[['nailColor','指甲颜色','#edc5b7'],['nailTint','指甲油',18]]
 }
 export const appearanceControls=Object.entries(groups).flatMap(([group,items])=>items.map(([id,label,value])=>({
   id,label,group,type:typeof value==='number'?'range':'color',min:0,max:100,step:1,default:value

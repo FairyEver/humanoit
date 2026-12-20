@@ -12,7 +12,7 @@ export function garmentTests(ctx,{records,selected,canInteract,dragging,redraw})
     let test=tests.get(item.id)
     if(!test){
       test=createDamageTest()
-      test.onRupture=ok=>ctx.notify(ok?'Knit opened · grip released':'Cannot add another opening here.',!ok)
+      test.onRupture=ok=>ctx.notify(ok?'针织已破开 · 已释放抓取':'此处无法再添加破口。',!ok)
       tests.set(item.id,test)
     }
     return test
@@ -27,7 +27,7 @@ export function garmentTests(ctx,{records,selected,canInteract,dragging,redraw})
   }
   function hasDraft(target){return affected(target).some(([,test])=>test.dirty)}
   function confirmReplace(target){
-    return !hasDraft(target)||window.confirm('Discard unbaked damage changes? Cancel to keep editing or bake them first.')
+    return !hasDraft(target)||window.confirm('放弃未烘焙的破损更改？选择取消可继续编辑，或先执行烘焙。')
   }
   function clearTests(target){
     const removed=affected(target)
@@ -44,11 +44,11 @@ export function garmentTests(ctx,{records,selected,canInteract,dragging,redraw})
     const valid=!!item&&!instance?.suspended&&(!test||test.compatible(item))
     const inactive=instance?.inactiveMarks?.length??0
     const playing=!!ctx.motion?.clothing
-    const blockedReason=playing?(busy?'Preparing motion…':'Stop playback to bake damage or restore the intact knit.'):
-      busy?'Return to an editable pose with the garment visible.':
-      !valid?'This test no longer fits. Restore the cut or reset the test.':
-      active?'Release the grip and pins and let the fabric settle.':
-      inactive?inactive+' marks outside the current cut are preserved.':''
+    const blockedReason=playing?(busy?'正在准备动态…':'停止播放后才能烘焙破损或恢复完整针织。'):
+      busy?'请返回可编辑的姿势，并确保服装可见。':
+      !valid?'此测试已不再贴合。请恢复剪裁或重置测试。':
+      active?'请松开抓取和固定，让面料自然定型。':
+      inactive?'当前剪裁范围外的 '+inactive+' 个标记将保留。':''
     return {dirty,openings,pins:instance?.pinCount??0,runs:marks.length-openings,baked:saved.length,busy,active,valid,inactive,blockedReason,
       canBake:!playing&&!busy&&!active&&valid&&dirty,canReset:!busy&&(active||dirty),
       canRestore:!playing&&!busy&&!active&&!dirty&&!!saved.length}
@@ -77,7 +77,7 @@ export function garmentTests(ctx,{records,selected,canInteract,dragging,redraw})
         redraw()
         return
       }
-      ctx.notify(restore?'Restored intact knit':next?'Damage baked to '+item.name:'Repairs baked to '+item.name)
+      ctx.notify(restore?'已恢复完整针织':next?'已将破损烘焙至 '+item.name:'已将修复烘焙至 '+item.name)
     }catch(error){
       if(test&&project===ctx.s&&item.damageBake===prior)tests.set(id,test)
       ctx.error(error)

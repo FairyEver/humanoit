@@ -12,10 +12,10 @@ import {CommandError} from './errors.js'
 // Run the callback synchronously so no intermediate view is exposed.
 export function captureViews(ctx,{width,height,angle,focus,side},visit){
   const {stage,view}=ctx,{camera,renderer}=stage
-  if(ctx.dom?.references?.active)throw new CommandError('Exit the reference board before capturing the character.')
+  if(ctx.dom?.references?.active)throw new CommandError('请先退出参考板再拍摄角色。')
   const current=angle==='current',spin=view.spin,aspect=camera.aspect
   if(current&&(spin||ctx.motion?.active))
-    throw new CommandError('Pause motion and turntable before capturing the current camera.')
+    throw new CommandError('拍摄当前相机前请先暂停运动和转台。')
   const saved=current?null:view.save()
   const before=renderer.getSize(new Vector2()),ratio=renderer.getPixelRatio()
   try{
@@ -51,17 +51,17 @@ export async function checkGarmentMotion(ctx,{version,angle},guard,progress){
   guard()
   const {s,origin,model,motion}=ctx
   const items=s.wardrobe?.items.filter(item=>item.visible&&item.pattern)??[]
-  if(s.engine!=='epic'||s.look.clothing===false||!items.length)throw new CommandError('Show a sewn garment before testing motion.')
+  if(s.engine!=='epic'||s.look.clothing===false||!items.length)throw new CommandError('测试运动前请先显示缝合服装。')
   if(ctx.clothing.pattern||ctx.footLift?.active||ctx.dom.references.active||motion.active||motion.dynamic||
     motion.loading||motion.baking||!['Body','Clothing'].includes(ctx.tab))
-    throw new CommandError('Stop playback, leave Pattern and References, then open Body or Clothing.')
+    throw new CommandError('请停止播放，退出 Pattern 和 References，然后打开 Body 或 Clothing。')
   const valid=()=>{
     guard()
-    if(s!==ctx.s||origin!==ctx.origin||model!==ctx.model)throw new CommandError('The character changed. Check the current fit again.')
+    if(s!==ctx.s||origin!==ctx.origin||model!==ctx.model)throw new CommandError('角色已更改。请检查当前贴合。')
   }
   const check=()=>{
     valid()
-    if(versionOf(ctx)!==version)throw new CommandError('Outfit changed. Read humanoit_list_outfit again.')
+    if(versionOf(ctx)!==version)throw new CommandError('穿搭已更改。请重新读取 humanoit_list_outfit。')
   }
   check()
   const layers=items.map(({id,pattern})=>{
@@ -73,12 +73,12 @@ export async function checkGarmentMotion(ctx,{version,angle},guard,progress){
   canvas.width=times.length*width
   canvas.height=height
   const g=canvas.getContext('2d')
-  progress('Checking the assembled outfit in Dynamic…')
+  progress('正在 Dynamic 中检查组装后的服装…')
   const result=await motion.reviewGarments(times,valid,i=>{
     check()
     captureViews(ctx,{width,height,angle,focus:'full',side:'both'},()=>g.drawImage(photo(ctx),i*width,0,width,height))
   })
-  if(!result?.backend)throw new CommandError('Dynamic review interrupted or unavailable. Check the editor and local garment solver.')
+  if(!result?.backend)throw new CommandError('动态审核被中断或不可用。请检查编辑器和本地服装求解器。')
   check()
   return {...result,version,times,angle,layers,image:{mimeType:'image/png',data:canvas.toDataURL('image/png').split(',')[1]}}
 }
@@ -111,7 +111,7 @@ export function capture(ctx,args,verify){
     }
   })
   const data=canvas.toDataURL('image/png').split(',')[1]
-  if(!data)throw new CommandError('PNG capture failed. Try a smaller size.')
+  if(!data)throw new CommandError('PNG 拍摄失败。请尝试更小的尺寸。')
   return {...args,...(cameraKey&&{cameraKey}),image:{mimeType:'image/png',data}}
 }
 
@@ -119,7 +119,7 @@ export function capture(ctx,args,verify){
 // vertex indices or the cached geometry to the client.
 function extremityReport({s,body,model},{area,side}){
   if(s.engine!=='epic'||!model?.restPositions||!model.restJoints||!model.restRotations)
-    throw new CommandError('Hand and foot measurements require a loaded MetaHuman body.')
+    throw new CommandError('手部和足部测量需要已加载的 MetaHuman 身体。')
   const report=measureExtremity(body,model,area==='hands'?'Hands':'Feet',side)
   return {
     area,side,space:'rest',unit:'mm',
@@ -134,10 +134,10 @@ function extremityReport({s,body,model},{area,side}){
 }
 
 function checkFace(ctx){
-  if(ctx.s.engine!=='epic'||!ctx.body?.head||!ctx.model?.head)throw new CommandError('Choose a character with a fitted face.')
-  if(ctx.s.rig)throw new CommandError('Remove the animation rig before smoothing the face.')
-  if(ctx.motion?.active)throw new CommandError('Stop motion playback before smoothing the face.')
-  if(ctx.dom?.references?.active||ctx.fullImage)throw new CommandError('Return to the character view before smoothing the face.')
+  if(ctx.s.engine!=='epic'||!ctx.body?.head||!ctx.model?.head)throw new CommandError('请选择已贴合面部的角色。')
+  if(ctx.s.rig)throw new CommandError('平滑面部前请先移除动画绑定。')
+  if(ctx.motion?.active)throw new CommandError('平滑面部前请先停止运动播放。')
+  if(ctx.dom?.references?.active||ctx.fullImage)throw new CommandError('平滑面部前请返回角色视图。')
 }
 
 async function smoothFace(ctx,args,guard){
@@ -151,12 +151,12 @@ async function smoothFace(ctx,args,guard){
     captureViews(ctx,point,()=>{
       vertex=pickFaceVertex(ctx,{x:point.x*2-1,y:1-point.y*2})
     })
-    if(vertex==null)throw new CommandError('Choose a visible point on exposed skin in a head, mouth or eyes capture.')
+    if(vertex==null)throw new CommandError('请在 head、mouth 或 eyes 拍摄图像中的裸露皮肤上选择一个可见点。')
     if(expectedVertex!==undefined&&vertex!==expectedVertex)
-      throw new CommandError('The point no longer picks the expected vertex. Capture and preview the face again.')
+      throw new CommandError('该点不再拾取预期顶点。请重新拍摄并预览面部。')
   }
   const stroke=createFaceRelax(ctx,{radius,strength,mirror,mode:mode==='restore'?'Restore':'Smooth'})
-  if(!stroke.canDab(vertex))throw new CommandError('Choose an editable face vertex away from protected areas.')
+  if(!stroke.canDab(vertex))throw new CommandError('请选择远离受保护区域的可编辑面部顶点。')
   const result=stroke.dab(vertex,passes)
   const report={vertex,count:result?.count??0,peakMm:result?.peakMm??0,applied:false}
   if(preview||!result)return report
@@ -165,7 +165,7 @@ async function smoothFace(ctx,args,guard){
   const state=ctx.s,before=state.head.localSmoothing
   ctx.edit(s=>applyFaceRelax(s,result),'commit',{panel:true})
   if(ctx.s!==state||state.head.localSmoothing===before)
-    throw new CommandError('The editor rejected this brush edit. Check the face and active constraints.')
+    throw new CommandError('编辑器拒绝了此笔刷编辑。请检查面部和当前约束。')
   return {...report,applied:true}
 }
 
@@ -176,20 +176,20 @@ export function run(ctx,name,args,{signal,progress,guard=()=>signal.throwIfAbort
     case 'humanoit_set_preview':return setPreview(ctx,args)
     case 'humanoit_list_controls':return listControls(controlCatalog(ctx),args)
     case 'humanoit_set_controls':
-      progress('Updating character…')
+      progress('正在更新角色…')
       return setControls(ctx,args.changes)
     case 'humanoit_measurements':return measurementReport(ctx)
     case 'humanoit_measure_extremity':return extremityReport(ctx,args)
     case 'humanoit_smooth_face':
-      progress(args.preview?'Previewing face brush…':'Applying face brush…')
+      progress(args.preview?'正在预览面部笔刷…':'正在应用面部笔刷…')
       return smoothFace(ctx,args,guard)
     case 'humanoit_check_garment_motion':
       if(args.wizard)return import('../wizard/controller.js').then(({wizardCommand})=>
         wizardCommand(name,args,signal,ctx,{signal,progress,guard}))
       return checkGarmentMotion(ctx,args,guard,progress)
     case 'humanoit_capture':
-      progress('Rendering viewport…')
+      progress('正在渲染视口…')
       return capture(ctx,args)
-    default:throw new CommandError('Unknown control operation.')
+    default:throw new CommandError('未知控件操作。')
   }
 }

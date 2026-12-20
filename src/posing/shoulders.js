@@ -13,7 +13,7 @@ function correspondences(data,rows,columns){
     const get=side=>drivers.find(d=>names[d[0]]===name+side)
     const left=get('_l'),right=get('_r')
     if(!left||!right||left[6].length!==right[6].length||!left[6].every((v,i)=>v===right[6][i]))
-      throw Error('Shoulder targets do not match')
+      throw Error('肩部目标不匹配')
     for(let i=1;i<left[5].length;i++)controls.set(left[5][i],right[5][i])
   }
   const pairs=[]

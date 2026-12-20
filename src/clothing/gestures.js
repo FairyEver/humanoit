@@ -65,32 +65,32 @@ export function bindGarmentGestures(ctx,ui){
     }
     if(mode==='select'||ctx.sub==='Library'||item.region!==pick.region)ui.select(item.id,pick.region)
     if(mode==='select'||mode!==ui.mode)return
-    if(instance.suspended)return ctx.notify('Restore the previous fit or reset the test before editing.')
+    if(instance.suspended)return ctx.notify('编辑前请恢复之前的贴合状态或重置测试。')
     if(!supportsTool(item,mode,pick.region)){
-      ctx.notify('This tool is unavailable on this region.')
+      ctx.notify('该工具不适用于此区域。')
       return
     }
     if(mode==='tear'||mode==='repair'){
       if(mode==='tear'&&!item.regions[pick.region].damage.enabled){
-        ctx.notify('Turn on Allow runs for this region to tear it.')
+        ctx.notify('请先为此区域开启“允许抽丝”后再进行破损。')
         return
       }
       const repair=mode==='repair'
       const changed=repair?instance.repair(pick):instance.tear(pick)
-      if(!changed)return ctx.notify(repair?'Choose an existing tear to repair.':'Cannot add a tear here.')
-      const side=pick.side==='l'?'left':'right'
-      ctx.notify((repair?'Repaired tear':'Test tear')+' · '+side+' '+item.regions[pick.region].name.toLowerCase())
+      if(!changed)return ctx.notify(repair?'请选择一处已有的破损进行修复。':'此处无法添加破损。')
+      const side=pick.side==='l'?'左':'右'
+      ctx.notify((repair?'已修复破损':'测试破损')+' · '+side+' '+item.regions[pick.region].name.toLowerCase())
       ui.wake()
       return
     }
-    if((mode==='pull'||mode==='pin')&&instance.isOpen?.(pick))return ctx.notify('Grab the fabric beside the opening.')
+    if((mode==='pull'||mode==='pin')&&instance.isOpen?.(pick))return ctx.notify('请抓取开口旁的面料。')
     // Loose and tailored solvers still address a single particle.
     const grip=surfaceFamily(item)==='fitted'?pick:pick.index
     if(mode==='pin'){
       const cloth=instance.cloth
       const pin=cloth?.pinned?!cloth.pinned[pick.index]:undefined
       const result=instance.pin(grip,pin)
-      ctx.notify((pin??result)?'Fabric pinned':'Pin released')
+      ctx.notify((pin??result)?'已固定面料':'已松开固定')
       ui.wake();return
     }
     plane.setFromNormalAndCoplanarPoint(stage.camera.getWorldDirection(new Vector3()),hit.point)

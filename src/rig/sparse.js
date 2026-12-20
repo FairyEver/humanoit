@@ -4,7 +4,7 @@ const align4=n=>Math.ceil(n/4)*4
 const word=(a,i)=>new DataView(a.buffer,a.byteOffset,a.byteLength).getUint32(i,true)
 export function chunks(a){
   const n=word(a,12),start=n+28
-  if(word(a,0)!==0x46546c67||word(a,4)!==2||word(a,8)!==a.length||word(a,16)!==0x4e4f534a||word(a,start-4)!==0x004e4942||word(a,start-8)+start!==a.length)throw Error('Invalid binary glTF output.')
+  if(word(a,0)!==0x46546c67||word(a,4)!==2||word(a,8)!==a.length||word(a,16)!==0x4e4f534a||word(a,start-4)!==0x004e4942||word(a,start-8)+start!==a.length)throw Error('二进制 glTF 输出无效。')
   const json=JSON.parse(new TextDecoder().decode(a.subarray(20,20+n)))
   return {json,bin:a.subarray(start)}
 }

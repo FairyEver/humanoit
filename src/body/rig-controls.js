@@ -2,20 +2,20 @@
 // vertebrae. Derive the mapping from the original sparse rig transformation.
 const axes = ['tx', 'ty', 'tz', 'rx', 'ry', 'rz', 'log2Scale']
 const ranges = [
-  [6, 'Root'],
-  [24, 'Spine'],
-  [30, 'Head and neck'],
-  [40, 'Right arm'],
-  [50, 'Left arm'],
-  [59, 'Right leg'],
-  [68, 'Left leg'],
-  [95, 'Right hand'],
-  [122, 'Left hand'],
-  [130, 'Foot adjustment'],
-  [139, 'Proportion adjustment'],
-  [154, 'Proportions'],
-  [179, 'Right fingers'],
-  [204, 'Left fingers'],
+  [6, '根节点'],
+  [24, '脊柱'],
+  [30, '头颈部'],
+  [40, '右臂'],
+  [50, '左臂'],
+  [59, '右腿'],
+  [68, '左腿'],
+  [95, '右手'],
+  [122, '左手'],
+  [130, '足部调整'],
+  [139, '比例调整'],
+  [154, '比例'],
+  [179, '右手手指'],
+  [204, '左手手指'],
 ]
 
 export function describeRig(data) {

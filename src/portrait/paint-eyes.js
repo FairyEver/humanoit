@@ -103,7 +103,7 @@ function paint(id,x,column){
 }
 
 export async function eyeMask(id){
-  if(!looks.includes(id))throw Error('Unknown eye makeup.')
+  if(!looks.includes(id))throw Error('未知的眼部妆容。')
   const data=new Uint8Array(2*size*size),column=new Uint8Array(2*size)
   let start=performance.now()
   for(let x=1060;x<1500;x++){

@@ -76,7 +76,7 @@ export function previewOrder(fibers,guideSamples){
   // two-word descriptors resident and stream just the live permutation.
   function sortView(direction){
     const plan=transition.target
-    if(transition.pending)throw Error('Cannot index a mixed strand plan')
+    if(transition.pending)throw Error('无法为混合发丝方案建立索引')
     if(stored!==plan){
       const rows=Math.ceil(plan.words.length/2048)
       if(indices?.image.height!==rows){
@@ -135,7 +135,7 @@ export function previewOrder(fibers,guideSamples){
         counts[bin]++
       }
     }
-    if(size>movingBudget)throw Error('Adaptive hair exceeded the strand budget')
+    if(size>movingBudget)throw Error('自适应发型已超出发丝预算')
     let first=0
     for(let i=0;i<counts.length;i++){
       const n=counts[i]

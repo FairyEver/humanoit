@@ -18,12 +18,12 @@ async function background(init){
   let seq=0,error=null
   const tasks=new Map()
   function close(reason){
-    error=reason||Error('The custom fit worker was released.')
+    error=reason||Error('自定义贴合工作线程已释放。')
     worker.terminate()
     for(const t of tasks.values())t.reject(error)
     tasks.clear()
   }
-  worker.onerror=e=>close(Error(e.message||'The custom fit worker stopped.'))
+  worker.onerror=e=>close(Error(e.message||'自定义贴合工作线程已停止。'))
   worker.onmessage=({data})=>{
     const task=tasks.get(data.id)
     if(!task)return
@@ -83,7 +83,7 @@ async function run(b,cfg,options,app){
   const solved=await app.run(cfg,progress=>{signal?.throwIfAborted();onProgress?.(progress)})
   signal?.throwIfAborted()
   const {raw,scale,gui,fittedPositionsCm,vertexDeltasCm,seamDeltasCm,faceDeltaCm,reconstructedPositionsCm,names,info}=solved
-  if(!(scale>0.05&&scale<10)||!raw.every(Number.isFinite))throw Error('Unexpected fitted scale or body controls. Check units and pose.')
+  if(!(scale>0.05&&scale<10)||!raw.every(Number.isFinite))throw Error('贴合比例或身体控制值异常。请检查单位和姿势。')
   const prior=Array.from(b.fitter.fitter.fromRaw(raw))
   const translationCm=Float32Array.from(gui.subarray(444,447),x=>100*x)
   const restPositionsCm=deform(b,raw)
@@ -141,7 +141,7 @@ async function run(b,cfg,options,app){
 async function faceFit(b,solved,cfg){
   const {faceData:data,vertexDeltasCm,seamDeltasCm,info}=solved
   if(!b.head){
-    if(!b.enableHead)throw Error('The custom face pass requires the matching head archive.')
+    if(!b.enableHead)throw Error('自定义面部通道需要匹配的头部档案。')
     await b.enableHead({bytes:await readRuntime('head/model-v1.bin')})
   }
   const base=b.head.neutral(),snapshot={},templateFit=[]
@@ -155,12 +155,12 @@ async function faceFit(b,solved,cfg){
   }
   while(offset<data.length){
     const n=data[offset+8]
-    if(!Number.isInteger(n)||n<1||n>128||data[offset]<0.1||data[offset]>5)throw Error('A fitted face region is out of range. Check the target and pins.')
+    if(!Number.isInteger(n)||n<1||n>128||data[offset]<0.1||data[offset]>5)throw Error('贴合的面部区域超出范围。请检查目标和固定点。')
     const row=[...data.subarray(offset,offset+8),...data.subarray(offset+9,offset+9+n)]
-    if(!row.every(x=>Number.isFinite(x)&&Math.abs(x)<500))throw Error('The custom face fit diverged.')
+    if(!row.every(x=>Number.isFinite(x)&&Math.abs(x)<500))throw Error('自定义面部贴合已发散。')
     templateFit.push(row);offset+=n+9
   }
-  if(templateFit.length!==22||offset!==data.length)throw Error('Invalid fitted face parameter layout.')
+  if(templateFit.length!==22||offset!==data.length)throw Error('贴合后的面部参数布局无效。')
   const pins=cfg.keypoints.length/4
   let keypoints=0
   for(let i=0;i<pins;++i)if(cfg.keypoints[4*i]<24049)++keypoints
@@ -193,8 +193,8 @@ export async function alignCustomHead(b,keypoints,{signal,viewports,positionsCm,
   return enqueue(b,signal,app=>app.align({keypoints:p,views,surface}))
 }
 function checkHeadPins(p,markers){
-  if(p.length<12&&markers<3)throw Error('Place at least 3 matched points on the head.')
-  for(let i=0;i<p.length;i+=4)if(p[i]>=24049)throw Error('Place all pins on the head for a single head scan.')
+  if(p.length<12&&markers<3)throw Error('请在头部放置至少 3 个匹配点。')
+  for(let i=0;i<p.length;i+=4)if(p[i]>=24049)throw Error('单头部扫描时，请将所有固定点放在头部上。')
 }
 function enqueue(b,signal,task){
   let state=running.get(b)
@@ -203,7 +203,7 @@ function enqueue(b,signal,task){
   // invalidating another request or detaching any caller-owned buffers.
   const execute=async()=>{
     signal?.throwIfAborted()
-    if(state.closed)throw Error('The custom fit worker was released.')
+    if(state.closed)throw Error('自定义贴合工作线程已释放。')
     if(!state.app)state.app=create(b)
     let app
     try{app=await state.app}
@@ -222,7 +222,7 @@ function enqueue(b,signal,task){
 /** Manual Refine Vertices action. Retains the fitted shape, pose and scale,
  * clears prior vertex offsets, and uses the body or combined refinement mask. */
 export function refineCustom(b,positionsCm,triangles,initial,options={}){
-  if(!initial?.gui)throw Error('Run a body fit before refining vertices.')
+  if(!initial?.gui)throw Error('请先执行身体贴合，再细化顶点。')
   return fitCustom(b,positionsCm,triangles,{
     variant:initial.variant,estimateJoints:initial.diagnostics?.estimateJoints,...options,
     autoSolve:false,align:false,refine:true,fitFace:false,initial,settings:{iterations:0,applyNeckSeamSmoothing:false}

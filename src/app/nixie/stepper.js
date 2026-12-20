@@ -3,11 +3,11 @@
 import {div,tool} from '../ui.js'
 
 export function stepper(track,value,units,label,nudge,unitsPerPixel){
-  const left=tool('ChevronLeft','Decrease '+label,()=>nudge(-1),'pg-stepper-arrow')
-  const right=tool('ChevronRight','Increase '+label,()=>nudge(1),'pg-stepper-arrow')
+  const left=tool('ChevronLeft','减小 '+label,()=>nudge(-1),'pg-stepper-arrow')
+  const right=tool('ChevronRight','增大 '+label,()=>nudge(1),'pg-stepper-arrow')
   const field=div('pg-stepper-track',track,value,units)
   const box=div('readout pg-stepper',left,field,right)
-  field.title='Drag to adjust · Shift for fine control · Click to type'
+  field.title='拖动调整 · 按住 Shift 精调 · 点击输入'
   track.addEventListener('pointerdown',e=>{
     if(e.button!==0||!e.isPrimary)return
     e.preventDefault()

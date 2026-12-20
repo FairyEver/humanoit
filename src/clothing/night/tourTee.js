@@ -12,11 +12,11 @@ function jersey(name,fit={}){
     material:{roughness:.94,weaveTiling:18,weaveContrast:.16,weaveNormalStrength:.42}}
 }
 export const regions={
-  whole:jersey('Whole',{ease:0,length:100}),
-  front:jersey('Printed front'),back:jersey('Back'),
-  sleeves:jersey('Sleeves',{length:100}),
-  collar:{name:'Ribbed collar',fabric:'rib',color:'#202023',material:{weaveTiling:8,weaveContrast:.14}},
-  trim:jersey('Folded edges')
+  whole:jersey('整体',{ease:0,length:100}),
+  front:jersey('印花前片'),back:jersey('后片'),
+  sleeves:jersey('衣袖',{length:100}),
+  collar:{name:'罗纹衣领',fabric:'rib',color:'#202023',material:{weaveTiling:8,weaveContrast:.14}},
+  trim:jersey('折边')
 }
 
 export function cut(b,body,frame,item){

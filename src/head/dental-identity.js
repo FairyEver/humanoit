@@ -2,29 +2,29 @@
 // Missing adjustments preserve the authored face and animation.
 const field=(id,label,min=-1,max=1,step=.01)=>({id,label,min,max,step})
 export const crownControls=[
-  field('frontPair','Front prominence'),
-  field('roundness','Roundness'),
-  field('irregularity','Irregularity',0),
-  field('seed','Variation seed',0,999,1)
+  field('frontPair','前牙突出度'),
+  field('roundness','圆润度'),
+  field('irregularity','不规则度',0),
+  field('seed','变化种子',0,999,1)
 ]
 export const smileControls=[
-  field('gumExposure','Gum exposure'),
-  field('width','Smile width'),
-  field('curve','Corner lift'),
-  field('balance','Lower teeth'),
-  field('asymmetry','Asymmetry'),
-  field('thinning','Lip thinning'),
-  field('cheeks','Cheek lift')
+  field('gumExposure','牙龈暴露'),
+  field('width','微笑宽度'),
+  field('curve','嘴角上扬'),
+  field('balance','下排牙齿'),
+  field('asymmetry','不对称'),
+  field('thinning','嘴唇变薄'),
+  field('cheeks','脸颊提升')
 ]
-export const enamelControls=[field('Whiteness','Whiteness'),field('GumTone','Gum tone')]
+export const enamelControls=[field('Whiteness','白度'),field('GumTone','牙龈色调')]
 export function checkDentalIdentity(head){
   for(const [values,fields] of [[head.teeth,crownControls],[head.smileStyle,smileControls]]){
     if(values===undefined)continue
-    if(!values||typeof values!=='object'||Array.isArray(values))throw Error('Invalid dental identity')
+    if(!values||typeof values!=='object'||Array.isArray(values))throw Error('无效的牙齿特征')
     for(const {id,label,min,max,step} of fields){
       const value=values[id]
       if(value!==undefined&&(!Number.isFinite(value)||value<min||value>max||step===1&&!Number.isInteger(value)))
-        throw Error('Invalid dental setting · '+label)
+        throw Error('无效的牙齿设置 · '+label)
     }
   }
 }

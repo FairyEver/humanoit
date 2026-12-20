@@ -53,17 +53,17 @@ export function packageHandler({root=modelRoot,pack,source,download=downloadVeri
     const expected=(req.socket.encrypted?'https://':'http://')+host
     if(!loopback.has(req.socket.remoteAddress)||!/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(host)||
        origin!==undefined&&origin!==expected||req.headers['sec-fetch-site']&&req.headers['sec-fetch-site']!=='same-origin')
-      return json(403,{error:'Local requests only.'})
-    if(!methods.includes(req.method))return json(405,{error:'Unsupported method.'})
+      return json(403,{error:'仅允许本地请求。'})
+    if(!methods.includes(req.method))return json(405,{error:'不支持的请求方法。'})
     const id=ids.get(req.url)
     const group=builds.get(req.url)
     const content=req.url===libraryRoute
     const [revision,index,...extra]=(req.headers['x-humanoit']||'').split(':')
     if(content||req.url===libraryStatusRoute){
       try{manifestRecord(revision)}
-      catch{return json(400,{error:'Invalid library revision.'})}
+      catch{return json(400,{error:'无效的资源库修订版本。'})}
       if(extra.length||(content&&req.method==='GET'?!/^(0|[1-9]\d?)$/.test(index):index!==undefined))
-        return json(400,{error:'Invalid library request.'})
+        return json(400,{error:'无效的资源库请求。'})
     }
     if(req.method==='GET'){
       if(req.url===libraryStatusRoute){
@@ -77,7 +77,7 @@ export function packageHandler({root=modelRoot,pack,source,download=downloadVeri
           const state=await inspectCharacter(pack,root,job.signal,source)
           return json(200,state)
         }
-        catch{if(!res.destroyed)return json(500,{error:'Could not verify character files.'});return}
+        catch{if(!res.destroyed)return json(500,{error:'无法校验角色文件。'});return}
       }
       if(req.url===packageBase){
         const installed=await Promise.all(Object.keys(managed).map(async name=>{
@@ -96,15 +96,15 @@ export function packageHandler({root=modelRoot,pack,source,download=downloadVeri
         const bytes=content?await library.get(revision,Number(index)):
           id?await model(id):await readMountedFile(req.url.slice(fileRoute('').length),pack,root,source)
         return res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Length':bytes.length}).end(bytes)
-      }catch{return json(404,{error:'Missing or incompatible package file.'})}
+      }catch{return json(404,{error:'扩展包文件缺失或不兼容。'})}
     }
     const item=content?{revision}:group?characterPackages[group]:managed[id]
     if(!item||origin!==expected||req.headers['x-humanoit']!==item.revision||
        req.headers['transfer-encoding']||Number(req.headers['content-length']||0)!==0)
-      return json(400,{error:'Review the current package terms first.'})
+      return json(400,{error:'请先查阅当前扩展包条款。'})
     // Serialize assembly across groups that share DNA and source bundles.
     const job=content?'library':group?'character':id
-    if(busy.has(job))return json(409,{error:'Already installing. Check again shortly.'})
+    if(busy.has(job))return json(409,{error:'正在安装中，请稍后再试。'})
     busy.add(job)
     const controller=new AbortController()
     res.once('close',()=>{if(!res.writableEnded)controller.abort()})
@@ -131,7 +131,7 @@ export function packageHandler({root=modelRoot,pack,source,download=downloadVeri
       report({bytes:item.bytes,verified:true})
     }catch(error){
       if(group)prepared=undefined
-      if(!res.destroyed)report({error:error instanceof SetupError?error.message:'Could not download and verify this package. Check your connection and disk space, then retry.'})
+      if(!res.destroyed)report({error:error instanceof SetupError?error.message:'无法下载并校验此扩展包。请检查网络连接和磁盘空间后重试。'})
     }finally{busy.delete(job);res.end()}
   }
 }

@@ -42,7 +42,7 @@ function remember(rig,id,snapshot,layers,t){
 function encodeSource(snapshot){
   const w=new Writer(sourceSize)
   for(const k of snapshotFields)w.xyz(snapshot[k])
-  requireDNA(w.p===sourceSize,'Invalid source face size.')
+  requireDNA(w.p===sourceSize,'源面部大小无效。')
   return w.result()
 }
 function base64(bytes){
@@ -92,9 +92,9 @@ async function readArchive(){
   const raw=gunzipSync(bytes)
   const view=new DataView(raw.buffer,raw.byteOffset,raw.byteLength)
   const size=view.getUint32(4,true),start=8+((size+3)&~3)
-  requireDNA(view.getUint32(0)===0x46464131&&start<raw.byteLength,'Invalid face archive.')
+  requireDNA(view.getUint32(0)===0x46464131&&start<raw.byteLength,'无效的面部归档。')
   const t=JSON.parse(new TextDecoder().decode(raw.subarray(8,8+size)))
-  requireDNA(t.version===1&&t.meshes?.length===50&&t.meshes[0].count===24049,'Wrong face revision.')
+  requireDNA(t.version===1&&t.meshes?.length===50&&t.meshes[0].count===24049,'面部修订版本不正确。')
   const types={u1:Uint8Array,u2:Uint16Array,f4:Float32Array}
   for(const [name,[type,offset,count]] of Object.entries(t.arrays)){
     t[name]=new types[type](raw.buffer,raw.byteOffset+start+offset,count)
@@ -105,11 +105,11 @@ async function readArchive(){
     for(let j=0;j<ids.length;j++)ids[j]=reader.u32()
     reader.expect(ids.length);reader.take(4*ids.length)
     reader.expect(ids.length)
-    for(const id of ids)requireDNA(reader.u32()===id&&id<mesh.count,'Invalid face vertex layout.')
+    for(const id of ids)requireDNA(reader.u32()===id&&id<mesh.count,'面部顶点布局无效。')
     const faces=new Int32Array(reader.u32()*4)
     for(let j=0;j<faces.length;j+=4){
       const n=reader.u32()
-      requireDNA(n===3||n===4,'Invalid face polygon.')
+      requireDNA(n===3||n===4,'无效的面部多边形。')
       for(let k=0;k<4;k++)faces[j+k]=k<n?ids[reader.u32()]:-1
     }
     return faces
@@ -120,8 +120,8 @@ function assembly(){
   return loaded??=readArchive().catch(error=>{loaded=null;throw error})
 }
 function checkFit(p,n,label){
-  requireDNA(p?.length===3*n,label+' has the wrong vertex count.')
-  for(let i=0;i<p.length;i++)requireDNA(Math.abs(p[i])<1000,label+' is outside the supported coordinate range.')
+  requireDNA(p?.length===3*n,label+' 的顶点数量不正确。')
+  for(let i=0;i<p.length;i++)requireDNA(Math.abs(p[i])<1000,label+' 超出支持的坐标范围。')
 }
 function positions(t,fit){
   const p=[]
@@ -155,44 +155,44 @@ function geometry(t,fit){
     w.u32(f.bytes);w.xyz(p[i]);w.raw(t['uv'+i])
     w.xyz(polygonNormals(p[i],t.faces[i]))
     w.raw(t['topology'+i])
-    requireDNA(w.p===start+4+f.bytes,'Unexpected '+f.name+' size.')
+    requireDNA(w.p===start+4+f.bytes,f.name+' 大小不符合预期。')
   }
   return w.result()
 }
 function definition(t,fit){
   const p=new Float32Array(3*bones)
-  requireDNA(fit.bindLocal.length===9*bones,'Expected 870 neutral face joints.')
+  requireDNA(fit.bindLocal.length===9*bones,'需要 870 个中性面部关节。')
   for(let i=0;i<bones;i++){
-    requireDNA(!i||t.parents[i]===fit.parents[i],'The face hierarchy is incompatible.')
+    requireDNA(!i||t.parents[i]===fit.parents[i],'面部层级不兼容。')
     for(let j=0;j<3;j++){
       p[i*3+j]=fit.bindLocal[i*9+j]
-      requireDNA(Math.abs(fit.bindLocal[i*9+3+j]-t.rotation[i*3+j])<.0001,'Unexpected neutral face rotation.')
+      requireDNA(Math.abs(fit.bindLocal[i*9+3+j]-t.rotation[i*3+j])<.0001,'意外的中性面部旋转。')
     }
   }
-  checkFit(p,bones,'Face joint translation')
+  checkFit(p,bones,'面部关节平移')
   const w=new Writer(t.definition.length+6*(bones*4+4))
   w.raw(t.definition);w.xyz(p);w.xyz(t.rotation)
   return w.result()
 }
 async function model(b,options){
-  requireDNA(b?.engine==='epic'&&b.enableHead,'Open the MetaHuman head editor to use face DNA.')
+  requireDNA(b?.engine==='epic'&&b.enableHead,'请打开 MetaHuman 头部编辑器以使用面部 DNA。')
   if(!b.head)await b.enableHead(options)
-  requireDNA(b.head?.neutral,'Missing face calibration model.')
+  requireDNA(b.head?.neutral,'缺少面部校准模型。')
   return b.head
 }
 function readMesh(t,data){
   const r=new Reader(data)
-  r.expect(t.meshes.length,'facial mesh')
+  r.expect(t.meshes.length,'面部网格')
   const meshes=t.meshes.map(({name,lod,count,bytes},i)=>{
-    r.expect(bytes,name+' record size')
+    r.expect(bytes,name+' 记录大小')
     const positions=r.xyz(count,1000)
-    requireDNA(equalBytes(r.take(t['uv'+i].length),t['uv'+i]),'The '+name+' texture layout is incompatible.')
+    requireDNA(equalBytes(r.take(t['uv'+i].length),t['uv'+i]),name+' 的纹理布局不兼容。')
     const normals=r.xyz(count,1.001)
     for(let j=0;j<normals.length;j+=3){
       const d=normals[j]**2+normals[j+1]**2+normals[j+2]**2
-      requireDNA(Math.abs(d-1)<.01,'The '+name+' normal table is invalid.')
+      requireDNA(Math.abs(d-1)<.01,name+' 的法线表无效。')
     }
-    requireDNA(equalBytes(r.take(t['topology'+i].length),t['topology'+i]),'The '+name+' topology or skin weights are incompatible.')
+    requireDNA(equalBytes(r.take(t['topology'+i].length),t['topology'+i]),name+' 的拓扑或蒙皮权重不兼容。')
     return {name,lod,positions,normals}
   })
   r.done()
@@ -201,14 +201,14 @@ function readMesh(t,data){
 function readSkeleton(t,data){
   const prefix=data.length===t.definition.length+6*(bones*4+4)?t.definition:t.originalPrefix
   const r=new Reader(data)
-  requireDNA(equalBytes(r.take(prefix.length),prefix),'Expected the matching 870-joint MetaHuman facial rig.')
+  requireDNA(equalBytes(r.take(prefix.length),prefix),'需要匹配的 870 关节 MetaHuman 面部绑定。')
   const translations=r.xyz(bones,1000),rotation=r.xyz(bones,720)
   r.done()
   const joints=new Float64Array(translations.length)
   const rotations=[],q=new Quaternion(),v=new Vector3(),e=new Euler(),rad=Math.PI/180
   for(let i=0;i<bones;i++){
     const j=i*3
-    for(let k=0;k<3;k++)requireDNA(Math.abs(rotation[j+k]-t.rotation[j+k])<.0001,'Custom face joint rotations are unsupported.')
+    for(let k=0;k<3;k++)requireDNA(Math.abs(rotation[j+k]-t.rotation[j+k])<.0001,'不支持自定义面部关节旋转。')
     q.setFromEuler(e.set(rotation[j]*rad,rotation[j+1]*rad,rotation[j+2]*rad,'ZYX'))
     v.fromArray(translations,j)
     if(i){
@@ -220,7 +220,7 @@ function readSkeleton(t,data){
     rotations.push(q.clone())
     v.toArray(joints,j)
   }
-  checkFit(joints,bones,'Face joint')
+  checkFit(joints,bones,'面部关节')
   return {joints:Float32Array.from(joints),translations,rotation}
 }
 function valid(value){
@@ -273,11 +273,11 @@ async function faceTask(task){
     throw error
   }
 }
-export async function exportFaceDNA(b,{head={},name='MetaHuman Face',includeMetadata=true,headOptions}={}){
+export async function exportFaceDNA(b,{head={},name='MetaHuman 面部',includeMetadata=true,headOptions}={}){
   return faceTask(async()=>{
     const state=structuredClone(head)
     const [t,rig]=await Promise.all([assembly(),model(b,headOptions)])
-    if(state.preset?.startsWith('dna:'))requireDNA(rig.hasIdentity?.(state.preset),'The source face needs to be reopened first.')
+    if(state.preset?.startsWith('dna:'))requireDNA(rig.hasIdentity?.(state.preset),'需要先重新打开源面部。')
     const fit=rig.neutral(state)
     const source=originalLayers(rig,state.preset,fit)
     const layers={...t,...(source??{defn:definition(t,fit),geom:geometry(t,fit)})}
@@ -296,13 +296,13 @@ export async function importFaceDNA(b,file,{headOptions,inspect=false}={}){
     for(const k of ['bhvr','mlbh','rbfb','rbfe','jbmd','twsw']){
       const layer=layers.get(k)
       requireDNA(layer?.revision===t.parts[k]&&(equalBytes(layer.payload,t[k])||k==='jbmd'&&equalBytes(layer.payload,t.shortJbmd)),
-        'This file needs a different MetaHuman face behavior model.')
+        '此文件需要不同的 MetaHuman 面部行为模型。')
     }
     const skeleton=readSkeleton(t,layers.get('defn').payload)
     const meshes=readMesh(t,layers.get('geom').payload)
     const snapshot={joints:skeleton.joints}
     active.forEach((key,i)=>{if(key)snapshot[key]=meshes[i].positions})
-    const name=displayName(desc.name||file?.name?.replace(/\.dna$/i,'')||'MetaHuman Face')
+    const name=displayName(desc.name||file?.name?.replace(/\.dna$/i,'')||'MetaHuman 面部')
     let head=null,identity=null,hasState=false
     if(!inspect){
       const rig=await model(b,headOptions)
@@ -311,7 +311,7 @@ export async function importFaceDNA(b,file,{headOptions,inspect=false}={}){
       if(head?.preset?.startsWith('dna:'))identity=head.preset
       if(!head&&rig.registerNeutral){
         const digest=await hash(bytes)
-        requireDNA(digest,'Open Humanoit on localhost or HTTPS to register an imported face.')
+        requireDNA(digest,'请在 localhost 或 HTTPS 环境下打开 Humanoit 以注册导入的面部。')
         identity=rig.registerNeutral('dna:'+digest,snapshot)
         remember(rig,identity,snapshot,layers,t)
         head={preset:identity}
@@ -328,7 +328,7 @@ export async function importFaceDNA(b,file,{headOptions,inspect=false}={}){
 // neither the stored rig's behavior nor any mutable imported face.
 export async function faceLayout(key){
   const t=await assembly(),id=active.indexOf(key)
-  if(id<0||!key)throw Error('Unsupported face part')
+  if(id<0||!key)throw Error('不支持的面部部件')
   return {name:t.meshes[id].name,count:t.meshes[id].count,uv:t['uv'+id],layout:t['topology'+id]}
 }
 
@@ -349,7 +349,7 @@ export async function eyeAccessoryFit(){
     layout.expect(n)
     for(let j=0;j<n;j++){
       const tex=layout.u32()
-      requireDNA(tex<n&&ids[j]<t.meshes[i].count,'Invalid eye surface layout.')
+      requireDNA(tex<n&&ids[j]<t.meshes[i].count,'眼部表面布局无效。')
       uv[2*j]=coord[2*tex];uv[2*j+1]=coord[2*tex+1]
     }
     layout.expect(n);layout.take(4*n)

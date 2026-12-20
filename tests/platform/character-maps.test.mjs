@@ -27,7 +27,7 @@ test('skin shading requires a verified body and no additional downloads',async t
   assert.equal(bytes,0)
   const {pack,root,dir}=await sandbox(t)
   const signal=new AbortController().signal
-  await assert.rejects(installCharacter('maps',{pack,root,signal,progress:()=>{}}),/body model/i)
+  await assert.rejects(installCharacter('maps',{pack,root,signal,progress:()=>{}}),/身体模型/)
   assert.deepEqual(await readdir(dir),[])
 })
 
@@ -52,12 +52,12 @@ test('portable shading finds the nearest surfaces on both sides of a vertex',asy
 test('the map converter rejects a corrupt body and never replaces a staged file',async t=>{
   const {dir,outputs}=await sandbox(t)
   const body=Buffer.from('not a body')
-  await assert.rejects(convertMaps({body,outputs}),/checksum/)
+  await assert.rejects(convertMaps({body,outputs}),/校验和不匹配/)
   assert.deepEqual(await readdir(dir),[])
-  await assert.rejects(convertMaps({body,outputs:{...outputs,[keys[1]]:outputs[keys[0]]}}),/distinct/)
+  await assert.rejects(convertMaps({body,outputs:{...outputs,[keys[1]]:outputs[keys[0]]}}),/互不相同/)
   await mkdir(dirname(outputs[keys[1]]),{recursive:true})
   await writeFile(outputs[keys[1]],'existing')
-  await assert.rejects(convertMaps({body,outputs}),/new, distinct/)
+  await assert.rejects(convertMaps({body,outputs}),/新的、互不相同/)
   assert.equal(await readFile(outputs[keys[1]],'utf8'),'existing')
 })
 
@@ -77,7 +77,7 @@ test('an isolated offline bake matches the original map hashes and reuses both f
     await writeFile(path,body,{mode:0o600})
     const controller=new AbortController()
     await assert.rejects(convertMaps({body,outputs,signal:controller.signal,progress:message=>{
-      if(message.includes('occlusion'))setImmediate(()=>controller.abort())
+      if(message.includes('环境光遮蔽'))setImmediate(()=>controller.abort())
     }}),{name:'AbortError'})
     assert.deepEqual(await readdir(dir),['pack'])
     const messages=[]
@@ -85,8 +85,8 @@ test('an isolated offline bake matches the original map hashes and reuses both f
       progress:({message})=>messages.push(message),receivePack:()=>assert.fail('Unexpected download')}
     await installCharacter('maps',config)
     for(const key of keys)assert.equal((await readMountedFile(key,pack,root)).length,108824)
-    assert.ok(messages.some(message=>message.includes('occlusion')))
-    assert.ok(messages.some(message=>message.includes('thickness')))
+    assert.ok(messages.some(message=>message.includes('环境光遮蔽')))
+    assert.ok(messages.some(message=>message.includes('皮肤厚度')))
     messages.length=0
     await installCharacter('maps',config)
     assert.equal(messages.length,1)

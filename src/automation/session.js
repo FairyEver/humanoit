@@ -9,14 +9,14 @@ const duration=5*60_000
 const devServer=typeof __HUMANOIT_DEV_MCP__==='undefined'?null:__HUMANOIT_DEV_MCP__
 export function editorSession(ctx){
   const changes=new EventTarget()
-  let active=null,message='Off',restoring=false,closing=false
+  let active=null,message='已关闭',restoring=false,closing=false
   function update(value){
     message=value
     changes.dispatchEvent(new Event('change'))
   }
   function connected(){
-    update('Connected · '+(active.access==='control'?'Editor control':'Inspect only')+
-      (active.saved?'':' · Browser storage unavailable, pairing lasts for this tab'))
+    update('已连接 · '+(active.access==='control'?'编辑器控制':'仅检查')+
+      (active.saved?'':' · 浏览器存储不可用，配对仅在此标签页有效'))
   }
   function openingProject(signal){
     return !!signal&&!signal.aborted&&active?.job?.name==='humanoit_open_project'&&active.job.abort.signal===signal
@@ -35,7 +35,7 @@ export function editorSession(ctx){
       if(!allowed)target.files=target.capture=false
     }else if(target.access==='control'&&['files','capture'].includes(scope))target[scope]=allowed
     else return
-    if(!active)return update(remember(ctx,target,false)?'Off':'Browser storage unavailable. Preferences could not be saved.')
+    if(!active)return update(remember(ctx,target,false)?'已关闭':'浏览器存储不可用，无法保存偏好设置。')
     active.folder=ctx.files.folderId
     active.remembered=remember(ctx,active,true)
     if(!active.remembered)active.saved=false
@@ -73,9 +73,9 @@ export function editorSession(ctx){
   function leaveProject(){
     // A project change ends authority over its scene. Only Disable MCP
     // should also turn off the user's startup preference.
-    if(active)stop('Project changed',editorSuspend)
+    if(active)stop('项目已更改',editorSuspend)
   }
-  function disable(reason='Off'){
+  function disable(reason='已关闭'){
     if(active){
       remember(ctx,active,false)
       forgetKey(active.link)
@@ -91,15 +91,15 @@ export function editorSession(ctx){
       if(session!==active||socket.readyState!==WebSocket.OPEN)return
       const packet=JSON.stringify({id,...fields})
       if(packet.length>maxOutput||packet.length>maxOutput/3&&new TextEncoder().encode(packet).length>maxOutput)
-        socket.send(JSON.stringify({id,error:'Result too large. Request a smaller capture or page.'}))
+        socket.send(JSON.stringify({id,error:'结果过大。请请求更小的拍摄或分页。'}))
       else socket.send(packet)
     }
-    if(session.job)return send({error:'Wait for the current editor command.'})
+    if(session.job)return send({error:'请等待当前编辑器命令完成。'})
     const poll=name==='humanoit_wizard_poll'
     if(!poll&&name!=='humanoit_inspect'){
       if(commands[name].handler==='wizard'&&session.pollRequired)
-        return send({error:'Editor reopened. Poll the current wizard again before continuing. Check the project and interrupted jobs.'})
-      if(session.recheck)return send({error:'Editor reopened. Inspect it before continuing. Check the project and interrupted jobs.'})
+        return send({error:'编辑器已重新打开。继续之前请重新轮询当前向导，并检查项目及被中断的任务。'})
+      if(session.recheck)return send({error:'编辑器已重新打开。继续之前请先检查它，并检查项目及被中断的任务。'})
     }
     if((session.recheck||session.pollRequired)&&poll)args={wizardId:args?.wizardId}
     const abort=new AbortController()
@@ -107,7 +107,7 @@ export function editorSession(ctx){
     const signal=commands[name].handler==='wizard'?
       AbortSignal.any([abort.signal,(projectAccess?session.scans:session.wizard).signal]):abort.signal
     session.job={name,grant:permission(name,args),abort}
-    let timer,stage='Working…'
+    let timer,stage='处理中…'
     const progress=label=>{
       if(signal.aborted||session.job?.abort!==abort)return
       if(label)stage=String(label).slice(0,180)
@@ -115,7 +115,7 @@ export function editorSession(ctx){
     }
     try{
       if(commands[name].handler){
-        if(!api)throw new CommandError('Update Companion to use this tool.')
+        if(!api)throw new CommandError('请更新伴侣服务以使用此工具。')
         timer=setInterval(progress,5000)
       }
       const result=await runEditorCommand(ctx,session.access,name,args,{files:session.files,capture:session.capture,signal,progress,transfer:session.wizard.signal})
@@ -136,8 +136,8 @@ export function editorSession(ctx){
       }
       send({result})
     }catch(e){
-      const error=signal.aborted?'Access revoked. Inspect the editor before retrying.':
-        e instanceof CommandError?e.message.slice(0,180):'Could not run this editor command.'
+      const error=signal.aborted?'访问权限已撤销。重试前请先检查编辑器。':
+        e instanceof CommandError?e.message.slice(0,180):'无法运行此编辑器命令。'
       send({error})
     }finally{
       clearInterval(timer)
@@ -148,8 +148,8 @@ export function editorSession(ctx){
   function retry(session){
     if(active!==session)return
     session.retrying=true
-    update(!session.key?'Bridge unreachable · Retrying every 2.5 seconds':
-      session.profile?'Waiting for assistant · Reconnecting automatically':'Waiting for the original assistant · Renew if its pairing is missing')
+    update(!session.key?'无法连接桥接 · 每 2.5 秒重试':
+      session.profile?'正在等待助手 · 自动重新连接':'正在等待原助手 · 若配对缺失请续订')
     clearTimeout(session.retry)
     session.retry=setTimeout(()=>connect(session),2500)
   }
@@ -158,7 +158,7 @@ export function editorSession(ctx){
     if(!session.key&&Date.now()>=session.until)return expire(session)
     let socket
     try{socket=session.socket=new WebSocket('ws://127.0.0.1:'+session.port+endpoint)}
-    catch{return update('Local connections are blocked in this browser.')}
+    catch{return update('此浏览器已阻止本地连接。')}
     const nonce=crypto.randomUUID()
     const current=()=>active===session&&session.socket===socket
     let checking=false
@@ -223,7 +223,7 @@ export function editorSession(ctx){
           // A newer server may advertise a tool this tab has not loaded.
           // Reject only that request, without turning off MCP or its grants.
           const {id}=requestEnvelope.parse(packet)
-          socket.send(JSON.stringify({id,error:'This editor version does not support that command. Check the server and editor versions. Keep the current pairing.'}))
+          socket.send(JSON.stringify({id,error:'此编辑器版本不支持该命令。请检查服务器和编辑器版本，并保留当前配对。'}))
           return
         }
         if(session.previous){
@@ -234,11 +234,11 @@ export function editorSession(ctx){
         await dispatch(session,socket,command.data)
       }catch{
         if(!current())return
-        if(session.paired)return disable('Unexpected editor protocol. Pair again.')
+        if(session.paired)return disable('意外的编辑器协议。请重新配对。')
         // A different process listening on this port has no access. The
         // user can pair afresh without losing their permission choices.
         socket.close(1000)
-        update('Could not verify this assistant. Copy fresh pairing instructions.')
+        update('无法验证此助手。请复制新的配对说明。')
       }
     }
   }
@@ -250,7 +250,7 @@ export function editorSession(ctx){
     forgetKey(session.link)
     session.retrying=false
     if(socket&&socket.readyState<WebSocket.CLOSING)socket.close(1000)
-    update('Code expired · Copy instructions for a new code')
+    update('配对码已过期 · 请复制新配对码的说明')
   }
   function start(settings,launcher,ticket,jobs){
     const {link,port,control,capture,files}=settings
@@ -265,12 +265,12 @@ export function editorSession(ctx){
       session.pending=ticket.key
       session.until=ticket.until
       session.expiry=setTimeout(()=>expire(session),ticket.until-Date.now())
-      update('Waiting for the local MCP bridge')
+      update('正在等待本地 MCP 桥接')
       connect(session)
     }else if(ticket){
-      update('Reconnecting to the paired assistant…')
+      update('正在重新连接已配对的助手…')
       connect(session)
-    }else update('Ready to pair · Copy instructions below')
+    }else update('可以配对 · 请复制下方说明')
     return session
   }
   // Only one tab should retry a trusted connection. Otherwise a second
@@ -296,35 +296,35 @@ export function editorSession(ctx){
       let launcher
       if(web){
         if(!await ensureCompanion('connection',{interactive:false})){
-          update('Reconnect Companion to resume MCP')
+          update('请重新连接伴侣服务以恢复 MCP')
           return
         }
         await ensureCompanion('mcp',{interactive:false})
         launcher=currentCompanion().services.mcp
       }
       const ticket=await restoreKey(ctx,settings)
-      if(web&&!launcher?.available&&!ticket)return update('Connect Companion to resume MCP')
+      if(web&&!launcher?.available&&!ticket)return update('请连接伴侣服务以恢复 MCP')
       function resume(lock){
         if(active||closing||origin!==ctx.origin)return
         const latest=preferences(ctx)
         if(!latest?.enabled||latest.link!==settings.link)return
-        if(!lock)return update('MCP is active in another editor tab')
+        if(!lock)return update('MCP 已在另一个编辑器标签页中启用')
         if(!ticket&&launcher?.available)latest.port=launcher.port
         const session=start(latest,launcher,ticket)
         return own(session)
       }
       if(navigator.locks)navigator.locks.request('humanoit.mcp.'+settings.link,{ifAvailable:true},resume)
       else resume(true)
-    }catch{update('Could not restore MCP. Enable it to pair again.')}
+    }catch{update('无法恢复 MCP。请启用后重新配对。')}
     finally{restoring=false}
   }
   window.addEventListener('storage',event=>{
     if(event.key!==preference&&event.key!==null)return
     const latest=preferences(ctx)
-    if(active&&(!latest?.enabled||latest.link!==active.link))stop('MCP settings changed in another tab')
+    if(active&&(!latest?.enabled||latest.link!==active.link))stop('MCP 设置已在另一个标签页中更改')
   })
   window.addEventListener('humanoit-companion-disconnected',()=>{
-    if(web&&active)stop('Companion disconnected',editorSuspend)
+    if(web&&active)stop('伴侣服务已断开连接',editorSuspend)
   })
   window.addEventListener('humanoit-companion-changed',()=>{
     if(web&&ctx.origin&&currentCompanion()?.connected)restore()
@@ -336,7 +336,7 @@ export function editorSession(ctx){
   })
   window.addEventListener('pagehide',()=>{
     closing=true
-    stop('Off',editorSuspend)
+    stop('已关闭',editorSuspend)
   })
   window.addEventListener('pageshow',event=>{
     if(event.persisted){closing=false;restore()}
@@ -348,7 +348,7 @@ export function editorSession(ctx){
     // Renewing a missing local record must not cancel authorized jobs
     // that are still running in this tab. Disable still revokes them.
     const jobs=active.key&&!active.paired?{wizard:active.wizard,scans:active.scans}:null
-    if(jobs)stop('Renewing pairing…',editorSuspend,true)
+    if(jobs)stop('正在续订配对…',editorSuspend,true)
     else disable()
     enable(access==='control',chosen,{files,capture},jobs)
   }
@@ -356,10 +356,10 @@ export function editorSession(ctx){
     const {launcher,profile,link}=active
     const server=launcher?.command?launcher:devServer
     const args=profile?['--profile='+link]:[]
-    return server?'Use the Humanoit MCP stdio server for this editor with this exact configuration '+
+    return server?'请为此编辑器使用以下确切配置的 Humanoit MCP stdio 服务器 '+
       JSON.stringify({command:server.command,args:[...server.args,location.origin,...args]}):
-      'From my trusted Humanoit checkout, use the local MCP stdio server (node mcp/server.mjs '+
-      [location.origin,...args].join(' ')+', resolve the script to its absolute path)'
+      '请从受信任的 Humanoit 代码副本中使用本地 MCP stdio 服务器（node mcp/server.mjs '+
+      [location.origin,...args].join(' ')+'，并将脚本解析为绝对路径）'
   }
   return {
     enable,disable,replacePairing,restore,leaveProject,rememberProject,setPermission,openingProject,changes,
@@ -381,8 +381,8 @@ export function editorSession(ctx){
     async pairingLine(){
       if(!active)return ''
       if(active.key)return launchLine()+
-        '. Use one server with this exact configuration'+(active.profile?', including --profile': ' and the original client name')+
-        '. Call humanoit_inspect and allow automatic reconnection. If the server reports no saved pairing with this configuration, ask me to click “Renew pairing and copy” in AI assistant settings once. Only call humanoit_pair with fresh instructions. Keep the current wizard and never replay a command.'
+        '。请使用一个采用此确切配置的服务器'+(active.profile?'，包含 --profile':'，并使用原始客户端名称')+
+        '。调用 humanoit_inspect 并允许自动重新连接。如果服务器报告此配置没有已保存的配对，请让我在 AI 助手设置中点击一次“续订配对并复制”。仅在收到新的说明时调用 humanoit_pair。保留当前向导，切勿重放命令。'
       if(active.pending||active.code&&Date.now()>=active.until)expire(active)
       if(!active.code){
         const session=active
@@ -396,17 +396,17 @@ export function editorSession(ctx){
             return rememberKey(ctx,session,key,undefined,session.until)
         }).catch(()=>{})
         session.retry=setTimeout(()=>connect(session),2000)
-        update('Waiting for the local MCP bridge')
+        update('正在等待本地 MCP 桥接')
       }
       // A user can reload as soon as the clipboard reports success.
       const session=active
       await session.storing
-      if(active!==session||!session.code)throw Error('Pairing changed. Copy the current instructions again.')
+      if(active!==session||!session.code)throw Error('配对已更改。请重新复制当前说明。')
       return launchLine()+
-        ' on this computer. Read humanoit://guide, call humanoit_pair with code '+active.code+
-        (active.launcher||active.port!==port?' and port '+active.port:'')+
-        ', then call humanoit_inspect. Continue any task I supplied immediately, including a wizard build. '+
-        'If I only requested a connection, confirm it without editing. Never save the pairing code.'
+        ' 运行在这台电脑上。阅读 humanoit://guide，使用配对码 '+active.code+
+        (active.launcher||active.port!==port?' 和端口 '+active.port:'')+
+        ' 调用 humanoit_pair，然后调用 humanoit_inspect。立即继续我提供的任何任务，包括向导构建。'+
+        '如果我仅请求建立连接，请确认连接而不要编辑。切勿保存配对码。'
     }
   }
 }

@@ -129,7 +129,7 @@ export function bakeOutfit(stage,geometry,resolution=2048,{tile=null}={}){
       renderer.readRenderTargetPixels(target,0,0,w,h,pixels)
       let populated=0
       for(let j=3;j<pixels.length;j+=256)if(pixels[j])populated++
-      if(populated<w*h/1600)throw Error('The graphics device could not bake the material atlas.')
+      if(populated<w*h/1600)throw Error('图形设备无法烘焙材质图集。')
       maps.push(pixels)
     }
   }finally{
@@ -140,8 +140,8 @@ export function bakeOutfit(stage,geometry,resolution=2048,{tile=null}={}){
   dilate(maps,w,h,Math.ceil(h/185))
   if(single)return {maps,w,h}
   const [albedo,roughness,normal]=maps
-  const map=materialMap(albedo,w,h,'Surface color',true)
-  const roughnessMap=materialMap(roughness,w,h,'Surface roughness')
-  const normalMap=materialMap(normal,w,h,'Surface normal')
-  return new T.MeshStandardMaterial({map,normalMap,roughnessMap,metalnessMap:roughnessMap,roughness:1,metalness:surface.makeup?.enabled?1:0,name:'Character surface'})
+  const map=materialMap(albedo,w,h,'表面颜色',true)
+  const roughnessMap=materialMap(roughness,w,h,'表面粗糙度')
+  const normalMap=materialMap(normal,w,h,'表面法线')
+  return new T.MeshStandardMaterial({map,normalMap,roughnessMap,metalnessMap:roughnessMap,roughness:1,metalness:surface.makeup?.enabled?1:0,name:'角色表面'})
 }

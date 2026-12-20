@@ -23,9 +23,9 @@ let scratch=new Int16Array(0)
 export function packLockMotion(motion,rig){
   const count=motion.length/width
   if(!(motion instanceof Float32Array)||!Number.isInteger(count)||count<1||count>maxLocks)
-    throw Error('Invalid lock motion size')
+    throw Error('无效的发束运动尺寸')
   const leaders=rig?.parentRepresentatives,parent=rig?.parent
-  if(leaders&&parent?.length!==count)throw Error('Lock motion does not match rig')
+  if(leaders&&parent?.length!==count)throw Error('发束运动与绑定不匹配')
   const capacity=2+count*(2*width+1)
   if(scratch.length<capacity)scratch=new Int16Array(capacity)
   const words=scratch
@@ -35,7 +35,7 @@ export function packLockMotion(motion,rig){
   for(let i=0;i<count;i++){
     const start=i*width,leader=leaders?leaders[parent[i]]:i
     if(leader!==i){
-      if(!(leader<count&&leader>=0&&parent[leader]===parent[i]))throw Error('Invalid lock motion leader')
+      if(!(leader<count&&leader>=0&&parent[leader]===parent[i]))throw Error('无效的发束运动引导')
       if(shared(motion,start,leader*width)){
         words[2+i]=-1-leader
         continue
@@ -48,7 +48,7 @@ export function packLockMotion(motion,rig){
       const x=Math.round(motion[k]*xyz),y=Math.round(motion[k+1]*xyz),
         z=Math.round(motion[k+2]*xyz),t=Math.round(motion[k+3]*angle)
       if(!(Math.max(Math.abs(x),Math.abs(y),Math.abs(z),Math.abs(t))<=32767)){
-        for(let k=start;k<start+width;k++)if(!Number.isFinite(motion[k]))throw Error('Non-finite lock motion')
+        for(let k=start;k<start+width;k++)if(!Number.isFinite(motion[k]))throw Error('发束运动存在非有限值')
         words.set(new Int16Array(motion.buffer,motion.byteOffset+start*4,2*width),low)
         p=low+2*width
         mask=-1
@@ -70,7 +70,7 @@ export function packLockMotion(motion,rig){
   return words.slice(0,p)
 }
 
-function invalid(){throw Error('Invalid lock motion packet')}
+function invalid(){throw Error('无效的发束运动数据包')}
 
 export function lockMotionLength(packet){
   if(!(packet instanceof Int16Array)||packet[0]!==magic||!(packet[1]>0&&packet[1]<=maxLocks)||

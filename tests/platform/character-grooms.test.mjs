@@ -28,10 +28,10 @@ test('retired hairstyle packages are unavailable and existing private files stay
   }
   await assert.rejects(installCharacter('grooms',{root,pack,signal:new AbortController().signal,progress:()=>{},
     prepareTools:()=>assert.fail('unexpected setup'),receivePack:()=>assert.fail('unexpected download')}),
-    /Unknown character package/)
+    /未知的角色资源包/)
   for(const name of old){
     const key=base+name+'.bin'
-    await assert.rejects(readMountedFile(key,pack,root),/Unknown package file/)
+    await assert.rejects(readMountedFile(key,pack,root),/未知的扩展包文件/)
     assert.equal(await readFile(join(folder,key),'utf8'),name)
   }
 })

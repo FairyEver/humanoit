@@ -166,7 +166,7 @@ function displaced(source,fitted,initial,intensity,endpoint){
 export function createIdentity(b,rig,mesh,archive,editor){
   const ids=rig.variant==='body'?archive.bodyIndex0:null
   const [low,high]=extent(mesh.positions)
-  requireDNA(high-low>30&&high-low<400,'Unrecognized body stature.')
+  requireDNA(high-low>30&&high-low<400,'无法识别的身体身高。')
   const prior=editor.prior??estimatePrior(b,mesh.positions,ids)
   const state=editor.state??null
   const initial=stateOptions(state,prior)

@@ -38,7 +38,7 @@ async function prepare(id,pack,root,signal){
     const mod=await import('./character-maps/index.mjs')
     let body
     try{body=await readMountedFile(bodyKey,pack,root)}
-    catch{throw new SetupError('Set up the body model before installing skin shading.')}
+    catch{throw new SetupError('请先设置身体模型，再安装皮肤着色。')}
     check=mod.checkMaps
     convert=job=>mod.convertMaps({...job,body})
   }else if(id==='rig'){
@@ -47,10 +47,10 @@ async function prepare(id,pack,root,signal){
   }else if(id==='dna'){
     const mod=await import('./character-dna/index.mjs')
     check=mod.checkDna;convert=mod.convertDna
-  }else throw new SetupError('Unsupported package. Update Companion.')
+  }else throw new SetupError('不支持的扩展包。请更新伴侣服务。')
   if(check){
     const result=await check({signal})
-    if(!result.available)throw new SetupError(result.reason||'Install the required conversion tools first.')
+    if(!result.available)throw new SetupError(result.reason||'请先安装所需的转换工具。')
   }
   return convert
 }
@@ -67,8 +67,8 @@ async function existing(item,pack,root,signal){
 // visible. Never modify an imported directory or replace its files.
 export async function installCharacter(id,{pack,root,progress,signal,receivePack,prepareTools}){
   const item=characterPackages[id]
-  if(!Object.hasOwn(characterPackages,id))throw new SetupError('Unknown character package.')
-  progress({bytes:0,message:'Checking local files…'})
+  if(!Object.hasOwn(characterPackages,id))throw new SetupError('未知的角色资源包。')
+  progress({bytes:0,message:'正在检查本地文件…'})
   if(await existing(item,pack,root,signal))return
   if(id!=='maps')await prepareTools?.({signal,
     progress:({message})=>progress({bytes:0,message})})
@@ -87,25 +87,25 @@ export async function installCharacter(id,{pack,root,progress,signal,receivePack
       outputs[key]=path
     }
     signal.throwIfAborted()
-    message('Converting on this computer…')
-    let phase='starting conversion'
+    message('正在本机转换…')
+    let phase='开始转换'
     try{await convert({sources,outputs,signal,progress:text=>{phase=text;message(text)}})}
     catch(error){
       signal.throwIfAborted()
       if(error instanceof SetupError)throw error
       const code=['EPERM','EACCES','ENOSPC','ENAMETOOLONG','EBUSY','EROFS','ENOENT','EEXIST'].includes(error.code)?' ('+error.code+')':''
-      throw new SetupError('Conversion failed for '+item.title+' during “'+phase+'”'+code+'. Verified sources were kept.')
+      throw new SetupError('转换 '+item.title+' 在“'+phase+'”阶段失败'+code+'。已验证的源文件已保留。')
     }
-    message('Checking generated files…')
+    message('正在校验生成的文件…')
     for(const key of item.outputs){
       try{await readPackFile(key,temp)}
-      catch{throw new SetupError('Incompatible output for '+key+'. Your existing files were preserved.')}
+      catch{throw new SetupError('输出不兼容（'+key+'）。现有文件已保留。')}
     }
     const target=join(base,id),previous=target+'.previous-'+randomUUID()
     const current=await lstat(target).catch(e=>{if(e.code!=='ENOENT')throw e})
     signal.throwIfAborted()
     if(current){
-      if(!current.isDirectory()||await realpath(target)!==target)throw new SetupError('Unexpected character package destination.')
+      if(!current.isDirectory()||await realpath(target)!==target)throw new SetupError('角色资源包目标位置异常。')
       await rename(target,previous)
     }
     try{await rename(temp,target)}

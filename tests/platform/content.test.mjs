@@ -39,9 +39,9 @@ test('previous Companion keeps its existing routes without probing unsupported l
 })
 
 test('starter IDs and the independently versioned Humanoit library stay consistent',()=>{
-  assert.equal(names.asian,'Petite')
-  assert.equal(names.anime,'Anime')
-  assert.equal(presets.neutral.label,'Neutral')
+  assert.equal(names.asian,'娇小')
+  assert.equal(names.anime,'动漫')
+  assert.equal(presets.neutral.label,'中性')
   assert.deepEqual(starter.feet.map(f=>f.id),['defined-instep','soft-porcelain','forefoot-contact','footsie2'])
   assert.deepEqual(starter.hands.map(h=>h.id),['tapered-almond'])
   assert.ok(starter.hands.every(h=>h.name&&h.identity.version===1))
@@ -161,7 +161,7 @@ test('invalid library manifests never trigger file requests',async t=>{
       calls.push(record.url)
       await writeFile(path,doc)
     }})
-    await assert.rejects(store.install(revision,()=>{},new AbortController().signal),/library|too large/)
+    await assert.rejects(store.install(revision,()=>{},new AbortController().signal),/无效的资源库(?:清单|文件)|资源库扩展包过大/)
     assert.deepEqual(calls,[contentOrigin+pin(doc).sha256])
   }
 })
@@ -172,15 +172,15 @@ test('first setup offers the official face and hairstyle as separate verified pa
   const hair=hairPackages.find(item=>item.id==='shadow-blonde')
   assert.ok(face.starter&&hair.starter)
   assert.equal(face.title,'Sora 05')
-  assert.equal(hair.title,'Shadow Blonde · Layered Waves')
+  assert.equal(hair.title,'Shadow Blonde · 层次波浪发')
   assert.match(hair.strandSha256,/^[0-9a-f]{64}$/)
   assert.deepEqual(hair.keys.map(key=>key.split('.').pop()),['jpg','hair'])
-  for(const key of [...face.keys,...hair.keys])await assert.rejects(verifiedFile(key,new Uint8Array(1)),/verification/)
+  for(const key of [...face.keys,...hair.keys])await assert.rejects(verifiedFile(key,new Uint8Array(1)),/校验失败/)
   const data={format:'humanoit-face-1',id:face.id,version:face.version,head:{preset:'neutral'},look:{},lighting:{}}
   const bytes=Buffer.from(JSON.stringify(data))
   assert.deepEqual(faceRecipe(face,bytes).head,data.head)
-  assert.throws(()=>faceRecipe(hair,bytes),/does not match/)
-  assert.throws(()=>faceRecipe({...face,version:99},bytes),/does not match/)
+  assert.throws(()=>faceRecipe(hair,bytes),/不匹配/)
+  assert.throws(()=>faceRecipe({...face,version:99},bytes),/不匹配/)
 })
 
 test('local faces use a pinned private portrait and cannot be downloaded or published',async t=>{
@@ -196,12 +196,12 @@ test('local faces use a pinned private portrait and cannot be downloaded or publ
   t.after(()=>rm(root,{recursive:true,force:true}))
   const store=libraryStore({root,pack:root,download:()=>assert.fail('unexpected network request')})
   await assert.rejects(store.check(item.revision))
-  await assert.rejects(store.install(item.revision,()=>{},new AbortController().signal),/Local import only/)
+  await assert.rejects(store.install(item.revision,()=>{},new AbortController().signal),/仅支持本地导入/)
   const data={format:'humanoit-face-1',id:item.id,version:1,head:{preset:'neutral'},look:{},lighting:{}}
   const bytes=thumb=>Buffer.from(JSON.stringify({...data,thumb}))
   const portrait='data:image/jpeg;base64,QQ=='
-  await assert.rejects(verifiedFile(item.keys[0],bytes(portrait)),/verification/)
-  assert.throws(()=>faceRecipe(item,bytes('https://example.invalid/preview.jpg')),/portrait/)
+  await assert.rejects(verifiedFile(item.keys[0],bytes(portrait)),/校验失败/)
+  assert.throws(()=>faceRecipe(item,bytes('https://example.invalid/preview.jpg')),/肖像/)
   assert.equal(faceRecipe(item,bytes(portrait)).thumb,portrait)
 })
 
@@ -218,7 +218,7 @@ test('fourth foot preset resolves through private manifests on a Companion with 
     const doc=Buffer.from(contentManifest(item))
     assert.deepEqual(manifestRecord(item.revision),pin(doc))
     for(const record of [pin(doc),...JSON.parse(doc).files])assert.ok(!libraryObjects.has(objectName(record)))
-    await assert.rejects(store.install(item.revision,()=>{},new AbortController().signal),/Local import only/)
+    await assert.rejects(store.install(item.revision,()=>{},new AbortController().signal),/仅支持本地导入/)
   }
   const options={items,install:()=>assert.fail('private transfer'),status:async()=> 'installed'}
   assert.deepEqual(await syncLibrary(['core'],options),['core',...items.flatMap(item=>item.keys)])

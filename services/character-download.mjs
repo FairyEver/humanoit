@@ -15,7 +15,7 @@ export class SetupError extends Error {}
 export async function privateDirectory(parent,name){
   const path=join(await realpath(parent),name)
   await mkdir(path,{recursive:true,mode:0o700})
-  if(await realpath(path)!==path)throw new SetupError('Unexpected link in the local package directory.')
+  if(await realpath(path)!==path)throw new SetupError('本地扩展包目录中存在异常链接。')
   return path
 }
 
@@ -31,7 +31,7 @@ export async function verifiedSource(path,source){
 
 export function checkBlob(bytes,item){
   if(bytes.length!==item.bytes||hash(bytes)!==item.sha256)
-    throw new SetupError('Source verification failed for '+item.name+'. No new package was mounted.')
+    throw new SetupError('来源校验失败（'+item.name+'）。未挂载新的扩展包。')
   return bytes
 }
 
@@ -46,7 +46,7 @@ async function saveBlob(root,item,bytes,signal){
 }
 
 export function characterSourceUrl(item){
-  if(!/^UnrealEngine-\d+$/.test(item.remote)||!/^\w{40}$/.test(item.pack))throw Error('Invalid dependency pack.')
+  if(!/^UnrealEngine-\d+$/.test(item.remote)||!/^\w{40}$/.test(item.pack))throw Error('无效的依赖包。')
   return sourceHost+'/'+item.remote+'/'+item.pack
 }
 
@@ -54,10 +54,10 @@ export function characterSourceUrl(item){
 // SHA-256 digest for every extracted member before passing it to any reader.
 export async function unpackSources(items,compressed){
   const [spec]=items
-  if(compressed.length!==spec.compressed)throw new SetupError('Incomplete source download. Retry the package.')
+  if(compressed.length!==spec.compressed)throw new SetupError('源文件下载不完整。请重试安装扩展包。')
   const raw=await expand(compressed,{maxOutputLength:spec.expanded})
   if(raw.length!==spec.expanded||hash(raw,'sha1')!==spec.pack)
-    throw new SetupError('Unexpected Epic dependency archive. Check for a package update.')
+    throw new SetupError('Epic 依赖归档异常。请检查是否有扩展包更新。')
   return items.map(item=>checkBlob(raw.subarray(item.offset,item.offset+item.bytes),item))
 }
 
@@ -68,12 +68,12 @@ async function receive(item,report,signal){
   const length=response.headers.get('content-length')
   if(response.status!==200||length!==null&&Number(length)!==item.compressed){
     await response.body?.cancel()
-    throw new SetupError('Publisher response changed or was unavailable for '+item.name+' (HTTP '+response.status+').')
+    throw new SetupError('发布方响应发生变化或不可用（'+item.name+'，HTTP '+response.status+'）。')
   }
   const archive=Buffer.alloc(item.compressed)
   let offset=0
   for await(const chunk of response.body){
-    if(offset+chunk.length>archive.length)throw new SetupError('Publisher response exceeded the expected size.')
+    if(offset+chunk.length>archive.length)throw new SetupError('发布方响应超出预期大小。')
     archive.set(chunk,offset)
     offset+=chunk.length
     report(offset)
@@ -96,7 +96,7 @@ export async function fetchSources(root,items,{progress,signal,receivePack=recei
     for(const item of group)if(!await verifiedSource(sources[item.name],item))missing.push(item)
     const [first]=group
     if(missing.length){
-      progress({bytes:done,message:'Downloading '+missing[0].name})
+      progress({bytes:done,message:'正在下载 '+missing[0].name})
       let next=0
       const archive=await receivePack(first,n=>{
         if(n>=next){progress({bytes:done+n});next=n+262144}
@@ -106,7 +106,7 @@ export async function fetchSources(root,items,{progress,signal,receivePack=recei
       for(const [i,item] of missing.entries())await saveBlob(root,item,parts[i],signal)
     }
     done+=first.compressed
-    progress({bytes:done,message:(missing.length?'Verified ':'Reused ')+first.name})
+    progress({bytes:done,message:(missing.length?'已校验 ':'已复用 ')+first.name})
   }
   return sources
 }

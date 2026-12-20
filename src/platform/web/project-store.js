@@ -5,9 +5,9 @@ import {browserProjects} from './projects.js'
 import {listHairstyles,readHairstyle} from './hairstyles.js'
 
 const permission={mode:'readwrite'}
-const changed=()=>problem(409,'The Projects folder changed. Choose a folder and save a new copy.')
+const changed=()=>problem(409,'项目文件夹已变更。请重新选择文件夹并另存一份副本。')
 const selectFolder=()=>{
-  if(!window.showDirectoryPicker)throw Error('Open this editor in a browser that supports folder access.')
+  if(!window.showDirectoryPicker)throw Error('请在支持文件夹访问的浏览器中打开此编辑器。')
   return window.showDirectoryPicker({id:'humanoit-projects',...permission})
 }
 
@@ -40,7 +40,7 @@ export async function createProjectStore({
   }
   async function authorize(){
     const entry=current
-    if(!entry)throw Error('Choose a Projects folder first.')
+    if(!entry)throw Error('请先选择项目文件夹。')
     try{await entry.files.authorize()}
     catch(error){
       if(entry===current)setConnected(false)
@@ -55,7 +55,7 @@ export async function createProjectStore({
     try{
       projects=await pick()
       if(await projects.queryPermission(permission)!=='granted'&&await projects.requestPermission(permission)!=='granted')
-        throw Error('Allow read and write access or choose another Projects folder.')
+        throw Error('请允许读写访问，或选择其他项目文件夹。')
     }catch(error){
       if(error.name==='AbortError')return false
       throw error
@@ -91,7 +91,7 @@ export async function createProjectStore({
   async function access(folderId,action){
     const entry=current
     if(!entry||folderId!==entry.id)throw changed()
-    if(!connected)throw Error('Allow access to the Projects folder or choose another folder.')
+    if(!connected)throw Error('请允许访问项目文件夹，或选择其他文件夹。')
     try{
       const result=await action(entry)
       if(current!==entry)throw changed()
@@ -99,7 +99,7 @@ export async function createProjectStore({
     }catch(error){
       if(entry===current&&['NotAllowedError','SecurityError'].includes(error.name)){
         setConnected(false)
-        throw Error('Folder access was denied. Allow access or choose another Projects folder.')
+        throw Error('文件夹访问被拒绝。请允许访问，或选择其他项目文件夹。')
       }
       throw error
     }

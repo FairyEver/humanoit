@@ -26,19 +26,19 @@ async function request(asset,signal){
     if([301,302,303,307,308].includes(res.status)&&res.headers.has('location')){
       await res.body?.cancel()
       url=new URL(res.headers.get('location'),url)
-      if(!allowedRedirect(origin,url))throw new AssetError('Unexpected publisher redirect.')
+      if(!allowedRedirect(origin,url))throw new AssetError('发布方重定向异常。')
       continue
     }
     const length=res.headers.get('content-length')
     const valid=range?res.status===206&&res.headers.get('content-range')==='bytes '+range+'/'+asset.archiveBytes:res.status===200
     if(!valid||length!==null&&Number(length)!==transferSize(asset)){
       await res.body?.cancel()
-      if(res.status>=500)throw Error('Publisher unavailable.')
-      throw new AssetError('Unexpected download response (HTTP '+res.status+').')
+      if(res.status>=500)throw Error('发布方服务不可用。')
+      throw new AssetError('下载响应异常（HTTP '+res.status+'）。')
     }
     return res.body
   }
-  throw new AssetError('Too many publisher redirects.')
+  throw new AssetError('发布方重定向次数过多。')
 }
 
 export async function downloadVerified(path,asset,update,signal){
@@ -51,7 +51,7 @@ export async function downloadVerified(path,asset,update,signal){
   async function* count(source){
     for await(const chunk of source){
       transferred+=chunk.length
-      if(transferred>max)throw new AssetError('Download exceeded expected size.')
+      if(transferred>max)throw new AssetError('下载内容超出预期大小。')
       update(transferred)
       yield chunk
     }
@@ -59,7 +59,7 @@ export async function downloadVerified(path,asset,update,signal){
   async function* check(source){
     for await(const chunk of source){
       written+=chunk.length
-      if(written>asset.bytes)throw new AssetError('File exceeded expected size.')
+      if(written>asset.bytes)throw new AssetError('文件超出预期大小。')
       hash.update(chunk)
       yield chunk
     }
@@ -73,7 +73,7 @@ export async function downloadVerified(path,asset,update,signal){
     const decode=asset.compressed?[createInflateRaw()]:[]
     await pipeline(body,count,...decode,check,output.createWriteStream(),{signal:job})
     if(transferred!==max||written!==asset.bytes||hash.digest('hex')!==asset.sha256)
-      throw new AssetError('Size or SHA-256 verification failed.')
+      throw new AssetError('大小或 SHA-256 校验失败。')
     job.throwIfAborted()
     await rename(tmp,path)
   }finally{

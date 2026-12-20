@@ -72,7 +72,7 @@ export function bindPortraitLook(figure,light,model,source,{hideBrows,hideHair})
 // Attachments and base identity assets are fixed for a whole solve.
 export async function createPortraitSampler(ctx,state,data){
   const {photo}=data
-  if(!photo||data.crop||!state.attachments?.faceReferenceFront?.height)throw Error('Align the front face before sampling.')
+  if(!photo||data.crop||!state.attachments?.faceReferenceFront?.height)throw Error('采样前请先对齐正面面部。')
   const {renderer}=ctx.stage
   const scene=new Scene(),light=makeLight(scene)
   const figure=await createFigure(ctx.body)
@@ -100,10 +100,10 @@ export async function createPortraitSampler(ctx,state,data){
   }catch(e){dispose();throw e}
 
   async function draw(candidate,{hideBrows=false,hideHair=false,rect,model}){
-    if(closed)throw Error('Portrait sampler disposed.')
+    if(closed)throw Error('肖像采样器已释放。')
     const {x=0,y=0,width,height}=rect??photo
     if(![x,y,width,height].every(Number.isInteger)||x<0||y<0||width<=0||height<=0||
-      x+width>photo.width||y+height>photo.height)throw Error('Invalid portrait sample bounds.')
+      x+width>photo.width||y+height>photo.height)throw Error('肖像采样范围无效。')
     if(!model){
       const key=poseKey(candidate)
       if(key!==signature){pose=evaluate(ctx,candidate);signature=key}
@@ -115,7 +115,7 @@ export async function createPortraitSampler(ctx,state,data){
     const look=bindPortraitLook(figure,light,model,candidate.look,{hideBrows,hideHair})
     // Motion playback is independent of appearance. Always compare resting hair.
     if(figure.studio?.simulation)figure.studio.stop()
-    if(closed)throw Error('Portrait sampler disposed.')
+    if(closed)throw Error('肖像采样器已释放。')
     const prev=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),level=renderer.getActiveMipmapLevel()
     const {needsUpdate,enabled}=renderer.shadowMap
     target.setSize(width,height)

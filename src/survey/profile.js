@@ -1,13 +1,13 @@
 import {smooth} from '../math/mesh.js'
 
 export const profileOffsets={
-  waistDepth:['Waist forward',-22,22],
-  lumbarCurve:['Lumbar arch',-14,14],
-  thighDepth:['Upper thigh forward',-20,20],
-  seatBlend:['Seat to thigh',-12,12],
-  shoulderDepth:['Shoulder forward',-16,16],
-  shoulderRoot:['Shoulder attachment',-10,12],
-  neckBlend:['Nape transition',-10,10]
+  waistDepth:['腰部前移',-22,22],
+  lumbarCurve:['腰椎弧度',-14,14],
+  thighDepth:['大腿上部前移',-20,20],
+  seatBlend:['臀部至大腿过渡',-12,12],
+  shoulderDepth:['肩部前移',-16,16],
+  shoulderRoot:['肩部连接',-10,12],
+  neckBlend:['后颈过渡',-10,10]
 }
 
 const bell=(x,r)=>Math.exp(-((x/r)**2))

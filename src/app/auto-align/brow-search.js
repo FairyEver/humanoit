@@ -108,7 +108,7 @@ export async function searchBrows(state,sampler,target,progress){
   // probes move both sides at once then choose their best signs separately.
   // The weak bilateral prior matters most where the fringe hides samples.
   for(const [pass,size] of [48,26,13].entries()){
-    await progress('Comparing rendered brow silhouettes · '+(pass+1)+'/3')
+    await progress('正在比较渲染的眉毛剪影 · '+(pass+1)+'/3')
     for(const key of keys){
       const center=controls(best.state),trials=[best]
       // The broad follicle field is only needed when the local widths saturate.
@@ -133,7 +133,7 @@ export async function searchBrows(state,sampler,target,progress){
         best=a===b?a:await evaluate(combine(best.state,best.state.look,sides))
       }
     }
-    await progress('Comparing rendered brow pigment and density · '+(pass+1)+'/3')
+    await progress('正在比较渲染的眉毛色素与密度 · '+(pass+1)+'/3')
     for(const key of [...(both?shared:[]),'tone','warmth']){
       const base=best.state,t=tone,a=warmth
       for(const sign of [-1,1]){
@@ -154,6 +154,6 @@ export async function searchBrows(state,sampler,target,progress){
   const sides=names.map((side,i)=>({side,samples:target.support[i],start:initial.cost[i],end:best.cost[i]}))
   const info={changes,changed:changes.length,sides,start:initial.total,end:best.total,units:'rendered profile loss',renders}
   if(!both)info.obscured=names[active.indexOf(false)]
-  if(!changes.length)info.reason='No reliable improvement to rendered brows.'
+  if(!changes.length)info.reason='渲染的眉毛没有可靠改善。'
   return {state:best.state,info}
 }

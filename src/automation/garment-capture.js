@@ -16,7 +16,7 @@ function areaCrop({camera,model,figure},{area,side}){
     wrap:['spine_04',.24],hip:['thigh'+suffix,.19]
   }[area]
   const i=figure.body.jointNames.indexOf(joint)
-  if(i<0)throw new CommandError('Could not locate the requested joint. Supply a crop with roi.')
+  if(i<0)throw new CommandError('无法定位请求的关节。请使用 roi 提供裁剪区域。')
   const p=new Vector3().fromArray(model.joints,3*i).applyMatrix4(figure.group.matrixWorld).project(camera)
   const width=height*gate.height/gate.width
   const center=(n,span)=>Math.max(0,Math.min(1-span,n-span/2))
@@ -86,7 +86,7 @@ function renderDetail(ctx,args,layer){
       const draw=()=>{
         const frame=photo(ctx)
         if(!frames.length&&!contributes(ctx,layer,frame))
-          throw new CommandError('The selected garment is not discernible in this crop. Check the layer, occlusion and framing.')
+          throw new CommandError('所选服装在此裁剪区域中不可见。请检查图层、遮挡和取景。')
         return frame
       }
       if(lighting!=='grazing')frames.push(draw())
@@ -94,7 +94,7 @@ function renderDetail(ctx,args,layer){
       if(lighting==='sweep')frames.push(graze(stage,1,draw))
       const cameraKey=projectionKey(camera,width,height)
       if(expectedCameraKey&&cameraKey!==expectedCameraKey)
-        throw new CommandError('Camera changed. Check the full view and crop again.')
+        throw new CommandError('相机已更改。请检查完整视图和裁剪区域。')
       result={id,version,angle,lighting,roi,width,height,cameraKey,frames}
     }finally{
       camera.view=view
@@ -120,13 +120,13 @@ function compose(frames,{width,height,roi,lighting,angle},reference,referenceRoi
   if(reference){
     const r=referenceRoi,w=r.width*reference.width,h=r.height*reference.height
     const scale=Math.min(width/w,height/h)
-    g.fillText(angle==='left'?'Approved left profile':'Approved front',width/2,26,width)
+    g.fillText(angle==='left'?'已批准左侧轮廓':'已批准正面',width/2,26,width)
     g.drawImage(reference,r.x*reference.width,r.y*reference.height,w,h,
       (width-w*scale)/2,bar+(height-h*scale)/2,w*scale,h*scale)
   }
   for(const [i,frame] of frames.entries()){
     const index=i+Number(!!reference),x=index%columns*width,y=Math.floor(index/columns)*(height+bar)
-    const label=lighting==='sweep'?['Current light','Grazing left','Grazing right'][i]:'Fitted result'
+    const label=lighting==='sweep'?['当前光照','左侧掠射光','右侧掠射光'][i]:'拟合结果'
     g.fillText(label,x+width/2,y+26,width)
     g.drawImage(frame,x,y+bar)
   }
@@ -141,37 +141,37 @@ export async function captureGarmentDetail(ctx,args,{signal,guard,progress},refe
     guard()
     if(ctx.origin!==origin||ctx.s!==s||ctx.model!==model||ctx.stage!==stage||ctx.undo?.at(-1)!==edit||
       !stage?.model||versionOf(ctx)!==version)
-      throw new CommandError('Character or outfit changed. Read humanoit_list_outfit again.')
+      throw new CommandError('角色或穿搭已更改。请重新读取 humanoit_list_outfit。')
     if(!s.wardrobe?.items.some(item=>item.id===id&&item.visible)||s.look.clothing===false)
-      throw new CommandError('Choose a visible worn layer from humanoit_list_outfit.')
+      throw new CommandError('请从 humanoit_list_outfit 中选择可见的穿着图层。')
     if(ctx.view.spin||ctx.motion?.active||ctx.motion?.dynamic||ctx.motion?.loading||ctx.motion?.baking||
       ctx.footLift?.active||ctx.clothing?.pattern||
       ctx.dom?.references?.active||stage.cropGate||stage.reference)
-      throw new CommandError('Stop playback and spin. Leave Pattern, References, comparison and custom camera gates.')
+      throw new CommandError('请停止播放和旋转，并退出 Pattern、References、对比和自定义相机限制。')
     if(ctx.clothing?.overlay&&ctx.clothing.overlay!=='none'||['rig','clay','wire'].includes(stage.pipeline?.id))
-      throw new CommandError('Use Full shading and disable diagnostic overlays first.')
+      throw new CommandError('请先使用完整着色并禁用诊断覆盖层。')
   }
   check()
-  if(wizard&&!referenceFile)throw new CommandError('Missing approved dressed view.')
-  progress('Preparing garment detail…')
+  if(wizard&&!referenceFile)throw new CommandError('缺少已批准的着装视图。')
+  progress('正在准备服装细节…')
   try{
     await Promise.all([stage.figure.surface.library.ready(),readyGarmentMaps(stage.figure.group)])
   }catch{
     check()
-    throw new CommandError('Check skin and garment maps before capturing a detail.')
+    throw new CommandError('拍摄细节前请检查皮肤和服装贴图。')
   }
   check()
   const reference=referenceFile?await createImageBitmap(referenceFile):null
   try{
     check()
     const layer=stage.figure.group.children.find(g=>g.visible&&g.userData.ultrahumanGarment?.id===id)
-    if(!layer)throw new CommandError('Wait for the worn layer to finish fitting.')
+    if(!layer)throw new CommandError('请等待穿着图层完成贴合。')
     const {frames,...result}=renderDetail(ctx,args,layer)
     check()
     const canvas=compose(frames,result,reference,wizard?.referenceRoi)
     const data=canvas.toDataURL('image/png').split(',')[1]
     if(!data||data.length>(wizard?maxEncoded:24*1024*1024-4096))
-      throw new CommandError('Detail PNG too large. Try a smaller size.')
+      throw new CommandError('细节 PNG 过大。请尝试更小的尺寸。')
     return {...result,image:{mimeType:'image/png',data}}
   }finally{reference?.close()}
 }

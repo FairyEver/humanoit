@@ -17,7 +17,7 @@ const red=(tex,x,y)=>tex.data[tex.offset(x,y)]/255
 
 function region(m,item,texturePixels){
   const u=garmentUniforms(m)
-  if(!u)throw Error('The original fitted materials are required for export.')
+  if(!u)throw Error('导出需要原始的贴合材质。')
   const s={}
   for(const [key,uniform] of Object.entries(u))s[key.slice(2)]=uniform.value
   for(const key of ['color','opacity','roughness','metalness'])s[key]=m[key]
@@ -25,13 +25,13 @@ function region(m,item,texturePixels){
   s.stocking=!!m.defines.CLOTH_STOCKING
   s.stockingFolds=!!m.defines.CLOTH_STOCKING_FOLDS
   if(s.builtinWeave&&!s.weaveNormalMapSet&&typeof Image!=='undefined')
-    throw Error('The stocking weave texture is unavailable. Let it finish loading and retry.')
+    throw Error('丝袜织纹纹理尚不可用。请等待其加载完成后重试。')
   if(s.stockingFolds&&s.tensionMode&&s.wrinkleStrength&&!s.wrinkleMapSet&&typeof Image!=='undefined')
-    throw Error('The stocking fold texture is unavailable. Let it finish loading and retry.')
+    throw Error('丝袜褶皱纹理尚不可用。请等待其加载完成后重试。')
   for(const key of ['colorMap','opacityMap','normalMap','roughnessMap','weaveNormalMap','footMask',
     'baseWrinkleMap','wrinkleMap','emissionMap','detailNormal','detailOcclusion']){
     if(item?.regions?.[m.name]?.material?.[key]&&!s[key+'Set'])
-      throw Error(`The ${m.name} ${key} texture is unavailable. Let it finish loading or replace it and retry.`)
+      throw Error(`材质 ${m.name} ${key} 纹理尚不可用。请等待其加载完成，或替换后重试。`)
     s[key]=texturePixels(s[key])
   }
   const angle=T.MathUtils.degToRad(s.rotation)

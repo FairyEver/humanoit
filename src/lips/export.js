@@ -29,7 +29,7 @@ export async function exportLipMaps(look){
     if(c.group!=='Lips')continue
     const value=look[c.id]??c.default??0
     if(c.type==='color'?typeof value!=='string'||!/^#[0-9a-f]{6}$/i.test(value):!Number.isFinite(value))
-      throw Error('Invalid lip appearance setting')
+      throw Error('无效的嘴唇外观设置')
     controls[c.id]=value
   }
   for(const [channel,name] of ['height','pigment-variation','roughness','wetness'].entries()){

@@ -197,7 +197,7 @@ export function strands(base,styled,s,field,fibers=children(base,styled,s),conta
     const invalidCompact=mode===2&&(
       !(slots instanceof Uint32Array)||slots.length!==count*N||!Number.isInteger(height)||height<1||height>rows)
     if(invalidCompact||(mode===1&&height!==rows)||(mode===3&&height!==0))
-      throw Error('Hair contacts changed during playback. Rebuild Dynamic.')
+      throw Error('播放期间头发接触发生了变化，请重建动力学。')
     const {offsetMode,offsets,slotMap}=uniforms
     // Compact and dense offsets can change without changing the guide field.
     if(fine&&(mode===1||mode===2||offsetMode.value===1||offsetMode.value===2))motionVersion=undefined

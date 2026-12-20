@@ -148,12 +148,12 @@ export function usageRoutes({file,password,now}={}){
         if(key)store.forget(key)
         res.setHeader('Set-Cookie',cookie(''))
       }else{
-        if(!loginAttempt(req))return login(429,'Too many attempts. Try again in a minute.')
+        if(!loginAttempt(req))return login(429,'尝试次数过多，请在一分钟后再试。')
         if(req.headers['content-type']?.split(';')[0]!=='application/x-www-form-urlencoded')return done(415)
         const raw=await readBody(req,512)
         if(raw===null)return done(413)
         const value=new URLSearchParams(raw).get('password')||''
-        if(!timingSafeEqual(expected,digest(value)))return login(401,'Incorrect password.')
+        if(!timingSafeEqual(expected,digest(value)))return login(401,'密码错误。')
         const fresh=randomBytes(32).toString('hex')
         if(key)store.forget(key)
         store.remember(sessionKey(fresh))

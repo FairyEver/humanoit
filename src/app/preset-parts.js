@@ -16,7 +16,7 @@ function attachment(dst,src,key){
 // never transplant a body attachment when the user has selected Head only.
 export function applyParts(current,source,part){
   if(!['head','body','both'].includes(part)||current.engine!=='epic'||source.engine!=='epic')
-    throw Error('Choose a MetaHuman preset to apply individual parts.')
+    throw Error('请选择 MetaHuman 预设以应用单独的部位。')
   const state=copy(current)
   if(part!=='body'){
     const {expression,rawExpression,teeth}=state.head
@@ -50,7 +50,7 @@ export function presetChoices(ctx,id,saved){
   const name=saved?.state.name??labelOf(id)
   const card=saved?null:bodyPreset(id)
   const head=!!saved||!!card?.face||!!ctx.library.get(id)?.faceId
-  const use=part=>ctx.task('Applying '+name+'…',async()=>{
+  const use=part=>ctx.task('正在应用 '+name+'…',async()=>{
     const next=saved?normalizeProject(saved.state,ctx.library):stateFor(id,'epic',ctx.library)
     const state=applyParts(ctx.snapshot(),next,part)
     // Saved character cards already carry an explicit fill in their look.
@@ -61,11 +61,11 @@ export function presetChoices(ctx,id,saved){
     await ctx.replace(state,{id:idBefore,fit:false,keep:true})
     if(part!=='body'){ctx.marker=null;ctx.gauge=null;ctx.panel(true)}
     ctx.drawer(null)
-    ctx.notify(name+' · '+({head:'Head',body:'Body',both:'Head and body'})[part]+' applied')
+    ctx.notify(name+' · '+({head:'头部',body:'身体',both:'头部与身体'})[part]+'已应用')
   })
   const actions=[]
-  if(head)actions.push(['Apply head only','ScanFace',()=>use('head')])
-  actions.push(['Apply body only','PersonStanding',()=>use('body')])
-  if(head)actions.push(['Apply head and body','UserRound',()=>use('both')])
+  if(head)actions.push(['仅应用头部','ScanFace',()=>use('head')])
+  actions.push(['仅应用身体','PersonStanding',()=>use('body')])
+  if(head)actions.push(['应用头部与身体','UserRound',()=>use('both')])
   return actions
 }

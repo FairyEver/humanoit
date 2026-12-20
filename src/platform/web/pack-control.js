@@ -7,7 +7,7 @@ export async function controlPack(){
   if(!sw)return null
   const worker=new URL('/pack-worker.js',location.origin)
   if(sw.controller&&sw.controller.scriptURL!==worker.href)
-    throw Error('Unexpected service worker. Use a dedicated editor origin.')
+    throw Error('意外的 Service Worker。请使用专用的编辑器源。')
   try{
     registration=await sw.register(worker,{type:'module',updateViaCache:'none'})
   }catch(error){
@@ -17,16 +17,16 @@ export async function controlPack(){
     return null
   }
   if(!registration){
-    if(sw.controller)throw Error('Could not update the local file service. Reload to retry.')
+    if(sw.controller)throw Error('无法更新本地文件服务。请重新加载后重试。')
     return null
   }
   // Registering the same URL may return the current registration before
   // its background update check starts. Wait for the check explicitly.
   if(!registration.installing&&!registration.waiting)await registration.update()
   const target=registration.installing??registration.waiting??registration.active
-  if(target?.scriptURL!==worker.href)throw Error('Unexpected service worker. Use a dedicated editor origin.')
+  if(target?.scriptURL!==worker.href)throw Error('意外的 Service Worker。请使用专用的编辑器源。')
   await new Promise((resolve,reject)=>{
-    const timer=setTimeout(()=>finish(Error('The browser could not start the local file service. Reload to retry.')),12000)
+    const timer=setTimeout(()=>finish(Error('浏览器无法启动本地文件服务。请重新加载后重试。')),12000)
     function finish(error){
       clearTimeout(timer)
       target.removeEventListener('statechange',check)
@@ -35,7 +35,7 @@ export async function controlPack(){
       else resolve()
     }
     function check(){
-      if(target.state==='redundant')return finish(Error('The local file service changed. Reload to retry.'))
+      if(target.state==='redundant')return finish(Error('本地文件服务已更改。请重新加载后重试。'))
       if(target.state==='installed')target.postMessage('humanoit-activate-pack')
       if(target.state==='activated'&&sw.controller===target)finish()
     }

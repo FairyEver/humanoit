@@ -3,7 +3,7 @@
 // to the neck on the face tile. No albedo or character data is needed.
 export function packBodyDetail(bytes,size){
   const row=3*size,plane=row*size
-  if(bytes.length!==4*plane)throw Error('Invalid body surface dimensions')
+  if(bytes.length!==4*plane)throw Error('无效的身体表面尺寸')
   for(const start of [0,plane]){
     for(let i=start+row;i<start+plane;i++)bytes[i]+=bytes[i-row]
   }

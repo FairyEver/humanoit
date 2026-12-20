@@ -11,16 +11,16 @@ function parse(bytes){
   const doc=JSON.parse(bytes)
   if(doc?.format!=='humanoit-content-1'||typeof doc.id!=='string'||!/^[a-z0-9-]{1,80}$/.test(doc.id)||
      !Number.isSafeInteger(doc.version)||doc.version<1||!Array.isArray(doc.files)||!doc.files.length||doc.files.length>64)
-    throw Error('Invalid library manifest.')
+    throw Error('无效的资源库清单。')
   let total=0
   const files=doc.files.map(file=>{
     const {bytes,sha256}=file??{}
     if(!Number.isSafeInteger(bytes)||bytes<1||bytes>64*1024*1024||typeof sha256!=='string'||!/^[a-f0-9]{64}$/.test(sha256))
-      throw Error('Invalid library file.')
+      throw Error('无效的资源库文件。')
     total+=bytes
     return {bytes,sha256}
   })
-  if(total>256*1024*1024)throw Error('Library package too large.')
+  if(total>256*1024*1024)throw Error('资源库扩展包过大。')
   return {files,total}
 }
 
@@ -34,7 +34,7 @@ export function libraryStore({pack,root,source,download}){
   }
   async function readFile(revision,doc,index){
     const record=doc.files[index]
-    if(!Number.isSafeInteger(index)||!record)throw Error('Unknown library file.')
+    if(!Number.isSafeInteger(index)||!record)throw Error('未知的资源库文件。')
     const key=known(revision)?.keys[index]
     // Companions released before this item know only its verified manifest.
     return key?readMountedFile(key,pack,root,source):read(record)
@@ -49,7 +49,7 @@ export function libraryStore({pack,root,source,download}){
   }
   async function install(revision,report,signal){
     const record=manifestRecord(revision)
-    if(known(revision)?.distributable===false)throw Error('Local import only.')
+    if(known(revision)?.distributable===false)throw Error('仅支持本地导入。')
     signal.throwIfAborted()
     await mkdir(root,{recursive:true,mode:0o700})
     const dir=await privateDirectory(root,'Library')

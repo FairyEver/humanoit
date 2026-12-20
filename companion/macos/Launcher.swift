@@ -36,8 +36,8 @@ enum Command {
 final class Companion: NSObject, NSApplicationDelegate {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let status = NSMenuItem()
-    private let toggle = NSMenuItem(title: "Start", action: #selector(toggleServer), keyEquivalent: "")
-    private let install = NSMenuItem(title: "Set Up Cloth Baking…", action: #selector(setUpCloth), keyEquivalent: "")
+    private let toggle = NSMenuItem(title: "启动", action: #selector(toggleServer), keyEquivalent: "")
+    private let install = NSMenuItem(title: "设置布料烘焙…", action: #selector(setUpCloth), keyEquivalent: "")
     // Same data root as services/humanoit-home.mjs. Keep an existing older log folder in use.
     private let logURL: URL = {
         let env = ProcessInfo.processInfo.environment
@@ -67,9 +67,9 @@ final class Companion: NSObject, NSApplicationDelegate {
             install.target = self
             menu.addItem(install)
         }
-        menu.addItem(withTitle: "Show Log", action: #selector(showLog), keyEquivalent: "l").target = self
+        menu.addItem(withTitle: "显示日志", action: #selector(showLog), keyEquivalent: "l").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Humanoit Companion", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: "退出 Humanoit 伴侣服务", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         item.menu = menu
         start(.server)
     }
@@ -78,7 +78,7 @@ final class Companion: NSObject, NSApplicationDelegate {
         status.title = "Humanoit · \(text)"
         item.button?.toolTip = status.title
         item.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: status.title)
-        toggle.title = children[.server] == nil ? "Start Companion" : "Stop Companion"
+        toggle.title = children[.server] == nil ? "启动伴侣服务" : "停止伴侣服务"
         toggle.isEnabled = !busy
     }
 
@@ -92,13 +92,13 @@ final class Companion: NSObject, NSApplicationDelegate {
 
     @objc private func setUpCloth() {
         let alert = NSAlert()
-        alert.messageText = "Set up cloth baking on this Mac?"
-        alert.informativeText = "Requires Xcode Command Line Tools (including Git) and uv. Setup downloads NeDO and Python dependencies to your user account. Wait for any running cloth jobs to finish first."
+        alert.messageText = "要在此 Mac 上设置布料烘焙吗？"
+        alert.informativeText = "需要 Xcode 命令行工具（含 Git）和 uv。设置过程会将 NeDO 及 Python 依赖下载到你的用户账户。请先等待正在运行的布料任务完成。"
         #if arch(x86_64)
-        alert.informativeText += " The Intel version supports tailored cloth on the CPU. Pattern baking requires Apple silicon."
+        alert.informativeText += " Intel 版本支持在 CPU 上处理定制布料，版型烘焙需要 Apple 芯片。"
         #endif
-        alert.addButton(withTitle: "Set Up")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: "开始设置")
+        alert.addButton(withTitle: "取消")
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         // Keep the server and its in-memory browser grants intact during setup.
         start(.setup)
@@ -109,7 +109,7 @@ final class Companion: NSObject, NSApplicationDelegate {
         let fd = open(logURL.path, O_CREAT | O_APPEND | O_WRONLY | O_NOFOLLOW | O_CLOEXEC, 0o600)
         guard fd >= 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
         let log = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
-        try log.write(contentsOf: Data("\n[\(Date())] Humanoit Companion\n".utf8))
+        try log.write(contentsOf: Data("\n[\(Date())] Humanoit 伴侣服务\n".utf8))
         return log
     }
 
@@ -132,28 +132,28 @@ final class Companion: NSObject, NSApplicationDelegate {
             try task.run()
             children[command] = task
             if command == .setup {
-                install.title = "Setting up cloth baking…"
+                install.title = "正在设置布料烘焙…"
                 install.isEnabled = false
             } else {
-                update("Starting…", symbol: "ellipsis.circle")
+                update("启动中…", symbol: "ellipsis.circle")
             }
             Task { [weak self] in
                 do {
                     for try await line in output.fileHandleForReading.bytes.lines {
                         try log.write(contentsOf: Data((line + "\n").utf8))
-                        if command == .server, line.hasPrefix("Humanoit Companion ready at "),
+                        if command == .server, line.hasPrefix("Humanoit 伴侣服务已就绪"),
                            let self, self.children[.server] === task, !self.stopping {
-                            self.update("Running", symbol: "person.crop.circle.fill")
+                            self.update("运行中", symbol: "person.crop.circle.fill")
                         }
                     }
                 } catch {
                     if let self, self.children[.server] === task, !self.stopping {
-                        self.update("Cannot read output", symbol: "exclamationmark.triangle")
+                        self.update("无法读取输出", symbol: "exclamationmark.triangle")
                     }
                 }
             }
         } catch {
-            if command == .server { update("Couldn’t start", symbol: "exclamationmark.triangle") }
+            if command == .server { update("无法启动", symbol: "exclamationmark.triangle") }
             let alert = NSAlert(error: error)
             alert.runModal()
         }
@@ -165,29 +165,29 @@ final class Companion: NSObject, NSApplicationDelegate {
         if quitting {
             if children.isEmpty { NSApp.reply(toApplicationShouldTerminate: true) }
         } else if command == .setup {
-            install.title = "Set Up Cloth Baking…"
+            install.title = "设置布料烘焙…"
             install.isEnabled = true
             let alert = NSAlert()
             if task.terminationStatus == 0 {
-                alert.messageText = "Cloth setup complete"
+                alert.messageText = "布料设置完成"
                 #if arch(x86_64)
-                alert.informativeText = "Tailored cloth is ready on the CPU. Pattern baking is unavailable on Intel Macs."
+                alert.informativeText = "定制布料已在 CPU 上就绪，Intel Mac 不支持版型烘焙。"
                 #else
-                alert.informativeText = "Return to Humanoit and try your cloth job again."
+                alert.informativeText = "请返回 Humanoit 并重试布料任务。"
                 #endif
                 alert.runModal()
             } else {
-                alert.messageText = "Couldn’t set up cloth baking"
-                alert.informativeText = "Check that Xcode Command Line Tools and uv are installed. See the log for details."
-                alert.addButton(withTitle: "Show Log")
-                alert.addButton(withTitle: "Close")
+                alert.messageText = "无法设置布料烘焙"
+                alert.informativeText = "请检查是否已安装 Xcode 命令行工具和 uv。详情请查看日志。"
+                alert.addButton(withTitle: "显示日志")
+                alert.addButton(withTitle: "关闭")
                 if alert.runModal() == .alertFirstButtonReturn { showLog() }
             }
         } else if stopping {
             stopping = false
-            update("Stopped", symbol: "person.crop.circle")
+            update("已停止", symbol: "person.crop.circle")
         } else {
-            update("Companion exited · See log", symbol: "exclamationmark.triangle")
+            update("伴侣服务已退出 · 请查看日志", symbol: "exclamationmark.triangle")
         }
     }
 
@@ -196,7 +196,7 @@ final class Companion: NSObject, NSApplicationDelegate {
         if command == .server {
             guard !stopping else { return }
             stopping = true
-            update("Stopping…", symbol: "ellipsis.circle", busy: true)
+            update("正在停止…", symbol: "ellipsis.circle", busy: true)
         }
         if child.isRunning { child.terminate() }
         _ = Task.detached {

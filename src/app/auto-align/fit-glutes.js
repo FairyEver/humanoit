@@ -60,7 +60,7 @@ function observations(body,m,frame){
 }
 
 export async function fitGlutes(state,body,side,model,scores,baseline,progress){
-  await progress('Checking glute profile',true)
+  await progress('正在检查臀部轮廓',true)
   const initial=model(state)
   const rows=observations(body,initial,side.hipFrame(initial))
   if(rows.length<17||rows[0].i>-8||rows.at(-1).i<7)return
@@ -102,7 +102,7 @@ export async function fitGlutes(state,body,side,model,scores,baseline,progress){
       residual.push(Math.max(0,Math.abs(value)-80)*.18)
     }
     return {model:m,residual}
-  },()=>progress('Fitting glute profile'))
+  },()=>progress('正在拟合臀部轮廓'))
   if(best)best.info.start=result.start
   return best
 }

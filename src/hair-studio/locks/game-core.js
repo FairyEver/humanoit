@@ -198,7 +198,7 @@ function reduceCore(fibers,frames,budget,source){
     core.streaks=source.streaks??=streaks(fibers,height,512)
     return core
   }
-  throw Error('Unable to fit the hair volume to the game mesh budget.')
+  throw Error('无法在游戏网格预算内贴合毛发体积。')
 }
 
 // The upper cap unwraps by polar angle, and continues vertically below
@@ -312,7 +312,7 @@ function streaks({out},height,size){
 }
 
 export async function gameCores(fibers,frames){
-  if(!fibers.out.length||!fibers.out.every(Number.isFinite))throw Error('Missing or invalid fitted hair')
+  if(!fibers.out.length||!fibers.out.every(Number.isFinite))throw Error('缺少贴合后的毛发或数据无效')
   await simplify.ready
   const source=surface(volume(fibers))
   const near=reduceCore(fibers,frames,1100,source)

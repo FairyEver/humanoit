@@ -8,7 +8,7 @@ export function diffuseReceivers(){
   const layers=new Map()
   const variants=materialVariants(shader=>{
     const at='#include <opaque_fragment>'
-    if(!shader.fragmentShader.includes(at))throw Error('Missing studio skin output')
+    if(!shader.fragmentShader.includes(at))throw Error('缺少影棚皮肤输出')
     shader.fragmentShader=shader.fragmentShader.replace(at,`
       gl_FragColor=vec4(totalDiffuse,skinLight.z>.5?0.:clamp(skinWeight,0.,1.));
       return;`)

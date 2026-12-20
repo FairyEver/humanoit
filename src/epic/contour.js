@@ -5,15 +5,16 @@ import {readMeasures} from './tapes.js'
 
 // Offsets are in millimetres on the bind mesh. Profiles follow anatomical
 // landmarks, so the same edit survives posing and changes of stature.
-const trunk=['Hip crease','Upper hips','Pelvis','Lower abdomen','Abdomen','Navel',
-  'Lower waist','Waist','Upper waist','Lower ribs','Rib cage','Mid chest',
-  'Upper chest','Upper ribs','Collarbone','Shoulders','Neck base','Neck']
-const leg=['Above ankle','Lower shin','Shin','Lower calf','Mid calf','Upper calf',
-  'Below knee','Knee base','Knee','Above knee','Lower thigh','Thigh base',
-  'Mid thigh','Upper thigh','High thigh','Thigh root']
-const arm=['Shoulder cap','Deltoid','Upper biceps','Biceps','Lower biceps','Elbow',
-  'Upper forearm','Forearm','Lower forearm','Above wrist','Wrist']
-const axes={outside:'Outer edge',inside:'Inner edge',front:'Front surface',back:'Back surface'}
+const trunk=['臀部折痕','上髋部','骨盆','下腹部','腹部','肚脐',
+  '下腰部','腰部','上腰部','下肋部','胸腔','胸部中段',
+  '胸部上段','上肋部','锁骨','肩部','颈根','颈部']
+const leg=['脚踝上方','胫部下段','胫部','小腿下段','小腿中段','小腿上段',
+  '膝下','膝下缘','膝部','膝上','大腿下段','大腿基段',
+  '大腿中段','大腿上段','大腿高位','大腿根部']
+const arm=['肩部圆隆','三角肌','肱二头肌上段','肱二头肌','肱二头肌下段','肘部',
+  '前臂上段','前臂','前臂下段','手腕上方','手腕']
+const axes={outside:'外缘',inside:'内缘',front:'前表面',back:'后表面'}
+const areaLabels={Torso:'躯干',Leg:'腿部',Arm:'手臂'}
 export const contourGroups={}
 export const contourProfiles=[]
 function field(group,id,label,limit,axis){
@@ -21,20 +22,20 @@ function field(group,id,label,limit,axis){
   ;(contourGroups[group]??=[]).push(item)
   return item
 }
-const back='Back & shoulders'
-const blend=field(back,'backBlend','Back and shoulder smoothing',100)
+const back='背部与肩部'
+const blend=field(back,'backBlend','背部与肩部平滑',100)
 blend.min=0;blend.unit='%';blend.step=1
 for(const [id,label,limit] of backControls)field(back,id,label,limit,'relief')
-field(back,'rearArm','Rear arm fullness',7)
-const posture='Joint placement'
-field(posture,'upperArmLength','Upper arm length',20)
-field(posture,'forearmLength','Forearm length',20)
-field(posture,'slope','Shoulder slope',14)
-field(posture,'cap','Shoulder cap height',14)
-field(posture,'rise','Inseam height',16)
+field(back,'rearArm','上臂后侧丰满度',7)
+const posture='关节位置'
+field(posture,'upperArmLength','上臂长度',20)
+field(posture,'forearmLength','前臂长度',20)
+field(posture,'slope','肩部斜度',14)
+field(posture,'cap','肩部圆隆高度',14)
+field(posture,'rise','裆高',16)
 function profile(area,labels,names){
   for(const name of names){
-    const fields=labels.map((label,i)=>field(area+' · '+label,area+name+i,name==='depth'?'Depth radius':axes[name],
+    const fields=labels.map((label,i)=>field(areaLabels[area]+' · '+label,area+name+i,name==='depth'?'深度半径':axes[name],
       name==='depth'?10:area==='Arm'?9:area==='Leg'?12:16,name))
     contourProfiles.push(fields)
   }
@@ -45,10 +46,10 @@ profile('Arm',arm,['outside','inside','depth'])
 export const contourControls=Object.values(contourGroups).flat()
 const byId=new Map(contourControls.map(c=>[c.id,c]))
 export function checkContour(values){
-  if(!values||typeof values!=='object'||Array.isArray(values))throw Error('Invalid contour')
+  if(!values||typeof values!=='object'||Array.isArray(values))throw Error('轮廓数据无效')
   for(const [id,n] of Object.entries(values)){
     const c=byId.get(id)
-    if(!c||!Number.isFinite(n)||n<c.min||n>c.max)throw Error('Invalid contour control '+id)
+    if(!c||!Number.isFinite(n)||n<c.min||n>c.max)throw Error('轮廓控制项无效：'+id)
   }
 }
 

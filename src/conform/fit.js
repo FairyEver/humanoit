@@ -30,7 +30,7 @@ async function background(model){
     else task.resolve(data.value)
   }
   worker.onerror=event=>{
-    failed=Error(event.message||'The template fitting worker stopped.')
+    failed=Error(event.message||'模板贴合工作线程已停止。')
     for(const task of tasks.values())task.reject(failed)
     tasks.clear()
     worker.terminate()
@@ -40,7 +40,7 @@ async function background(model){
   try{await request({init:{model,root}},transfer)}
   catch(error){worker.terminate();throw error}
   return {run:cfg=>request({request:cfg}),jointDeltas:(...joints)=>request({joints}),estimate:(...estimate)=>request({estimate}),
-    dispose:()=>{worker.terminate();for(const task of tasks.values())task.reject(Error('The template fitter closed.'));tasks.clear()}}
+    dispose:()=>{worker.terminate();for(const task of tasks.values())task.reject(Error('模板贴合器已关闭。'));tasks.clear()}}
 }
 async function runtime(b){
   let task=instances.get(b)
@@ -67,29 +67,29 @@ export async function releaseTemplateFit(b){
 function check(ok,msg){if(!ok)throw new RangeError(msg)}
 function coordinates(p,n,name){
   check(p&&p.length===n*3&&typeof p.every==='function'&&p.every(x=>Number.isFinite(x)&&Math.abs(x)<=1e5),
-    'Expected finite '+name+' XYZ triplets in centimetres.')
+    '需要有限的 '+name+' XYZ 三元组（单位：厘米）。')
   return p instanceof Float32Array?p:Float32Array.from(p)
 }
 function quaternions(values){
-  check(values?.length===4*B,'Expected 342 world-space XYZW quaternions.')
+  check(values?.length===4*B,'需要 342 个世界空间 XYZW 四元数。')
   const q=new Float32Array(values)
   for(let i=0;i<q.length;i+=4){
     const n=Math.hypot(q[i],q[i+1],q[i+2],q[i+3])
-    check(Number.isFinite(n)&&n>1e-6,'Invalid input joint rotation.')
+    check(Number.isFinite(n)&&n>1e-6,'输入关节旋转无效。')
     for(let j=0;j<4;++j)q[i+j]/=n
   }
   return q
 }
 function mapping(ids,n){
   if(ids==null){
-    check(n===V,'Body-only and sparse targets need combined vertex ids.')
+    check(n===V,'仅身体和稀疏目标需要 combined 顶点 ID。')
     return null
   }
-  check(ids.length===n,'Each template point needs one welded vertex id.')
+  check(ids.length===n,'每个模板点需要一个焊接顶点 ID。')
   const seen=new Uint8Array(V),output=new Int32Array(n)
   for(let i=0;i<n;++i){
     const k=ids[i]
-    check(Number.isInteger(k)&&k>=0&&k<V&&!seen[k],'Duplicate or out-of-range welded vertex id.')
+    check(Number.isInteger(k)&&k>=0&&k<V&&!seen[k],'焊接顶点 ID 重复或超出范围。')
     seen[k]=1
     output[i]=k
   }
@@ -142,13 +142,13 @@ export async function fitTemplate(b,positionsCm,options={}){
   }=options
   signal?.throwIfAborted()
   const count=positionsCm?.length/3
-  check(Number.isInteger(count)&&count>=3&&count<=V,'Invalid template vertex count.')
+  check(Number.isInteger(count)&&count>=3&&count<=V,'模板顶点数量无效。')
   const positions=coordinates(positionsCm,count,'template'),ids=mapping(sourceIds,count)
   const targetJoints=jointsCm==null?null:coordinates(jointsCm,B,'joint')
-  check(!jointRotations||!jointRotationsRad,'Use world quaternions or local Euler angles.')
-  const inputAngles=jointRotations?quaternions(jointRotations):jointRotationsRad?coordinates(jointRotationsRad,B,'Euler angle'):null
-  check(Number.isFinite(scale)&&scale>0&&scale<=100,'Invalid initial scale.')
-  check(Number.isFinite(strength)&&strength>0&&strength<=1e6,'Invalid fitting weight.')
+  check(!jointRotations||!jointRotationsRad,'请使用世界空间四元数或局部欧拉角。')
+  const inputAngles=jointRotations?quaternions(jointRotations):jointRotationsRad?coordinates(jointRotationsRad,B,'欧拉角'):null
+  check(Number.isFinite(scale)&&scale>0&&scale<=100,'初始比例无效。')
+  check(Number.isFinite(strength)&&strength>0&&strength<=1e6,'贴合权重无效。')
   const flags=(mask?1:0)|(fitPose?2:0)|(fitRotation?4:0)|(lockScale?8:0)|(lockTranslation?16:0)|(jointRotations?32:0)
   const app=await runtime(b)
   signal?.throwIfAborted()

@@ -28,5 +28,5 @@ async function prepare({input,key,rebuild}){
 }
 
 self.onmessage=({data})=>prepare(data).catch(e=>{
-  self.postMessage({error:e.message||'Hair lock generation failed'})
+  self.postMessage({error:e.message||'发束生成失败'})
 })

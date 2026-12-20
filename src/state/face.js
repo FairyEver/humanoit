@@ -9,9 +9,9 @@ import {readFaceState,writeFaceState} from './binary.js'
 import {originalBytes,fingerprint,originalName} from './source.js'
 
 export function decodeFace(db,id,s){
-  if(!/^dna:[a-f0-9]{64}$/.test(id))throw Error('Invalid face archive identifier.')
-  if(s.markers.length>512)throw Error('The sculpt tool handles up to 512 landmarks.')
-  if(s.factor<0||s.factor>2)throw Error('This face detail scale is outside the supported range.')
+  if(!/^dna:[a-f0-9]{64}$/.test(id))throw Error('无效的面部归档标识符。')
+  if(s.markers.length>512)throw Error('雕刻工具最多支持 512 个标记点。')
+  if(s.factor<0||s.factor>2)throw Error('此面部细节缩放超出支持范围。')
   const patches=s.patches.map(({center,quaternion,scale,weights,offsets},i)=>{
     const t=Array.from(center,(v,k)=>(v-db.regions.origins[i*3+k])*10)
     const q=new Quaternion().fromArray(quaternion).normalize()
@@ -68,13 +68,13 @@ export function encodeFace(db,states,delta,landmarks,h){
 
 export async function importCreatorFace(b,bytes,metadata={}){
   const s=readFaceState(bytes),hash=await fingerprint(bytes)
-  if(metadata.id&&metadata.id!==hash)throw Error('Face file digest mismatch.')
+  if(metadata.id&&metadata.id!==hash)throw Error('面部文件摘要不匹配。')
   const id='dna:'+hash
   await b.head.openFaceState(id,s)
   const head=faceSettings(id)
   head.symmetry=s.symmetry
   head.detailScale=s.factor
-  return {id,head,name:originalName(hash,'face')||metadata.name?.replace(/\.[^.]+$/,'')||'Imported face'}
+  return {id,head,name:originalName(hash,'face')||metadata.name?.replace(/\.[^.]+$/,'')||'导入的面部'}
 }
 const equal=(a,b)=>a.length===b.length&&a.every((value,i)=>value===b[i])
 export async function exportCreatorFace(b,h,positions,source){

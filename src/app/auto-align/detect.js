@@ -35,7 +35,7 @@ export async function detect(image,face,flip=false,retry=false){
   try{
     const people=face?result.faceLandmarks:result.landmarks
     if(face&&!people.length&&!retry)return detect(image,true,flip,true)
-    if(people.length!==1)return {error:people.length?'Crop to one person':face?'No clear face':'No clear pose'}
+    if(people.length!==1)return {error:people.length?'Crop to one person':face?'未检测到清晰的面部':'未检测到清晰的姿势'}
     const ratio=widthPx/heightPx
     const points=people[0].map(({x,y,visibility,presence})=>({
       x:(x-.5)*ratio*(retry?-1:1),y:.5-y,confidence:x<=.005||x>=.995||y<=.005||y>=.995?0:
@@ -75,9 +75,9 @@ export function hipCrop(image,flip,{points,ratio}){
 // Crop around pose landmarks and transform detections back into photo space.
 export async function detectHead(image,flip,body){
   body??=await detect(image,false,flip)
-  if(body.error)return body.error==='No clear pose'?detect(image,true,flip):body
+  if(body.error)return body.error==='未检测到清晰的姿势'?detect(image,true,flip):body
   const [nose]=body.points,a=body.points[11],b=body.points[12]
-  if(nose.confidence<.5)return {error:'Face is obscured'}
+  if(nose.confidence<.5)return {error:'面部被遮挡'}
   const side=Math.min(1,Math.max(.14,Math.abs(nose.y-(a.y+b.y)/2)*2.6))
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=512

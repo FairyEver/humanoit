@@ -4,9 +4,9 @@ import './composer.css'
 
 const mimeTypes=['image/png','image/jpeg','image/webp']
 export function imageError(file){
-  if(!mimeTypes.includes(file.type))return 'Choose PNG, JPG or WebP images.'
-  if(!file.size)return 'This image file is empty.'
-  return file.size>12*1024*1024?'Each image must be 12 MB or smaller.':''
+  if(!mimeTypes.includes(file.type))return '请选择 PNG、JPG 或 WebP 图像。'
+  if(!file.size)return '该图像文件为空。'
+  return file.size>12*1024*1024?'每张图像不能超过 12 MB。':''
 }
 
 function Attachment({file,number,disabled,remove}){
@@ -19,16 +19,16 @@ function Attachment({file,number,disabled,remove}){
   return <div className="hw-attachment" title={file.name}>
     <img alt={file.name} src={url} draggable={false}/>
     <span>{number}</span>
-    <button type="button" aria-label={'Remove image '+number} disabled={disabled} onClick={remove}><X size={13}/></button>
+    <button type="button" aria-label={'移除图像 '+number} disabled={disabled} onClick={remove}><X size={13}/></button>
   </div>
 }
 
 const speechErrors={
-  'not-allowed':'Allow microphone access in your browser settings to dictate.',
-  'service-not-allowed':'Speech recognition is blocked in this browser.',
-  'audio-capture':'Check your microphone connection and permissions.',
-  'no-speech':'No speech detected. Tap the mic to try again.',
-  'network':'Speech recognition could not connect. Check your network.'
+  'not-allowed':'请在浏览器设置中允许使用麦克风以进行听写。',
+  'service-not-allowed':'此浏览器已禁用语音识别。',
+  'audio-capture':'请检查麦克风连接和权限。',
+  'no-speech':'未检测到语音。请点击麦克风重试。',
+  'network':'语音识别无法连接。请检查网络。'
 }
 
 // Only one card may listen at a time. Never submit a transcript automatically.
@@ -56,7 +56,7 @@ function useDictation(setText,setError){
   function toggle(){
     if(current.current){current.current.stop();return}
     const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition
-    if(!Recognition)return setError('This browser cannot dictate. Try Chrome or use your keyboard’s dictation.')
+    if(!Recognition)return setError('此浏览器不支持语音听写。请尝试使用 Chrome，或使用键盘自带的听写功能。')
     setError('')
     try{
       activeMic?.stop()
@@ -84,7 +84,7 @@ function useDictation(setText,setError){
       }
       mic.onerror=event=>{
         if(current.current!==mic)return
-        setError(speechErrors[event.error]||'Dictation stopped. Try the microphone again.')
+        setError(speechErrors[event.error]||'听写已停止。请重试麦克风。')
         mic.onend()
       }
       current.current=activeMic=mic
@@ -92,13 +92,13 @@ function useDictation(setText,setError){
       mic.start()
     }catch{
       current.current?.onend()
-      setError('Cannot start dictation. Check microphone access and try again.')
+      setError('无法开始听写。请检查麦克风访问权限后重试。')
     }
   }
   return {listening,interim,toggle}
 }
 
-export function Composer({placeholder,submitLabel='Send',onSubmit,requireImages,requireText,disabled,large}){
+export function Composer({placeholder,submitLabel='发送',onSubmit,requireImages,requireText,disabled,large}){
   const input=useRef(null)
   const [files,setFiles]=useState([])
   const [text,setText]=useState('')
@@ -109,7 +109,7 @@ export function Composer({placeholder,submitLabel='Send',onSubmit,requireImages,
   const locked=disabled||sending
   const hasText=!!text.trim(),hasImages=files.length>0
   const canSend=!locked&&!listening&&(hasText||hasImages)&&(!requireText||hasText)&&(!requireImages||hasImages)
-  const micLabel=listening?'Stop dictation':'Dictate with your microphone'
+  const micLabel=listening?'停止听写':'使用麦克风听写'
   const shortcut=large?'Ctrl / ⌘ + Enter':'Enter'
 
   function add(incoming){
@@ -129,7 +129,7 @@ export function Composer({placeholder,submitLabel='Send',onSubmit,requireImages,
       await onSubmit({text:text.trim(),files})
       setText('')
       setFiles([])
-    }catch(e){setError(e.message||'Could not send. Try again.')}
+    }catch(e){setError(e.message||'发送失败，请重试。')}
     finally{setSending(false)}
   }
 
@@ -159,15 +159,15 @@ export function Composer({placeholder,submitLabel='Send',onSubmit,requireImages,
       onChange={e=>{add(e.target.files);e.target.value=''}}/>
     {large&&!files.length&&<button type="button" className="hw-drop" disabled={locked} onClick={()=>input.current.click()}>
       <ImagePlus size={26} strokeWidth={1.6}/>
-      <strong>Drop reference images</strong>
-      <span>Browse or paste · PNG, JPG, WebP up to 12 MB each</span>
+      <strong>拖放参考图</strong>
+      <span>浏览或粘贴 · PNG、JPG、WebP，每张不超过 12 MB</span>
     </button>}
     {files.length>0&&<div className="hw-attachments">
       {files.map((file,index)=><Attachment key={index} file={file} number={index+1} disabled={locked}
         remove={()=>setFiles(files.filter((_,i)=>i!==index))}/>)}
     </div>}
     <div className="hw-compose-box">
-      <textarea aria-label={placeholder||'Message'} placeholder={placeholder} value={text}
+      <textarea aria-label={placeholder||'消息'} placeholder={placeholder} value={text}
         rows={large?3:1} disabled={disabled} readOnly={sending} required={requireText}
         onChange={e=>setText(e.target.value)}
         onKeyDown={e=>{
@@ -177,17 +177,17 @@ export function Composer({placeholder,submitLabel='Send',onSubmit,requireImages,
           submit()
         }}/>
       <div className="hw-compose-tools">
-        <button type="button" disabled={locked} className="hw-compose-icon" aria-label="Attach images"
-          title="Attach images or paste a screenshot" onClick={()=>input.current.click()}><ImagePlus size={16}/></button>
+        <button type="button" disabled={locked} className="hw-compose-icon" aria-label="添加图像"
+          title="添加图像或粘贴截图" onClick={()=>input.current.click()}><ImagePlus size={16}/></button>
         <button type="button" disabled={locked&&!listening} className="hw-compose-icon"
           aria-label={micLabel} aria-pressed={listening} onClick={toggle}
-          title={listening?micLabel:'Dictate · Your browser may send speech to its transcription service'}>
+          title={listening?micLabel:'听写 · 浏览器可能会将语音发送至其转写服务'}>
           {listening?<Square size={12} fill="currentColor"/>:<Mic size={16}/>}
         </button>
-        <span role="status">{listening?'Listening…':files.length>0?files.length+(files.length===1?' image':' images'):null}</span>
+        <span role="status">{listening?'正在聆听…':files.length>0?files.length+' 张图像':null}</span>
         <button type="button" className="hw-compose-send" disabled={!canSend} onClick={submit}
           title={submitLabel+' ('+shortcut+')'}>
-          {sending?'Sending…':submitLabel}{large?<ArrowRight size={14}/>:<SendHorizontal size={14}/>}
+          {sending?'发送中…':submitLabel}{large?<ArrowRight size={14}/>:<SendHorizontal size={14}/>}
         </button>
       </div>
     </div>

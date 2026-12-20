@@ -1,20 +1,20 @@
 // These are preview materials. Their controls have no effect on the mechanical
 // fabric, its rest length, or its contacts.
 const presets={
-  hosiery:['Sheer knit','#241f2b',.78,.64],
-  silk:['Silk hosiery','#4d414a',.7,.53],
-  woven:['Plain weave','#787687',1,.79],
-  jersey:['Jersey','#534962',1,.83],
-  rib:['Rib knit','#24202c',1,.69],
-  satin:['Satin','#795165',1,.4],
-  denim:['Denim','#344962',1,.87],
-  velvet:['Velvet','#43223b',1,.94],
-  leather:['Leather','#4b332b',1,.54],
-  lace:['Lace','#342536',.93,.72],
-  wool:['Chunky wool','#c5c6c7',1,.94],
-  fineWoven:['Fine luminous weave','#167a7b',1,.66],
-  brushedKnit:['Brushed knit','#947365',1,.91],
-  washedTwill:['Washed twill','#466482',1,.79]
+  hosiery:['透薄针织','#241f2b',.78,.64],
+  silk:['真丝丝袜','#4d414a',.7,.53],
+  woven:['平纹织物','#787687',1,.79],
+  jersey:['平纹针织','#534962',1,.83],
+  rib:['罗纹针织','#24202c',1,.69],
+  satin:['缎面','#795165',1,.4],
+  denim:['牛仔布','#344962',1,.87],
+  velvet:['天鹅绒','#43223b',1,.94],
+  leather:['皮革','#4b332b',1,.54],
+  lace:['蕾丝','#342536',.93,.72],
+  wool:['粗纺羊毛','#c5c6c7',1,.94],
+  fineWoven:['细腻光泽织物','#167a7b',1,.66],
+  brushedKnit:['磨毛针织','#947365',1,.91],
+  washedTwill:['水洗斜纹','#466482',1,.79]
 }
 // Optical properties only. A pattern can keep its existing mechanical
 // fabric, dye and maps while changing the structure of the exposed yarn.
@@ -30,103 +30,103 @@ const color=(key,label,value)=>({key,label,type:'color',default:value})
 const bool=(key,label,value)=>({key,label,type:'boolean',default:value})
 const tex=(key,label)=>({key,label,type:'texture',default:''})
 const group=(name,...fields)=>({group:name,fields})
-const fibers=group('Fiber highlights',
-  num('specularStrength','Fiber sheen',.55,2),
-  color('primaryTint','Primary tint','#fff5ed'),
-  num('primarySmoothness','Primary smoothness',.445),
-  num('primaryShift','Primary shift',.89,1,.001,-1),
-  bool('secondaryLobe','Secondary highlight',true),
-  color('secondaryTint','Secondary tint','#c9d2ed'),
-  num('secondarySmoothness','Secondary smoothness',.967),
-  num('secondaryShift','Secondary shift',-.135,1,.001,-1),
-  bool('strandTangent','Across grain',true))
-const rim=group('Rim & transmission',
-  color('rimColor','Rim tint','#b6b1bb'),
-  num('rimPower','Rim power',2,10,.01,.1),
-  num('rimTransmission','Rim transmission',.35,5),
-  num('rimNoiseTiling','Noise repeats',10,80,.1,.1),
-  tex('rimNoise','Rim noise'))
-const pearl=group('Pearl & glints',
-  num('pearlStrength','Pearl strength',.387),
-  num('pearlGrainScale','Grain scale',572,1800,1,1),
-  num('pearlRandomness','Randomness',.435),
-  num('pearlSpecularStrength','Specular strength',.64,2),
-  num('pearlEdgeStrength','Edge strength',.128,2),
-  num('pearlEdgeStart','Edge start',0),
-  num('pearlEdgeWidthPower','Edge power',.54,5,.01,.01),
-  num('pearlPullEdgeWidth','Pull edge width',.0122,.08,.0001,.0001,'m'),
-  num('pearlGlintStrength','Glint strength',.85,3),
-  num('pearlGlintDensity','Glint density',.117))
-const coverage=group('Matte coverage',
-  num('frostBodyCoverage','Body coverage',.829),
-  num('frostFootCoverage','Foot coverage',.889),
-  num('frostClearAtStretch','Clear on stretch',1),
-  num('frostMatteSmoothness','Matte smoothness',.837),
-  num('frostBoundaryStrength','Boundary strength',1,2),
-  num('frostBoundaryWidth','Boundary width',5.9,20,.1,.1,'px'),
-  tex('footMask','Foot mask'))
-const thinning=num('thinningStretch','Stretch for thinning',25,200,1,2,'%')
+const fibers=group('纤维高光',
+  num('specularStrength','纤维光泽',.55,2),
+  color('primaryTint','主色调','#fff5ed'),
+  num('primarySmoothness','主平滑度',.445),
+  num('primaryShift','主偏移',.89,1,.001,-1),
+  bool('secondaryLobe','副高光',true),
+  color('secondaryTint','副色调','#c9d2ed'),
+  num('secondarySmoothness','副平滑度',.967),
+  num('secondaryShift','副偏移',-.135,1,.001,-1),
+  bool('strandTangent','横向丝缕',true))
+const rim=group('边缘光与透射',
+  color('rimColor','边缘光色调','#b6b1bb'),
+  num('rimPower','边缘光衰减',2,10,.01,.1),
+  num('rimTransmission','边缘透射',.35,5),
+  num('rimNoiseTiling','噪波重复次数',10,80,.1,.1),
+  tex('rimNoise','边缘噪波'))
+const pearl=group('珠光与闪点',
+  num('pearlStrength','珠光强度',.387),
+  num('pearlGrainScale','颗粒尺度',572,1800,1,1),
+  num('pearlRandomness','随机度',.435),
+  num('pearlSpecularStrength','高光强度',.64,2),
+  num('pearlEdgeStrength','边缘强度',.128,2),
+  num('pearlEdgeStart','边缘起始',0),
+  num('pearlEdgeWidthPower','边缘衰减',.54,5,.01,.01),
+  num('pearlPullEdgeWidth','拉伸边缘宽度',.0122,.08,.0001,.0001,'m'),
+  num('pearlGlintStrength','闪点强度',.85,3),
+  num('pearlGlintDensity','闪点密度',.117))
+const coverage=group('哑光覆盖',
+  num('frostBodyCoverage','躯干覆盖',.829),
+  num('frostFootCoverage','足部覆盖',.889),
+  num('frostClearAtStretch','拉伸透薄',1),
+  num('frostMatteSmoothness','哑光平滑度',.837),
+  num('frostBoundaryStrength','边界强度',1,2),
+  num('frostBoundaryWidth','边界宽度',5.9,20,.1,.1,'px'),
+  tex('footMask','足部遮罩'))
+const thinning=num('thinningStretch','减薄拉伸',25,200,1,2,'%')
 const knitCoverageControls=group(coverage.group,...coverage.fields.map(f=>f.key==='frostClearAtStretch'?thinning:f))
-const detail=group('Detail & emission',
-  num('detailTiling','Detail repeats',11,80,.1,.1),
-  tex('detailNormal','Detail normal'),
-  num('detailNormalPower','Normal power',.2,2),
-  tex('detailOcclusion','Detail occlusion'),
-  num('detailOcclusionPower','Occlusion power',1),
-  bool('twoSided','Both faces',true),
-  num('emissionTiling','Emission repeats',4,80,.1,.1),
-  color('emissionColor','Emission tint','#fff1dd'),
-  num('emissionPower','Emission power',1,5),
-  tex('emissionMap','Emission'))
+const detail=group('细节与自发光',
+  num('detailTiling','细节重复次数',11,80,.1,.1),
+  tex('detailNormal','细节法线'),
+  num('detailNormalPower','法线强度',.2,2),
+  tex('detailOcclusion','细节遮蔽'),
+  num('detailOcclusionPower','遮蔽强度',1),
+  bool('twoSided','双面',true),
+  num('emissionTiling','自发光重复次数',4,80,.1,.1),
+  color('emissionColor','自发光色调','#fff1dd'),
+  num('emissionPower','自发光强度',1,5),
+  tex('emissionMap','自发光'))
 function sections(id){
   const [,tint,opacity,roughness]=presets[id]
   const textile=textiles[id]
   const knit=['hosiery','silk','jersey','rib'].includes(id)
   const gloss=['silk','satin','velvet'].includes(id)
-  const body=group('Surface',
-    color('color','Dye',tint),num('opacity','Opacity',opacity),
-    num('roughness','Roughness',roughness),num('metalness','Metalness',0),
-    num('rotation','Grain rotation',0,180,1,-180,'°'))
-  const weave=group('Weave',
-    num('normalStrength','Normal strength',1,3),
-    ...(textile?[num('yarnPitch',id==='brushedKnit'?'Stitch width':'Thread spacing',textile.pitch,5,.01,.08,'mm')]:[]),
-    num('weaveTiling',textile?'Weave map repeats':'Tile count',id==='rib'?4:12,80,.1,.1),
-    num('weaveNormalStrength','Weave relief',textile?.relief??.845,3),
-    num('weaveContrast','Weave contrast',textile?.contrast??(id==='wool'?.88:knit?.025:.09)),
-    tex('weaveNormalMap','Weave normal'))
-  const strain=group('Stretch & folds',
-    bool('tensionMode','Follow stretch',true),
-    num('wrinkleStrength','Wrinkle strength',9,25,.1),
-    num('tensionNormalBoost','Tension boost',1.5,5,.01),
-    tex('baseWrinkleMap','Rest wrinkle normal'),tex('wrinkleMap','Fold normal'))
-  const maps=group('Texture maps',num('mapScale','Repeats per meter',4,80,.1,.1),
-    tex('colorMap','Base color'),tex('normalMap','Surface normal'),
-    tex('roughnessMap','Roughness'),tex('opacityMap','Opacity'),tex('occlusionMap','Ambient occlusion'))
+  const body=group('表面',
+    color('color','染色',tint),num('opacity','不透明度',opacity),
+    num('roughness','粗糙度',roughness),num('metalness','金属度',0),
+    num('rotation','布纹旋转',0,180,1,-180,'°'))
+  const weave=group('织纹',
+    num('normalStrength','法线强度',1,3),
+    ...(textile?[num('yarnPitch',id==='brushedKnit'?'针距宽度':'纱线间距',textile.pitch,5,.01,.08,'mm')]:[]),
+    num('weaveTiling',textile?'织纹贴图重复次数':'平铺次数',id==='rib'?4:12,80,.1,.1),
+    num('weaveNormalStrength','织纹起伏',textile?.relief??.845,3),
+    num('weaveContrast','织纹对比度',textile?.contrast??(id==='wool'?.88:knit?.025:.09)),
+    tex('weaveNormalMap','织纹法线'))
+  const strain=group('拉伸与褶皱',
+    bool('tensionMode','跟随拉伸',true),
+    num('wrinkleStrength','皱纹强度',9,25,.1),
+    num('tensionNormalBoost','张力增强',1.5,5,.01),
+    tex('baseWrinkleMap','静止皱纹法线'),tex('wrinkleMap','褶皱法线'))
+  const maps=group('贴图',num('mapScale','每米重复次数',4,80,.1,.1),
+    tex('colorMap','基础颜色'),tex('normalMap','表面法线'),
+    tex('roughnessMap','粗糙度'),tex('opacityMap','不透明度'),tex('occlusionMap','环境遮蔽'))
   const result=[body,weave,strain]
-  if(textile)result.splice(2,0,group('Textile finish',
-    num('dyeVariation',id==='washedTwill'?'Wash variation':'Dye variation',textile.variation),
-    num('specularStrength','Fiber sheen',textile.sheen,2),
-    num('fiberNap','Surface fuzz',textile.nap)))
+  if(textile)result.splice(2,0,group('织物表面',
+    num('dyeVariation',id==='washedTwill'?'水洗变化':'染色变化',textile.variation),
+    num('specularStrength','纤维光泽',textile.sheen,2),
+    num('fiberNap','表面绒毛',textile.nap)))
   if(id==='wool')result.push(
-    group('Wool yarn',
-      num('woolRepeat','Rib spacing',64,180,1,10,'mm'),
-      num('woolCourse','Stitch height',8,24,.1,1,'mm'),
-      num('woolFuzz','Fiber fuzz',.75,2),
-      num('woolHeather','Heather',.45,1)),
-    group('Yarn dye',
-      bool('woolGradient','Gradient from hem',true),
-      color('woolHemColor','Lower dye','#606469'),
-      num('woolFade','Fade length',152,1000,1,1,'mm'),
-      bool('woolStripe','Contrast stripe',false),
-      color('woolStripeColor','Stripe dye','#eae6e0'),
-      num('woolStripeOffset','Stripe center',24,300,.5,0,'mm'),
-      num('woolStripeWidth','Stripe width',14,100,.5,1,'mm')))
-  if(id==='woven')result.push(group('Hem trim',
-    bool('stripedHem','Double stripe',false),color('stripeColor','Thread color','#e5e1d8'),
-    num('stripeOffset','Hem offset',5,80,.5,0,'mm'),num('stripeWidth','Stripe width',8,40,.5,.5,'mm'),
-    num('stripeGap','Gap',4,40,.5,0,'mm')))
+    group('羊毛纱线',
+      num('woolRepeat','罗纹间距',64,180,1,10,'mm'),
+      num('woolCourse','线圈高度',8,24,.1,1,'mm'),
+      num('woolFuzz','纤维绒毛',.75,2),
+      num('woolHeather','混色效果',.45,1)),
+    group('纱线染色',
+      bool('woolGradient','自下摆渐变',true),
+      color('woolHemColor','底部染色','#606469'),
+      num('woolFade','渐变长度',152,1000,1,1,'mm'),
+      bool('woolStripe','对比条纹',false),
+      color('woolStripeColor','条纹染色','#eae6e0'),
+      num('woolStripeOffset','条纹中心',24,300,.5,0,'mm'),
+      num('woolStripeWidth','条纹宽度',14,100,.5,1,'mm')))
+  if(id==='woven')result.push(group('下摆饰边',
+    bool('stripedHem','双条纹',false),color('stripeColor','线迹颜色','#e5e1d8'),
+    num('stripeOffset','下摆偏移',5,80,.5,0,'mm'),num('stripeWidth','条纹宽度',8,40,.5,.5,'mm'),
+    num('stripeGap','间距',4,40,.5,0,'mm')))
   if(id==='hosiery')result.push(coverage,pearl)
-  if(id==='lace')result.push(group('Openwork',num('laceScale','Repeats per meter',45,160,.5,5),num('laceDensity','Lace density',.5)))
+  if(id==='lace')result.push(group('镂空',num('laceScale','每米重复次数',45,160,.5,5),num('laceDensity','蕾丝密度',.5)))
   if(id==='silk')result.push(detail)
   if(gloss||id==='hosiery')result.push(fibers,rim)
   return [...result,maps]
@@ -166,7 +166,7 @@ export function normalizeMaterial(input,fallback='woven'){
   // a new garment supplies the appearance fallback for missing fields.
   if(input?.knitVersion!==undefined){
     const {knitVersion}=input
-    if(knitVersion!==1&&knitVersion!==2)throw new RangeError('Unsupported knit version')
+    if(knitVersion!==1&&knitVersion!==2)throw new RangeError('不支持的针织版本')
     if(id==='hosiery'){
       out.knitVersion=knitVersion
       if(knitVersion===2)out.thinningStretch=thinning.default

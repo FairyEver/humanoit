@@ -15,7 +15,7 @@ export function captureTake(ctx,clip,{voice=false,body=true,face=true}={}){
   const count=Math.max(2,Math.ceil(clip.length*fps-1e-7)+1)
   const stride=footsie||clip.rightToe?1:Math.max(1,Math.round(fps/(clip.external?20:10)))
   const keys=Math.ceil((count-1)/stride)+1
-  if(!Number.isFinite(keys)||keys>30000)throw Error('Choose a shorter take for the local animation cache.')
+  if(!Number.isFinite(keys)||keys>30000)throw Error('请选择更短的片段以便存入本地动画缓存。')
   const physics=!footsie&&ctx.dynamics.enabled
   if(clip.baked)return {fps,count,stride,length:clip.length,bytes:clip.bytes,physics:false}
   const move=body&&!!clip.body

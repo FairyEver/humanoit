@@ -8,20 +8,20 @@ import files from './pack-files.json' with {type:'json'}
 const unreal='https://www.unrealengine.com/eula/unrealengine'
 const epic={publisher:'Epic Games',terms:unreal,license:'Unreal Engine EULA · 5.9'}
 export const groups={
-  character:{...epic,title:'Character editor',use:'Body, head, rig, DNA and generated tables.'},
-  skin:{...epic,title:'Skin detail',use:'Nine optional 2K normal and cavity maps in Skin.'},
+  character:{...epic,title:'角色编辑器',use:'身体、头部、绑定、DNA 与生成的表格数据。'},
+  skin:{...epic,title:'皮肤细节',use:'皮肤面板中的九张可选 2K 法线与凹陷贴图。'},
   ...Object.fromEntries(contentItems.map(item=>[item.id,item])),
-  athletic:{...epic,title:'Athletic shape',use:'Optional body source in BodySources.'},
+  athletic:{...epic,title:'运动体型',use:'BodySources 中的可选身体来源。'},
   momentum:{title:'Momentum Human Rig',publisher:'Meta',license:'Apache 2.0',terms:'./body/NOTICE.txt',
-    use:'Legacy body rig and studio shading. Repack the v1.2.2 rig locally.'},
-  anatomy:{title:'Facial anatomy',publisher:'BodyParts3D',license:'CC BY 4.0',terms:'./licenses/BodyParts3D.txt',
-    use:'Skull geometry for tissue simulation. Run the atlas converter locally.'},
-  textiles:{title:'After Hours textile detail',publisher:'Humanoit · private authoring',revision:'after-hours-textiles-v1',
+    use:'旧版身体绑定与影棚着色。请在本地重新打包 v1.2.2 绑定。'},
+  anatomy:{title:'面部解剖',publisher:'BodyParts3D',license:'CC BY 4.0',terms:'./licenses/BodyParts3D.txt',
+    use:'用于组织模拟的颅骨几何。请在本地运行图集转换器。'},
+  textiles:{title:'After Hours 面料细节',publisher:'Humanoit · private authoring',revision:'after-hours-textiles-v1',
     license:'Local use only · distribution pending review',terms:'https://ai.google.dev/gemini-api/terms',
     source:'Local material swatches generated with Google Nano Banana from user-supplied references',
-    use:'Optional garment surface maps. Import only an authorized local copy and reopen the workspace.'},
-  stockings:{title:'Stocking detail',publisher:'Sakura Rabbit',license:'Rights review pending',
-    use:'Fold, weave and tear maps. Only use locally converted files from a source you have permission to use.'}
+    use:'可选服装表面贴图。仅导入已获授权的本地副本，然后重新打开工作区。'},
+  stockings:{title:'丝袜细节',publisher:'Sakura Rabbit',license:'Rights review pending',
+    use:'褶皱、织纹与破损贴图。仅使用从你有权使用的来源在本地转换的文件。'}
 }
 // Verify size and digest together, including supported earlier versions.
 export function fileVersions(record){
@@ -41,10 +41,10 @@ export const packageBase='/api/humanoit/packages'
 export const fileRoute=key=>packageBase+'/file/'+key
 export const modelRoute=id=>packageBase+'/model/'+id
 export const models={
-  face:{title:'Face landmarks',use:'Find facial features in a reference photo.',bytes:3758596,
+  face:{title:'面部特征点',use:'在参考照片中识别面部特征。',bytes:3758596,
     url:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
     sha256:'64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff'},
-  pose:{title:'Body landmarks',use:'Match a pose and silhouette to a reference photo.',bytes:9398198,
+  pose:{title:'身体特征点',use:'将姿势和轮廓与参考照片匹配。',bytes:9398198,
     url:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task',
     sha256:'5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1'}
 }
@@ -56,7 +56,7 @@ Object.freeze(models)
 export const conversions={
   anatomy:{...groups.anatomy,bytes:2797236,key:'Addons/anatomy/atlas.json',path:'atlas.json',
     url:anatomyArchive.url,
-    use:'Download selected skull surfaces and simplify them locally for tissue simulation.'}
+    use:'下载选定的颅骨表面并在本地简化，用于组织模拟。'}
 }
 for(const [id,item] of Object.entries(conversions))Object.freeze(Object.assign(item,{
   revision:id+'-v1-'+files[item.key].sha256

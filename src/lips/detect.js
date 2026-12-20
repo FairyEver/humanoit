@@ -8,7 +8,7 @@ const rings={
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 const average=(a,b)=>(a+b)/2
-const invalid=()=>Error('No reliable lip outline. Crop closely around one mouth with both corners visible, or mark the lips by hand.')
+const invalid=()=>Error('未找到可靠的嘴唇轮廓。请紧密裁剪单个嘴部并保持两侧嘴角可见，或手动标记嘴唇。')
 function at(line,x){
   for(let i=1;i<line.length;i++){
     const [a,b]=line[i-1],[c,d]=line[i]
@@ -208,7 +208,7 @@ function tracePixels(photo,seed){
   const open=wide.length>=5&&!checkContact
   const thickness=columns.reduce((sum,p)=>sum+p.bottom-p.top,0)/columns.length
   if(thickness<.055*span||thickness>.65*span||(!seed&&clear<.18))throw invalid()
-  const out={source:seed?'Face landmarks':'Mouth crop',confidence:clamp((seed ? .56 : .32)+.37*clear,0,.95)}
+  const out={source:seed?'人脸关键点':'嘴部裁剪',confidence:clamp((seed ? .56 : .32)+.37*clear,0,.95)}
   if(seed?.face)out.face=seed.face
   if(checkContact)out.checkContact=true
   for(const [key,field] of Object.entries({upper:'top',innerUpper:open?'up':'contact',innerLower:open?'down':'contact',lower:'bottom'})){
@@ -253,7 +253,7 @@ export async function detectLips(image){
   // Tight mouth crops have no face. Offline model loading failures should
   // still leave local color detection and manual tracing available.
   const detection=await import('../app/auto-align/detect.js').then(m=>m.detect(image,true)).catch(()=>null)
-  if(detection?.error==='Crop to one person')throw Error('Choose a photograph showing just one person.')
+  if(detection?.error==='Crop to one person')throw Error('请选择只出现一个人的照片。')
   const result=traceLipPixels(g.getImageData(0,0,canvas.width,canvas.height),detection?.points)
   const sx=w/canvas.width,sy=h/canvas.height
   for(const key of Object.keys(rings))for(const p of result[key]){p[0]*=sx;p[1]*=sy}

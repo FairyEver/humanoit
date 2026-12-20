@@ -76,7 +76,7 @@ function cameraParams(){
 }
 
 export async function fitLips({data,head,rig=data.head,trace,image,measure,asymmetry=false,expression=true,signal,progress=()=>{}}){
-  const abort=()=>{if(signal?.aborted)throw new DOMException('Lip fit cancelled','AbortError')}
+  const abort=()=>{if(signal?.aborted)throw new DOMException('已取消嘴唇贴合','AbortError')}
   abort()
   const {project,portrait}=lipProjection(rig,trace)
   const base=structuredClone(head)
@@ -222,9 +222,9 @@ export async function fitLips({data,head,rig=data.head,trace,image,measure,asymm
       last=next
     }
   }
-  await stage('Fitting mouth shape',true)
-  await stage('Refining lip curves',false)
-  if(asymmetry)await stage('Checking left and right',false,true)
+  await stage('正在贴合嘴部形状',true)
+  await stage('正在优化唇部曲线',false)
+  if(asymmetry)await stage('正在检查左右两侧',false,true)
   abort()
   return {head:current.head,before:initial.error,after:last.error,lines:last.lines,view:last.view,placement:last.placement}
 }

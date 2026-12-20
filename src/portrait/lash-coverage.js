@@ -50,7 +50,7 @@ function bundle(pixels,rand,profile,left,right,base,tip){
 // Paint directly in that strip's UV rectangle to preserve the head's
 // native seams, triangle indices, skinning and exported texture layout.
 export function lashCoverage(id,{lashAtlas,stripTop,stripCounts,strips}){
-  if(!Object.hasOwn(styles,id))throw Error('Unknown eyelash coverage.')
+  if(!Object.hasOwn(styles,id))throw Error('未知的睫毛覆盖样式。')
   const {uv,vertex}=lashAtlas
   const atlas=new Uint16Array(vertex.length)
   for(let i=0;i<vertex.length;i++)atlas[vertex[i]]=2*i

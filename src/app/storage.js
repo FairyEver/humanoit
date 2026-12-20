@@ -54,12 +54,12 @@ const json=key=>{try{return JSON.parse(localStorage.getItem(key))}catch{return n
 const forbidden=new Set(['prototype','__proto__','constructor'])
 function plain(x){return x!=null&&typeof x==='object'&&!Array.isArray(x)}
 function safe(v,level=0,rigEntry=false){
-  if(level>18)throw Error('Project nesting is too deep')
+  if(level>18)throw Error('项目嵌套层级过深')
   if(Array.isArray(v))return v.map(t=>safe(t,level+1))
   if(plain(v))return Object.fromEntries(Object.entries(v).filter(([k])=>!forbidden.has(k)).map(([k,x])=>
     [k,rigEntry&&k==='bytes'&&Number.isSafeInteger(x)&&x>0&&x<=100e6?x:safe(x,level+1,level===1&&rigSlots.includes(k))]))
-  if(typeof v==='string'&&v.length>2048)throw Error('Unexpected data in project')
-  if(typeof v==='number'&&(!Number.isFinite(v)||Math.abs(v)>1e7))throw Error('Invalid project value')
+  if(typeof v==='string'&&v.length>2048)throw Error('项目中存在意外数据')
+  if(typeof v==='number'&&(!Number.isFinite(v)||Math.abs(v)>1e7))throw Error('无效的项目值（Invalid project value）')
   return v
 }
 const okKey=k=>typeof k==='string'&&/^ue:[a-zA-Z0-9_-]+$/.test(k)
@@ -99,7 +99,7 @@ export function nativeProject(entry,previous){
 }
 export function fixedLabel(name){
   const [frame,height,shape]=name.split('_')
-  return [frame==='f'?'F':'M',{med:'Medium',srt:'Short',tal:'Tall'}[height],{nrw:'Average',unw:'Light',ovw:'Heavy'}[shape]].join(' · ')
+  return [frame==='f'?'女':'男',{med:'中等',srt:'矮',tal:'高'}[height],{nrw:'平均',unw:'轻',ovw:'重'}[shape]].join(' · ')
 }
 export function labelOf(key){
   if(key===athleticKey)return 'Athletic'
@@ -107,7 +107,7 @@ export function labelOf(key){
 }
 import {profile as dynamicsProfile} from '../dynamics/engine.js'
 export function normalizeProject(input,library){
-  if(!plain(input)||!input.preset&&!input.targets)throw Error('Choose a Humanoit project or MetaHuman DNA file')
+  if(!plain(input)||!input.preset&&!input.targets)throw Error('请选择 Humanoit 项目或 MetaHuman DNA 文件')
   // Garment images and pattern records have their own validation and size limits.
   const {wardrobe,faceLibrary,lipLibrary,...ordinary}=input
   // Only these fixed-size, validated charts can exceed the normal string
@@ -126,22 +126,22 @@ export function normalizeProject(input,library){
   const engine=source.engine==='momentum'?'momentum':'epic'
   const key=source.preset||'neutral'
   const native=engine==='epic'&&okKey(key)?library?.get(key):null
-  if(!native&&key!=='neutral'&&!presetsFor(engine).includes(key))throw Error('This project references an unavailable preset')
+  if(!native&&key!=='neutral'&&!presetsFor(engine).includes(key))throw Error('此项目引用了不可用的预设（unavailable preset）')
   const base=native?nativeProject(native):project(key,engine)
   const s={...base}
   if(faceLibrary!=null){
-    if(engine!=='epic'||!Array.isArray(faceLibrary)||faceLibrary.length>64)throw Error('Invalid project face library.')
+    if(engine!=='epic'||!Array.isArray(faceLibrary)||faceLibrary.length>64)throw Error('无效的项目面部库（face library）。')
     s.faceLibrary=faceLibrary.map(checkedFace)
-    if(new Set(s.faceLibrary.map(row=>row.id)).size!==s.faceLibrary.length)throw Error('Duplicate face identifier.')
+    if(new Set(s.faceLibrary.map(row=>row.id)).size!==s.faceLibrary.length)throw Error('面部标识符重复。')
   }
   if(lipLibrary!=null){
-    if(engine!=='epic'||!Array.isArray(lipLibrary)||lipLibrary.length>maxLipPresets)throw Error('Invalid project lip library.')
+    if(engine!=='epic'||!Array.isArray(lipLibrary)||lipLibrary.length>maxLipPresets)throw Error('无效的项目唇部预设库（lip library）。')
     s.lipLibrary=lipLibrary.map(checkedLipPreset)
-    if(new Set(s.lipLibrary.map(row=>row.id)).size!==s.lipLibrary.length)throw Error('Duplicate lip preset identifier.')
+    if(new Set(s.lipLibrary.map(row=>row.id)).size!==s.lipLibrary.length)throw Error('唇部预设标识符重复。')
   }
   if(engine==='epic'&&(source.startClip==='SunDance'||source.startClip==='Footsie'))s.startClip=source.startClip
   if(wardrobe!=null){
-    if(engine!=='epic')throw Error('An editable wardrobe needs the MetaHuman body.')
+    if(engine!=='epic')throw Error('可编辑服装需要 MetaHuman 体形。')
     s.wardrobe=normalizeWardrobe(wardrobe)
   }
   if(engine==='epic'&&plain(source.dynamics))s.dynamics=dynamicsProfile(source.dynamics)
@@ -159,7 +159,7 @@ export function normalizeProject(input,library){
   const donors=donorsFor(engine)
   const available=id=>donors.includes(id)||okKey(id)&&library?.get(id)
   if(!s.blend.raw&&!available(s.blend.key)){
-    if(s.blend.amount)throw Error('This project references an unavailable preset for blending')
+    if(s.blend.amount)throw Error('此项目引用了不可用于混合的预设（unavailable preset for blending）')
     // Rig signatures include the original serialized blend, even at zero weight.
     if(!source.rig)delete s.blend.key
   }
@@ -174,7 +174,7 @@ export function normalizeProject(input,library){
   }
   const canBlend=id=>available(id)||(engine==='epic'&&id===athleticKey)
   if(Array.isArray(s.layers)&&s.layers.some(layer=>layer?.sources?.some?.(row=>!canBlend(row?.key))))
-    throw Error('This project references an unavailable preset for blending')
+    throw Error('此项目引用了不可用于混合的预设（unavailable preset for blending）')
   // A development build used the numeric Reference contour sculpt's key.
   // Only migrate nested profiles. Keep existing custom leg sculpts intact.
   if(plain(s.detail.contour)){
@@ -183,10 +183,10 @@ export function normalizeProject(input,library){
   }
   if('localContours' in s.detail)checkContour(s.detail.localContours)
   if('proportions' in s.detail)checkProportions(s.detail.proportions)
-  if('proportionVersion' in s.detail&&s.detail.proportionVersion!==2)throw Error('Unsupported body proportion version.')
+  if('proportionVersion' in s.detail&&s.detail.proportionVersion!==2)throw Error('不支持的体形比例版本（proportion version）。')
   if('muscleDefinition' in s.detail){
     const v=s.detail.muscleDefinition
-    if(!Number.isFinite(v)||v<0||v>100)throw Error('Invalid muscle definition')
+    if(!Number.isFinite(v)||v<0||v>100)throw Error('无效的肌肉定义')
   }
   delete s.detail.definitionSource
   // Old drafts stored the preset cut exactly like an explicit selection.
@@ -218,8 +218,8 @@ export function normalizeProject(input,library){
   s.look.skinLibrary=libraryId(s.look.skinLibrary)
   if(s.look.creatorSkin){
     s.look.creatorSkin=checkedSkin(s.look.creatorSkin)
-    if(!['creator','studio'].includes(s.look.skinSource))throw Error('Invalid skin source.')
-    if(s.look.creatorFinish!==undefined&&typeof s.look.creatorFinish!=='boolean')throw Error('Invalid skin finish.')
+    if(!['creator','studio'].includes(s.look.skinSource))throw Error('无效的皮肤来源。')
+    if(s.look.creatorFinish!==undefined&&typeof s.look.creatorFinish!=='boolean')throw Error('无效的皮肤光泽设置。')
   }
   if(typeof s.look.makeupBase!=='string'||!/^#[0-9a-f]{6}$/i.test(s.look.makeupBase))delete s.look.makeupBase
   for(const [k,check] of [['creatorDental',dentalSettings],['creatorLashes',lashSettings]]){
@@ -261,7 +261,7 @@ export function normalizeProject(input,library){
   for(const key of ['textureFullFrames','textureDirectX','textureOverrides'])if(key in s.look)s.look[key]=s.look[key]===true
   if('textureMaskSize' in s.look)s.look.textureMaskSize=s.look.textureMaskSize===2048?2048:1024
   if(source.poseGround!=null){
-    if(!Number.isFinite(source.poseGround)||Math.abs(source.poseGround)>4)throw Error('Invalid pose ground height.')
+    if(!Number.isFinite(source.poseGround)||Math.abs(source.poseGround)>4)throw Error('无效的姿势地面高度。')
     s.poseGround=source.poseGround
   }
   if(engine==='epic'&&source.fittedArms===true)s.fittedArms=true
@@ -270,7 +270,7 @@ export function normalizeProject(input,library){
     const support={}
     for(const [field,max] of [['compression',.01],['previousLoad',1]]){
       const {left,right}=source.footContact[field]??{}
-      if(![left,right].every(x=>Number.isFinite(x)&&x>=0&&x<=max))throw Error('Invalid retained foot contact.')
+      if(![left,right].every(x=>Number.isFinite(x)&&x>=0&&x<=max))throw Error('无效的保留足部接触数据（foot contact）。')
       support[field]={left,right}
     }
     s.footContact=support
@@ -314,20 +314,20 @@ export function normalizeProject(input,library){
     // Legacy prototypes incorrectly used every preset input as a lock.
     s.targets=Object.fromEntries(Object.entries(s.targets).filter(([k,v])=>presets[key][k]!==v))
   }
-  if(!plain(s.translations)||Object.entries(s.translations).some(([name,v])=>!/^\w{1,80}$/.test(name)||!Array.isArray(v)||v.length!==3||!v.every(x=>Number.isFinite(x)&&Math.abs(x)<=4)))throw Error('The saved pose contains invalid translations')
+  if(!plain(s.translations)||Object.entries(s.translations).some(([name,v])=>!/^\w{1,80}$/.test(name)||!Array.isArray(v)||v.length!==3||!v.every(x=>Number.isFinite(x)&&Math.abs(x)<=4)))throw Error('保存的姿势包含无效的位移（pose translations）')
   for(const [name,v] of Object.entries(s.angles)){
     if(engine==='momentum'&&/^\d+$/.test(name)&&Number.isFinite(v))continue
     if(!Array.isArray(v)||v.length!==3||!v.every(x=>Number.isFinite(x)&&Math.abs(x)<=360))delete s.angles[name]
   }
   if(engine==='epic'){
     for(const layer of s.layers){
-      if(!plain(layer))throw Error('Invalid body blend')
-      if(layer.anchor!=null&&(!Array.isArray(layer.anchor)||layer.anchor.length!==429||!layer.anchor.every(x=>Number.isFinite(x)&&Math.abs(x)<500)))throw Error('Invalid blend origin')
-      if(layer.pins!=null&&(!plain(layer.pins)||Object.entries(layer.pins).some(([id,v])=>!/^([0-9]|[12][0-9])$/.test(id)||[5,22].includes(+id)||!Number.isFinite(v)||Math.abs(v)>1000)))throw Error('Invalid blend pins')
+      if(!plain(layer))throw Error('无效的体形混合')
+      if(layer.anchor!=null&&(!Array.isArray(layer.anchor)||layer.anchor.length!==429||!layer.anchor.every(x=>Number.isFinite(x)&&Math.abs(x)<500)))throw Error('无效的混合原点')
+      if(layer.pins!=null&&(!plain(layer.pins)||Object.entries(layer.pins).some(([id,v])=>!/^([0-9]|[12][0-9])$/.test(id)||[5,22].includes(+id)||!Number.isFinite(v)||Math.abs(v)>1000)))throw Error('无效的混合固定点（blend pins）')
     }
     for(const [k,v] of Object.entries(s.targets))if(!/^([0-9]|[12][0-9])$/.test(k)||[5,22].includes(+k)||!Number.isFinite(v)||Math.abs(v)>1000)delete s.targets[k]
-    if(s.poseOffsets!=null&&(!plain(s.poseOffsets)||Object.entries(s.poseOffsets).some(([name,v])=>!/^\w{1,80}$/.test(name)||!Array.isArray(v)||v.length!==6||!v.every((x,i)=>Number.isFinite(x)&&Math.abs(x)<=4&&(i<3||x>-.99)))))throw Error('The saved pose contains invalid joint offsets')
-    for(const [k,length] of [['prior',288],['solved',429],['sourceRaw',429]])if(s[k]!=null&&(!Array.isArray(s[k])||s[k].length!==length||!s[k].every(x=>Number.isFinite(x)&&Math.abs(x)<500)))throw Error('The '+k+' control vector is invalid')
+    if(s.poseOffsets!=null&&(!plain(s.poseOffsets)||Object.entries(s.poseOffsets).some(([name,v])=>!/^\w{1,80}$/.test(name)||!Array.isArray(v)||v.length!==6||!v.every((x,i)=>Number.isFinite(x)&&Math.abs(x)<=4&&(i<3||x>-.99)))))throw Error('保存的姿势包含无效的关节偏移（pose joint offsets）')
+    for(const [k,length] of [['prior',288],['solved',429],['sourceRaw',429]])if(s[k]!=null&&(!Array.isArray(s[k])||s[k].length!==length||!s[k].every(x=>Number.isFinite(x)&&Math.abs(x)<500)))throw Error('控制向量无效：'+k)
     s.reference=true
   }
   s.ranges={...defaultRanges,...s.ranges}
@@ -337,9 +337,9 @@ export function normalizeProject(input,library){
   s.amount=clamp(Number.isFinite(+s.amount)?+s.amount:100,0,100)
   const slots=['outer','head','bottom','body','face','groom',...textureSlots,...legacyTextureSlots,...materialFiles,...referenceSlots,...rigSlots]
   for(const [slot,x] of Object.entries(s.attachments)){
-    if(!plain(x)||typeof x.id!=='string'||!/^[0-9a-f]{64}$/.test(x.id))throw Error('Invalid attachment reference')
+    if(!plain(x)||typeof x.id!=='string'||!/^[0-9a-f]{64}$/.test(x.id))throw Error('无效的附件引用')
     if(voiceSlot(slot))checkVoice(slot,x)
-    else if(!slots.includes(slot))throw Error('Invalid attachment reference')
+    else if(!slots.includes(slot))throw Error('无效的附件引用')
   }
   validateRig(s)
   for(const slot of referenceSlots)if(s.attachments[slot])validateReference(s.attachments[slot],slot)
@@ -414,7 +414,7 @@ export async function listHairstyles(){
   return rows.sort((a,b)=>b.updated-a.updated)
 }
 export async function saveHairstyle({name,thumb,groom,color,item}){
-  if(!name.trim()||groom.pending||!/^#[0-9a-f]{6}$/i.test(color))throw Error('Choose a name and a finished hairstyle.')
+  if(!name.trim()||groom.pending||!/^#[0-9a-f]{6}$/i.test(color))throw Error('请选择名称和已完成的发型。')
   validateGroom(groom,!!item)
   if(item)await getAsset(item.id)
   const row={id:crypto.randomUUID(),updated:Date.now(),name:name.trim().slice(0,64),thumb,groom,color,item}
@@ -431,7 +431,7 @@ export async function listRecentHairstyles(projectId){
   return rows.sort((a,b)=>b.updated-a.updated)
 }
 export async function saveRecentHairstyle(projectId,{recentId,name,groom,item,color,thumb}){
-  if(!projectId||!recentId||groom.pending||!item||!/^#[0-9a-f]{6}$/i.test(color))throw Error('Cannot keep an unfinished hairstyle.')
+  if(!projectId||!recentId||groom.pending||!item||!/^#[0-9a-f]{6}$/i.test(color))throw Error('无法保留未完成的发型。')
   validateGroom(groom,true)
   const row={recentId,name,groom:structuredClone(groom),item,color,thumb,updated:Date.now()}
   await tx('assets','readwrite',t=>t.put(row,recentPrefix(projectId)+recentId))
@@ -448,7 +448,7 @@ export async function saveAsset(bytes,name,metadata={}){
 }
 export async function getAsset(id){
   const bytes=await tx('assets','readonly',t=>t.get(id))
-  if(!bytes)throw Error('Missing source file. Open the bundled Humanoit project to restore it.')
+  if(!bytes)throw Error('源文件缺失。请打开内置的 Humanoit 项目以恢复它。')
   return bytes
 }
 // A shared project scope follows the existing hair history through Save As.
@@ -475,7 +475,7 @@ export async function listOutfits(scope){
   return [...latest.values()]
 }
 export async function saveOutfit(wardrobe,thumb,scope,name=outfitName(wardrobe)){
-  if(!name.trim()||!outfitName(wardrobe))throw Error('Choose a name and a visible garment.')
+  if(!name.trim()||!outfitName(wardrobe))throw Error('请选择名称和可见的服装。')
   // The editor may keep editing these regions while the digest is running.
   const data=structuredClone(checkWardrobeSize(wardrobe).data)
   const id=scope?await recentOutfitKey(data):crypto.randomUUID()
@@ -506,7 +506,7 @@ export function checkedFace(row){
     typeof row.name!=='string'||!row.name.trim()||row.name.length>64||
     typeof row.thumb!=='string'||row.thumb.length>128000||!/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(row.thumb)||
     !plain(row.head)||!plain(row.look)||!plain(row.lighting)||typeof row.head.preset!=='string')
-    throw Error('Invalid saved face.')
+    throw Error('无效的已保存面部。')
   return {id:row.id,name:row.name.trim(),thumb:row.thumb,...checkedRecipe(row)}
 }
 export function checkedRecipe(row){
@@ -515,7 +515,7 @@ export function checkedRecipe(row){
   const face=captureFace(normalizeProject({engine:'epic',preset:'neutral',head:row.head,look:{...row.look,...row.lighting}}))
   if(row.recommendedFill===undefined)delete face.recommendedFill
   else{
-    if(!isFillPipeline(row.recommendedFill))throw Error('Invalid face render pipeline.')
+    if(!isFillPipeline(row.recommendedFill))throw Error('无效的面部渲染管线。')
     face.recommendedFill=row.recommendedFill
   }
   return face
@@ -553,10 +553,10 @@ function projectLimit(doc){
   return projectBudget+extra
 }
 function checkProjectSize(doc,length){
-  if(length>projectLimit(doc))throw Error('This archive exceeds the local project budget')
+  if(length>projectLimit(doc))throw Error('此归档超出本地项目预算限制（local project budget）。')
 }
 function readDocument(bytes){
-  if(bytes.byteLength>projectBudget+lipBudget)throw Error('Choose a valid Humanoit file')
+  if(bytes.byteLength>projectBudget+lipBudget)throw Error('请选择有效的 Humanoit 文件')
   const doc=JSON.parse(strFromU8(bytes))
   checkProjectSize(doc,bytes.byteLength)
   return doc
@@ -566,14 +566,14 @@ export async function projectFiles(s){
   const files={}
   if(faceLibrary?.length){
     const data=strToU8(JSON.stringify(faceLibrary))
-    if(data.length>48e6||faceLibrary.length>64)throw Error('Reduce the number of project faces before exporting.')
+    if(data.length>48e6||faceLibrary.length>64)throw Error('导出前请减少项目中的面部数量。')
     files['faces.json']=data
     doc.faceLibraryHash=await digest(data)
   }
   if(lipLibrary?.length){
-    if(lipLibrary.length>maxLipPresets)throw Error('Reduce the number of project lip presets before exporting.')
+    if(lipLibrary.length>maxLipPresets)throw Error('导出前请减少项目中的唇部预设数量。')
     const data=strToU8(JSON.stringify(lipLibrary.map(checkedLipPreset)))
-    if(data.length>lipLibraryBudget)throw Error('The lip preset library exceeds the project budget.')
+    if(data.length>lipLibraryBudget)throw Error('唇部预设库超出项目预算（lip library）。')
     files['lips.json']=data
     doc.lipLibraryHash=await digest(data)
   }
@@ -618,34 +618,34 @@ export async function bundle(s,thumbnail){
   return zipSync(files,{level:1})
 }
 export async function readProject(bytes,library,{referencesOnly=false,faceOnly=false}={}){
-  if(bytes.byteLength>256e6)throw Error('The project is too large to load in this browser')
+  if(bytes.byteLength>256e6)throw Error('项目过大，无法在此浏览器中加载')
   if(bytes[0]===80&&bytes[1]===75){
     let total=0
     const files=unzipSync(bytes,{filter:f=>{
       if(f.name!=='project.json'&&(faceOnly||!['faces.json','lips.json','wardrobe.json'].includes(f.name)&&!/^assets\/[a-f0-9]{64}$/.test(f.name)))return false
       total+=f.originalSize
-      if(f.name==='lips.json'&&f.originalSize>lipLibraryBudget)throw Error('The lip preset library exceeds the project budget.')
-      if(total>350e6||f.name==='faces.json'&&f.originalSize>48e6||f.name==='wardrobe.json'&&f.originalSize>wardrobeBudget||f.name==='project.json'&&f.originalSize>projectBudget+lipBudget)throw Error('This archive exceeds the local project budget')
+      if(f.name==='lips.json'&&f.originalSize>lipLibraryBudget)throw Error('唇部预设库超出项目预算（lip library）。')
+      if(total>350e6||f.name==='faces.json'&&f.originalSize>48e6||f.name==='wardrobe.json'&&f.originalSize>wardrobeBudget||f.name==='project.json'&&f.originalSize>projectBudget+lipBudget)throw Error('此归档超出本地项目预算限制（local project budget）。')
       return true
     }})
-    if(!files['project.json'])throw Error('The ZIP has no Humanoit project')
+    if(!files['project.json'])throw Error('该 ZIP 中没有 Humanoit 项目')
     const doc=readDocument(files['project.json'])
     if(faceOnly)return normalizeProject(doc,library)
     if(doc?.faceLibraryHash!==undefined||files['faces.json']){
       const data=files['faces.json']
-      if(!data||await digest(data)!==doc?.faceLibraryHash)throw Error('The face library is incomplete.')
+      if(!data||await digest(data)!==doc?.faceLibraryHash)throw Error('面部库不完整（face library）。')
       doc.faceLibrary=JSON.parse(strFromU8(data))
       delete doc.faceLibraryHash
     }
     if(doc?.lipLibraryHash!==undefined||files['lips.json']){
       const data=files['lips.json']
-      if(!data||await digest(data)!==doc?.lipLibraryHash)throw Error('The lip library is incomplete.')
+      if(!data||await digest(data)!==doc?.lipLibraryHash)throw Error('唇部预设库不完整（lip library）。')
       doc.lipLibrary=JSON.parse(strFromU8(data))
       delete doc.lipLibraryHash
     }
     if(doc?.wardrobeHash!==undefined||files['wardrobe.json']){
       const data=files['wardrobe.json']
-      if(!data||await digest(data)!==doc?.wardrobeHash)throw Error('The wardrobe is incomplete.')
+      if(!data||await digest(data)!==doc?.wardrobeHash)throw Error('服装数据不完整（wardrobe is incomplete）。')
       doc.wardrobe=JSON.parse(strFromU8(data))
       delete doc.wardrobeHash
     }
@@ -653,12 +653,12 @@ export async function readProject(bytes,library,{referencesOnly=false,faceOnly=f
     for(const [slot,item] of Object.entries(s.attachments)){
       if(referencesOnly&&!referenceSlots.includes(slot))continue
       const asset=files['assets/'+item.id]
-      if(!asset||await digest(asset)!==item.id)throw Error('A project attachment is incomplete')
+      if(!asset||await digest(asset)!==item.id)throw Error('项目附件不完整')
       await saveAsset(asset,item.name)
     }
     return s
   }
-  if(referencesOnly)throw Error('Choose a bundled project with reference images.')
+  if(referencesOnly)throw Error('请选择包含参考图的内置项目。')
   return normalizeProject(readDocument(bytes),library)
 }
 export const projectExtension='.humanoit'

@@ -18,11 +18,11 @@ function sets(geometry){
       let tail=0,sum=0
       for(let k=0;k<weights.length;k++)for(let c=0;c<4;c++){
         const w=weights[k].getComponent(i,c)
-        if(!Number.isFinite(w)||w<0)throw Error('Invalid skin weights.')
+        if(!Number.isFinite(w)||w<0)throw Error('蒙皮权重无效。')
         if(k===0)sum+=w
         else tail+=w
       }
-      if(tail>1.00001||sum<1e-8)throw Error('Invalid GLB influence distribution.')
+      if(tail>1.00001||sum<1e-8)throw Error('GLB 影响分布无效。')
       const factor=Math.max(0,1-tail)/sum
       for(let c=0;c<4;c++)weights[0].setComponent(i,c,weights[0].getComponent(i,c)*factor)
     }

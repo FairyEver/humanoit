@@ -7,13 +7,13 @@ const {PI,sin,cos,abs,min,max}=Math
 const denim=(name,color)=>({name,fabric:'denim',color,
   material:{roughness:.87,weaveContrast:.115,weaveNormalStrength:.78}})
 export const regions={
-  whole:{...denim('Washed denim','#383b3c'),fit:{length:100,ease:0}},
-  waistband:denim('Waistband and loops','#323537'),
-  pockets:denim('Patch pockets','#393c3e'),
-  seams:denim('Rolled edges','#4b4d4c'),
-  stitches:{name:'Topstitch',fabric:'woven',color:'#948f84'},
-  straps:{name:'Webbing',fabric:'leather',color:'#181a1b',material:{roughness:.61}},
-  hardware:{...nickel,name:'Pewter'}
+  whole:{...denim('水洗牛仔布','#383b3c'),fit:{length:100,ease:0}},
+  waistband:denim('腰头与裤耳','#323537'),
+  pockets:denim('贴袋','#393c3e'),
+  seams:denim('卷边','#4b4d4c'),
+  stitches:{name:'明线',fabric:'woven',color:'#948f84'},
+  straps:{name:'织带',fabric:'leather',color:'#181a1b',material:{roughness:.61}},
+  hardware:{...nickel,name:'锡色五金'}
 }
 
 export {finish} from './cargo-denim.js'

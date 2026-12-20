@@ -86,10 +86,10 @@ function checkCoefficients(values, length, name, partial = false) {
     !Number.isInteger(values?.length) ||
     (partial ? values.length > length : values.length !== length)
   )
-    throw new RangeError('Expected ' + (partial ? 'up to ' : '') + length + ' ' + name + ' coefficients')
+    throw new RangeError('需要 ' + (partial ? '最多 ' : '') + length + ' 个 ' + name + ' 系数')
   for (let i = 0; i < values.length; i++) {
     if (!Number.isFinite(values[i]) || !Number.isFinite(Math.fround(values[i])))
-      throw new RangeError('Invalid ' + name + ' coefficient at index ' + i)
+      throw new RangeError('无效的 ' + name + ' 系数，索引 ' + i)
   }
 }
 

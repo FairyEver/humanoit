@@ -6,9 +6,9 @@ import {eyeMotion,eyeChannels} from '../portrait/eye-motion.js'
 // turn-around, with enough time to settle on both legs before returning.
 export const routineLength=5
 export const routines={
-  standard:{label:'Standard',travel:1,cues:[[.85,'smile',.65]]},
-  quiet:{label:'Quiet idle',travel:.72,cues:[]},
-  expressive:{label:'Expressive',travel:1,cues:[[0,'surprise',.72],[1.9,'smile',1]]}
+  standard:{label:'标准',travel:1,cues:[[.85,'smile',.65]]},
+  quiet:{label:'安静待机',travel:.72,cues:[]},
+  expressive:{label:'富有表现力',travel:1,cues:[[0,'surprise',.72],[1.9,'smile',1]]}
 }
 function ease(t){
   t=Math.max(0,Math.min(1,t))

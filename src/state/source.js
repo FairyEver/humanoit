@@ -21,6 +21,6 @@ export async function originalBytes(preset,type){
   // Vite serves .gz with Content-Encoding. Some static hosts and the
   // local verification tools serve the compressed bytes verbatim.
   const bytes=raw[0]===31&&raw[1]===139?gunzipSync(raw):raw
-  if(await fingerprint(bytes)!==hashes[file])throw Error('Incorrect Creator state revision · '+file)
+  if(await fingerprint(bytes)!==hashes[file])throw Error('Creator 状态修订版本不正确 · '+file)
   return bytes
 }

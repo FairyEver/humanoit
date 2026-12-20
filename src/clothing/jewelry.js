@@ -149,7 +149,7 @@ function fitJewelry(body,frame,item,side,design,geometry){
   const center=cut(0,anchors)
   const x=(center[N/4]-center[3*N/4])/2,z=(center[0]-center[N/2])/2
   const radius=(center[0]+center[N/4]+center[N/2]+center[3*N/4])/4
-  if(!(radius>.001&&Number.isFinite(radius)))throw Error('No complete skin section for '+item.name+' on the '+side+' side.')
+  if(!(radius>.001&&Number.isFinite(radius)))throw Error('无法为 '+item.name+' 在'+(side==='left'?'左':'右')+'侧找到完整的皮肤截面。')
   const scale=fit.scale/100
   const span=radius*design.span*scale
   const pad=fit.clearance*.001

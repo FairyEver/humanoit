@@ -7,13 +7,13 @@ export {finish} from './laceTie-flower.js'
 
 const lace={fabric:'lace',color:'#100d10',material:{roughness:.79,laceScale:7,laceDensity:.62,opacity:1}}
 export const regions={
-  whole:{name:'Whole',fabric:'jersey',color:'#181518',fit:{ease:0,length:100}},
-  lining:{name:'Gathered lining',fabric:'jersey',color:'#100f11',material:{roughness:.74}},
-  panels:{name:'Rose lace',...lace,material:{...lace.material,laceDensity:.74}},
-  sleeves:{name:'Sleeves',...lace},
-  cuffs:{name:'Bell cuffs',...lace,fit:{length:100}},
-  edging:{name:'Binding',fabric:'jersey',color:'#131113'},
-  ties:{name:'Rouleau ties',fabric:'jersey',color:'#151214',fit:{length:100}}
+  whole:{name:'整体',fabric:'jersey',color:'#181518',fit:{ease:0,length:100}},
+  lining:{name:'抽褶里料',fabric:'jersey',color:'#100f11',material:{roughness:.74}},
+  panels:{name:'玫瑰蕾丝',...lace,material:{...lace.material,laceDensity:.74}},
+  sleeves:{name:'衣袖',...lace},
+  cuffs:{name:'喇叭袖口',...lace,fit:{length:100}},
+  edging:{name:'包边',fabric:'jersey',color:'#131113'},
+  ties:{name:'圆绳系带',fabric:'jersey',color:'#151214',fit:{length:100}}
 }
 const {sin,cos,PI,abs,max,min}=Math
 const cuffSpan=fit=>109*min(1.8,max(.32,fit.length*.01))

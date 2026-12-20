@@ -22,7 +22,7 @@ export const presets=Object.freeze(designInputs({asian:asianPreset}))
 export {referenceAngles} from './stance.js'
 import {stanceSolver} from './stance.js'
 import {templates} from '../posing/templates.js'
-export const poses={study:'Studio',relaxed:'Relaxed',a:'A-pose',t:'T-pose',contrapposto:'Contrapposto',stride:'Stride',squat:'Squat',reach:'Reach',
+export const poses={study:'工作室',relaxed:'自然站姿',a:'A 字站姿',t:'T 字站姿',contrapposto:'重心偏移站姿',stride:'跨步',squat:'下蹲',reach:'伸展',
   ...Object.fromEntries(Object.entries(templates).map(([id,v])=>[id,v.label]))}
 export const groups=bodyGroups
 export async function loadEpic(options={}){

@@ -3,7 +3,7 @@ import {breastControls,breastSettings,physicsControls,physicsSettings} from '../
 import {button,choose,div,fmt,slider,span,toggle} from './ui.js'
 
 export function torsoPanel(ctx,measurements,pin,factor,lower){
-  const key=lower?'glutes':'breasts',label=lower?'Glute':'Breast'
+  const key=lower?'glutes':'breasts',label=lower?'Glute':'Breast',nameText=lower?'臀部':'胸部'
   const tab=lower?'gluteTab':'breastTab',selection=lower?'gluteSide':'breastSide'
   const validate=lower?gluteSettings:breastSettings
   const sliders=lower?gluteControls:breastControls
@@ -11,12 +11,12 @@ export function torsoPanel(ctx,measurements,pin,factor,lower){
   const side=ctx[selection]??'both'
   const sides=side==='both'?['left','right']:[side]
   const get=(which,id)=>ctx.s.detail[key]?.[which]?.[id]??0
-  const switcher=choose(lower?'Lower torso controls':'Upper torso controls',[['measure','Measurements'],['shape',lower?'Glutes':'Breasts']],
+  const switcher=choose(lower?'下躯干控制':'上躯干控制',[['measure','测量'],['shape',lower?'臀部':'胸部']],
     ctx[tab]??'measure',key=>{if(key==='measure'&&!ctx.motion.dynamic)ctx.motion.stop();ctx[tab]=key;ctx.panel(true)},'torso-tabs')
-  const select=choose(label+' side',[['both','Both'],['left','Left'],['right','Right']],side,key=>{
+  const select=choose(nameText+'侧别',[['both','双侧'],['left','左侧'],['right','右侧']],side,key=>{
     ctx[selection]=key;ctx.panel(true)
   })
-  const reset=button('Reset',()=>ctx.edit(s=>{
+  const reset=button('重置',()=>ctx.edit(s=>{
     const base=ctx.origin.state.detail[key]
     if(side==='both'){
       if(base)s.detail[key]=structuredClone(base)
@@ -27,16 +27,16 @@ export function torsoPanel(ctx,measurements,pin,factor,lower){
       else delete shape[side]
       if(!validate(shape))delete s.detail[key]
     }
-  }),'RotateCcw','link','Reset '+label.toLowerCase()+' shape for the selected side')
+  }),'RotateCcw','link','将所选侧别的'+nameText+'形状重置')
   const readings=span('breast-readings')
   function updateReadings(){
     const value=i=>fmt((ctx.stage.model?.values??ctx.model.values)[i]*factor[ctx.units],2)+' '+ctx.units
-    readings.textContent=lower?'Hips '+value(7)+'  ·  Waist '+value(4):'Chest '+value(1)+'  ·  Bust span '+value(2)
+    readings.textContent=lower?'臀围 '+value(7)+'  ·  腰围 '+value(4):'胸围 '+value(1)+'  ·  胸宽 '+value(2)
   }
   ctx.watch(()=>{
     const scope=shape=>side==='both'?shape:shape?.[side]
     reset.disabled=JSON.stringify(scope(ctx.s.detail[key]))===JSON.stringify(scope(ctx.origin.state.detail[key]))
-    reset.title='Reset '+label.toLowerCase()+' shape to '+ctx.resetLabel
+    reset.title='将'+nameText+'形状重置为'+ctx.resetLabel
     updateReadings()
     if(pin)pin.hidden=ctx[tab]==='shape'
   })
@@ -52,8 +52,8 @@ export function torsoPanel(ctx,measurements,pin,factor,lower){
     },phase,{torso:key,updateReadings})
     const tape=lower?(c.id==='high'?8:7):c.id==='spacing'?2:c.id==='lift'?23:1
     const row=slider(ctx,c,read,set,{
-      inspect:{side},aria:label+' '+c.label.toLowerCase(),tip:c.tip,ends:ctx.showEnds,
-      actual:()=>side==='both'&&get('left',c.id)!==get('right',c.id)?'Mixed':'',
+      inspect:{side},aria:nameText+' '+c.label,tip:c.tip,ends:ctx.showEnds,
+      actual:()=>side==='both'&&get('left',c.id)!==get('right',c.id)?'左右不一致':'',
       hover:on=>ctx.hoverTape(on?tape:null),saved:s=>sides.map(k=>s.detail[key]?.[k]?.[c.id]??0),
       restore:base=>ctx.edit(s=>{
         const shape=s.detail[key]??={}
@@ -68,13 +68,13 @@ export function torsoPanel(ctx,measurements,pin,factor,lower){
   })
   const physics=()=>ctx.s.detail[key]?.physics
   const enabled=()=>!!physics()&&physics().enabled!==false
-  const enable=toggle(lower?'Glute physics':'Soft-body physics',enabled(),on=>ctx.edit(s=>{
+  const enable=toggle(lower?'臀部物理':'软体物理',enabled(),on=>ctx.edit(s=>{
     const shape=s.detail[key]??={}
     shape.physics=physicsSettings(shape.physics)
     if(!on)shape.physics.enabled=false
   }))
-  enable.title='New shape edits enable physics automatically. Turn it off to compare with the sculpt alone.'
-  const preview=button(lower?'Preview hip motion':'Preview motion',async()=>{
+  enable.title='新的形状编辑会自动启用物理效果。关闭后可仅与雕刻结果对比。'
+  const preview=button(lower?'预览臀部运动':'预览运动',async()=>{
     if(ctx.motion.active||ctx.motion.loading)ctx.motion.stop()
     else await ctx.motion.previewBody()
     ctx.refresh()
@@ -87,7 +87,7 @@ export function torsoPanel(ctx,measurements,pin,factor,lower){
       shape.physics[c.id]=v
     },phase,{torso:key,updateReadings})
     const row=slider(ctx,{...c,min:0,max:100,step:1,unit:'%'},()=>physics()?.[c.id]??c.default,set,{
-      inspect:{side},aria:label+' '+c.label.toLowerCase(),tip:c.tip,saved:s=>s.detail[key]?.physics?.[c.id]??c.default
+      inspect:{side},aria:nameText+' '+c.label,tip:c.tip,saved:s=>s.detail[key]?.physics?.[c.id]??c.default
     })
     row.dataset.search=label+' physics '+label+' '+c.label
     return row
@@ -96,15 +96,15 @@ export function torsoPanel(ctx,measurements,pin,factor,lower){
   ctx.watch(()=>{
     enable.querySelector('input').checked=enabled()
     group.hidden=!enabled()
-    previewText.textContent=ctx.motion.active?(lower?'Stop hip motion':'Stop motion'):(lower?'Preview hip motion':'Preview motion')
+    previewText.textContent=ctx.motion.active?(lower?'停止臀部运动':'停止运动'):(lower?'预览臀部运动':'预览运动')
   })
   const fabric=[]
   if(lower){
-    const tailored=toggle('Tailored base layer',ctx.s.look.tailored,on=>ctx.edit(s=>{
+    const tailored=toggle('定制基础层',ctx.s.look.tailored,on=>ctx.edit(s=>{
       s.look.tailored=on
       if(on)s.look.clothing=false
     }))
-    const tension=slider(ctx,{label:'Seam tension',min:0,max:100,step:1,unit:'%'},
+    const tension=slider(ctx,{label:'接缝张力',min:0,max:100,step:1,unit:'%'},
       ()=>ctx.s.look.seamTension??70,(v,phase)=>ctx.edit(s=>s.look.seamTension=v,phase),
       {saved:s=>s.look.seamTension??70})
     tension.dataset.search='glutes seam tension shorts fabric'

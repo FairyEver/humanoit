@@ -62,4 +62,4 @@ export const eyePresets=[
   study(3,[.73,.36],[.3,.76],.53,.9,.73,.52),
   study(5,[.68,.53],[.38,.77],.51,1.13,.65,.47),
   study(2,[.29,.55],[.18,.77],.53,.22,.89)
-].map((eye,i)=>({label:'Preset '+String(i+1).padStart(3,'0'),...pair(eye)}))
+].map((eye,i)=>({label:'预设 '+String(i+1).padStart(3,'0'),...pair(eye)}))

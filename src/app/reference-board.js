@@ -15,6 +15,8 @@ import {readProject,projectTypes} from './storage.js'
 import {referenceImage,cropReference} from './reference-images.js'
 import './reference-board.css'
 
+const angleNames={Front:'正面',Side:'侧面',Back:'背面',Left:'左侧',Right:'右侧',Both:'双侧',All:'全部'}
+const angleName=a=>angleNames[a]??a
 const initialView=()=>({zoom:1,x:0,y:0})
 const range=(name,min,max,value)=>attr(h('input'),{type:'range','aria-label':name,min,max,value})
 
@@ -30,39 +32,39 @@ export function referenceBoard(ctx,stage,viewport,mount){
   const navigation=div('ref-angles')
   let keepSet=false,poseCell,poseBounds
   const editingPose=()=>!face&&posing(ctx)&&!matching&&!align&&!marks&&!ctx.fullImage
-  const layout=choose('Face comparison',['Split','Overlay'],'Split',id=>{
+  const layout=choose('面部对比',[['Split','分屏'],['Overlay','叠加']],'Split',id=>{
     split=id==='Split'
     setFade(split?0:50);refresh()
   },'ref-layout')
   const grid=div('ref-grid')
   viewport.append(grid)
-  const changeSet=tool('ScanFace','Switch between body and face references',()=>{
+  const changeSet=tool('ScanFace','在体形与面部参考图之间切换',()=>{
     switchSet(!face)
     refresh()
     frameRegion(ctx.crop,ctx.eyeSelection||'both')
   })
-  const guide=tool('Ruler','Show alignment guides',()=>{guides=!guides;sync()})
-  const fadeTrack=range('Reference opacity',0,100,0),percent=span('ref-percent')
-  const model=button('Model',()=>setFade(0)),reference=button('Reference',()=>setFade(100))
+  const guide=tool('Ruler','显示对齐参考线',()=>{guides=!guides;sync()})
+  const fadeTrack=range('参考图不透明度',0,100,0),percent=span('ref-percent')
+  const model=button('模型',()=>setFade(0)),reference=button('参考图',()=>setFade(100))
   fadeTrack.oninput=()=>setFade(+fadeTrack.value)
   const blend=div('ref-blend',model,fadeTrack,reference,percent)
-  const hint=span('ref-hint','Drag to pan · Scroll to zoom')
-  const scale=range('Reference scale',20,400,100),amount=span('ref-percent')
+  const hint=span('ref-hint','拖动平移 · 滚轮缩放')
+  const scale=range('参考图缩放',20,400,100),amount=span('ref-percent')
   scale.step=.1
-  const mark=button('Set height',()=>{marks=marks?null:[];refresh()},'ScanLine','secondary small','Mark the crown and the floor to fit the image')
-  const mirror=tool('FlipHorizontal2','Mirror reference',()=>edit({flip:!focus.item().flip}))
-  const reset=tool('RotateCcw','Reset alignment',()=>{marks=null;fitViews();edit(face?facePlacement():{height:bodyHeight(),x:0,y:0,flip:false})})
-  const done=button('Done',()=>{align=false;marks=null;refresh()},'Check','primary small')
-  const crop=button('Crop',()=>{
+  const mark=button('设置身高',()=>{marks=marks?null:[];refresh()},'ScanLine','secondary small','标记头顶和地面以适配图像')
+  const mirror=tool('FlipHorizontal2','镜像参考图',()=>edit({flip:!focus.item().flip}))
+  const reset=tool('RotateCcw','重置对齐',()=>{marks=null;fitViews();edit(face?facePlacement():{height:bodyHeight(),x:0,y:0,flip:false})})
+  const done=button('完成',()=>{align=false;marks=null;refresh()},'Check','primary small')
+  const crop=button('裁剪',()=>{
     const p=focus
     cropReference($('img',p.layer),p.angle,p.asset.add)
   },'Frame','secondary small')
   const {min,max,step,unitsPerPixel}=photoRotation
-  const spin=attr(h('input','track'),{type:'range',min,max,step,'aria-label':'Rotate reference'})
-  const rotation=attr(h('input'),{type:'number',min,max,step,'aria-label':'Photo rotation',inputmode:'decimal'})
+  const spin=attr(h('input','track'),{type:'range',min,max,step,'aria-label':'旋转参考图'})
+  const rotation=attr(h('input'),{type:'number',min,max,step,'aria-label':'照片旋转',inputmode:'decimal'})
   const rotate=(degrees,phase)=>edit({rotation:clamp(+degrees.toFixed(2),min,max)},phase)
-  const dial=stepper(spin,rotation,span('u','°'),'photo rotation',d=>rotate(+spin.value+d*step),unitsPerPixel)
-  const tilt=div('ref-tilt',span('ref-rotate-label','Rotate'),dial)
+  const dial=stepper(spin,rotation,span('u','°'),'照片旋转',d=>rotate(+spin.value+d*step),unitsPerPixel)
+  const tilt=div('ref-tilt',span('ref-rotate-label','旋转'),dial)
   spin.oninput=()=>rotate(+spin.value,'drag')
   spin.onchange=()=>rotate(+spin.value,'commit')
   rotation.onblur=()=>{
@@ -73,11 +75,11 @@ export function referenceBoard(ctx,stage,viewport,mount){
     if(e.key==='Escape'){e.stopPropagation();rotation.value=spin.value;rotation.blur()}
     if(e.key==='Enter')rotation.blur()
   }
-  const adjustments=div('ref-adjust',crop,mark,span('ref-scale-label','Scale'),scale,amount,tilt,mirror,reset,done)
-  const load=button('Load set',loadSet,'FolderOpen','secondary small ref-load','Import reference images and alignment from another project')
-  load.setAttribute('aria-label','Load set')
+  const adjustments=div('ref-adjust',crop,mark,span('ref-scale-label','缩放'),scale,amount,tilt,mirror,reset,done)
+  const load=button('加载组',loadSet,'FolderOpen','secondary small ref-load','从其他项目导入参考图图像和对齐')
+  load.setAttribute('aria-label','加载组')
   const match=cameraMatch(readCamera,writeCamera,()=>{matching=false;refresh()})
-  const auto=attr(button('Auto Align',()=>runFit(),'Scan','primary small ref-auto','Use all loaded views for body and pose fitting, including while zoomed in'),{'aria-label':'Auto Align'})
+  const auto=attr(button('自动对齐',()=>runFit(),'Scan','primary small ref-auto','使用所有已加载视图拟合体形与姿势，包括放大显示时'),{'aria-label':'自动对齐'})
   async function runAppearance(mode=layer.value){
     if(mode==='lips')return fitPhoto(ctx,true)
     const saved=ctx.s
@@ -89,29 +91,29 @@ export function referenceBoard(ctx,stage,viewport,mount){
       return result
     }catch(e){ctx.error(e)}
   }
-  const appearance=attr(button('Solve Appearance',()=>runAppearance(),'Palette','secondary small ref-auto ref-appearance',
-    'Fit the aligned Front photo. Skin only preserves eyes, lashes, makeup and lip controls. Skin + eyes also estimates lip color without a lip map. All layers adds cheeks and brows. Light only keeps the face shape.'),
-    {'aria-label':'Solve Appearance'})
-  const layer=attr(h('select','ref-scope'),{'aria-label':'Appearance layers',title:'Choose what Solve Appearance can change'})
-  layer.append(new Option('All layers','all'),new Option('Cheeks only','cheeks'),new Option('Brows only','brows'),
-    new Option('Skin + eyes','skin'),new Option('Skin only','complexion'),
-    new Option('Light only','lighting'),new Option('Light and curvature','light'),new Option('Fit lips…','lips'))
-  const scope=attr(h('select','ref-scope'),{'aria-label':'Auto Align controls',title:'Choose which controls to fit'})
-  const kind=attr(h('select','ref-scope'),{'aria-label':'Reference type',title:'Fit from photo landmarks or drawn silhouettes'})
-  kind.append(new Option('Photos','photos'),new Option('Drawings','drawings'))
+  const appearance=attr(button('求解外观',()=>runAppearance(),'Palette','secondary small ref-auto ref-appearance',
+    '拟合已对齐的正面照片。“仅皮肤”会保留眼睛、睫毛、妆容和嘴唇控件。“皮肤 + 眼睛”会在没有唇色贴图时估算唇色。“全部图层”会额外拟合脸颊和眉毛。“仅光照”只保持面部造型不变。'),
+    {'aria-label':'求解外观'})
+  const layer=attr(h('select','ref-scope'),{'aria-label':'外观图层',title:'选择“求解外观”可更改的内容'})
+  layer.append(new Option('全部图层','all'),new Option('仅脸颊','cheeks'),new Option('仅眉毛','brows'),
+    new Option('皮肤 + 眼睛','skin'),new Option('仅皮肤','complexion'),
+    new Option('仅光照','lighting'),new Option('光照与曲率','light'),new Option('拟合嘴唇…','lips'))
+  const scope=attr(h('select','ref-scope'),{'aria-label':'自动对齐控件',title:'选择要拟合的控件'})
+  const kind=attr(h('select','ref-scope'),{'aria-label':'参考图类型',title:'根据照片标志点或手绘剪影进行拟合'})
+  kind.append(new Option('照片','photos'),new Option('绘图','drawings'))
   kind.onchange=()=>ctx.edit(s=>{s.look.drawingFit=kind.value==='drawings'})
-  const calibrate=tool('ScanLine','Calibrate drawing views',()=>{
+  const calibrate=tool('ScanLine','校准绘图视图',()=>{
     ctx.edit(s=>{s.look.calibrateDrawings=s.look.calibrateDrawings===false})
   })
-  calibrate.setAttribute('aria-label','Calibrate drawing views')
+  calibrate.setAttribute('aria-label','校准绘图视图')
   let scopeKey,showMatches=false
-  const matches=tool('Waypoints','Show matches · orange rings are photo points, cyan dots are model points',()=>{
+  const matches=tool('Waypoints','显示匹配 · 橙色圆环为照片点，青色圆点为模型点',()=>{
     showMatches=!showMatches
     pressed(matches,showMatches)
-    if(showMatches)ctx.notify('Orange · photo     Cyan · model')
+    if(showMatches)ctx.notify('橙色 · 照片     青色 · 模型')
     ctx.stage.render()
   },'ref-matches')
-  matches.setAttribute('aria-label','Show matches')
+  matches.setAttribute('aria-label','显示匹配')
   pressed(matches,false)
   function syncScope(empty){
     const locked=isRigged(ctx.s)
@@ -122,16 +124,16 @@ export function referenceBoard(ctx,stage,viewport,mount){
       const options=[]
       if(!face&&!locked&&!ctx.fixed)options.push(...drawingScopes)
       if(!face&&!drawing){
-        if(!locked&&!ctx.fixed&&ctx.s.engine==='epic')options.push(['glutes','Glutes only'])
-        options.push(['pose','Pose only'])
-        if(ctx.s.engine==='epic')options.push(['hands','Wrists'],['feet','Ankles'])
+        if(!locked&&!ctx.fixed&&ctx.s.engine==='epic')options.push(['glutes','仅臀部'])
+        options.push(['pose','仅姿势'])
+        if(ctx.s.engine==='epic')options.push(['hands','手腕'],['feet','脚踝'])
       }
       if(!drawing&&!locked&&ctx.s.engine==='epic'){
-        if(face)options.push(['face','Face + pitch'],['shape','Shape only'])
-        else options.push(['face','Face'])
-        options.push(['eyes','Eyes only'],['mouth','Mouth only'])
+        if(face)options.push(['face','面部 + 俯仰'],['shape','仅造型'])
+        else options.push(['face','面部'])
+        options.push(['eyes','仅眼睛'],['mouth','仅嘴部'])
       }
-      if(!drawing)options.push(['photo','Photo only'])
+      if(!drawing)options.push(['photo','仅照片'])
       scope.replaceChildren(...options.map(([id,label])=>new Option(label,id)))
       const choice={Pose:'pose',Hands:'hands',Feet:'feet',Eyes:'eyes',Face:ctx.crop==='mouth'?'mouth':'face'}[ctx.tab]
       if(options.some(([id])=>id===choice))scope.value=choice
@@ -139,8 +141,8 @@ export function referenceBoard(ctx,stage,viewport,mount){
     if(face&&!locked){
       const profile=visiblePairs().some(p=>p.angle!=='Front'&&p.item())
       const opt=scope.querySelector('[value=face]')
-      if(opt)opt.text=profile?'Face + pitch':'Face'
-      scope.title=profile?'Face + pitch uses the upright profile. Shape only keeps its rotation and the head pose.':'Choose which controls to fit'
+      if(opt)opt.text=profile?'面部 + 俯仰':'面部'
+      scope.title=profile?'“面部 + 俯仰”使用竖直的侧面图。“仅造型”会保留其旋转和头部姿势。':'选择要拟合的控件'
     }
     matches.hidden=!!marks||!visiblePairs().some(p=>p.matches&&p.matches.id===p.item()?.id&&p.matches.flip===p.item()?.flip)
     auto.disabled=scope.disabled=empty||!!marks
@@ -149,7 +151,7 @@ export function referenceBoard(ctx,stage,viewport,mount){
     kind.value=drawing?'drawings':'photos'
     calibrate.hidden=kind.hidden||!drawing
     pressed(calibrate,ctx.s.look.calibrateDrawings!==false)
-    calibrate.title='Calibrate drawing views · '+(ctx.s.look.calibrateDrawings===false?'Off, keep current framing':'On, estimate framing and Side pose')
+    calibrate.title='校准绘图视图 · '+(ctx.s.look.calibrateDrawings===false?'关闭，保持当前取景':'开启，估算取景与侧面姿势')
     appearance.hidden=!face||!!marks||align||matching||ctx.s.engine!=='epic'
     layer.hidden=appearance.hidden
     for(const option of layer.options)option.disabled=!['skin','complexion'].includes(option.value)&&(locked||!ctx.s.head)
@@ -195,13 +197,13 @@ export function referenceBoard(ctx,stage,viewport,mount){
     pairs=face?facePairs:bodyPairs
     focus=null;matching=false;align=false;marks=null;fade=gridFade=0;split=true
     if(face)profile=pairs[2].item()&&!pairs[1].item()?'Right':'Left'
-    tabs=choose('Reference views',face?['Both',...faceAngles]:['All',...angles],face?'Both':'All',
+    tabs=choose('参考图视图',(face?['Both',...faceAngles]:['All',...angles]).map(a=>[a,angleName(a)]),face?'Both':'All',
       id=>select(pairs.find(p=>p.angle===id)??null),'ref-tabs')
     navigation.replaceChildren(tabs)
     stage.classList.toggle('ref-face',face)
     grid.replaceChildren(...pairs.map(p=>p.top),...pairs.map(p=>p.bottom))
-    $('span',mark).textContent=face?'Eyes to chin':'Set height'
-    mark.title=face?'Mark the eye line and chin to centre and scale the photo':'Mark the crown and the floor to fit the image'
+    $('span',mark).textContent=face?'眼睛到下巴':'设置身高'
+    mark.title=face?'标记眼线和下巴以居中并缩放照片':'标记头顶和地面以适配图像'
   }
   switchSet(false)
   const joint=new Vector3(),anchor=new Vector3()
@@ -235,44 +237,44 @@ export function referenceBoard(ctx,stage,viewport,mount){
   async function loadSet(){
     const state=ctx.s,file=await readFile(projectTypes+',.zip')
     if(!file||state!==ctx.s)return
-    const items=await ctx.task('Reading references…',async()=>{
-      if(file.size>256e6)throw Error('Choose a project under 256 MB.')
+    const items=await ctx.task('正在读取参考图…',async()=>{
+      if(file.size>256e6)throw Error('请选择小于 256 MB 的项目。')
       const data=await readProject(new Uint8Array(await file.arrayBuffer()),ctx.library,{referencesOnly:true})
       const refs=pairs.map(p=>p.key).filter(key=>data.attachments[key])
-      if(!refs.length)throw Error('That project has no '+(face?'face':'body')+' references.')
+      if(!refs.length)throw Error('该项目没有'+(face?'面部':'体形')+'参考图。')
       return Object.fromEntries(refs.map(key=>[key,data.attachments[key]]))
     })
     if(!items||ctx.s!==state)return
     ctx.edit(s=>Object.assign(s.attachments,items),'commit',{scene:false,panel:face})
     if(face&&pairs[2].item()&&!pairs[1].item())profile='Right'
     select(null);fitViews()
-    ctx.notify('Loaded references from '+file.name)
+    ctx.notify('已从 '+file.name+' 加载参考图')
   }
 
   function makePair(angle,isFace){
     const key=slot(angle,isFace)
     const item=()=>ctx.s.attachments[key]
     const upper=h('img'),lower=h('img')
-    upper.alt=lower.alt=angle+' reference'
+    upper.alt=lower.alt=angleName(angle)+'参考图'
     const layer=div('ref-layer',upper)
     if(isFace)upper.onload=()=>ctx.guides?.paint()
-    const expand=button(angle,()=>select(pair),'Expand','ref-badge','Inspect '+angle.toLowerCase())
-    const lens=attr(button('Ortho',()=>{
+    const expand=button(angleName(angle),()=>select(pair),'Expand','ref-badge','检查'+angleName(angle))
+    const lens=attr(button('正交',()=>{
       if(!focus)select(pair)
       matching=true;align=false;marks=null
       if(fade===0||fade===100)fade=50
       refresh()
-    },'Camera','ref-badge ref-lens','Match camera to '+angle.toLowerCase()+' reference'),{'aria-label':'Match '+angle.toLowerCase()+' camera'})
-    const add=attr(button('Add '+angle.toLowerCase(),()=>asset.add(),'Image','ref-add'),{'aria-label':'Add '+angle.toLowerCase()+' reference'})
-    const alignButton=button('Align',()=>{
+    },'Camera','ref-badge ref-lens','将相机匹配到'+angleName(angle)+'参考图'),{'aria-label':'匹配'+angleName(angle)+'相机'})
+    const add=attr(button('添加'+angleName(angle),()=>asset.add(),'Image','ref-add'),{'aria-label':'添加'+angleName(angle)+'参考图'})
+    const alignButton=button('对齐',()=>{
       if(!focus)select(pair)
       matching=false;align=true
       if(fade===0||fade===100)fade=50
       refresh()
-    },'Move','ref-align','Align '+angle.toLowerCase()+' reference')
+    },'Move','ref-align','对齐'+angleName(angle)+'参考图')
     alignButton.setAttribute('aria-label',alignButton.title)
-    const change=tool('Upload','Replace '+angle.toLowerCase()+' reference',()=>asset.add())
-    const remove=tool('Trash2','Remove '+angle.toLowerCase()+' reference',()=>{
+    const change=tool('Upload','替换'+angleName(angle)+'参考图',()=>asset.add())
+    const remove=tool('Trash2','移除'+angleName(angle)+'参考图',()=>{
       if(focus===pair){align=false;marks=null}
       ctx.edit(s=>delete s.attachments[key],'commit',{scene:false,panel:isFace})
       refresh()
@@ -297,7 +299,7 @@ export function referenceBoard(ctx,stage,viewport,mount){
     },isFace)
     const pair={angle,key,item,viewCamera:cameraForReference(),top,bottom,asset,rig,markers,guides,layer,actions,add,expand,lens,view:initialView()}
     if(!isFace&&angle==='Side'){
-      pair.armToggle=button('Side arm pose',()=>{
+      pair.armToggle=button('侧面手臂姿势',()=>{
         if(!sideArmPoseAvailable(ctx))return
         ctx.edit(s=>{s.look.sideArmPose=s.look.sideArmPose===false},'commit',{scene:false})
         refresh()
@@ -502,10 +504,10 @@ export function referenceBoard(ctx,stage,viewport,mount){
     toggle.hidden=!visible
     toggle.disabled=!available
     pressed(toggle,enabled)
-    const label=enabled?'Side arm pose':'Shared pose'
+    const label=enabled?'侧面手臂姿势':'共享姿势'
     if(toggle.firstElementChild.textContent!==label)toggle.firstElementChild.textContent=label
-    toggle.title=!available?'Using the shared pose while editing, animating or wearing fitted garments':
-      enabled?'Show the shared arm and hand pose':'Use the arm and hand rotations fitted to the side image'
+    toggle.title=!available?'编辑、动画播放或穿着已拟合服装时使用共享姿势':
+      enabled?'显示共享的手臂与手部姿势':'使用根据侧面图像拟合的手臂与手部旋转'
     if(p.armEnabled===enabled)return false
     p.armEnabled=enabled
     if(!enabled&&!ctx.bodyPreview)clearArmView()
@@ -522,7 +524,7 @@ export function referenceBoard(ctx,stage,viewport,mount){
     if(changed)switchSet(useFace)
     changeSet.hidden=!useFace||align||matching
     pressed(changeSet,face)
-    changeSet.title=face?'Show body references':'Show face references'
+    changeSet.title=face?'显示体形参考图':'显示面部参考图'
     if(face)for(const p of facePairs)p.asset.sync(p.item())
     if(!active)return
     if(!focus?.item()){matching=false;align=false;marks=null}
@@ -542,9 +544,9 @@ export function referenceBoard(ctx,stage,viewport,mount){
     load.hidden=align||matching
     adjustments.hidden=!align
     tilt.hidden=!face||!!marks
-    hint.textContent=marks&&face?(marks.length?'Click the bottom of the chin':focus.angle==='Front'?'Click midway between the eyes':'Click the centre of the visible eye'):
-      marks?(marks.length?'Click the floor between the feet':'Click the top of the head'):
-      matching?'Drag model · Alt-drag to orbit · Shift-drag to pan':align?'Drag image · Shift-drag to pan':'Drag to pan · Scroll to zoom'
+    hint.textContent=marks&&face?(marks.length?'点击下巴底部':focus.angle==='Front'?'点击双眼之间中点':'点击可见眼睛中心'):
+      marks?(marks.length?'点击两脚之间的地面':'点击头顶'):
+      matching?'拖动模型 · Alt+拖动旋转 · Shift+拖动平移':align?'拖动图像 · Shift+拖动平移':'拖动平移 · 滚轮缩放'
     blend.hidden=!!marks
     for(const b of [guide,scale,mirror,crop])b.disabled=!!marks
     if(align){
@@ -571,7 +573,7 @@ export function referenceBoard(ctx,stage,viewport,mount){
       p.top.hidden=!visible.includes(p);p.bottom.hidden=p.top.hidden||(face?!paired:!!focus);p.expand.hidden=single||p.bottom.hidden&&!item
       p.add.hidden=!!item;p.layer.hidden=!item;p.actions.hidden=!item||align||matching
       p.lens.hidden=!item||align||matching
-      const label=!item?.camera||item.camera.ortho?'Ortho':item.camera.focal+' mm'
+      const label=!item?.camera||item.camera.ortho?'正交':item.camera.focal+' mm'
       const text=$('span',p.lens)
       if(text.textContent!==label)text.textContent=label
       const parent=p.bottom.hidden?p.top:p.bottom

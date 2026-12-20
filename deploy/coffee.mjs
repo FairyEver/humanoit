@@ -4,9 +4,9 @@ import {createHmac,randomUUID,timingSafeEqual} from 'node:crypto'
 import {customDonation,donationPage,validCents} from './donate.mjs'
 
 const tiers=[
-  {id:'espresso',label:'Espresso',note:'A quick thank-you',amount:500},
-  {id:'latte',label:'Latte',note:'The usual round',amount:1000},
-  {id:'thanks',label:'A big thank-you',note:'I love what you’re building',amount:7900}
+  {id:'espresso',label:'浓缩咖啡',note:'一点小心意',amount:500},
+  {id:'latte',label:'拿铁',note:'常点的那一杯',amount:1000},
+  {id:'thanks',label:'大大的感谢',note:'喜欢你在做的东西',amount:7900}
 ].map(tier=>({...tier,display:'$'+tier.amount/100}))
 
 function checkoutForm(tier,origin){
@@ -23,10 +23,10 @@ function checkoutForm(tier,origin){
     'line_items[0][quantity]':'1',
     'line_items[0][price_data][currency]':'usd',
     'line_items[0][price_data][unit_amount]':String(tier.amount),
-    'line_items[0][price_data][product_data][name]':tier.id==='custom'?'Support Humanoit':'Humanoit coffee — '+tier.label,
-    'line_items[0][price_data][product_data][description]':'A voluntary tip supporting Humanoit development.',
-    'payment_intent_data[description]':'Humanoit coffee ('+tier.label+')',
-    'custom_text[submit][message]':'Thank you for keeping Humanoit going.',
+    'line_items[0][price_data][product_data][name]':tier.id==='custom'?'支持 Humanoit':'Humanoit 咖啡 — '+tier.label,
+    'line_items[0][price_data][product_data][description]':'自愿打赏，支持 Humanoit 的开发。',
+    'payment_intent_data[description]':'Humanoit 咖啡（'+tier.label+'）',
+    'custom_text[submit][message]':'感谢你支持 Humanoit 持续开发。',
     success_url:origin+'/?coffee=thanks&tier='+tier.id,
     cancel_url:origin+(tier.id==='custom'?'/donate':'/?coffee=cancelled'),
     expires_at:String(Math.floor(Date.now()/1000)+3600)
@@ -118,13 +118,13 @@ export function coffeeRoutes({secretKey=process.env.STRIPE_SECRET_KEY,
     }
     const fail=(status,error)=>custom?donationPage(res,status,error):send(status,{error})
     if(custom&&['GET','HEAD'].includes(req.method))
-      return secretKey?donationPage(res):fail(503,'Donations are not switched on yet.')
+      return secretKey?donationPage(res):fail(503,'捐赠功能尚未开启。')
     if(route==='/coffee/config'){
-      if(!['GET','HEAD'].includes(req.method))return fail(405,'Method not allowed')
+      if(!['GET','HEAD'].includes(req.method))return fail(405,'不支持的请求方法')
       return send(200,{enabled:Boolean(secretKey),currency:'usd',tiers})
     }
-    if(!custom&&route!=='/coffee/checkout'&&route!=='/coffee/webhook')return fail(404,'Not found')
-    if(req.method!=='POST')return fail(405,'Method not allowed')
+    if(!custom&&route!=='/coffee/checkout'&&route!=='/coffee/webhook')return fail(404,'未找到')
+    if(req.method!=='POST')return fail(405,'不支持的请求方法')
     if(route==='/coffee/webhook'){
       if(!webhookSecret||!token)return fail(503,'Webhook not configured')
       let event
@@ -138,12 +138,12 @@ export function coffeeRoutes({secretKey=process.env.STRIPE_SECRET_KEY,
       return send(200,{received:true})
     }
 
-    if(!secretKey)return fail(503,'Donations are not switched on yet.')
+    if(!secretKey)return fail(503,'捐赠功能尚未开启。')
     const origin=permittedOrigin(req,siteOrigin)
-    if(!origin)return fail(403,'Origin not allowed')
+    if(!origin)return fail(403,'不允许的来源')
     const type=custom?'application/x-www-form-urlencoded':'application/json'
-    if(req.headers['content-type']?.split(';')[0]!==type)return fail(415,'Invalid content type.')
-    if(!take(req))return fail(429,'Too many attempts — give it a minute.')
+    if(req.headers['content-type']?.split(';')[0]!==type)return fail(415,'无效的内容类型。')
+    if(!take(req))return fail(429,'尝试次数过多，请稍等一分钟。')
     let tier
     try{
       const raw=await body(req,4096)
@@ -152,8 +152,8 @@ export function coffeeRoutes({secretKey=process.env.STRIPE_SECRET_KEY,
         const id=JSON.parse(raw)?.tier
         tier=tiers.find(item=>item.id===id)
       }
-    }catch{return fail(400,'Invalid request.')}
-    if(!tier)return fail(400,custom?'Enter $0.50 to $999,999.99 without thousands separators.':'Unknown coffee size.')
+    }catch{return fail(400,'无效的请求。')}
+    if(!tier)return fail(400,custom?'请输入 $0.50 到 $999,999.99 之间的金额，不要使用千位分隔符。':'未知的咖啡档位。')
     try{
       const response=await request('https://api.stripe.com/v1/checkout/sessions',{
         method:'POST',headers:{Authorization:'Bearer '+secretKey},body:checkoutForm(tier,origin),
@@ -165,7 +165,7 @@ export function coffeeRoutes({secretKey=process.env.STRIPE_SECRET_KEY,
       if(custom)return res.writeHead(303,{Location:url,'Cache-Control':'no-store','Referrer-Policy':'no-referrer'}).end()
       return send(200,{url})
     }catch{
-      return fail(502,'Stripe could not start the checkout. Please try again.')
+      return fail(502,'Stripe 无法发起结账，请重试。')
     }
   }
 }

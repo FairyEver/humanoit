@@ -7,10 +7,10 @@ import {HEAD,JOINTS} from './archive.js'
 // editable values represent changes in compartment volume around this
 // identity, not animation poses or measured clinical volumes.
 export const cheekControls=[
-  ['buccalExtension','Buccal extension volume'],
-  ['malarVolume','Malar support volume'],
-  ['cheekTransfer','Fat distribution · lower to upper'],
-  ['cheekSeptum','Malar boundary height']
+  ['buccalExtension','颊部延伸体积'],
+  ['malarVolume','颧部支撑体积'],
+  ['cheekTransfer','脂肪分布 · 下至中上'],
+  ['cheekSeptum','颧部边界高度']
 ]
 const clamp=x=>Math.min(1,Math.max(0,x))
 const ease=x=>clamp(x)**2*(3-2*clamp(x))

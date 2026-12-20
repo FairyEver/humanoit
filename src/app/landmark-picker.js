@@ -76,7 +76,7 @@ export function landmarkPicker(ctx,root,isDragging){
     if(!mark&&(!(ctx.adding||toggle)||e.target.tagName!=='CANVAS'))return
     e.preventDefault();e.stopPropagation()
     const vertex=mark?ctx.markerList().find(m=>m.id===mark)?.vertex:pick(e.clientX,e.clientY)?.id
-    if(vertex==null||vertex>=24049){ctx.notify('Choose a point on the face');return}
+    if(vertex==null||vertex>=24049){ctx.notify('请在面部选择一个点');return}
     armed={id:e.pointerId,vertex,add:!mark,orbit:ctx.stage.orbit.enabled,state:ctx.s}
     ctx.stage.orbit.enabled=false
     track(e)

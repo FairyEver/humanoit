@@ -9,24 +9,24 @@ function ranges(template){
   skip()
   const lists=r.u32()
   for(let i=0;i<lists;i++)skip()
-  r.expect(72,'RBF solver')
+  r.expect(72,'RBF 求解器')
   let floats=0
   for(let i=0;i<72;i++){
     const size=r.u32(),end=r.p+size
     r.take(r.u32())
-    r.expect(4,'driver channel')
+    r.expect(4,'驱动通道')
     const driver=r.u16()
     r.take(6)
     const samples=r.u32()
     r.take(2*samples)
-    r.expect(samples*4,'quaternion component')
+    r.expect(samples*4,'四元数分量')
     out.push({driver,offset:r.p,samples})
     floats+=4*samples
     r.take(16*samples+20)
-    requireDNA(samples>0&&r.p===end,'Unexpected RBF solver size.')
+    requireDNA(samples>0&&r.p===end,'RBF 求解器尺寸异常。')
   }
-  r.expect(215,'pose')
-  requireDNA(floats===1144,'Unexpected RBF target count.')
+  r.expect(215,'姿势')
+  requireDNA(floats===1144,'RBF 目标数量异常。')
   return out
 }
 const view=data=>new DataView(data.buffer,data.byteOffset,data.byteLength)
@@ -61,5 +61,5 @@ export function writePosedTargets(bytes,targets){
   let index=0
   for(const {offset,samples} of ranges(template))
     for(let i=0;i<samples*4;i++)dst.setFloat32(offset+4*i,targets[index++])
-  requireDNA(index===targets.length&&compatiblePosedRBF(bytes,template),'Invalid transformed RBF samples.')
+  requireDNA(index===targets.length&&compatiblePosedRBF(bytes,template),'变换后的 RBF 样本无效。')
 }

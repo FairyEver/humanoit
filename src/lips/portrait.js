@@ -6,7 +6,7 @@ import {captureLips} from './surface.js'
 import {createLipPreview,refineLipColors,measureLipPose} from './preview.js'
 
 export async function decodeLipPhoto(blob,flip){
-  if(!blob||blob.size>32e6)throw Error('Choose a PNG, JPEG or WebP under 32 MB.')
+  if(!blob||blob.size>32e6)throw Error('请选择小于 32 MB 的 PNG、JPEG 或 WebP 图像。')
   const url=URL.createObjectURL(blob),image=new Image()
   try{
     image.src=url
@@ -17,7 +17,7 @@ export async function decodeLipPhoto(blob,flip){
 
 async function readPhoto(image,flip=false){
   const w=image.naturalWidth,h=image.naturalHeight
-  if(!(w>=32&&h>=16&&w*h<=48000000))throw Error('Use a clear photo between 32 × 16 pixels and 48 megapixels.')
+  if(!(w>=32&&h>=16&&w*h<=48000000))throw Error('请使用清晰的、分辨率在 32 × 16 像素至 4800 万像素之间的照片。')
   const scale=Math.min(1,2048/Math.max(w,h))
   const canvas=Object.assign(document.createElement('canvas'),{width:Math.round(w*scale),height:Math.round(h*scale)})
   const g=canvas.getContext('2d',{willReadFrequently:true})
@@ -25,7 +25,7 @@ async function readPhoto(image,flip=false){
   g.drawImage(image,0,0,canvas.width,canvas.height)
   if(scale<1||flip){
     const reduced=await new Promise(resolve=>canvas.toBlob(resolve))
-    if(!reduced)throw Error('Unable to prepare the reference.')
+    if(!reduced)throw Error('无法准备参考图。')
     return decodeLipPhoto(reduced,false)
   }
   return {image,pixels:g.getImageData(0,0,w,h)}
@@ -41,12 +41,12 @@ export async function fitTracedLips(ctx,base,ref,trace,{
   const solution=geom?await fitLips({...params,measure:h=>measureLipPose(ctx,base,h),image:ref.pixels,asymmetry,expression,signal,progress:message}):
     {...projectLips(params),head:base.head}
   signal.throwIfAborted()
-  message('Capturing lip detail…')
+  message('正在捕捉嘴唇细节……')
   const capture=surface?await captureLips(ref.image,trace,geom?{
     body:ctx.body,positions:measureLipPose(ctx,base,solution.head),view:solution.view
   }:null):null
   signal.throwIfAborted()
-  message('Rendering your character…')
+  message('正在渲染你的角色……')
   const sampler=await renderer(signal)
   const {view,head}=solution
   if(capture){
@@ -65,8 +65,8 @@ export function lipTraceInfo(trace){
   const info={source,confidence,closed,checkContact:!!trace.checkContact}
   if(!(confidence>=.5)){
     info.skipped=true
-    info.warning='Uncertain lip trace. Check both corners and correct the contours in Fit lips.'
-  }else if(trace.checkContact)info.warning='Check the contact shadow. If the lips are apart, turn off Closed in Fit lips.'
+    info.warning='嘴唇描迹不确定。请检查两侧嘴角，并在“贴合嘴唇”中校正轮廓。'
+  }else if(trace.checkContact)info.warning='请检查接触阴影。如果嘴唇张开，请在“贴合嘴唇”中关闭“闭合”。'
   return info
 }
 
@@ -75,12 +75,12 @@ export function lipTraceInfo(trace){
 export async function fitPortraitLips(ctx,image,options={}){
   const {shape=false,signal=new AbortController().signal,progress=()=>{}}=options
   signal.throwIfAborted()
-  if(typeof shape!=='boolean')throw Error('Use a boolean for shape.')
-  if(ctx.loading||ctx.pending||ctx.motion.active||ctx.comparing)throw Error('Finish editing, stop playback and close Compare before fitting lips.')
-  if(ctx.s.engine!=='epic'||!ctx.body.head)throw Error('Choose a Creator face to fit lips.')
+  if(typeof shape!=='boolean')throw Error('形状参数必须为布尔值。')
+  if(ctx.loading||ctx.pending||ctx.motion.active||ctx.comparing)throw Error('请先结束编辑、停止播放并关闭对比，再贴合嘴唇。')
+  if(ctx.s.engine!=='epic'||!ctx.body.head)throw Error('请选择 Creator 面部以贴合嘴唇。')
   const base=ctx.snapshot()
-  if(shape&&isRigged(base))throw Error('This rig is locked. Fit the surface only.')
-  if(!inheritSource(base.look))throw Error('Enable material inheritance to fit the surface.')
+  if(shape&&isRigged(base))throw Error('此绑定已锁定。仅可贴合表面。')
+  if(!inheritSource(base.look))throw Error('请启用材质继承以贴合表面。')
   const ref=await readPhoto(image)
   signal.throwIfAborted()
   const trace=await detectLips(ref.image)

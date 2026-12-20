@@ -68,7 +68,7 @@ export function blendContacts(out,a,b,t){
 // Stored and streamed tables continue to use their original point IDs.
 export function compactContacts(samples,pointCount){
   if(!samples.length||!samples[0].contact)return
-  if(!Number.isInteger(pointCount)||pointCount<1||pointCount>20000*N)throw Error('Invalid hair point count')
+  if(!Number.isInteger(pointCount)||pointCount<1||pointCount>20000*N)throw Error('无效的发型点数')
   const height=Math.ceil(pointCount/1024)
   // Pad the underlying buffer once to hold a 1024-wide R32UI texture.
   const slots=new Uint32Array(height*1024).subarray(0,pointCount)
@@ -78,9 +78,9 @@ export function compactContacts(samples,pointCount){
     for(const join of sample.joinContacts??[])if(join)tables.add(join)
   }
   for(const pairs of tables){
-    if(!(pairs instanceof Uint32Array)||pairs.length%2)throw Error('Invalid hair contacts')
+    if(!(pairs instanceof Uint32Array)||pairs.length%2)throw Error('无效的发型接触数据')
     for(let i=0;i<pairs.length;i+=2){
-      if(pairs[i]>=pointCount)throw Error('Hair contact outside fitted strands')
+      if(pairs[i]>=pointCount)throw Error('发型接触点超出已贴合的发丝范围')
       slots[pairs[i]]=1
     }
   }

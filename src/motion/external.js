@@ -14,7 +14,7 @@ export async function readMotion(buffer,file='Dance.glb'){
   const manager=new LoadingManager()
   manager.setURLModifier(url=>{
     if(/^(blob:|data:)/.test(url))return url
-    throw Error('Use a self-contained animation file.')
+    throw Error('请使用自包含的动画文件。')
   })
   let root,animations
   if(/\.fbx$/i.test(file)){
@@ -26,7 +26,7 @@ export async function readMotion(buffer,file='Dance.glb'){
     root=asset.scene;animations=asset.animations
   }
   const clip=animations.find(a=>a.duration>0&&a.tracks.some(t=>t.name.endsWith('.quaternion')))
-  if(!clip||!Number.isFinite(clip.duration))throw Error('No skeletal animation in this file.')
+  if(!clip||!Number.isFinite(clip.duration))throw Error('此文件中没有骨骼动画。')
   const nodes=new Map(),bindWorld=new Map()
   root.traverse(o=>{
     if(o.name&&(!nodes.has(normalize(o.name))||o.isBone))nodes.set(normalize(o.name),o)
@@ -53,7 +53,7 @@ export async function readMotion(buffer,file='Dance.glb'){
     if(node)map[key]=node
   }
   for(const k of ['pelvis','thigh_l','thigh_r','calf_l','calf_r','foot_l','foot_r','head']){
-    if(!map[k])throw Error('Missing '+k+'. Choose a MetaHuman, Mixamo or SOMA skeleton.')
+    if(!map[k])throw Error('缺少 '+k+'。请选择 MetaHuman、Mixamo 或 SOMA 骨骼。')
   }
   root.updateMatrixWorld(true)
   const rest=new Map()
@@ -65,7 +65,7 @@ export async function readMotion(buffer,file='Dance.glb'){
   }
   const hip=rest.get(map.pelvis).p
   const sourceHeight=hip.y-rest.get(map.foot_l).p.y
-  if(!(sourceHeight>1e-4))throw Error('Expected an upright skeleton in its bind pose.')
+  if(!(sourceHeight>1e-4))throw Error('需要处于绑定姿势的直立骨骼。')
   const tPose=rest.get(map.hand_l)?.p.y>rest.get(map.upperarm_l)?.p.y-sourceHeight*.16
   const mixer=new AnimationMixer(root)
   const action=mixer.clipAction(clip).setLoop(LoopOnce,1)

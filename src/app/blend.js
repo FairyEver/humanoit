@@ -3,9 +3,12 @@ import {pairedButton,defaultKeys} from './dual-blend.js'
 import {h,div,span,tool,button,toggle,select,choose,titleRow,section,slider,component,info,attr,clamp,fmt,pressed} from './ui.js'
 import {labelOf} from './storage.js'
 import {bodyDelta} from './body-delta.js'
+import {tRegion} from '../i18n/zh-CN.js'
+const typeNames={Both:'两者',Shape:'造型',Skeleton:'骨骼'}
 export const regionName=id=>{
   const name=id.replace(/_[lr]$/,'').replace(/_/g,' ')
-  return name[0].toUpperCase()+name.slice(1)+(id.endsWith('_l')?' · L':id.endsWith('_r')?' · R':'')
+  const base=name[0].toUpperCase()+name.slice(1)
+  return tRegion(base)+(id.endsWith('_l')?' · 左':id.endsWith('_r')?' · 右':'')
 }
 const coords=[[0,-1],[-Math.sqrt(.75),.5],[Math.sqrt(.75),.5]]
 export function blendPoint(w){
@@ -26,7 +29,7 @@ function loc(node,x,y){
 }
 export function blendPad(ctx,names,get,update){
   const root=div('radial-wrap')
-  const pad=attr(div('blend-pad'),{role:'group','aria-label':'Blend wheel'})
+  const pad=attr(div('blend-pad'),{role:'group','aria-label':'混合轮盘'})
   const dot=div('blend-dot'),home=div('blend-center')
   pad.append(home)
   const labels=[]
@@ -79,7 +82,7 @@ export function nativeBlendPanel(ctx){
   ctx.body.head.enableCreator().catch(ctx.error)
   if(typeof requestIdleCallback==='function')ctx.warmBlend(ctx.blendDrag.keys).catch(ctx.error)
   const create=(region='Whole')=>{
-    if(ctx.s.layers.length>=40)return ctx.notify('This project already has 40 body blends.')
+    if(ctx.s.layers.length>=40)return ctx.notify('此项目已有 40 个身体混合。')
     const sources=ctx.blendDrag.keys.map(key=>({key,weight:0}))
     ctx.changeLayers(list=>{
       if(list.length)list.at(-1).sealed=true
@@ -95,14 +98,14 @@ export function nativeBlendPanel(ctx){
     else create(region)
   }
   const selected=()=>ctx.s.layers.at(-1)
-  const view=div('split',toggle('Markers',ctx.bodyMarkers!==false,v=>{ctx.bodyMarkers=v;ctx.repaint()}),
-    toggle('Symmetry',active?.symmetry??ctx.newSymmetry??current?.symmetry??true,v=>{if(active)direct(op=>op.symmetry=v);else ctx.newSymmetry=v}))
-  top.append(view,titleRow('Blend region'),select('Blend region',regionOptions,active?.region||'Whole',region=>ctx.pickRegion(region)))
+  const view=div('split',toggle('标记',ctx.bodyMarkers!==false,v=>{ctx.bodyMarkers=v;ctx.repaint()}),
+    toggle('对称',active?.symmetry??ctx.newSymmetry??current?.symmetry??true,v=>{if(active)direct(op=>op.symmetry=v);else ctx.newSymmetry=v}))
+  top.append(view,titleRow('混合区域'),select('混合区域',regionOptions,active?.region||'Whole',region=>ctx.pickRegion(region)))
   panel.append(top)
   if(!active){
-    if(ops.length)top.append(info('Choose another region to continue blending.'))
-    else top.append(info('Drag a region to blend. Shift selects the whole body.'))
-    top.append(button('Start blend',()=>create(),'Blend','primary fill'))
+    if(ops.length)top.append(info('请选择另一个区域以继续混合。'))
+    else top.append(info('拖动区域进行混合。按住 Shift 可选择整个身体。'))
+    top.append(button('开始混合',()=>create(),'Blend','primary fill'))
   }else{
     let preview
     const apply=(values,phase)=>{
@@ -128,22 +131,22 @@ export function nativeBlendPanel(ctx){
     }
     const read=()=>selected().sources.map(x=>x.weight)
     ctx.blendDrag={labels:active.sources.map(x=>labelOf(x.key)),keys:active.sources.map(x=>x.key),apply,read}
-    const mode=choose('Blend attribute',['Both','Shape','Skeleton'],active.type,v=>direct(x=>x.type=v))
+    const mode=choose('混合属性',[['Both','两者'],['Shape','造型'],['Skeleton','骨骼']],active.type,v=>direct(x=>x.type=v))
     const circle=blendPad(ctx,ctx.blendDrag.labels,read,apply)
-    top.append(mode,circle,info('Drag toward a source or edit its weight. Applying a blend releases body pins. Return to zero or cancel to restore them.'))
+    top.append(mode,circle,info('向某个来源拖动，或编辑其权重。应用混合会释放身体固定点；将权重归零或取消可恢复固定点。'))
     const list=div('pad stack blend-list')
     active.sources.forEach(({key},i)=>{
       // An older blend can still reference a body outside the current gallery.
       const options=choices.some(([id])=>id===key)?choices:[[key,labelOf(key)],...choices]
-      const pick=select('Body source '+(i+1),options,key,v=>ctx.changeLayers(a=>a.at(-1).sources[i].key=v))
-      const source=div('split',span('source-no',String(i+1)),pick,tool('Columns2','Compare with '+labelOf(key),()=>ctx.compare(key)))
-      list.append(source,slider(ctx,{label:'Weight '+(i+1),min:0,max:100,unit:'%',step:1},()=>read()[i]*100,(v,p)=>{
+      const pick=select('身体来源 '+(i+1),options,key,v=>ctx.changeLayers(a=>a.at(-1).sources[i].key=v))
+      const source=div('split',span('source-no',String(i+1)),pick,tool('Columns2','对比 '+labelOf(key),()=>ctx.compare(key)))
+      list.append(source,slider(ctx,{label:'权重 '+(i+1),min:0,max:100,unit:'%',step:1},()=>read()[i]*100,(v,p)=>{
         const w=read();w[i]=v*.01;apply(w,p)
       },{continuous:true,saved:s=>(s.layers[ops.length-1]?.sources[i]?.weight??0)*100}))
     })
-    const keep=button('Apply blend',()=>ctx.bakeBlend(),'Check','primary fill')
+    const keep=button('应用混合',()=>ctx.bakeBlend(),'Check','primary fill')
     ctx.watch(()=>keep.disabled=!read().some(x=>x>0))
-    list.append(keep,button('Cancel blend',()=>ctx.changeLayers(list=>list.pop()),'X','secondary fill'))
+    list.append(keep,button('取消混合',()=>ctx.changeLayers(list=>list.pop()),'X','secondary fill'))
     if(active.region==='Whole'){
       const both=pairedButton(ctx,ctx.blendDrag.keys,'body',read)
       if(both)list.append(both)
@@ -151,8 +154,8 @@ export function nativeBlendPanel(ctx){
     panel.append(list)
   }
   if(ops.some(x=>x.sealed)){
-    const past=ops.map((op,i)=>op.sealed?div('split',span('line-label',op.pair&&ctx.s.head.appliedBlends?.some(step=>step.pair===op.pair)?'Head and body':regionName(op.region)+' · '+op.type),tool('Trash2','Remove blend '+(i+1),()=>ctx.changeLayers(list=>list.splice(i,1)))):null)
-    panel.append(section(ctx,'Applied blends',past,true))
+    const past=ops.map((op,i)=>op.sealed?div('split',span('line-label',op.pair&&ctx.s.head.appliedBlends?.some(step=>step.pair===op.pair)?'头部与身体':regionName(op.region)+' · '+(typeNames[op.type]??op.type)),tool('Trash2','移除混合 '+(i+1),()=>ctx.changeLayers(list=>list.splice(i,1)))):null)
+    panel.append(section(ctx,'已应用混合',past,true))
   }
   panel.append(div('pad',bodyDelta(ctx)))
   return panel

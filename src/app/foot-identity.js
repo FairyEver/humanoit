@@ -7,44 +7,44 @@ import {footLibrary} from './foot-library.js'
 import {attr,button,div,info,pressed,section,slider,titleRow,toggle,tool} from './ui.js'
 import {restoreKeys} from './reset.js'
 
-const names=['Big toe','Second','Third','Fourth','Little']
+const names=['大脚趾','第二趾','第三趾','第四趾','小趾']
 const sides=ctx=>ctx.side==='both'?['left','right']:[ctx.side]
 
 // Procedural starting points. Keep personal nail settings, authored poses
 // and the rest of the body intact when auditioning foot identities.
 const studies=[
-  {label:'Slender',tip:'Tapered toes, defined tendons and a raised vein network',
+  {label:'修长',tip:'脚趾渐细、肌腱分明，静脉网络凸起',
     length:[8,4,2,-3,-6],width:[-5,-6,-5,-6,-4],pad:[.1,0,-.1,0,.1],
     heading:[4,2,1,0,-2],shape:{bigtoeProminence:1.7,bigtoeRestRoll:4,forefootWidth:-4,forefootTaper:5,toeSpacing:.6,archHeight:3},
     curl:[3,8,11,16,12],bend:36},
-  {label:'Curled',tip:'Long second toe, pale knuckles and three tucked toes on lift',
+  {label:'卷曲',tip:'第二趾较长、趾关节较浅，抬起时三趾收拢',
     length:[0,10,5,2,-3],width:[1,-5,-4,-3,-4],pad:[.2,.1,.2,.3,.1],
     heading:[2,1,0,-1,-2],shape:{bigtoeProminence:.6,bigtoeRestRoll:2,forefootWidth:-3,forefootTaper:1,toeSpacing:.5,archHeight:2},
     curl:[2,6,28,32,18],bend:57},
-  {label:'Rounded',tip:'Soft pads, fuller tips and more warmth around the joints',
+  {label:'圆润',tip:'趾垫柔软、趾尖更饱满，关节周围更温暖',
     length:[-4,2,6,7,4],width:[4,2,2,3,3],pad:[.9,.8,.9,.8,.7],
     heading:[1,0,0,1,-1],shape:{bigtoeProminence:.4,bigtoeRestRoll:-2,forefootWidth:5,forefootTaper:-4,toeSpacing:1,archHeight:0},
     curl:[5,10,12,14,11],bend:32}
 ]
 export function liftButtons(ctx){
   const buttons=sides(ctx).map(side=>{
-    const b=button('',()=>ctx.footLift.toggle(side),'Footprints','secondary fill','Preview a small leg lift without changing the pose')
+    const b=button('',()=>ctx.footLift.toggle(side),'Footprints','secondary fill','预览小幅抬腿，不改变姿势')
     const label=document.createElement('span')
     b.append(label)
     ctx.watch(()=>{
       const on=ctx.footLift.side===side
       pressed(b,on)
-      label.textContent=(on?'Lower ':'Lift ')+side+(ctx.side==='both'?'':' foot')
+      label.textContent=(on?'放下':'抬起')+(side==='left'?'左侧':'右侧')+(ctx.side==='both'?'':'足部')
     })
     return b
   })
-  const angles=[['Instep','dorsal'],['Toe tips','toes'],['Profile','profile']]
+  const angles=[['足背','dorsal'],['趾尖','toes'],['侧面','profile']]
   const cameras=angles.map(([label,angle])=>button(label,()=>{
     const side=ctx.footLift.side??(ctx.side==='both'?'left':ctx.side)
     ctx.footLift.closeUp(angle,side)
-  },'','chip','Close view of the '+label.toLowerCase()))
-  return div('stack',attr(div('split',buttons),{role:'group','aria-label':'Foot lift preview'}),
-    attr(div('chip-grid',cameras),{role:'group','aria-label':'Foot close-ups'}))
+  },'','chip','近距离查看'+label))
+  return div('stack',attr(div('split',buttons),{role:'group','aria-label':'抬足预览'}),
+    attr(div('chip-grid',cameras),{role:'group','aria-label':'足部特写'}))
 }
 export function footStudies(ctx){
   const buttons=studies.map(({label,tip,length,width,pad,heading,shape,curl,bend},i)=>button(label,()=>ctx.edit(s=>{
@@ -72,7 +72,7 @@ export function footStudies(ctx){
       s.look.footDetail[side]={...sourceFootDetail[side],...surfaceLooks[i].values}
     }
   }),'','chip',tip))
-  return div('stack',footLibrary(ctx),titleRow('Quick shapes'),div('chip-grid',buttons))
+  return div('stack',footLibrary(ctx),titleRow('快速造型'),div('chip-grid',buttons))
 }
 export function restPanel(ctx){
   const active=sides(ctx)
@@ -85,14 +85,14 @@ export function restPanel(ctx){
     }
     if(phase==='drag')ctx.footLift.refresh()
   },phase,{scene:phase!=='drag'})
-  const auto=toggle('Relax in motion',false,v=>write(p=>{p.enabled=v}))
+  const auto=toggle('动态中放松',false,v=>write(p=>{p.enabled=v}))
   const check=auto.querySelector('input')
   const warning=info('')
-  const free=button('Free toe bends',()=>ctx.edit(s=>{
+  const free=button('释放脚趾弯曲',()=>ctx.edit(s=>{
     for(const side of active){
       if(read(s,side).enabled&&toeBendLocks(s.digits,side).some(Boolean))freeToeBends(s.digits,side)
     }
-  }),'LockKeyholeOpen','secondary fill','Clear manual toe bends, curl and lift on the listed feet. Keep animation keys.')
+  }),'LockKeyholeOpen','secondary fill','清除所列足部的手动脚趾弯曲、卷曲与抬起。保留动画关键帧。')
   ctx.watch(()=>{
     const enabled=active.filter(side=>read(ctx.s,side).enabled)
     check.checked=enabled.length===active.length
@@ -100,23 +100,23 @@ export function restPanel(ctx){
     const locked=[]
     for(const side of enabled){
       const flags=toeBendLocks(ctx.s.digits,side)
-      if(flags.some(Boolean))locked.push(side+' foot ('+names.filter((_,i)=>flags[i]).join(', ')+')')
+      if(flags.some(Boolean))locked.push((side==='left'?'左足':'右足')+'（'+names.filter((_,i)=>flags[i]).join('、')+'）')
     }
     free.hidden=!locked.length
-    warning.textContent=locked.length?'Manual poses block relaxation on the '+locked.join(' and the ')+'. Clear these bends, curl and lift to allow relaxation. Animation keys still apply.':''
+    warning.textContent=locked.length?'手动姿势会阻止以下足部的放松：'+locked.join('、')+'。清除这些弯曲、卷曲与抬起即可允许放松。动画关键帧仍然生效。':''
   })
-  const reset=tool('RotateCcw','Reset resting toes',e=>{
+  const reset=tool('RotateCcw','重置静息脚趾',e=>{
     e.preventDefault()
     ctx.edit(s=>{
       for(const side of active)restoreKeys(s.digits[side],ctx.origin.state.digits[side],['relax'])
     })
   },'reset-section')
-  const controls=[...names,'End bend'].map((label,i)=>{
+  const controls=[...names,'末端弯曲'].map((label,i)=>{
     const get=p=>i===5?p.tip:p.curl[i]
     const set=(p,v)=>{if(i===5)p.tip=v;else p.curl[i]=v}
     return slider(ctx,{label,min:i===5?0:-20,max:i===5?100:i===4?37:42,unit:i===5?'%':'°',step:1},
       ()=>get(read(ctx.s,active[0])),(v,phase)=>write(p=>set(p,v),phase),{
-        aria:'Resting toes '+label,saved:s=>active.map(side=>get(read(s,side))),
+        aria:'静息脚趾 '+label,saved:s=>active.map(side=>get(read(s,side))),
         restore:base=>ctx.edit(s=>{
           for(const side of active){
             const p=read(s,side)
@@ -126,5 +126,5 @@ export function restPanel(ctx){
         })
       })
   })
-  return section(ctx,'Resting toes',[auto,info('Lift always previews these settings. Enable motion to relax free toes in supported animations.'),warning,free,...controls],false,reset)
+  return section(ctx,'静息脚趾',[auto,info('抬足始终预览这些设置。启用动态后，可在支持的动画中放松空闲脚趾。'),warning,free,...controls],false,reset)
 }

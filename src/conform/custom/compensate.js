@@ -68,11 +68,11 @@ export function centerRotations(view,start,rows,inputs,weights){
   for(const id of rows){
     if(id%9!==3)continue
     const offsets=[id,id+1,id+2].map(k=>start+4*inputs.length*rows.indexOf(k))
-    requireDNA(offsets.every(v=>v>=start),'A corrective joint is missing an angular axis.')
+    requireDNA(offsets.every(v=>v>=start),'校正关节缺少角度轴。')
     const columns=inputs.map((input,i)=>({input,weight:weights[i],index:i,
       angles:offsets.map(o=>view.getFloat32(o+4*i)*rad)})).sort((a,b)=>a.input-b.input)
     const delta=solve(columns)
-    requireDNA(Number.isFinite(delta.lengthSq()),'Unstable posed neutral correction.')
+    requireDNA(Number.isFinite(delta.lengthSq()),'姿势中性校正不稳定。')
     for(const {angles,index} of columns)
       for(let k=0;k<3;k++)view.setFloat32(offsets[k]+4*index,(angles[k]+delta.getComponent(k))/rad)
   }

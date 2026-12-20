@@ -79,31 +79,31 @@ export function lockGroups(ctx,ui,area){
   let overlay,disposed=false
   const stale=()=>disposed||ctx.s.look.groom!==groom||ui.groupAsset!==studio.asset
   const status=span('hint'),editor=div('stack')
-  const mask=select('Lock group',[['all','All guides'],['selection','Current selection'],
+  const mask=select('发束组',[['all','全部引导线'],['selection','当前选择'],
     ...groups.map((group,i)=>[i,group.name+' · '+group.guides.length])],'all',recall)
   mask.style.flex='1'
   const dropdown=mask.querySelector('select')
   dropdown.options[1].disabled=true
-  const choices=choose('Selection mode',['Replace','Add','Remove'],ui.groupMode,value=>{
+  const choices=choose('选择模式',[['Replace','替换'],['Add','添加'],['Remove','移除']],ui.groupMode,value=>{
     ui.groupMode=value
     for(const el of choices.children)pressed(el,el.dataset.id===value)
   })
-  const preview=toggle('Show selected guides',ui.showGroup??selecting,checked=>{
+  const preview=toggle('显示所选引导线',ui.showGroup??selecting,checked=>{
     ui.showGroup=checked
     refresh()
   })
-  const name=attr(h('input','hair-name'),{'aria-label':'Lock group name',maxlength:64,placeholder:'Group name'})
+  const name=attr(h('input','hair-name'),{'aria-label':'发束组名称',maxlength:64,placeholder:'组名称'})
   name.value=groups[ui.groupIndex]?.name??''
-  const save=button('Save group',()=>write(false),'','secondary')
-  const remove=tool('Trash2','Delete lock group',()=>write(true))
-  const copy=tool('Copy','Make a new group from this selection',()=>{
+  const save=button('保存组',()=>write(false),'','secondary')
+  const remove=tool('Trash2','删除发束组',()=>write(true))
+  const copy=tool('Copy','用当前选择创建新组',()=>{
     ui.groupIndex=-1;name.value='';refresh();name.focus()
   })
   const hint=info('')
   name.oninput=refresh
   name.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save.click()}}
   editor.append(div('groom-row hair-save',name,save),hint)
-  const box=section(ctx,'Lock groups',[
+  const box=section(ctx,'发束组',[
     div('groom-row',mask,div('library-actions',copy,remove)),selecting&&choices,preview,editor
   ],selecting,status)
   if(selecting)box.open=true
@@ -125,18 +125,18 @@ export function lockGroups(ctx,ui,area){
     const same=group&&ids&&ids.size===group.guides.length&&group.guides.every(id=>ids.has(id))
     dropdown.value=!ids?'all':same?String(ui.groupIndex):'selection'
     dropdown.options[1].hidden=dropdown.value!=='selection'
-    status.textContent=ids?ids.size+' / '+count:'All guides'
+    status.textContent=ids?ids.size+' / '+count:'全部引导线'
     remove.hidden=!group;copy.hidden=!group
     preview.hidden=!ids?.size
     editor.hidden=!ids
     const duplicate=groups.some((g,i)=>i!==ui.groupIndex&&g.name.toLowerCase()===value.toLowerCase())
     const full=!group&&groups.length>=128
-    save.querySelector('span').textContent=!group?'Save group':same&&value!==group.name?'Rename':'Update'
+    save.querySelector('span').textContent=!group?'保存组':same&&value!==group.name?'重命名':'更新'
     save.disabled=!ids?.size||!validLockGroupName(value)||duplicate||full||same&&value===group.name
-    hint.textContent=!ids?.size?'No guides selected. Select more or choose All guides.':
-      duplicate||value&&!validLockGroupName(value)?'Choose a different group name.':full?'Delete a group to save another.':
-      group&&!same?'Update “'+group.name+'” or make a new group.':
-      active!==ids.size?active+' of '+ids.size+' selected guides in this section.':'Brushes only affect the selected guides.'
+    hint.textContent=!ids?.size?'未选择引导线。请继续选择，或选择“全部引导线”。':
+      duplicate||value&&!validLockGroupName(value)?'请换一个组名称。':full?'请删除一个组以保存新组。':
+      group&&!same?'更新“'+group.name+'”，或创建新组。':
+      active!==ids.size?'此分区中已选 '+active+' / '+ids.size+' 条引导线。':'笔刷仅影响所选引导线。'
     if(ids?.size&&(ui.showGroup??selecting)){
       overlay??=guideOverlay(ctx.stage,ui)
       overlay.paint()

@@ -23,7 +23,7 @@ function rotations(b,axes){
   const basis=new Quaternion(),q=new Quaternion()
   for(let i=0;i<bones;i++){
     mat.fromArray(axes,i*9)
-    if(Math.abs(mat.determinant()-1)>.01)throw Error('Unsupported bind transform at joint '+i+'.')
+    if(Math.abs(mat.determinant()-1)>.01)throw Error('关节 '+i+' 的绑定变换不受支持。')
     q.setFromRotationMatrix(r.setFromMatrix3(mat)).normalize()
     if(q.dot(basis.fromArray(b.jointRotation,i*4))<0)q.set(-q.x,-q.y,-q.z,-q.w)
     q.toArray(out,i*4)
@@ -50,11 +50,11 @@ function endpoints(b,raw,s){
 }
 export async function importCreatorBody(b,bytes,metadata={}){
   const s=readBodyState(bytes),hash=await fingerprint(bytes)
-  if(metadata.id&&metadata.id!==hash)throw Error('Body file digest mismatch.')
-  if(s.delta>1)throw Error('Body delta exceeds the supported range.')
+  if(metadata.id&&metadata.id!==hash)throw Error('身体文件摘要不匹配。')
+  if(s.delta>1)throw Error('身体增量超出支持范围。')
   const source=originalName(hash,'body')
   const faceId=source?'ue:'+source:'neutral',head=faceSettings(faceId)
-  const name=source||metadata.name?.replace(/\.[^.]+$/,'')||'Imported body'
+  const name=source||metadata.name?.replace(/\.[^.]+$/,'')||'导入的身体'
   const raw=b.native.archiveRaw(s.gui.subarray(0,444))
   const {unit,zero}=endpoints(b,raw,s)
   const data={...unit,raw,restRotations:rotations(b,s.axes),zeroDelta:zero}
@@ -90,7 +90,7 @@ export function encodeBody(b,m,{scale=1,targets={},delta=1,unit=null,zero=null,t
   }else delta=1
   const pins=Object.entries(targets).map(([i,value])=>{
     const c=b.contours[i]
-    if(!c)throw Error('Unknown body constraint.')
+    if(!c)throw Error('未知的身体约束。')
     return [c.name,c.type==='Semantic'?value:value/scale]
   })
   return {version:15,gui,targets:pins,v,j,seam,positions:cm(m.restPositions),joints:cm(m.restJoints),

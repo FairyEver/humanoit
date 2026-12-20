@@ -24,17 +24,17 @@ async function solve(ctx,file,item,args,{progress,signal}){
       abort=()=>reject(signal.reason)
       signal.addEventListener('abort',abort,{once:true})
       let turns=item.turn/90
-      const fail=()=>reject(new CommandError('Cannot solve the head. Check scan geometry, alignment and installed face packages.'))
+      const fail=()=>reject(new CommandError('无法求解头部。请检查扫描几何、对齐和已安装的面部扩展包。'))
       worker.onerror=worker.onmessageerror=fail
       worker.onmessage=({data})=>{
         if(data.error)return fail()
-        if(data.markError)return reject(new CommandError('Check the seven marks on the frontal overview. Registration must be within 9 mm RMS.'))
+        if(data.markError)return reject(new CommandError('请检查正面概览上的七个标记。配准 RMS 必须在 9 mm 以内。'))
         if(data.message)progress(data.message)
-        if(data.entry)progress('Fitting face · step '+data.entry.iteration+' / 12')
+        if(data.entry)progress('正在贴合面部 · 第 '+data.entry.iteration+' / 12 步')
         if(data.fit)return resolve(data)
         if(!data.rgba)return
         if(!data.sha256||fit&&data.sha256!==item.sha256)
-          return reject(new CommandError('The scan changed. Get a new head overview.'))
+          return reject(new CommandError('扫描已更改。请获取新的头部概览。'))
         if(turns>0){turns--;worker.postMessage({turn:90});return}
         if(fit){
           try{worker.postMessage(fit)}catch{fail()}
@@ -60,10 +60,10 @@ function png(rgba){
 export async function headFit(ctx,name,args,options,store,process=solve,encode=png){
   const {guard,signal}=options
   guard()
-  if(!store||store.connected===false)throw new CommandError('Authorize a Projects folder before fitting.')
+  if(!store||store.connected===false)throw new CommandError('拟合前请先授权项目文件夹。')
   if(ctx.s.engine!=='epic'||!ctx.s.head||ctx.s.head.preset?.startsWith('dna:')||ctx.s.rig)
-    throw new CommandError('Choose an unrigged MetaHuman with a built-in identity.')
-  if(ctx.motion?.active||ctx.motion?.dynamic)throw new CommandError('Stop motion before fitting.')
+    throw new CommandError('请选择带内置身份的未绑定 MetaHuman。')
+  if(ctx.motion?.active||ctx.motion?.dynamic)throw new CommandError('拟合前请先停止运动。')
   const overview=name==='humanoit_head_overview'
   if(overview){
     const workflow=args.wizardId?(await import('../wizard/controller.js')).trackHead(args.wizardId,args.file):null
@@ -77,27 +77,27 @@ export async function headFit(ctx,name,args,options,store,process=solve,encode=p
     item?.workflow?.check()
     if(!item||item!==previews.get(ctx)||store.connected===false||item.folder!==store.id||
       item.origin!==ctx.origin||item.state!==ctx.s||item.snapshot!==JSON.stringify(ctx.snapshot())||
-      ctx.motion?.active||ctx.motion?.dynamic)throw new CommandError('Get a new head overview for this character and Projects folder.')
+      ctx.motion?.active||ctx.motion?.dynamic)throw new CommandError('请为此角色和项目文件夹获取新的头部概览。')
   }
   check()
   if(name==='humanoit_apply_head_fit'){
-    if(!item.fitId||args.fitId!==item.fitId)throw new CommandError('Use the latest reviewed fitId from humanoit_fit_head.')
+    if(!item.fitId||args.fitId!==item.fitId)throw new CommandError('请使用 humanoit_fit_head 中最新的已审核 fitId。')
     function applyEdit(){
       check()
       cleanup(ctx)
       ctx.edit(s=>s.head=item.head,'commit',{panel:true})
-      if(ctx.s.head!==item.head)throw new CommandError('The editor rejected this head fit.')
+      if(ctx.s.head!==item.head)throw new CommandError('编辑器拒绝了此头部拟合。')
       return ctx.files?.recovery?.flush()
     }
     if(item.workflow)await item.workflow.applied(applyEdit)
     else await applyEdit()
     return {fitId:item.fitId,applied:true}
   }
-  if(!overview&&item.overviewId!==args.overviewId)throw new CommandError('Use the latest head overview.')
+  if(!overview&&item.overviewId!==args.overviewId)throw new CommandError('请使用最新的头部概览。')
   delete item.fitId
   delete item.head
   const file=await store.readMesh(item.file,item.folder).catch(()=>{
-    throw new CommandError('Choose a head GLB or OBJ up to 256 MB in Projects.')
+    throw new CommandError('请选择项目文件夹中不超过 256 MB 的头部 GLB 或 OBJ。')
   })
   signal.throwIfAborted()
   check()
@@ -115,7 +115,7 @@ export async function headFit(ctx,name,args,options,store,process=solve,encode=p
   }
   const {report,head}=data.fit
   const {history,samples,excludedSamples,review,limits,controls,stop}=report
-  if(!review)throw new CommandError('Missing motion report. Reload the editor before fitting again.')
+  if(!review)throw new CommandError('缺少运动报告。请重新加载编辑器后再拟合。')
   const changed=history.length>1||review.addedPoints>0
   const safe=!review.safetyFlags.length&&!review.motion.flags.length&&!review.motion.flaggedSteps&&
     !review.motion.worst.low&&!review.motion.worst.reversed

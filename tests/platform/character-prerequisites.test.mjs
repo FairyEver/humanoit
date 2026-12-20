@@ -34,7 +34,7 @@ test('review and installation agree on Python requirements before fetching any s
       throw stop
     }})
     if(id==='maps'){
-      await assert.rejects(run(),/body model/)
+      await assert.rejects(run(),/身体模型/)
       assert.equal(calls,0)
       continue
     }
@@ -67,7 +67,7 @@ test('same-size package revisions must match one complete size and hash pair',()
   for(const bytes of [current,old])assert.equal(validate(bytes,record),bytes)
   const changed=Buffer.from(old)
   changed[1]^=1
-  assert.throws(()=>validate(changed,record),/checksum/)
+  assert.throws(()=>validate(changed,record),/校验和不匹配/)
   record.legacy.bytes++
-  assert.throws(()=>validate(old,record),/checksum/)
+  assert.throws(()=>validate(old,record),/校验和不匹配/)
 })

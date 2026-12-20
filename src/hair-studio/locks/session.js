@@ -41,7 +41,7 @@ export function lockSession(root,ready,prepare=prepareLocks,render=hybridHair){
     publish({phase:'idle'})
   }
   function ensure({rebuild=false}={}){
-    if(!fit)return Promise.reject(Error('Show and fit the hairstyle before preparing locks.'))
+    if(!fit)return Promise.reject(Error('请先显示并贴合发型，再准备发束。'))
     if(job&&(!rebuild||job.rebuild))return job.promise
     if(bake&&!rebuild)return Promise.resolve(bake)
     cancel()

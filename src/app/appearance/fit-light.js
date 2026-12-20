@@ -5,14 +5,14 @@ import {projection} from './projection.js'
 import {lightTarget,searchLight} from './photometry.js'
 
 export async function fitLight(ctx,state,pair,data,progress,lightingOnly=false){
-  if(state.look.shade!=='studio')throw Error('Choose Studio shading to fit light and curvature.')
+  if(state.look.shade!=='studio')throw Error('请选择“工作室”着色以拟合光照与曲率。')
   const item=pair.item()
-  if(Math.abs(item.camera?.yaw||0)>14)throw Error('Use a front portrait with both cheeks visible.')
+  if(Math.abs(item.camera?.yaw||0)>14)throw Error('请使用两侧脸颊均可见的正面肖像。')
   const base=ctx.fitIdentity(false,state)
   const {toPixel}=projection(ctx,pair,data,base)
   const [a,b,chin]=[33,263,152].map(i=>toPixel(data.points[i]))
   const target=lightTarget(data.photo,...(a[0]>b[0]?[b,a]:[a,b]),chin)
-  if(!target)throw Error('Use a larger, unobstructed front portrait.')
+  if(!target)throw Error('请使用更大且无遮挡的正面肖像。')
   const rig=ctx.body.head,pins=protectedPoints(rig,state.head),anchor=base.head.anchor.slice()
   const safe=!lightingOnly&&motionGuard(rig,ctx.body,state.head,true)
   const valid=head=>{

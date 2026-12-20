@@ -25,7 +25,7 @@ function faces({pts,faces},sign){
 // second animation or skeleton ever has to be synchronized to the editor.
 function embedding(link,map,stencil){
   const {index,weight,gap}=link
-  if(index.length!==weight.length||index.length!==stencil*gap.length)throw Error('Invalid tissue stencil.')
+  if(index.length!==weight.length||index.length!==stencil*gap.length)throw Error('无效的组织模板。')
   const native=Uint32Array.from(index,i=>map[i])
   const samples=new Float32Array(gap.length*3)
   function sample(skin,out=samples){
@@ -88,7 +88,7 @@ function excursion(points){
 // directly, including compression, lateral spread and pad rebound.
 function softPart(source,link,bind,sign){
   const {kind,pts,expand,mode}=source
-  if(link.gap.length*3!==pts.length)throw Error('Incompatible Footsie tissue fit.')
+  if(link.gap.length*3!==pts.length)throw Error('不兼容的 Footsie 组织拟合。')
   const pad=kind==='pad',measure=pad?null:excursion(pts)
   let neutral=0
   function calibrate(rest){
@@ -132,7 +132,7 @@ function softPart(source,link,bind,sign){
 }
 
 export function bindFootAnatomy(body,side,fit,atlas,links){
-  if(links.anatomy!==atlas.sha256)throw Error('Anatomy and tissue data are from different fits.')
+  if(links.anatomy!==atlas.sha256)throw Error('解剖数据与组织数据来自不同的拟合结果。')
   const map=footCageMap(body,fit,side),sign=side==='left'?1:-1
   const cover=coverSamples(fit,map,sign),parts=[],solvers=[]
   const seated=seatCortex(atlas.parts)

@@ -15,7 +15,7 @@ function faces(g,{ref,baseVertex}){
       p.fromArray(ref,3*base[0]);q.fromArray(ref,3*base[1]);r.fromArray(ref,3*base[2])
       const side=p.x+q.x+r.x<0
       const normal=q.sub(p).cross(r.sub(p)),area=normal.length()
-      if(!Number.isFinite(area)||!area)throw Error('Invalid rest triangle in the fitted surface.')
+      if(!Number.isFinite(area)||!area)throw Error('贴合表面中的静止三角形无效。')
       const f={i,ids,base,side,slot,area,normal:normal.normalize().toArray(),neighbors:[]}
       out.push(f)
       for(let k=0;k<3;k++){
@@ -99,7 +99,7 @@ function pack(charts,size,pad){
     }
     return true
   }
-  if(!charts.length||!place(0))throw Error('The fitted surface cannot fit this atlas. Increase texture resolution.')
+  if(!charts.length||!place(0))throw Error('贴合表面无法容纳此图集。请提高纹理分辨率。')
   let lo=0,hi=size/charts[0].height
   for(let i=0;i<20;i++){
     const mid=(lo+hi)/2
@@ -156,7 +156,7 @@ export function rasterKnit({triangles,pad},size,planes,prepare,shade){
     const [x0,x1,x2]=f.x,[y0,y1,y2]=f.y
     const dx=x1-x0,dy=y1-y0,ex=x2-x0,ey=y2-y0
     const det=dx*ey-dy*ex
-    if(!(det>0))throw Error('Invalid stocking atlas projection.')
+    if(!(det>0))throw Error('丝袜图集投影无效。')
     const bx=ey/det,by=-ex/det,cx=-dy/det,cy=dx/det
     const aEdge=.5*(Math.abs(bx+cx)+Math.abs(by+cy))
     const bEdge=.5*(Math.abs(bx)+Math.abs(by)),cEdge=.5*(Math.abs(cx)+Math.abs(cy))

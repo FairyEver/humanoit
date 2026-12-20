@@ -13,22 +13,22 @@ export const skinLimits={Roughness:[.85,1.15],FaceTextureIndex:[0,numFaces-1],Bo
 const freckles={Mask:'None',Density:.5,Strength:.2,Saturation:.6,ToneShift:.65}
 const valid=v=>v&&typeof v==='object'&&!Array.isArray(v)
 function checked(group={},defs){
-  if(!valid(group))throw Error('Invalid Creator skin group')
+  if(!valid(group))throw Error('无效的 Creator 皮肤分组')
   const result={}
   for(const [name,base] of Object.entries(defs)){
     const v=Object.hasOwn(group,name)?group[name]:base
     const [lo,hi]=skinLimits[name]||[0,1]
     const ok=Array.isArray(base)?Array.isArray(v)&&v.length===4&&v.every(x=>Number.isFinite(x)&&x>=0&&x<=1):
       name==='Mask'?freckleMasks.includes(v):Number.isFinite(v)&&lo<=v&&v<=hi&&(!name.endsWith('Index')||Number.isInteger(v))
-    if(!ok)throw Error('Invalid Creator skin field · '+name)
+    if(!ok)throw Error('无效的 Creator 皮肤字段 · '+name)
     result[name]=Array.isArray(v)?v.slice():v
   }
   return result
 }
 export function checkedSkin(value={}){
-  if(!valid(value)||value.Accents!==undefined&&!valid(value.Accents))throw Error('Invalid Creator skin settings')
+  if(!valid(value)||value.Accents!==undefined&&!valid(value.Accents))throw Error('无效的 Creator 皮肤设置')
   const {Skin,Freckles,Accents={},resolution=1024}=value
-  if(resolution!==1024&&resolution!==2048)throw Error('Unknown body map resolution.')
+  if(resolution!==1024&&resolution!==2048)throw Error('未知的身体贴图分辨率。')
   return {Skin:checked(Skin,defaults),Freckles:checked(Freckles,freckles),
     Accents:Object.fromEntries(regionOrder.map(key=>[key,checked(Accents[key],accentDefault)])),resolution}
 }

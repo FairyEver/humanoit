@@ -22,7 +22,7 @@ export const fadeStart=.23,fadeEnd=.75
 // boundaries. A texture makes the new list available in this same render
 // even if Three already uploaded the geometry while traversing the scene.
 export function sectionSelection({exposure,fiberLocks,rig},layout){
-  if(!validExposure(exposure,fiberLocks.length))throw Error('Invalid fitted exposure masks')
+  if(!validExposure(exposure,fiberLocks.length))throw Error('无效的贴合暴露遮罩')
   const {masks}=exposure,locks=rig.parent.length,sections=fiberLocks.length*blocksPerFiber
   const words=Math.ceil(sections/32)
   const drawList=floatTexture(512,Math.ceil((layout?.capacity??sections)/512))

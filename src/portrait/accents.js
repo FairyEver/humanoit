@@ -5,14 +5,14 @@ import {browTint} from './brows.js'
 // Evaluate cosmetic masks on the unposed template so they stay attached to
 // the skin through changes of identity, closed lids and facial expressions.
 export const accents=[
-  {group:'Eyes',id:'liner',label:'Upper liner'},
-  {group:'Eyes',id:'lidShade',label:'Lid shadow'},
-  {group:'Brows',id:'browFill',label:'Brow fill'},
-  {group:'Skin',id:'smileShade',label:'Smile crease'},
-  {group:'Lips',id:'lipDepth',label:'Inner lip shading'},
-  {group:'Skin',id:'jawContour',label:'Jaw contour'},
-  {group:'Skin',id:'cheekWarmth',label:'Cheek tint'},
-  {group:'Lips',id:'lowerLipShade',label:'Below lip shadow'}
+  {group:'Eyes',id:'liner',label:'上眼线'},
+  {group:'Eyes',id:'lidShade',label:'眼睑阴影'},
+  {group:'Brows',id:'browFill',label:'眉毛填充'},
+  {group:'Skin',id:'smileShade',label:'笑纹'},
+  {group:'Lips',id:'lipDepth',label:'唇内阴影'},
+  {group:'Skin',id:'jawContour',label:'下颌轮廓'},
+  {group:'Skin',id:'cheekWarmth',label:'脸颊染色'},
+  {group:'Lips',id:'lowerLipShade',label:'唇下阴影'}
 ]
 export function createAccents(anchor,pigment){
   const masks=[],arches=[]

@@ -9,14 +9,14 @@ const {abs,sin,cos,PI}=Math
 const check=(name,fit={},opacity=1)=>({name,fabric:'woven',color:'#eff7f7',fit,
   material:{roughness:.82,weaveTiling:13,weaveContrast:.38,weaveNormalStrength:.79,opacity}})
 export const regions={
-  whole:check('Whole',{ease:0,length:100}),
-  bodice:check('Bias bodice'),
-  midriff:check('Midriff'),
-  waist:check('Waist tape'),
-  skirt:check('Flared skirt'),
-  lining:check('Pointed underskirt',{},.62),
-  trim:check('Binding and straps'),
-  tie:{...check('Neckline bow'),color:'#ffffff'}
+  whole:check('整体',{ease:0,length:100}),
+  bodice:check('斜裁上身'),
+  midriff:check('腰身'),
+  waist:check('腰贴边'),
+  skirt:check('散摆裙身'),
+  lining:check('尖角衬裙',{},.62),
+  trim:check('包边与肩带'),
+  tie:{...check('领口蝴蝶结'),color:'#ffffff'}
 }
 
 // 2/2 twill with one sett across the warp and a double sett down the

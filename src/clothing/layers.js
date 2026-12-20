@@ -14,6 +14,6 @@ export function createLayer(body,item,frame,layer,identity,refresh,prepared){
     case 'loose':return createLoose(body,item,frame,{refresh,layer,identity})
     case 'tailored':return createTailored(body,item,{refresh,identity,prepared})
     case 'fitted':return createFitted(body,item,{refresh})
-    default:throw Error('Unknown garment surface.')
+    default:throw Error('未知的服装表面类型。')
   }
 }

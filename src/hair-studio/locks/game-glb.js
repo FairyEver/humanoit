@@ -331,7 +331,7 @@ export function assembleGameGlb(rig,write){
   function accessor(array,width,target,bounds=false){
     const type=({1:'SCALAR',2:'VEC2',3:'VEC3',4:'VEC4',16:'MAT4'})[width]
     const componentType=array instanceof Float32Array?5126:array instanceof Uint16Array?5123:5121
-    if(!array.length||array.length%width||!array.every(Number.isFinite))throw Error('Invalid game mesh or animation data')
+    if(!array.length||array.length%width||!array.every(Number.isFinite))throw Error('无效的游戏网格或动画数据')
     const a={bufferView:view(array,target),type,componentType,count:array.length/width}
     if(bounds){
       a.min=Array(width).fill(Infinity);a.max=Array(width).fill(-Infinity)

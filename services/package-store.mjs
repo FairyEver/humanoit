@@ -11,13 +11,13 @@ import {expectedHash,matchesHash,entries,managed,conversions} from './package-ca
 export {modelRoot}
 export function validate(bytes,record){
   if(!matchesHash(record,bytes.length,createHash('sha256').update(bytes).digest('hex')))
-    throw Error('Package checksum mismatch.')
+    throw Error('扩展包校验和不匹配。')
   return bytes
 }
 
 async function pathFor(root,key){
   const path=join(await realpath(root),key)
-  if(await realpath(path)!==path)throw Error('Unexpected package link.')
+  if(await realpath(path)!==path)throw Error('扩展包链接异常。')
   return path
 }
 
@@ -26,16 +26,16 @@ export async function readVerified(root,key,record){
   const file=await open(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK)
   try{
     const info=await file.stat()
-    if(!info.isFile()||!expectedHash(record,info.size))throw Error('Unexpected file size.')
+    if(!info.isFile()||!expectedHash(record,info.size))throw Error('文件大小异常。')
     return validate(await file.readFile(),record)
   }finally{await file.close()}
 }
 export function readPackFile(key,root=epicRoot){
-  if(!Object.hasOwn(files,key))throw Error('Unknown package file.')
+  if(!Object.hasOwn(files,key))throw Error('未知的扩展包文件。')
   return readVerified(root,key,files[key])
 }
 export function readModel(id,root=modelRoot){
-  if(!Object.hasOwn(managed,id))throw Error('Unknown package.')
+  if(!Object.hasOwn(managed,id))throw Error('未知的扩展包。')
   const item=managed[id]
   return readVerified(root,item.path,item.key?files[item.key]:item)
 }
@@ -63,7 +63,7 @@ export async function readMountedFile(key,pack,root=modelRoot,source){
   }
 }
 export function readMountedModel(id,pack,root,source){
-  if(!Object.hasOwn(managed,id))throw Error('Unknown package.')
+  if(!Object.hasOwn(managed,id))throw Error('未知的扩展包。')
   const {key}=managed[id]
   return key?readMountedFile(key,pack,root,source):readModel(id,root)
 }

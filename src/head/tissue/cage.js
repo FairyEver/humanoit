@@ -54,7 +54,7 @@ export function register({anchor,triangles}){
   // Track the exterior skin in template coordinates. The forward depth
   // test excludes the inner surface of eyelids and the nasal cavity.
   const samples=cells.map((cell,i)=>{
-    if(!cell.length)throw Error('Missing upper face registration sample '+i)
+    if(!cell.length)throw Error('缺少上面部配准采样 '+i)
     const high=Math.max(...cell.map(p=>p.z))
     const surface=cell.filter(p=>p.z>high-6)
     const sum=surface.reduce((s,p)=>s+p.w,0)
@@ -259,7 +259,7 @@ export function buildCage(binding,rest){
   function tet(a,b,c,d,layer){
     let volume=determinant(p,a,b,c,d)
     if(volume<0){[b,c]=[c,b];volume=-volume}
-    if(!(volume>.01))throw Error('Degenerate reference tissue cell')
+    if(!(volume>.01))throw Error('退化的参考组织单元')
     cells.push(a,b,c,d,1/volume,[6,8,6][layer]*volume/12)
     link(a,b);link(a,c);link(a,d);link(b,c);link(b,d);link(c,d)
   }

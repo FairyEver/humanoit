@@ -73,23 +73,23 @@ async function runCheck(home,progress,script,args,label,signal){
     })
     try{await child}catch(e){
       signal?.throwIfAborted()
-      if(e.killed)throw Error(label+' timed out. Try setup again.')
-      throw Error(problem||label+' failed. Check the local Python installation and retry.')
+      if(e.killed)throw Error(label+'超时。请重试设置。')
+      throw Error(problem||label+'失败。请检查本地 Python 安装后重试。')
     }
-    if(!ready)throw Error(problem||label+' did not complete.')
+    if(!ready)throw Error(problem||label+'未完成。')
     return ready
   }finally{await rm(cwd,{recursive:true,force:true,maxRetries:3})}
 }
 
 async function provision(home,progress,signal){
-  progress({message:'Setting up Python and local dependencies…'})
+  progress({message:'正在设置 Python 与本地依赖…'})
   await installHairPython(home,{progress,signal})
-  progress({message:'Checking model files…'})
+  progress({message:'正在检查模型文件…'})
   await installHairAssets(home,{progress,signal})
-  progress({message:'Building the head template on this computer…'})
-  await runCheck(home,progress,builder,[],'Building the head template',signal)
-  progress({message:'Testing the models and compute device…'})
-  const {backend}=await runCheck(home,progress,hairWorker,['--probe'],'Testing SAFE-Hair',signal)
+  progress({message:'正在本机构建头部模板…'})
+  await runCheck(home,progress,builder,[],'构建头部模板',signal)
+  progress({message:'正在测试模型与计算设备…'})
+  const {backend}=await runCheck(home,progress,hairWorker,['--probe'],'测试 SAFE-Hair',signal)
   return backend
 }
 
@@ -113,7 +113,7 @@ async function claim(home,lock){
   try{await writeFile(lock,String(process.pid),{flag:'wx',mode:0o600})}
   catch(e){
     if(e.code!=='EEXIST')throw e
-    throw Error('Another Companion is setting up hair. Check again when it finishes.')
+    throw Error('另一个伴侣服务正在设置发型，请在其完成后重试。')
   }
 }
 
@@ -127,16 +127,16 @@ export function hairSetup({external=externalHome(),home=external||managedHairHom
   function status(){
     if(running)return running
     if(!managed)return check(home,false)?
-      {state:'ready',source:'external',message:'Using the configured SAFE-Hair runtime.'}:
-      {state:'unsupported',message:'Check HUMANOIT_SAFE_HAIR_HOME or remove the override and restart to run setup.'}
+      {state:'ready',source:'external',message:'正在使用已配置的 SAFE-Hair 运行时。'}:
+      {state:'unsupported',message:'请检查 HUMANOIT_SAFE_HAIR_HOME，或移除该覆盖设置并重启以运行设置。'}
     if(unsupported)return {state:'unsupported',message:unsupported}
-    if(readOwner(lock))return {state:'installing',message:'Another Companion is setting up hair on this computer…'}
+    if(readOwner(lock))return {state:'installing',message:'另一个伴侣服务正在此电脑上设置发型…'}
     if(existsSync(receipt)){
       try{
         const {backend}=readHairReceipt(home)
         if(check(home,true)&&damaged!==statSync(receipt).mtimeMs)return {state:'ready',backend}
       }catch{}
-      problem??='The local hair package is incomplete or outdated. Review setup to repair it.'
+      problem??='本地发型扩展包不完整或已过时。请查看设置以修复。'
     }
     return {...hairPackage,state:problem?'error':'idle',message:problem}
   }
@@ -146,7 +146,7 @@ export function hairSetup({external=externalHome(),home=external||managedHairHom
     catch{
       signal?.throwIfAborted()
       damaged=statSync(receipt,{throwIfNoEntry:false})?.mtimeMs
-      problem='SAFE-Hair failed its integrity check. Review setup to repair the installation.'
+      problem='SAFE-Hair 未通过完整性校验。请查看设置以修复安装。'
       throw Error(problem)
     }
   }
@@ -159,8 +159,8 @@ export function hairSetup({external=externalHome(),home=external||managedHairHom
         if(!job.aborted)running={state:'installing',cancelId,message,bytes,totalBytes}
       },job)
       job.throwIfAborted()
-      if(!backends.includes(backend)||!check(home,true))throw Error('The local SAFE-Hair verification failed.')
-      running={state:'installing',message:'Recording verified local files…'}
+      if(!backends.includes(backend)||!check(home,true))throw Error('本地 SAFE-Hair 校验失败。')
+      running={state:'installing',message:'正在记录已验证的本地文件…'}
       await writeHairReceipt(home,backend,job)
       damaged=undefined
     }finally{await rm(lock,{force:true})}
@@ -168,13 +168,13 @@ export function hairSetup({external=externalHome(),home=external||managedHairHom
   function start(input){
     if(typeof input?.cancel==='string'&&Object.keys(input).length===1){
       if(!running?.cancelId||input.cancel!==running.cancelId)
-        throw Error('That installation has already finished. Check setup again.')
-      running={state:'installing',message:'Stopping setup…'}
+        throw Error('该安装已完成。请重新查看设置。')
+      running={state:'installing',message:'正在停止设置…'}
       controller.abort()
       return running
     }
     if(input?.accepted!==true||input.revision!==hairPackage.revision||Object.keys(input).length!==2)
-      throw Error('Review and accept the current SAFE-Hair terms to start setup.')
+      throw Error('请查阅并接受当前 SAFE-Hair 条款以开始设置。')
     const current=status()
     if(current.state==='unsupported')throw Error(current.message)
     if(current.state==='ready'||current.state==='installing')return current
@@ -182,13 +182,13 @@ export function hairSetup({external=externalHome(),home=external||managedHairHom
     controller=new AbortController()
     const job=signal?AbortSignal.any([signal,controller.signal]):controller.signal
     const cancelId=randomUUID()
-    running={state:'installing',cancelId,message:'Starting setup…'}
+    running={state:'installing',cancelId,message:'正在开始设置…'}
     setup(job,cancelId).catch(error=>{
       // Do not expose local filesystem paths or child-process command lines.
-      problem=controller.signal.aborted?'Setup cancelled. Verified files will be reused when you resume.':
-        signal?.aborted?'Setup was interrupted. Start it again to continue.':
-        error.code==='ENOSPC'?'Not enough free space. Free up disk space and retry.':
-        error.code?'Could not write the local SAFE-Hair installation. Check disk space and permissions.':
+      problem=controller.signal.aborted?'设置已取消。继续时将复用已验证的文件。':
+        signal?.aborted?'设置被中断，请重新开始以继续。':
+        error.code==='ENOSPC'?'可用空间不足。请释放磁盘空间后重试。':
+        error.code?'无法写入本地 SAFE-Hair 安装。请检查磁盘空间和权限。':
         error.message
     }).finally(()=>{running=controller=null})
     return running

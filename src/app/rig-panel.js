@@ -4,19 +4,19 @@ import {clips,labelOfClip} from '../motion/clip.js'
 import {h,div,span,button,icon,tool,info,titleRow,section,select,toggle,attr,slider,download,clamp} from './ui.js'
 import './rig-panel.css'
 
-const remove=ctx=>ctx.task('Removing the local rig…',async()=>{
+const remove=ctx=>ctx.task('正在移除本地绑定…',async()=>{
   const {removeRig}=await import('../rig/local.js')
   await removeRig(ctx)
 })
 const status=(name,ready)=>div('rig-state'+(ready?' bound':''),icon(ready?'LockKeyhole':'LockKeyholeOpen',15),h('strong','',name))
 const size=n=>(n/1048576).toFixed(1)+' MB'
 const friendly=id=>id[0].toUpperCase()+id.slice(1).replace(/([A-Z])/g,' $1').toLowerCase()
-const strip=(a,b,c)=>div('rig-counts',...[[a,'Body'],[b,'Face'],[c,'Shared']].map(([value,name])=>div('',h('strong','',value),span('',name))))
+const strip=(a,b,c)=>div('rig-counts',...[[a,'身体'],[b,'面部'],[c,'共享']].map(([value,name])=>div('',h('strong','',value),span('',name))))
 export function lockedPanel(ctx){
-  return div('rig-panel pad stack',status('Neutral shape locked',true),
-    info('The fitted rig uses this exact shape. Remove it to change proportions or apply a different preset. You can undo removal.'),
-    button('Manage rig',()=>ctx.switchTab('Pose',true,'Rigging'),'Bone','primary fill'),
-    button('Remove rig',()=>remove(ctx),'LockKeyholeOpen','secondary fill'))
+  return div('rig-panel pad stack',status('中性造型已锁定',true),
+    info('已拟合的绑定使用此精确造型。移除后即可更改比例或应用其他预设。移除操作可撤销。'),
+    button('管理绑定',()=>ctx.switchTab('Pose',true,'Rigging'),'Bone','primary fill'),
+    button('移除绑定',()=>remove(ctx),'LockKeyholeOpen','secondary fill'))
 }
 function preview(ctx){
   const entry=()=>poses.find(p=>p.name===ctx.rigExpression)||poses.find(p=>p.name==='jawOpen')
@@ -32,36 +32,36 @@ function preview(ctx){
     s.head.expression={}
     s.head.rawExpression=v>0?Object.fromEntries(Object.entries(entry().channels).map(([id,x])=>[id,x*v/100])):{}
   },phase)
-  const list=select('Mapped expression',poses.map(p=>[p.name,friendly(p.name)]),entry().name,id=>{
+  const list=select('映射表情',poses.map(p=>[p.name,friendly(p.name)]),entry().name,id=>{
     ctx.rigExpression=id;show(100,'commit')
   },'fill')
-  return div('stack',titleRow('Mapped expression',tool('Focus','Frame expression',()=>ctx.focus('head'))),
-    list,slider(ctx,{label:'Strength',min:0,max:100,step:1,unit:'%'},amount,show,{
+  return div('stack',titleRow('映射表情',tool('Focus','聚焦表情',()=>ctx.focus('head'))),
+    list,slider(ctx,{label:'强度',min:0,max:100,step:1,unit:'%'},amount,show,{
       saved:amount,restore:base=>ctx.edit(s=>{
         s.head.expression=structuredClone(base.head.expression)
         s.head.rawExpression=structuredClone(base.head.rawExpression)
       })
     }),
-    div('rig-actions',button('Apply pose',()=>show(100,'commit'),'Smile','secondary'),
-      button('Neutral',()=>show(0,'commit'),'RotateCcw','secondary')))
+    div('rig-actions',button('应用姿势',()=>show(100,'commit'),'Smile','secondary'),
+      button('中性',()=>show(0,'commit'),'RotateCcw','secondary')))
 }
 function animationOptions(ctx,shapes){
   const settings=ctx.s.rig.options||{}
   const clip=settings.clip
   const assign=(options,panel=true)=>ctx.edit(s=>s.rig.options={multi:false,reel:false,clip:null,...s.rig.options,...options},'commit',{scene:false,panel})
-  const list=select('Animation clip',[['','Bind pose only'],...Object.keys(clips).map(id=>[id,labelOfClip(id)])],clip?.id||'',id=>{
+  const list=select('动画片段',[['','仅绑定姿势'],...Object.keys(clips).map(id=>[id,labelOfClip(id)])],clip?.id||'',id=>{
     assign({clip:id?{id,start:0,end:Math.min(3,clips[id].length)}:null})
   },'fill')
-  const content=div('stack',titleRow('Skin influences'),select('Skin influences',[['portable','Portable · 4 weights'],['all','All weights · DCC']],settings.multi?'all':'portable',id=>{
+  const content=div('stack',titleRow('皮肤影响'),select('皮肤影响',[['portable','便携 · 4 权重'],['all','全部权重 · DCC']],settings.multi?'all':'portable',id=>{
     ctx.rigMulti=id==='all';assign({multi:ctx.rigMulti})
   },'fill'))
-  if(settings.multi)content.append(info('The local assembly includes an adapter for Three.js. Use it with the GLB to load all joint weights.'),
-    button('Download Three.js adapter',()=>ctx.task('Reading Three.js adapter…',async()=>{
+  if(settings.multi)content.append(info('本地组装包包含 Three.js 适配器。与 GLB 一起使用可加载全部关节权重。'),
+    button('下载 Three.js 适配器',()=>ctx.task('正在读取 Three.js 适配器…',async()=>{
       const {default:source}=await import('../rig/influences.js?raw')
       download(source,'influences.js','text/javascript')
     }),'FileDown','secondary fill'))
-  else content.append(info('Four weights work with standard Three.js. Choose All weights for the closest match at the neck, shoulders and other moving joints.'))
-  content.append(titleRow('GLB motion'),list)
+  else content.append(info('标准 Three.js 支持 4 权重。选择“全部权重”可在颈部、肩部和其他活动关节处获得最接近的匹配。'))
+  content.append(titleRow('GLB 动作'),list)
   if(clip?.id){
     const {fps,length}=clips[clip.id]
     if(length>1/fps){
@@ -76,12 +76,12 @@ function animationOptions(ctx,shapes){
         }
         return h('label','rig-time',span('',label),field)
       }
-      content.append(div('rig-actions',input('start','Start (s)'),input('end','End (s)')),
-        div('rig-duration',span('',length.toFixed(2)+' s · '+fps+' fps'),button('Use full clip',()=>assign({clip:{id:clip.id,start:0,end:length}}),'','link')))
+      content.append(div('rig-actions',input('start','起点 (s)'),input('end','终点 (s)')),
+        div('rig-duration',span('',length.toFixed(2)+' s · '+fps+' fps'),button('使用完整片段',()=>assign({clip:{id:clip.id,start:0,end:length}}),'','link')))
     }
   }
-  if(shapes)content.append(toggle('Include expression review clip',!!settings.reel,v=>assign({reel:v},false)))
-  content.append(button('Export animation rig',()=>ctx.task('Preparing animation rig…',async()=>{
+  if(shapes)content.append(toggle('包含表情检查片段',!!settings.reel,v=>assign({reel:v},false)))
+  content.append(button('导出动画绑定',()=>ctx.task('正在准备动画绑定…',async()=>{
     const {exportAsset}=await import('./export.js')
     await exportAsset(ctx,'animation')
   }),'Download','primary fill'))
@@ -92,34 +92,34 @@ export function rigPanel(ctx){
   const panel=div('rig-panel param-body')
   if(!rigged){
     const mode=ctx.rigType||'shapes'
-    const group=attr(div('rig-options'),{role:'radiogroup','aria-label':'Rig type'})
+    const group=attr(div('rig-options'),{role:'radiogroup','aria-label':'绑定类型'})
     for(const [id,label] of rigTypes){
       const box=attr(h('input'),{type:'radio',name:'rig-mode',value:id,'aria-label':label})
       box.checked=id===mode
       box.onchange=()=>{ctx.rigType=id}
-      group.append(h('label','rig-option',box,div('',h('strong','',label),span('',id==='shapes'?'Adds 51 fitted expressions to the GLB.':'Lightest export for skeletal animation.'))))
+      group.append(h('label','rig-option',box,div('',h('strong','',label),span('',id==='shapes'?'为 GLB 添加 51 个已拟合表情。':'骨骼动画的最轻量导出。'))))
     }
-    const create=()=>ctx.task('Building the local rig…',async()=>{
+    const create=()=>ctx.task('正在构建本地绑定…',async()=>{
       const {buildRig}=await import('../rig/local.js')
       return ctx.eyes.still(()=>buildRig(ctx,ctx.rigType||'shapes'))
     })
-    panel.append(div('pad stack',status('Editable shape',false),titleRow('Build a local rig'),
-      info('Join the body and face in a neutral A-pose. The original pose and camera stay in the editor.'),
+    panel.append(div('pad stack',status('可编辑造型',false),titleRow('构建本地绑定'),
+      info('以中性 A 姿势合并身体与面部。原始姿势和相机会保留在编辑器中。'),
       strip('342','870','27'),group,
-      button('Build rig',create,'Bone','primary fill'),
-      info('Building locks shape edits. Pose, expression, materials, hair and clothing stay editable. Remove the rig at any time.')))
+      button('构建绑定',create,'Bone','primary fill'),
+      info('构建后将锁定造型编辑。姿势、表情、材质、头发和服装仍可编辑。可随时移除绑定。')))
   }else{
     const shapes=s.rig.mode==='shapes'
     const bytes=rigSlots.reduce((v,k)=>v+(s.attachments[k]?.bytes||0),0)
-    panel.append(div('pad stack',status('Rigged · 1,185 joints',true),
-      div('rig-duration',span('',shapes?'51 shapes':'Joints only'),span('',size(bytes))),
+    panel.append(div('pad stack',status('已绑定 · 1,185 个关节',true),
+      div('rig-duration',span('',shapes?'51 个造型':'仅关节'),span('',size(bytes))),
       animationOptions(ctx,shapes),
-      button('Remove rig',()=>remove(ctx),'LockKeyholeOpen','secondary fill')))
-    panel.append(section(ctx,'Test expressions',preview(ctx),true))
+      button('移除绑定',()=>remove(ctx),'LockKeyholeOpen','secondary fill')))
+    panel.append(section(ctx,'测试表情',preview(ctx),true))
   }
-  panel.append(section(ctx,'About this rig',div('stack',
-    info('Humanoit builds this rig locally using the installed MetaHuman templates. Epic’s cloud rigging service is separate.'),
-    info('The 27 shared joints appear once. Save the project to keep the full rig. The portable GLB fits four influences per vertex.'),
-    info('The 51 ARKit poses omit a separate Mouth Close. A tongue roll channel is unavailable. Play shape clips separately from facial joint tracks.')),false))
+  panel.append(section(ctx,'关于此绑定',div('stack',
+    info('Humanoit 使用已安装的 MetaHuman 模板在本地构建此绑定。Epic 的云端绑定服务是独立的。'),
+    info('27 个共享关节只出现一次。保存项目以保留完整绑定。便携 GLB 每顶点支持 4 个影响。'),
+    info('51 个 ARKit 姿势不包含独立的 Mouth Close。舌头卷曲通道不可用。请将形态片段与面部关节轨道分开播放。')),false))
   return panel
 }

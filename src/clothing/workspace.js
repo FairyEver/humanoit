@@ -95,15 +95,15 @@ export function clothingWorkspace(ctx){
   })
   async function solveStill(item,snapshot,signal,{rebuild=false,interactive=true,report}={}){
     // Show the job that owns the solver, independent of the inspector selection.
-    const label=span('','Queued'),percent=span()
-    const bar=attr(h('progress'),{max:100,'aria-label':'Baking '+item.name})
+    const label=span('','排队中'),percent=span()
+    const bar=attr(h('progress'),{max:100,'aria-label':'正在烘焙 '+item.name})
     const hud=div('dynamic-progress cloth-progress',div('split',label,percent),div('cloth-name',item.name),bar)
     ctx.dom.host.parentElement.append(hud)
     const remove=()=>hud.remove()
     signal.addEventListener('abort',remove,{once:true})
     function progress(value){
       bar.value=Math.min(99,Math.round(value*100))
-      label.textContent=value>=1?'Finishing cloth':'Baking cloth'
+      label.textContent=value>=1?'整理布料中':'烘焙布料中'
       percent.textContent=bar.value+'%'
       report?.(bar.value)
     }
@@ -111,7 +111,7 @@ export function clothingWorkspace(ctx){
       if(!interactive&&item.pattern&&!canAutoFit(item)){
         await currentCompanion()?.checkNative(signal,['garment'])
         signal.throwIfAborted()
-        if(!canAutoFit(item))throw Error('Connect Humanoit Companion and check the garment solver.')
+        if(!canAutoFit(item))throw Error('请连接 Humanoit Companion 并检查服装求解器。')
       }
       return await (item.pattern?
         settlePattern(snapshot.input,signal,snapshot.base,progress,rebuild,interactive):
@@ -129,7 +129,7 @@ export function clothingWorkspace(ctx){
     const instance=records.get(item?.id)?.instance
     if(bake||!shown()||!item?.visible||!instance?.bakeInput)return {status:'error'}
     if(ctx.motion.active||ctx.motion.dynamic){
-      ctx.notify('Stop animation before baking the current pose.',true)
+      ctx.notify('请先停止动画，再烘焙当前姿势。',true)
       return {status:'error'}
     }
     gestures?.cancel()
@@ -144,15 +144,15 @@ export function clothingWorkspace(ctx){
         valid:()=>bake===job&&shown()&&records.get(item.id)?.instance===instance&&(!request||request.valid())
       })
       if(result.status==='stale'){
-        ctx.notify('The garment or pose changed. Bake again to fit the current pose.',true)
+        ctx.notify('服装或姿势已变化，请重新烘焙以适应当前姿势。',true)
         return result
       }
       const {stats}=result
-      ctx.notify(item.name+' · NeDO · '+(stats.device||'CPU')+' · '+(stats.cached?'Cached':stats.seconds+' s')+' · '+stats.meanMovementMm.toFixed(1)+' mm average movement')
+      ctx.notify(item.name+' · NeDO · '+(stats.device||'CPU')+' · '+(stats.cached?'已缓存':stats.seconds+' s')+' · '+stats.meanMovementMm.toFixed(1)+' mm 平均位移')
       return result
     }catch(e){
       if(job.controller.signal.aborted||e.name==='AbortError')return {status:'cancelled'}
-      ctx.notify(e.message||'Could not bake this garment.',true)
+      ctx.notify(e.message||'无法烘焙该服装。',true)
       return {status:'error'}
     }finally{
       request?.signal.removeEventListener('abort',abort)
@@ -550,13 +550,13 @@ export function clothingWorkspace(ctx){
     tools.run.disabled=!testing&&!bake&&(tools.reset.disabled||animate&&(!item.visible||ctx.comparing))
     if(markers)markers.hidden=!editing()||toolbar.hidden
     const playing=animate?testing:item?.pattern?!!bake:running||!paused&&instances().some(r=>r.instance.active)
-    const label=animate?(playing?'Stop':'Play'):item?.pattern?(bake?'Cancel bake':'Bake drape'):playing?'Pause':'Simulate'
+    const label=animate?(playing?'停止':'播放'):item?.pattern?(bake?'取消烘焙':'烘焙垂坠'):playing?'暂停':'模拟'
     if(tools.run.textContent!==label){
       tools.run.replaceChildren(icon(playing?animate?'Square':'Pause':'Play'),span('',label))
       tools.run.setAttribute('aria-label',label)
     }
-    tools.run.title=animate?(playing?'Stop animation and return to the fitting pose':'Play the Body Dynamic routine and test the fabric'):
-      item?.pattern?'Settle this pattern with NeDO':'Run or pause the drape simulation'
+    tools.run.title=animate?(playing?'停止动画并返回贴合姿势':'播放身体动态程序并测试面料'):
+      item?.pattern?'使用 NeDO 定型该版型':'运行或暂停垂坠模拟'
     pressed(tools.run,playing)
     ctx.dom.host.dataset.garmentTool=editing()?mode:''
   }
@@ -576,7 +576,7 @@ export function clothingWorkspace(ctx){
     if(movingTest())animateGrip()
     else stage.update(ctx.dynamics.update(ctx.model),ctx.s.look)
     buttons()
-    ctx.notify('Test reset · '+item.name)
+    ctx.notify('测试已重置 · '+item.name)
   }
   async function resetAll(){
     if(!canInteract()||gestures?.dragging)return
@@ -617,14 +617,14 @@ export function clothingWorkspace(ctx){
     const host=ctx.dom.host.parentElement
     const control=(label,ico,fn,title)=>attr(button(label,fn,ico,'',title||label),{'aria-label':label})
     tools={
-      select:control('Select','MousePointer2',()=>setMode('select'),'Select a garment region in 3D'),
-      pull:control('Pull','Hand',()=>setMode('pull'),'Drag fabric to test stretch and release'),
-      pin:control('Pin','Pin',()=>setMode('pin'),'Click fabric to toggle a pin, or hold Shift when releasing a pull.'),
-      slide:control('Slide','Move',()=>setMode('slide'),'Drag the ribbon along the leg'),
-      tear:control('Tear','Scissors',()=>setMode('tear'),'Place or enlarge an opening in the knit'),
-      repair:control('Repair','Brush',()=>setMode('repair'),'Remove an opening or run from the test'),
-      pattern:control('Pattern','Columns2',togglePattern,'Open or close the 2D pattern'),
-      run:control('Simulate','Play',()=>{
+      select:control('选择','MousePointer2',()=>setMode('select'),'在 3D 视图中选择服装区域'),
+      pull:control('拉伸','Hand',()=>setMode('pull'),'拖动面料测试拉伸与回弹'),
+      pin:control('固定','Pin',()=>setMode('pin'),'点击面料切换固定点，或在松开拉伸时按住 Shift。'),
+      slide:control('滑动','Move',()=>setMode('slide'),'沿腿部拖动绑带'),
+      tear:control('破损','Scissors',()=>setMode('tear'),'在针织上放置或扩大破洞'),
+      repair:control('修复','Brush',()=>setMode('repair'),'从测试中移除破洞或抽丝'),
+      pattern:control('版型','Columns2',togglePattern,'打开或关闭 2D 版型'),
+      run:control('模拟','Play',()=>{
         if(ctx.motion.clothing)return ctx.motion.stop()
         if(damageRegions(selected()).length){
           gestures?.cancel()
@@ -638,10 +638,10 @@ export function clothingWorkspace(ctx){
         paused=running||!paused&&instances().some(r=>r.instance.active)
         running=!paused
         schedule();buttons()
-      },'Run or pause the drape simulation'),
-      reset:control('Reset all tests','RotateCcw',resetAll,'Reset temporary pins, damage tests and draping across the outfit')
+      },'运行或暂停垂坠模拟'),
+      reset:control('重置所有测试','RotateCcw',resetAll,'重置整套穿搭的临时固定点、破损测试与垂坠')
     }
-    toolbar=attr(div('clothing-tools',Object.values(tools)),{role:'toolbar','aria-label':'Garment tools'})
+    toolbar=attr(div('clothing-tools',Object.values(tools)),{role:'toolbar','aria-label':'服装工具'})
     host.append(toolbar)
     new ResizeObserver(()=>{
       toolbar.classList.toggle('compact',ctx.dom.host.clientWidth<650)
@@ -745,7 +745,7 @@ export function clothingWorkspace(ctx){
     try{
       const data=packWardrobe({items:[item],selected:item.id})
       const blob=new Blob([JSON.stringify(data)],{type:'application/json'})
-      if(blob.size>maxFile)throw Error('Reduce the garment image size before saving.')
+      if(blob.size>maxFile)throw Error('保存前请减小服装图片尺寸。')
       download(blob,slug(item.name)+'.garment.json')
     }catch(e){ctx.error(e)}
   }
@@ -754,16 +754,16 @@ export function clothingWorkspace(ctx){
     const file=await readFile(append?'.zmod':'.json,.zmod')
     if(!file)return
     try{
-      if(file.size>maxFile)throw Error('Choose a garment file under 32 MB.')
+      if(file.size>maxFile)throw Error('请选择小于 32 MB 的服装文件。')
       const block=/\.zmod$/i.test(file.name)
-      if(append&&!block)throw Error('Choose a .zmod block to add to this pattern.')
+      if(append&&!block)throw Error('请选择要添加到该版型的 .zmod 版块。')
       let item,importer,applied,omitted=0
       if(block){
         importer=await import('./wardrobe-zmod.js')
         item=importer.readZmod(await file.arrayBuffer(),stats=>{omitted=stats.omittedJoins})
       }else{
         const wardrobe=normalizeWardrobe(JSON.parse(await file.text()))
-        if(wardrobe?.items.length!==1)throw Error('Choose one saved garment.')
+        if(wardrobe?.items.length!==1)throw Error('请选择一件已保存的服装。')
         item=wardrobe.items[0]
       }
       if(ctx.s!==project||!editing()||append&&selected()!==target)return
@@ -782,7 +782,7 @@ export function clothingWorkspace(ctx){
       },'commit',{panel:true})
       if(block&&applied&&selected()===applied){
         if(!split)togglePattern()
-        ctx.notify('2D outlines imported. Review arrangement and pins. Internal lines and trims omitted.'+(omitted?' Check '+omitted+' skipped joins.':''))
+        ctx.notify('已导入 2D 轮廓。请检查排列与固定点。内部线条与饰边已省略。'+(omitted?' 有 '+omitted+' 个跳过的连接，请检查。':''))
       }
     }catch(e){ctx.error(e)}
   }
@@ -812,11 +812,11 @@ export function clothingWorkspace(ctx){
     },
     restStatus(id){
       const instance=records.get(id)?.instance,rest=instance?.rest
-      if(rest&&instance.pinIndices().length)return 'Pinned'
-      if(rest?.needed&&!canAutoFit(records.get(id).item))return 'Companion'
-      if(rest?.failure)return 'Fit unavailable'
-      if(rest?.needed&&!ctx.motion.active&&!ctx.motion.dynamic)return resting.id===id?'Settling…':'Waiting'
-      if(rest?.preview&&!rest.needed)return 'Settled'
+      if(rest&&instance.pinIndices().length)return '已固定'
+      if(rest?.needed&&!canAutoFit(records.get(id).item))return '需 Companion'
+      if(rest?.failure)return '无法贴合'
+      if(rest?.needed&&!ctx.motion.active&&!ctx.motion.dynamic)return resting.id===id?'定型中…':'等待中'
+      if(rest?.preview&&!rest.needed)return '已定型'
     },
     restError(id){return records.get(id)?.instance.rest?.failure?.message},
     clearRest(id){records.get(id)?.instance.rest?.skip()},

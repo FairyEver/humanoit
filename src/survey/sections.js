@@ -9,9 +9,9 @@ export function validateSections({units,rows,armOffset}){
   if(!Number.isFinite(units)||!(units>0)||!Array.isArray(rows)||rows.length<2||rows.some((r,i)=>
     !Array.isArray(r)||r.length!==4||!r.every(Number.isFinite)||
     (i&&r[0]<=rows[i-1][0])||Math.abs(r[1])>50||Math.abs(r[2])>50||Math.abs(r[3])>units*.08
-  ))throw Error('Invalid body section measurements')
+  ))throw Error('无效的身体截面测量数据')
   if(!Number.isFinite(armOffset)||Math.abs(armOffset)>units*.08)
-    throw Error('Invalid arm depth')
+    throw Error('无效的手臂深度')
 }
 function profile({units,rows}){
   const last=rows.length-1

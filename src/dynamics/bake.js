@@ -4,9 +4,9 @@ import {captureFrame,packFrames} from './cache.js'
 
 // Node and the editor can both bake a body track with no DOM or renderer.
 export async function bakeMotion(body,model,state,clip,{start=0,end=clip.length,fps=30,settings,tools,progress}={}){
-  if(!clip.body||!Number.isInteger(fps)||fps<1||fps>120||!(start>=0&&end<=clip.length+.0001&&end>start))throw Error('Select a valid body animation range.')
+  if(!clip.body||!Number.isInteger(fps)||fps<1||fps>120||!(start>=0&&end<=clip.length+.0001&&end>start))throw Error('请选择有效的身体动画范围。')
   const frames=Math.floor((end-start)*fps+.0001)+1
-  if(frames<2||frames>5500)throw Error('Choose between 2 and 5,500 samples.')
+  if(frames<2||frames>5500)throw Error('请选择 2 到 5,500 个采样。')
   const player=animateIdentity(body,model,state,clip,{faceTrack:false,ground:false})
   const dynamics=createDynamics(body,model)
   const blocks=[]

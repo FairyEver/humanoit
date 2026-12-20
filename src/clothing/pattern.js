@@ -32,7 +32,7 @@ export function createPattern(kind='skirt'){
       ...(dress?[p(254,555),p(342,905,0,938),p(-342,905),p(-254,555,-235,430)]:[p(235,519,0,543),p(-235,519,-235,430)]),
       p(-184,363,-215,275),p(-225,198,-124,147)
     ]
-    pattern.panels.push({id,name:front?'Front':'Back',placement:id,grain:0,points})
+    pattern.panels.push({id,name:front?'前片':'后片',placement:id,grain:0,points})
   }
   // Back stays in anatomical x, as seen through the front. Both contours
   // therefore use the same edge direction even though their normals oppose.
@@ -157,19 +157,19 @@ function crosses(a,b,c,d){
 }
 export function validatePattern(pattern){
   const bad=msg=>{throw new Error(msg)}
-  if(!Array.isArray(pattern?.panels)||!pattern.panels.length||pattern.panels.length>64)bad('A pattern needs 1–64 panels.')
+  if(!Array.isArray(pattern?.panels)||!pattern.panels.length||pattern.panels.length>64)bad('版型需要 1–64 个裁片。')
   const sizes=new Map()
   for(const panel of pattern.panels){
-    if(!validId(panel?.id)||sizes.has(panel.id))bad('Each panel needs its own unique ID.')
+    if(!validId(panel?.id)||sizes.has(panel.id))bad('每个裁片都需要唯一的 ID。')
     if(panel.spacing!==undefined&&(!Number.isFinite(panel.spacing)||panel.spacing<5||panel.spacing>100))
-      bad('Panel particle distance must be 5–100 mm.')
+      bad('裁片粒子间距必须在 5–100 mm 之间。')
     const points=panel.points
-    if(!Array.isArray(points)||points.length<3||points.length>256)bad('Use 3–256 points per panel.')
+    if(!Array.isArray(points)||points.length<3||points.length>256)bad('每个裁片请使用 3–256 个点。')
     const valid=n=>Number.isFinite(n)&&Math.abs(n)<=50000
     for(let i=0;i<points.length;i++){
       const p=points[i],q=points[(i+1)%points.length]
-      if(!valid(p?.x)||!valid(p?.y)||((p.cx!=null||p.cy!=null)&&(!valid(p.cx)||!valid(p.cy))))bad('Invalid pattern coordinates.')
-      if(!q||distance(p,q)<.1)bad('Separate adjacent points by at least 0.1 mm.')
+      if(!valid(p?.x)||!valid(p?.y)||((p.cx!=null||p.cy!=null)&&(!valid(p.cx)||!valid(p.cy))))bad('版型坐标无效。')
+      if(!q||distance(p,q)<.1)bad('相邻点的间距至少为 0.1 mm。')
     }
     sizes.set(panel.id,points.length)
     const path=outline(panel),n=path.length
@@ -178,22 +178,22 @@ export function validatePattern(pattern){
       const a=path[i],b=path[(i+1)%n]
       area+=a.x*b.y-a.y*b.x
       for(let j=i+2;j<n-(i===0?1:0);j++){
-        if(crosses(a,b,path[j],path[(j+1)%n]))bad('Panel outline crosses itself.')
+        if(crosses(a,b,path[j],path[(j+1)%n]))bad('裁片轮廓自相交。')
       }
     }
-    if(Math.abs(area)<2)bad('Panel area must be at least 1 mm².')
+    if(Math.abs(area)<2)bad('裁片面积至少为 1 mm²。')
   }
-  if(!Array.isArray(pattern.seams)||pattern.seams.length>1024)bad('Invalid seam list.')
+  if(!Array.isArray(pattern.seams)||pattern.seams.length>1024)bad('缝线列表无效。')
   for(const seam of pattern.seams){
     for(const e of [seam?.a,seam?.b]){
       if(!sizes.has(e?.panel)||!Number.isInteger(e.edge)||e.edge<0||e.edge>=sizes.get(e.panel)||
-          ![e.start??0,e.end??1].every(t=>Number.isFinite(t)&&t>=0&&t<=1)||Math.abs((e.start??0)-(e.end??1))<1e-6)bad('Seam span is missing or empty.')
+          ![e.start??0,e.end??1].every(t=>Number.isFinite(t)&&t>=0&&t<=1)||Math.abs((e.start??0)-(e.end??1))<1e-6)bad('缝线段缺失或为空。')
     }
   }
   validateGathers(pattern)
   validateTacks(pattern,(panel,p)=>insidePanel(panel,p,true))
   if(!Array.isArray(pattern.pins)||pattern.pins.length>4096||
-    pattern.pins.some(p=>!sizes.has(p?.panel)||!Number.isFinite(p.x)||!Number.isFinite(p.y)))bad('Invalid pattern pin.')
+    pattern.pins.some(p=>!sizes.has(p?.panel)||!Number.isFinite(p.x)||!Number.isFinite(p.y)))bad('版型固定针无效。')
   return true
 }
 
@@ -205,15 +205,15 @@ export function validateGathers(pattern){
     if(seam.ease!=null){
       const {side,count,reach,profile='soft',press=0}=seam.ease
       if(!['a','b'].includes(side)||!['soft','pleat'].includes(profile)||!Number.isInteger(count)||count<1||count>64||
-        !Number.isFinite(reach)||reach<5||reach>500||!Number.isFinite(press)||press<0||press>100)bad('Invalid seam ease.')
-      if(pattern.pleats)bad('Remove skirt block pleats before adding seam ease.')
+        !Number.isFinite(reach)||reach<5||reach>500||!Number.isFinite(press)||press<0||press>100)bad('缝线松量无效。')
+      if(pattern.pleats)bad('添加缝线松量前请先移除半身裙版块的褶。')
       if(seam.strength===0)continue
       const full=seam[side],support=seam[side==='a'?'b':'a']
       const panel=s=>pattern.panels.find(p=>p.id===s.panel)
       const length=s=>edgeLength(panel(s),s.edge,s.start,s.end)
       const mm=length(full),step=panelSpacing(pattern,panel(full))
-      if(full.panel===support.panel||mm<=length(support))bad('Gather the longer span onto a shorter span on another panel.')
-      if(mm<4*count*step||reach<2*step)bad('Reduce spacing on the gathered panel. Allow four steps per fold and two across its reach.')
+      if(full.panel===support.panel||mm<=length(support))bad('抽褶时请将较长的一段缝到另一裁片较短的一段上。')
+      if(mm<4*count*step||reach<2*step)bad('请增大抽褶裁片的间距。每个褶至少需要 4 个步距，跨越范围至少需要 2 个步距。')
     }
   }
 }
@@ -260,7 +260,7 @@ export function normalizePattern(value,kind='skirt',strict=false){
 
 export function mirrorPanel(panel,id){
   const copy=structuredClone(panel),xs=copy.points.map(p=>p.x),axis=Math.min(...xs)+Math.max(...xs)
-  copy.id=id;copy.name=(copy.name||panel.id)+' mirror'
+  copy.id=id;copy.name=(copy.name||panel.id)+' 镜像'
   if(copy.layout)copy.layout.x=axis-copy.layout.x
   copy.grain=copy.grain?-copy.grain:0
   if(copy.offsetX)copy.offsetX=-copy.offsetX
@@ -271,7 +271,7 @@ export function mirrorPanel(panel,id){
 
 function getPanel(pattern,id){
   const panel=pattern.panels.find(p=>p.id===id)
-  if(!panel)throw new Error('Unknown panel.')
+  if(!panel)throw new Error('未知的裁片。')
   return panel
 }
 
@@ -303,7 +303,7 @@ function splitSeams(pattern,id,edge,t){
       return {...e,edge:edge+Number(!first),start:remap(start),end:remap(end)}
     }
     const count=seam.ease?.count
-    if(count!=null&&count<times.length-1)throw Error('Each gathered span needs a fold. Move the split or increase the fold count first.')
+    if(count!=null&&count<times.length-1)throw Error('每个抽褶段都需要至少一个褶。请先移动分割点或增加褶数。')
     let assigned=0
     for(let i=1;i<times.length;i++){
       const l=times[i-1],r=times[i]
@@ -323,9 +323,9 @@ function splitSeams(pattern,id,edge,t){
 
 export function splitEdge(pattern,panelId,edge,t=.5){
   const panel=getPanel(pattern,panelId),points=panel.points
-  if(!(t>0&&t<1&&points[edge]))throw new Error('Split inside an existing edge.')
+  if(!(t>0&&t<1&&points[edge]))throw new Error('请在已有边内部进行分割。')
   const a=points[edge],b=points[(edge+1)%points.length],p={...structuredClone(a),...sampleEdge(panel,edge,t)}
-  if(distance(a,p)<.1||distance(p,b)<.1)throw new Error('Too close to an existing point.')
+  if(distance(a,p)<.1||distance(p,b)<.1)throw new Error('距离现有点太近。')
   splitSeams(pattern,panelId,edge,t)
   if(control(a)){
     p.cx=mix(a.cx,b.x,t);p.cy=mix(a.cy,b.y,t)
@@ -337,7 +337,7 @@ export function splitEdge(pattern,panelId,edge,t=.5){
 
 export function removePoint(pattern,panelId,index){
   const panel=getPanel(pattern,panelId),points=panel.points
-  if(!points[index]||points.length<=3)throw new Error('Keep at least three points.')
+  if(!points[index]||points.length<=3)throw new Error('请至少保留三个点。')
   const prev=(index+points.length-1)%points.length
   const a=edgeLength(panel,prev),b=edgeLength(panel,index),split=a/(a+b)
   delete points[prev].cx;delete points[prev].cy
@@ -354,16 +354,16 @@ export function removePoint(pattern,panelId,index){
 }
 
 export function cutPanel(pattern,panelId,a,b){
-  if(a.edge===b.edge)throw new Error('Choose two different edges for the cut.')
+  if(a.edge===b.edge)throw new Error('请选择两条不同的边进行剪裁。')
   const draft=structuredClone(pattern),panel=getPanel(draft,panelId)
   const cuts=[a,b].sort((u,v)=>v.edge-u.edge).map(({edge,t})=>{
     const i=t<=1e-6?edge:t>=1-1e-6?(edge+1)%panel.points.length:splitEdge(draft,panelId,edge,t)
     return panel.points[i]
   })
   const all=panel.points,[i,j]=cuts.map(p=>all.indexOf(p)).sort((u,v)=>u-v)
-  if(j-i<2||all.length-j+i<2)throw new Error('Cut across the inside of the panel.')
+  if(j-i<2||all.length-j+i<2)throw new Error('剪裁线需穿过裁片内部。')
   const midpoint=lerp(all[i],all[j],.5)
-  if(!insidePanel(panel,midpoint))throw new Error('The cut must stay inside the panel.')
+  if(!insidePanel(panel,midpoint))throw new Error('剪裁必须保持在裁片内部。')
   let n=2
   while(draft.panels.some(p=>p.id===panelId+'-'+n))n++
   const other={...panel,id:panelId+'-'+n,name:panel.name+' '+n}

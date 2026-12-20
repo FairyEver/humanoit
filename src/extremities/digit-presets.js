@@ -22,10 +22,10 @@ export function digitIdentities(part,fields,defaults,checked){
 
   function selected(side){
     if(side==='both')return sides
-    if(!sides.includes(side))throw Error('Choose left, right or both '+area.toLowerCase()+'.')
+    if(!sides.includes(side))throw Error(feet?'请选择左侧、右侧或双侧足部。':'请选择左侧、右侧或双侧手部。')
     return [side]
   }
-  function invalid(){throw Error('Invalid '+part+' identity.')}
+  function invalid(){throw Error(feet?'无效的足部标识。':'无效的手部标识。')}
   function checkKeys(record,allowed){
     if(!record||typeof record!=='object')invalid()
     const prototype=Object.getPrototypeOf(record)
@@ -71,7 +71,7 @@ export function digitIdentities(part,fields,defaults,checked){
   }
   function validate(identity){
     checkKeys(identity,identityKeys)
-    if(identity.version!==1)throw Error('Unsupported '+part+' identity version.')
+    if(identity.version!==1)throw Error(feet?'足部标识版本不受支持。':'手部标识版本不受支持。')
     return {version:1,left:validateSide(identity.left,'left'),right:validateSide(identity.right,'right')}
   }
 

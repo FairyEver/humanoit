@@ -16,7 +16,7 @@ const bands={
   Forearm:['forearmProfile']
 }
 export const survey={...profileOffsets,...Object.fromEntries(neckSections.map(([id,label,max,,min=-max])=>[id,[label,min,max]]))}
-const shared={armProfile:'Upper arm profile',forearmProfile:'Forearm profile',deltoid:'Shoulder cap',posture:'Upper back',abdomen:'Abdomen',taper:'Waist taper'}
+const shared={armProfile:'上臂轮廓',forearmProfile:'前臂轮廓',deltoid:'肩峰',posture:'上背部',abdomen:'腹部',taper:'腰部收窄'}
 const torso={breasts:breastControls,glutes:gluteControls}
 function control(state,path){
   const [group,key]=path.split('.')
@@ -24,7 +24,7 @@ function control(state,path){
   if(key){
     const c=torso[group].find(c=>c.id===key)
     const values=['left','right'].map(side=>detail[group]?.[side]?.[key]??0)
-    return {path,label:(group==='breasts'?'Breast ':'Glute ')+c.label.toLowerCase(),suffix:c.unit,unit:c.unit==='%'?6:1,
+    return {path,label:(group==='breasts'?'胸部 ':'臀部 ')+c.label.toLowerCase(),suffix:c.unit,unit:c.unit==='%'?6:1,
       min:c.min-Math.min(...values),max:c.max-Math.max(...values),step:c.step,
       set(d,v){
         const obj=d[group]??={}
@@ -119,7 +119,7 @@ export async function fitProfile(ctx,state,views,baseline,support,progress,drag)
       residual.push(Math.max(0,Math.abs(v)-70)*.12)
     }
     return {model:m,residual}
-  },()=>progress('Refining body contours'))
+  },()=>progress('正在细化身体轮廓'))
   if(best)best.info.start=result.start
   return best
 }

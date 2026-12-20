@@ -10,7 +10,7 @@ export function configure(data){
   const compiled=new Map()
   for(const [id,template] of Object.entries(templates)){
     const rotations=Object.entries(templateRotations(template)).map(([name,xyz])=>{
-      if(indices[name]===undefined||xyz.length!==3||!xyz.every(Number.isFinite))throw Error('Invalid pose channel '+name)
+      if(indices[name]===undefined||xyz.length!==3||!xyz.every(Number.isFinite))throw Error('姿势通道无效 '+name)
       return [indices[name]+3,xyz.map(v=>v*rad)]
     })
     compiled.set(id,{base:template.base,rotations})

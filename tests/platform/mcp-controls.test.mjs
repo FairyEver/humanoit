@@ -55,7 +55,7 @@ test('unknown, duplicate, rig-locked, cancelled and invalid batches leave every 
   }
   assert.throws(()=>call('set_controls',{changes:[first]},AbortSignal.abort()),{name:'AbortError'})
   ctx.s.rig={version:1,mode:'joints'}
-  assert.throws(()=>call('set_controls',{changes:[first]}),/locked/)
+  assert.throws(()=>call('set_controls',{changes:[first]}),/已锁定/)
   assert.deepEqual(ctx.s.head.values,{})
   assert.equal(ctx.undo.length,0)
 })
@@ -116,7 +116,7 @@ test('stale reads reject the entire batch before any write or undo checkpoint',(
   const {ctx,call}=editor()
   const changes=[{id:'face.width',value:12,expected:0},{id:'body.0',value:167,expected:163.5}]
   ctx.s.targets[0]=165
-  assert.throws(()=>call('set_controls',{changes}),/Slider changed: body\.0/)
+  assert.throws(()=>call('set_controls',{changes}),/滑块已变化：body\.0/)
   assert.deepEqual(ctx.s.head.values,{})
   assert.equal(ctx.undo.length,0)
   changes[1].expected=165
@@ -135,7 +135,7 @@ test('hand and foot surfaces use side-specific defaults, stale checks and a sing
   assert.equal(right.value,36)
   assert.deepEqual(ctx.s,start)
   const changes=[{id:foot.id,value:10,expected:foot.value},{id:right.id,value:55,expected:left.value}]
-  assert.throws(()=>call('set_controls',{changes}),/Slider changed: hand.right.veinPattern/)
+  assert.throws(()=>call('set_controls',{changes}),/滑块已变化：hand\.right\.veinPattern/)
   assert.deepEqual(ctx.s,start)
   assert.equal(ctx.undo.length,0)
   changes[1].expected=right.value
@@ -170,7 +170,7 @@ for(const [toggle,tip,polish,pad] of [
   assert.equal(ctx.undo.length,1)
   assert.deepEqual(locks(),[false,false,false,true,false])
   const disable={id,value:0,expected:100}
-  assert.throws(()=>call('set_controls',{changes:[{id:edge,value:2},disable]}),/locked/)
+  assert.throws(()=>call('set_controls',{changes:[{id:edge,value:2},disable]}),/已锁定/)
   assert.equal(ctx.undo.length,1)
   call('set_controls',{changes:[disable]})
   assert.deepEqual(ctx.s.digits.left,{[toggle]:0,[tip]:1.2})
@@ -184,10 +184,10 @@ test('plate switches respect shared values, side overrides and rig locks',()=>{
   const ids=['digits.left.thumbNailEdge','digits.right.thumbNailEdge','digits.left.bigtoeNailSeat','digits.right.bigtoeNailSeat']
   const locks=()=>call('list_controls',{ids}).controls.map(c=>c.readOnly)
   assert.deepEqual(locks(),[true,false,false,true])
-  assert.throws(()=>call('set_controls',{changes:[{id:ids[3],value:10}]}),/locked/)
+  assert.throws(()=>call('set_controls',{changes:[{id:ids[3],value:10}]}),/已锁定/)
   ctx.s.rig={version:1,mode:'joints'}
   assert.deepEqual(locks(),[true,true,true,true])
-  assert.throws(()=>call('set_controls',{changes:[{id:'digits.left.fingerPlates',value:100},{id:ids[0],value:1}]}),/locked/)
+  assert.throws(()=>call('set_controls',{changes:[{id:'digits.left.fingerPlates',value:100},{id:ids[0],value:1}]}),/已锁定/)
   assert.equal(ctx.undo.length,0)
 })
 
@@ -243,15 +243,15 @@ test('proportions and local contours follow UI units, lock rules and one undo',(
   call('set_controls',{changes})
   assert.deepEqual(ctx.s.detail,{localContours:{bladeRelief:1.25,backBlend:40},proportionVersion:2,proportions:{ribZ:-3,ribDepth:2}})
   assert.equal(ctx.s.custom,false)
-  assert.throws(()=>call('set_controls',{changes}),/changed/)
+  assert.throws(()=>call('set_controls',{changes}),/滑块已变化/)
   assert.equal(ctx.undo.length,1)
   ctx.s=ctx.undo.pop()
   assert(read().every(c=>c.value===0))
   ctx.s.rig={version:1,mode:'joints'}
   assert(read().every(c=>c.readOnly))
-  assert.throws(()=>call('set_controls',{changes}),/locked/)
+  assert.throws(()=>call('set_controls',{changes}),/已锁定/)
   ctx.fixed=true
-  assert.throws(read,/Unknown slider/)
+  assert.throws(read,/未知滑块/)
 })
 
 test('current captures refuse a moving view and restore the live aspect after a failed still',()=>{
@@ -265,10 +265,10 @@ test('current captures refuse a moving view and restore the live aspect after a 
     calls.push(this.camera.aspect)
   }}
   ctx.view={spin:true}
-  assert.throws(()=>call('capture',args),/Pause/)
+  assert.throws(()=>call('capture',args),/暂停/)
   ctx.view.spin=false
   ctx.motion={active:true}
-  assert.throws(()=>call('capture',args),/Pause/)
+  assert.throws(()=>call('capture',args),/暂停/)
   ctx.motion.active=false
   assert.throws(()=>call('capture',args),/Render failed/)
   assert.deepEqual(calls,[[512,512,1],[960,480,2],2])
@@ -295,7 +295,7 @@ test('neck seating and regional smoothing share an edit and preserve paint and b
   assert.deepEqual(h.localSmoothing,{4:[.1,0,.1]})
   ctx.s.rig={version:1,mode:'joints'}
   assert(call('list_controls',{ids}).controls.every(c=>c.readOnly))
-  assert.throws(()=>call('set_controls',{changes}),/locked/)
+  assert.throws(()=>call('set_controls',{changes}),/已锁定/)
 })
 
 test('preview edits enter Full, preserve both fills and keep the saved rig separate from visibility',()=>{
@@ -341,7 +341,7 @@ test('Realistic preview toggles and diffusion round-trip through MCP as typed se
   assert.deepEqual(call('get_preview'),result)
   assert.throws(()=>call('set_preview',{renderStyle,settings:{portrait:1}}))
   assert.throws(()=>call('set_preview',{renderStyle,settings:{diffusion:true}}))
-  assert.throws(()=>call('set_preview',{renderStyle,expected}),/Preview changed/)
+  assert.throws(()=>call('set_preview',{renderStyle,expected}),/预览已更改/)
   assert.equal(ctx.undo.length,1)
 })
 
@@ -352,14 +352,14 @@ test('invalid, stale and unavailable preview settings never partially switch the
   ctx.s.look.pipelineSettings={anime:{ink:22}}
   const before=structuredClone(ctx.s)
   const set=args=>call('set_preview',{renderStyle:'anime',...args})
-  assert.throws(()=>set({expected}),/Preview changed/)
+  assert.throws(()=>set({expected}),/预览已更改/)
   for(const args of [{renderStyle:'clay'},{mode:'anime'},{settings:{ink:101}},{settings:{url:1}},
     {settings:{ink:22.5}},{settings:{ink:60,key:10}},{settings:{faceLight:20}},
     {renderStyle:'realistic',settings:{exposure:.03}},{renderStyle:'realistic',animeFace:true}])
     assert.throws(()=>set(args))
   delete ctx.body.head
   assert.equal(call('get_preview').animeFaceAvailable,false)
-  assert.throws(()=>set({animeFace:true}),/supported head/)
+  assert.throws(()=>set({animeFace:true}),/支持的头部/)
   assert.deepEqual(ctx.s,before)
   assert.equal(ctx.undo.length,0)
   assert.equal(set({}).renderStyle,'anime')

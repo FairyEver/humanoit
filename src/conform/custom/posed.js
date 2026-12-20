@@ -4,7 +4,7 @@ import {writePosedTargets} from './posed-rbf.js'
 
 const f=Math.fround,rad2deg=f(180/Math.PI),bones=342
 function check(array,n,label){
-  requireDNA(array instanceof Float32Array&&array.length===n&&array.every(Number.isFinite),'Missing or invalid '+label+'.')
+  requireDNA(array instanceof Float32Array&&array.length===n&&array.every(Number.isFinite),'缺失或无效：'+label+'。')
 }
 
 // The bundled 72 joint groups have disjoint output rows. Compute M*c_0 in
@@ -13,22 +13,22 @@ function check(array,n,label){
 // by the character's uniform scale.
 function recenter(bytes,c,centerRotations){
   const r=new Reader(bytes)
-  requireDNA(r.u16()===0,'Unexpected PSD controls.')
-  for(let i=0;i<9;i++)r.expect(0,'conditional control')
-  requireDNA(r.u16()===9*bones&&r.u16()===390,'Unrecognized joint group matrix.')
-  r.expect(72,'joint group')
+  requireDNA(r.u16()===0,'PSD 控制值异常。')
+  for(let i=0;i<9;i++)r.expect(0,'条件控制')
+  requireDNA(r.u16()===9*bones&&r.u16()===390,'无法识别关节组矩阵。')
+  r.expect(72,'关节组')
   const ids=()=>Array.from({length:r.u32()},()=>r.u16())
   const seen=new Uint8Array(9*bones)
   for(let i=0;i<72;i++){
     const lods=ids(),inputs=ids(),outputs=ids()
-    requireDNA(lods.length===4&&lods[0]===outputs.length&&inputs.every(v=>v>=176&&v<391),'Invalid group layout.')
-    r.expect(inputs.length*outputs.length,'matrix coefficient')
+    requireDNA(lods.length===4&&lods[0]===outputs.length&&inputs.every(v=>v>=176&&v<391),'组布局无效。')
+    r.expect(inputs.length*outputs.length,'矩阵系数')
     const weights=inputs.map(j=>c[j-176])
     const sum=weights.reduce((s,v)=>f(s+v),0)
     const matrix=r.p
     const row=new Float32Array(inputs.length)
     for(const id of outputs){
-      requireDNA(id<seen.length&&!seen[id],'Overlapping posed output rows.')
+      requireDNA(id<seen.length&&!seen[id],'姿势输出行重叠。')
       seen[id]=1
       const unit=id%9>=3&&id%9<6?rad2deg:1,start=r.p
       let correction=0
@@ -36,11 +36,11 @@ function recenter(bytes,c,centerRotations){
         row[k]=f(r.float()/unit)
         correction=f(correction+f(row[k]*weights[k]))
       }
-      requireDNA(sum>1e-6||Math.abs(correction)<1e-4,'Unresolvable correction at rest.')
+      requireDNA(sum>1e-6||Math.abs(correction)<1e-4,'静止状态下无法解析校正值。')
       const shift=sum>1e-6?f(-correction/sum):0
       for(let k=0;k<inputs.length;k++){
         const v=f(f(row[k]+shift)*unit)
-        requireDNA(Math.abs(v)<1e4,'Invalid posed correction.')
+        requireDNA(Math.abs(v)<1e4,'姿势校正值无效。')
         r.view.setFloat32(start+4*k,v)
       }
     }
@@ -54,16 +54,16 @@ function recenter(bytes,c,centerRotations){
  * The scan frame stays in Y-up centimetres. Do not use the editor's neutral
  * floor correction, remap to a second pose, or add a Humanoit project payload.
  */
-export async function exportPosedBodyDNA(b,fit,name='Custom_Posed',{compensate=false}={}){
-  requireDNA(fit?.variant==='body'||fit?.variant==='combined','Fit a body or a complete scan before exporting a pose.')
-  check(fit.posedPositionsCm,3*54412,'posed surface')
-  check(fit.posedJointsCm,3*bones,'posed joints')
-  check(fit.posedRotations,4*bones,'posed rotations')
-  check(fit.posedDefinition,6*bones,'posed local transforms')
-  check(fit.posedTargets,1144,'posed targets')
-  check(fit.posedActivations,215,'posed activations')
-  check(fit.gui,580,'custom fit controls')
-  requireDNA(b?.poseSkin,'The shape-dependent body skin archive is required.')
+export async function exportPosedBodyDNA(b,fit,name='自定义姿势',{compensate=false}={}){
+  requireDNA(fit?.variant==='body'||fit?.variant==='combined','导出姿势前请先贴合身体或完整扫描模型。')
+  check(fit.posedPositionsCm,3*54412,'姿势表面')
+  check(fit.posedJointsCm,3*bones,'姿势关节')
+  check(fit.posedRotations,4*bones,'姿势旋转')
+  check(fit.posedDefinition,6*bones,'姿势局部变换')
+  check(fit.posedTargets,1144,'姿势目标')
+  check(fit.posedActivations,215,'姿势激活值')
+  check(fit.gui,580,'自定义贴合控制值')
+  requireDNA(b?.poseSkin,'需要与体型相关的身体皮肤档案。')
   const globals=fit.gui.slice(429,444)
   const frame={globals,skin:skinForShape(b)(globals),
     restPositions:fit.posedPositionsCm.map(x=>x*.01),

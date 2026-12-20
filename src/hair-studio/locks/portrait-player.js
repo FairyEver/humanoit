@@ -5,7 +5,7 @@ import * as T from 'three'
 
 const N=24,views=66,blocks=6,laneBit=1048576,supportBytes=81*97*4
 function check(ok,part='data'){
-  if(!ok)throw Error('Invalid portrait '+part+'.')
+  if(!ok)throw Error('人像数据无效：'+part+'。')
 }
 const integer=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max
 const vector=(v,n,lo,hi)=>Array.isArray(v)&&v.length===n&&v.every(x=>Number.isFinite(x)&&x>=lo&&x<=hi)
@@ -318,7 +318,7 @@ function instance(m,a,shared,counts,programs){
   core.onAfterRender=()=>card.setDrawRange(0,card.index.count)
   function setTime(seconds){
     let key=seconds*p.fps
-    if(!Number.isFinite(seconds)||!Number.isFinite(key))throw Error('Invalid hair playback time.')
+    if(!Number.isFinite(seconds)||!Number.isFinite(key))throw Error('无效的毛发播放时间。')
     if(p.loop)key=((key%p.keys)+p.keys)%p.keys
     else key=Math.min(p.keys-1,Math.max(0,key))
     uniforms.poseKey.value=key
@@ -350,7 +350,7 @@ export function createPortraitLoader(programs){
     let disposed=false
     return {
       create(){
-        if(disposed)throw Error('Portrait resources have already been disposed.')
+        if(disposed)throw Error('人像资源已被释放。')
         return instance(m,a,shared,counts,programs)
       },
       dispose(){

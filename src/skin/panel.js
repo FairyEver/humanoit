@@ -5,6 +5,44 @@ export {skinValues}
 import {inspectCheek} from './focus.js'
 import {skinGroups,skinDefaults,skinLibrary,tones,finishes,views,applyFinish} from './parameters.js'
 
+// Display-only labels. Group names, finish keys and view values stay unchanged
+// because they are used as state keys, filters and shader channel indices.
+const groupLabels={
+  'Library detail':'库细节',
+  'Body detail':'身体细节',
+  'Body pigmentation':'身体色素',
+  'Pigment':'色素',
+  'Blood & color variation':'血液与色彩变化',
+  'Subsurface scattering':'次表面散射',
+  'Oil & highlights':'油脂与高光',
+  'Pores & fine lines':'毛孔与细纹',
+  'Photo detail':'照片细节',
+  'Freckles & spots':'雀斑与斑点'
+}
+const finishLabels={
+  Natural:'自然',
+  'Soft matte':'柔哑光',
+  Dewy:'水润',
+  Oily:'油光',
+  'After exercise':'运动后',
+  Freckled:'雀斑',
+  Weathered:'风霜',
+  Custom:'自定义'
+}
+const viewLabels={
+  Shaded:'着色',
+  Albedo:'反照率',
+  Roughness:'粗糙度',
+  Oil:'油光',
+  Curvature:'曲率',
+  Thickness:'厚度',
+  Scattering:'散射',
+  Specular:'高光',
+  Normals:'法线',
+  'Micro relief':'微观起伏',
+  'Detail fade':'细节衰减'
+}
+
 // Inspector state is local. Diagnostic channels never go into a saved look.
 export function skinPanel({read,change,base,saved,resetLabel,focus,stage,view,onMacro,packages,open=new Map()}){
   const root=document.createElement('div')
@@ -13,24 +51,24 @@ export function skinPanel({read,change,base,saved,resetLabel,focus,stage,view,on
   root.className='skin-panel'
   root.innerHTML=`
     <div class="sk-intro">
-      <div class="sk-actions"><button data-zoom="head">Face</button><button data-zoom="macro" title="Zoom to the cheek to inspect pores">Macro</button><button data-zoom="hands">Hand</button><button data-zoom="full">Body</button><button class="sk-reset">Reset skin</button></div>
-      <label class="sk-view">Inspect<select aria-label="Inspect skin">${views.map(v=>'<option>'+v+'</option>').join('')}</select></label>
-      <label class="sk-view">Library<select aria-label="Skin library"></select></label>
+      <div class="sk-actions"><button data-zoom="head">面部</button><button data-zoom="macro" title="缩放至脸颊以检查毛孔">微距</button><button data-zoom="hands">手部</button><button data-zoom="full">全身</button><button class="sk-reset">重置皮肤</button></div>
+      <label class="sk-view">检查<select aria-label="检查皮肤">${views.map(v=>'<option value="'+v+'">'+(viewLabels[v]??v)+'</option>').join('')}</select></label>
+      <label class="sk-view">库<select aria-label="皮肤库"></select></label>
       <span class="sk-library-status" role="status" hidden></span>
-      <button type="button" class="sk-packages" hidden>Open Packages</button>
-      <div class="sk-tone"><label>Base tone <input type="color" aria-label="Custom skin tone"></label><output></output></div>
-      <div class="sk-colors">${tones.map(t=>`<button aria-label="Skin tone ${t}" title="${t}" style="background:${t}"></button>`).join('')}</div>
-      <label class="sk-view">Finish<select aria-label="Skin finish">${Object.keys(finishes).map(v=>'<option>'+v+'</option>').join('')}<option disabled>Custom</option></select></label>
+      <button type="button" class="sk-packages" hidden>打开扩展包</button>
+      <div class="sk-tone"><label>基础肤色 <input type="color" aria-label="自定义肤色"></label><output></output></div>
+      <div class="sk-colors">${tones.map(t=>`<button aria-label="肤色 ${t}" title="${t}" style="background:${t}"></button>`).join('')}</div>
+      <label class="sk-view">肤质<select aria-label="皮肤肤质">${Object.keys(finishes).map(v=>'<option value="'+v+'">'+(finishLabels[v]??v)+'</option>').join('')}<option value="Custom" disabled>${finishLabels.Custom}</option></select></label>
     </div>
     ${groups.map(({name,controls})=>`<details ${name==='Library detail'?'class="sk-library"':''} ${(open.get(name)??['Library detail','Body detail','Pigment'].includes(name))?'open':''}>
-      <summary>${name}</summary>
-      ${name==='Photo detail'?'<div class="sk-actions"><button class="sk-map">Remove photo detail</button></div>':''}
+      <summary>${groupLabels[name]??name}</summary>
+      ${name==='Photo detail'?'<div class="sk-actions"><button class="sk-map">移除照片细节</button></div>':''}
       ${controls.map(c=>`<div class="sk-row" data-control="${c.id}" title="${c.tip}">
-        <div><label for="sk-${c.id}">${c.label}</label><input type="number" aria-label="${c.label} value" step="${c.step}" min="${c.min}" max="${c.max}"><span>${c.unit}</span><button aria-label="Reset ${c.label}" title="Reset ${c.label}">↺</button></div>
+        <div><label for="sk-${c.id}">${c.label}</label><input type="number" aria-label="${c.label} 值" step="${c.step}" min="${c.min}" max="${c.max}"><span>${c.unit}</span><button aria-label="重置 ${c.label}" title="重置 ${c.label}">↺</button></div>
         <input id="sk-${c.id}" type="range" aria-label="${c.label}" min="${c.min}" max="${c.max}" step="${c.step}">
       </div>`).join('')}
     </details>`).join('')}
-    <div class="sk-files"><button>Import skin</button><button>Save skin</button><input type="file" accept=".json" hidden></div>
+    <div class="sk-files"><button>导入皮肤</button><button>保存皮肤</button><input type="file" accept=".json" hidden></div>
     <p role="status"></p>`
   const one=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)]
   const [inspect,library,finish]=all('select'),color=one('[type=color]'),chips=all('.sk-colors button')
@@ -61,7 +99,7 @@ export function skinPanel({read,change,base,saved,resetLabel,focus,stage,view,on
     textureChanged()
     const remove=one('.sk-map')
     remove.disabled=!look.faceMap
-    remove.textContent=look.faceMap?'Remove photo detail':'No photo detail yet'
+    remove.textContent=look.faceMap?'移除照片细节':'暂无照片细节'
     color.value=s.skin||base()
     one('output').textContent=color.value.toUpperCase()
     chips.forEach((b,i)=>b.setAttribute('aria-pressed',tones[i]===color.value))
@@ -72,7 +110,7 @@ export function skinPanel({read,change,base,saved,resetLabel,focus,stage,view,on
       row.style.setProperty('--amount',((v-c.min)/(c.max-c.min))*100+'%')
       button.disabled=v===initial[c.id]
       if(saved){
-        button.title='Reset '+c.label+' to '+resetLabel()+' · '+initial[c.id]+c.unit
+        button.title='重置 '+c.label+' 为 '+resetLabel()+' · '+initial[c.id]+c.unit
         row.classList.toggle('changed',!button.disabled)
       }
     }
@@ -114,13 +152,13 @@ export function skinPanel({read,change,base,saved,resetLabel,focus,stage,view,on
       box.querySelectorAll('.sk-row').forEach(row=>row.remove())
       const note=document.createElement('p')
       note.className='sk-missing'
-      note.textContent='Body detail needs the optional Skin detail package.'
+      note.textContent='身体细节需要可选的皮肤细节扩展包。'
       box.append(note)
       if(packages){
         const setup=document.createElement('button')
         setup.type='button'
         setup.className='sk-packages'
-        setup.textContent='Open Packages'
+        setup.textContent='打开扩展包'
         setup.onclick=packages
         box.append(setup)
       }
@@ -165,7 +203,7 @@ export function skinPanel({read,change,base,saved,resetLabel,focus,stage,view,on
       if(item.size>1.4e6)throw Error()
       const values=readSkinFile(JSON.parse(await item.text()))
       if(root.isConnected)edit(look=>Object.assign(look,values))
-    }catch{status.textContent='Choose a Humanoit skin JSON saved from this panel.'}
+    }catch{status.textContent='请选择从此面板保存的 Humanoit 皮肤 JSON 文件。'}
     file.value=''
   }
   save.onclick=()=>{

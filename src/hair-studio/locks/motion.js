@@ -14,7 +14,7 @@ export function createLockSolver(rig,settings,{scalp,contact,colliders=[]}={}){
   const {frames,parent,parentCount}=rig
   const {centers:rest,axes=rest,kinds,holds,tangents}=frames
   const locks=parent.length,count=locks*N
-  if(rest.length!==count*3||!parentCount||holds.length!==locks)throw Error('Invalid motion rig')
+  if(rest.length!==count*3||!parentCount||holds.length!==locks)throw Error('无效的运动绑定')
   const leaders=new Int32Array(parentCount).fill(-1)
   if(rig.parentRepresentatives)leaders.set(rig.parentRepresentatives)
   const first=new Uint32Array(locks),complex=new Uint8Array(locks)
@@ -28,13 +28,13 @@ export function createLockSolver(rig,settings,{scalp,contact,colliders=[]}={}){
     softness[l]=kind==='short' ? .32 : kind==='braid' ? .54 : kind==='curl' ? .82 : 1
     for(let j=fixed;j<N;j++)mass[l*N+j]=min(1,(j-fixed+1)*.32)
     const g=parent[l]
-    if(g>=parentCount)throw Error('Unknown motion parent')
+    if(g>=parentCount)throw Error('未知的运动父级')
     if(leaders[g]<0||first[leaders[g]]===(leaders[g]+1)*N)leaders[g]=l
   }
   const leader=new Uint32Array(locks),order=[]
   for(let l=0;l<locks;l++){
     leader[l]=leaders[parent[l]]
-    if(parent[leader[l]]!==parent[l])throw Error('Mismatched motion representative')
+    if(parent[leader[l]]!==parent[l])throw Error('运动代表不匹配')
     if(l===leader[l])order.push(l)
   }
   for(let l=0;l<locks;l++)if(l!==leader[l])order.push(l)
@@ -248,7 +248,7 @@ export function createLockSolver(rig,settings,{scalp,contact,colliders=[]}={}){
   }
   function restore(saved){
     for(const [name,array] of Object.entries(state)){
-      if(saved?.[name]?.length!==array.length)throw Error('Hair motion checkpoint does not match rig')
+      if(saved?.[name]?.length!==array.length)throw Error('毛发运动检查点与绑定不匹配')
     }
     for(const [name,array] of Object.entries(state))array.set(saved[name])
     stats.steps=saved.steps;dirty=saved.dirty;restored=true
@@ -273,7 +273,7 @@ export function smoothLockSeam(samples){
   if(samples.length<5)return
   const a=samples.at(-2).motion,b=samples.at(-1).motion,c=samples[0].motion,d=samples[1].motion
   if(!a||!b||!c||!d||a.length!==b.length||a.length!==c.length||a.length!==d.length)
-    throw Error('Incompatible hair loop samples')
+    throw Error('不兼容的毛发循环采样')
   const previous=samples.at(-2).fan,end=samples.at(-1).fan,start=samples[0].fan,next=samples[1].fan
   if(previous&&end&&start&&next){
     // Match the lateral spread velocity too. The encoded range is small

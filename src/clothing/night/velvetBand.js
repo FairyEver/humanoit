@@ -5,8 +5,8 @@ const velvet={fabric:'velvet',color:'#090708',
   material:{roughness:.92,weaveNormalStrength:.17,weaveContrast:.09,
     specularStrength:.055,rimTransmission:.035,secondaryLobe:false}}
 export const regions={
-  whole:{...velvet,name:'Velvet ribbon',fit:{height:50,clearance:0,thickness:1.4}},
-  piping:{...velvet,name:'Rolled edges',color:'#130e0f'}
+  whole:{...velvet,name:'丝绒缎带',fit:{height:50,clearance:0,thickness:1.4}},
+  piping:{...velvet,name:'卷边',color:'#130e0f'}
 }
 
 // A short black pile absorbs most of the specular return face-on. At a

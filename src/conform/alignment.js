@@ -57,7 +57,7 @@ export function covarianceRotation([xx,xy,xz,yx,yy,yz,zx,zy,zz]){
 // Similarity registration with Horn's absolute orientation method. Keep
 // scale separate from the rigid matrix for saved registration records.
 export function solveAlignment(source,target,{translation=true,rotation=true,scale=true,mask}={}){
-  const invalid=()=>{throw Error('Cannot align this surface. Check the units and the mesh bounds.')}
+  const invalid=()=>{throw Error('无法对齐此表面。请检查单位和网格边界。')}
   if(source.length!==target.length||!source.length||source.length%3||mask&&mask.length!==source.length/3)invalid()
   const matrix=new Matrix4()
   if(!translation)return {matrix:matrix.toArray(),scale:1}
@@ -107,9 +107,9 @@ export function solveAlignment(source,target,{translation=true,rotation=true,sca
 
 export async function alignParts(input,base,{translation=true,rotation=true,scale=true}={}){
   const names=Object.keys(input)
-  if(!names.length)throw Error('Select a head, eyes or teeth.')
+  if(!names.length)throw Error('请选择一个头部、眼睛或牙齿。')
   for(const name of names){
-    if(!['head','teeth','eyeLeft','eyeRight'].includes(name)||!base[name]||base[name].length!==input[name]?.length||input[name].length>24049*3||input[name].length%3!==0)throw Error('Invalid facial template.')
+    if(!['head','teeth','eyeLeft','eyeRight'].includes(name)||!base[name]||base[name].length!==input[name]?.length||input[name].length>24049*3||input[name].length%3!==0)throw Error('面部模板无效。')
   }
   const options={translation,rotation,scale}
   if(input.head?.length===24049*3&&translation){
@@ -128,7 +128,7 @@ export async function alignParts(input,base,{translation=true,rotation=true,scal
       if(!input.head||translation){
         for(let i=0;i<points.length;i+=3)v.fromArray(points,i).applyMatrix4(matrix).toArray(points,i)
       }
-      if(!points.every(Number.isFinite))throw Error('Invalid aligned points.')
+      if(!points.every(Number.isFinite))throw Error('对齐点无效。')
       parts[name]=points
     }
   }

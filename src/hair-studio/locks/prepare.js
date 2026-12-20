@@ -26,12 +26,12 @@ function start(key,input,rebuild){
   function notify(error,bake){
     for(const client of [...job.clients])client(error,bake)
   }
-  worker.onerror=e=>notify(Error(e.message||'Hair worker failed'))
-  worker.onmessageerror=()=>notify(Error('Could not read generated hair locks'))
+  worker.onerror=e=>notify(Error(e.message||'毛发工作线程失败'))
+  worker.onmessageerror=()=>notify(Error('无法读取生成的发束'))
   worker.onmessage=({data})=>{
     if(data?.error)return notify(Error(data.error))
     if(data?.bake?.key===key)return notify(null,data.bake)
-    if(!Number.isFinite(data?.progress))return notify(Error('Unexpected hair worker result'))
+    if(!Number.isFinite(data?.progress))return notify(Error('意外的毛发工作线程结果'))
     // Only the generator reports progress after the IndexedDB lookup.
     job.generating=true
     job.progress=data.progress

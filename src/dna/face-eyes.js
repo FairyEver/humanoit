@@ -150,7 +150,7 @@ function optimize(t,i,side,target,cast){
     shape.depth=vector(ids.length)
     for(let j=0;j<ids.length;j++)if(weights[j]){
       const sample=rest(v(points,j))
-      requireDNA(sample,'The archetype eyeball is not closed.')
+      requireDNA(sample,'原型眼球不是闭合的。')
       shape.depth[j]=sample.distance+params.offset
     }
     cache.set(points,shape)

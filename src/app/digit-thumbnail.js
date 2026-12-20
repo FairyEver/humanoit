@@ -130,7 +130,7 @@ function schedule(){
     try{
       const {body,stage}=ctx
       if(!canvas.isConnected)return
-      if(!body?.anchor||!stage?.renderer)throw Error('Preset preview requires an active character.')
+      if(!body?.anchor||!stage?.renderer)throw Error('预设预览需要活动的角色。')
       if(!cache.has(key)){
         if(studio?.body!==body){
           studio?.dispose()
@@ -143,7 +143,7 @@ function schedule(){
       }
       canvas.getContext('2d').putImageData(cache.get(key),0,0)
     }catch(error){
-      canvas.replaceWith(Object.assign(document.createElement('span'),{textContent:'Preview unavailable',title:error.message}))
+      canvas.replaceWith(Object.assign(document.createElement('span'),{textContent:'预览不可用',title:error.message}))
     }finally{
       running=false
       if(visible.size)schedule()

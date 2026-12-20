@@ -11,7 +11,7 @@ function element(nodes,ids){
   const x=a.clone().sub(o),y=b.clone().sub(o),z=c.clone().sub(o)
   const u=vec().crossVectors(y,z),v=vec().crossVectors(z,x),w=vec().crossVectors(x,y)
   const det=x.dot(u)
-  if(Math.abs(det)<1e-11)throw Error('Degenerate tissue element')
+  if(Math.abs(det)<1e-11)throw Error('退化的组织单元')
   for(const t of [u,v,w])t.divideScalar(det)
   const volume=Math.abs(det)/6
   const points=ids.map(i=>nodes[i])

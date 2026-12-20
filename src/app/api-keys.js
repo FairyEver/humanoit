@@ -28,13 +28,13 @@ export function integrationPages(changed){
   const lifetime=new AbortController()
   function provider(id,title,keyName,options,help){
     const input=attr(h('input'),{type:'password',id:'humanoit-'+id,autocomplete:'off',spellcheck:false,maxlength:1024})
-    const label=attr(h('label','',keyName+' API key'),{for:input.id})
+    const label=attr(h('label','',keyName+' API 密钥'),{for:input.id})
     const status=span('key-status')
     const message=attr(info(''),{role:'status'})
-    const retry=button('Try again',()=>load(true),web?'Link2':'RefreshCw','secondary')
+    const retry=button('重试',()=>load(true),web?'Link2':'RefreshCw','secondary')
     let remove=false
-    const removeButton=button('Remove',()=>{remove=!remove;update();changed()},'','link')
-    const enabled=toggle('Enable '+title,true,()=>{update();changed()},'provider-switch')
+    const removeButton=button('移除',()=>{remove=!remove;update();changed()},'','link')
+    const enabled=toggle('启用 '+title,true,()=>{update();changed()},'provider-switch')
     const flags={[id+'Enabled']:enabled.querySelector('input')}
     const permissions=options.map(([key,name,description])=>{
       const control=toggle(name,true,changed)
@@ -50,14 +50,14 @@ export function integrationPages(changed){
       for(const [key,box] of Object.entries(flags))box.disabled=!saved||(!active&&key!==id+'Enabled')
       input.disabled=!saved||remove
       removeButton.hidden=!saved?.[id]
-      removeButton.textContent=remove?'Undo':'Remove'
-      status.textContent=remove?'Remove on save':input.value.trim()?'Update on save':saved?.[id]?'Saved':saved?'Not set':''
-      input.placeholder=saved?.[id]?'Paste to replace':'Paste API key'
+      removeButton.textContent=remove?'撤销':'移除'
+      status.textContent=remove?'保存时移除':input.value.trim()?'保存时更新':saved?.[id]?'已保存':saved?'未设置':''
+      input.placeholder=saved?.[id]?'粘贴以替换':'粘贴 API 密钥'
     }
     function show(text,canRetry=false){
       message.textContent=text
       retry.hidden=!canRetry
-      retry.lastElementChild.textContent=companionEnabled('keys')?'Try again':companionEnabled('connection')?'Load settings':'Connect companion'
+      retry.lastElementChild.textContent=companionEnabled('keys')?'重试':companionEnabled('connection')?'加载设置':'连接伴侣服务'
       if(saved)for(const [key,box] of Object.entries(flags))box.checked=saved[key]!==false
       update()
     }
@@ -76,13 +76,13 @@ export function integrationPages(changed){
   }
   const pages=[
     provider('gemini','Nano Banana','Gemini',[
-      ['geminiHair','Hair designs','Generate hairstyle concepts and additional views in Hair Studio.'],
-      ['geminiLips','Lip textures','Generate a height map from a lip texture.']
-    ],'Use Gemini for New Human previews and image generation. Turning this off also disables Vertex AI requests.'),
+      ['geminiHair','发型设计','在发型工作室中生成发型概念和额外视图。'],
+      ['geminiLips','唇部纹理','根据唇部纹理生成高度图。']
+    ],'使用 Gemini 生成新建角色预览和图像。关闭后也会禁用 Vertex AI 请求。'),
     provider('tripo','Tripo','Tripo',[
-      ['tripoSingle','Single-image jobs','Build a 3D hairstyle or New Human scan from one approved image.'],
-      ['tripoMulti','Multi-view jobs','Build a 3D hairstyle or New Human scan from several angles.']
-    ],'Turning this off pauses job checks. Jobs already submitted may still finish and incur charges.')
+      ['tripoSingle','单图任务','根据一张已批准的图像生成 3D 发型或新建角色扫描。'],
+      ['tripoMulti','多视图任务','根据多个角度生成 3D 发型或新建角色扫描。']
+    ],'关闭后将暂停任务检查。已提交的任务仍可能完成并产生费用。')
   ]
   // Search can select an integration page. Only the connect button may
   // open a pairing dialog, and no request timeout runs during installation.
@@ -90,19 +90,19 @@ export function integrationPages(changed){
     if(saved||loading)return
     const show=(...args)=>pages.forEach(p=>p.show(...args))
     if(!web&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
-      show('Open the local Humanoit editor to manage integrations.')
+      show('请打开本地 Humanoit 编辑器以管理集成。')
       return
     }
     loading=true
     try{
       if(!companionEnabled('keys')&&(!interactive||!await ensureCompanion('keys',{signal:lifetime.signal}))){
-        show(companionEnabled('connection')?'Load API key settings from Humanoit Companion.':'Connect Humanoit Companion to manage API keys on this computer.',true)
+        show(companionEnabled('connection')?'从 Humanoit 伴侣服务加载 API 密钥设置。':'连接 Humanoit 伴侣服务以在此电脑上管理 API 密钥。',true)
         return
       }
-      show('Checking integration settings…')
+      show('正在检查集成设置…')
       saved=await request()
       show('')
-    }catch{show(web?'Cannot read settings. Check Humanoit Companion and try again.':'Cannot read settings. Check that the local Humanoit server is running.',true)}
+    }catch{show(web?'无法读取设置。请检查 Humanoit 伴侣服务后重试。':'无法读取设置。请检查本地 Humanoit 服务器是否正在运行。',true)}
     finally{loading=false}
   }
   function clear(){
@@ -114,7 +114,7 @@ export function integrationPages(changed){
     try{
       if(!await ensureCompanion('keys',{signal:lifetime.signal}))throw Error()
       await request(changes)
-    }catch{throw Error(web?'Could not save integrations. Check Humanoit Companion and try again.':'Could not save integrations. Check the local server and try again.')}
+    }catch{throw Error(web?'无法保存集成设置。请检查 Humanoit 伴侣服务后重试。':'无法保存集成设置。请检查本地服务器后重试。')}
     clear()
     window.dispatchEvent(new Event('humanoit-keys-changed'))
   }

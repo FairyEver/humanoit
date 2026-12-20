@@ -22,7 +22,7 @@ export async function installed(item,signal){
 export async function verifiedFile(key,bytes){
   const record=files[key]
   if(!record||record.bytes!==bytes.byteLength||record.sha256!==await digest(bytes))
-    throw Error('Library file failed verification. Check Packages.')
+    throw Error('资源库文件校验失败。请在 设置 → 集成 → 扩展包 中检查。')
   return bytes
 }
 
@@ -30,20 +30,20 @@ export async function readLibraryFile(key,signal){
   const response=web&&!nativePack()?
     await fetch((import.meta.env.BASE_URL||'./')+key.slice('Addons/'.length),{mode:'same-origin',redirect:'error',cache:'no-store',signal}):
     await requestContentFile(key,signal)
-  if(!response.ok)throw Error('Library file unavailable. Check Packages.')
+  if(!response.ok)throw Error('资源库文件不可用。请在 设置 → 集成 → 扩展包 中检查。')
   return verifiedFile(key,await response.arrayBuffer())
 }
 
 export function faceRecipe(item,bytes){
   const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))
   if(data?.format!=='humanoit-face-1'||data.id!==item.id||data.version!==item.version||data.head?.preset!=='neutral')
-    throw Error('Face preset does not match its package.')
+    throw Error('面部预设与其扩展包不匹配。')
   const recipe={head:data.head,look:data.look,lighting:data.lighting}
   // A local portrait travels only in the verified file. Never fetch a URL
   // supplied by a recipe or add the portrait to the web assets.
   if(item.distributable===false){
     if(typeof data.thumb!=='string'||data.thumb.length>128000||!/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(data.thumb))
-      throw Error('Invalid local face portrait.')
+      throw Error('无效的本地面部肖像。')
     recipe.thumb=data.thumb
   }
   return recipe

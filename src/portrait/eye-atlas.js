@@ -109,7 +109,7 @@ function makeBaker(){
   const target=typeof OffscreenCanvas==='function'?new OffscreenCanvas(eyeTile,eyeTile):document.createElement('canvas')
   target.width=target.height=eyeTile
   const gl=target.getContext('webgl2',{alpha:false,depth:false,antialias:false,preserveDrawingBuffer:false})
-  if(!gl)throw Error('The Creator eye material requires WebGL 2.')
+  if(!gl)throw Error('Creator 眼部材质需要 WebGL 2。')
   function shader(type,source){
     const s=gl.createShader(type)
     gl.shaderSource(s,source);gl.compileShader(s)
@@ -138,7 +138,7 @@ function makeBaker(){
     gl.framebufferTexture2D(gl.FRAMEBUFFER,slot,gl.TEXTURE_2D,t,0)
   }
   gl.drawBuffers(attachments)
-  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Eye material framebuffer unavailable.')
+  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('眼部材质帧缓冲不可用。')
   const cache=new Map()
   function bind(id,key,name,type,data,w=1024,h=1024,wrap=gl.CLAMP_TO_EDGE){
     gl.activeTexture(gl.TEXTURE0+id)

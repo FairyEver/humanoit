@@ -96,7 +96,7 @@ function ColorPickerPopover({
       anchorRef={{ current: anchor }}
       defaultWidth={244}
       defaultHeight={340}
-      title="Color"
+      title="颜色"
       bodyClassName="pg-floating-panel-body-color"
       timelineOverlay
       onClose={onClose}
@@ -236,18 +236,18 @@ export function InlineColorPicker({
         <button
           type="button"
           className="pg-btn"
-          title="Copy color including alpha to the editor clipboard"
+          title="复制颜色（含不透明度）到编辑器剪贴板"
           onClick={() => {
             colorClipboard.copy(clipboardValue ?? [...hexToRgb(value), 1]);
             setCopied(true);
           }}
         >
-          {copied ? "Copied" : "Copy"}
+          {copied ? "已复制" : "复制"}
         </button>
         <button
           type="button"
           className="pg-btn"
-          title="Paste copied color"
+          title="粘贴已复制的颜色"
           disabled={!copiedColor}
           onClick={() => {
             if (!copiedColor) return;
@@ -256,7 +256,7 @@ export function InlineColorPicker({
             setCopied(false);
           }}
         >
-          Paste
+          粘贴
         </button>
       </div>
       <div

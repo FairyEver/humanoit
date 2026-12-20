@@ -60,10 +60,10 @@ test('the retired surface route cannot install or expose old palettes and masks'
   }
   await assert.rejects(installCharacter('surfaces',{root,pack,signal:new AbortController().signal,progress:()=>{},
     prepareTools:()=>assert.fail('unexpected conversion'),receivePack:()=>assert.fail('unexpected download')}),
-    /Unknown character package/)
+    /未知的角色资源包/)
   assert.deepEqual(await availableMountedFiles(pack,root),[])
   for(const key of old){
-    await assert.rejects(readMountedFile(key,pack,root),/Unknown package file/)
+    await assert.rejects(readMountedFile(key,pack,root),/未知的扩展包文件/)
     assert.equal(await readFile(join(folder,key),'utf8'),key)
   }
 })

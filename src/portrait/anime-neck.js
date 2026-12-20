@@ -23,7 +23,7 @@ export function openRing(triangles,removed){
     next.delete(v)
     v=n
   }
-  if(next.size||ring.length<3||v!==ring[0])throw Error('Expected one closed neck opening')
+  if(next.size||ring.length<3||v!==ring[0])throw Error('需要一个闭合的颈部开口')
   return {ring,triangles:Uint32Array.from(keep)}
 }
 

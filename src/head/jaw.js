@@ -5,12 +5,12 @@ import {HEAD,LEFT,JOINTS} from './archive.js'
 
 export const structure={
   'Upper jaw':[
-    ['maxillaDepth','Maxilla projection'],['midfaceLength','Midface length'],
-    ['dentalWidth','Dental arch width']
+    ['maxillaDepth','上颌前突度'],['midfaceLength','中面部长度'],
+    ['dentalWidth','牙弓宽度']
   ],
   'Lower jaw':[
-    ['mandibleDepth','Mandible projection'],['jawPitch','Jaw plane tilt'],
-    ['biteDepth','Lower bite offset']
+    ['mandibleDepth','下颌前突度'],['jawPitch','颌平面倾斜'],
+    ['biteDepth','下咬合偏移']
   ]
 }
 const keys=Object.values(structure).flat().map(([id])=>id)

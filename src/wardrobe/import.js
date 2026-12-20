@@ -7,18 +7,18 @@ import {min,max,abs,clamp,mix,vec,draw,weights,release} from './core.js'
 export async function readLocalGLB(input){
   if(typeof input?.arrayBuffer==='function')input=await input.arrayBuffer()
   if(ArrayBuffer.isView(input))input=new Uint8Array(input.buffer,input.byteOffset,input.byteLength).slice().buffer
-  if(!(input instanceof ArrayBuffer)||input.byteLength<20)throw Error('Select a binary .glb garment.')
+  if(!(input instanceof ArrayBuffer)||input.byteLength<20)throw Error('请选择二进制 .glb 服装文件。')
   const v=new DataView(input),u=i=>v.getUint32(i,true)
   if(u(0)!==0x46546c67||u(4)!==2||u(8)!==input.byteLength||u(16)!==0x4e4f534a||u(12)>input.byteLength-20)
-    throw Error('Expected a valid GLB 2.0 file.')
+    throw Error('需要有效的 GLB 2.0 文件。')
   const doc=JSON.parse(new TextDecoder().decode(new Uint8Array(input,20,u(12))))
   for(const item of [...doc.buffers||[],...doc.images||[]]){
-    if(item.uri&&!item.uri.startsWith('data:'))throw Error('Embed all images and buffers inside the GLB before importing.')
+    if(item.uri&&!item.uri.startsWith('data:'))throw Error('导入前请将所有图像和缓冲区嵌入 GLB 文件。')
   }
   const manager=new T.LoadingManager()
   manager.setURLModifier(url=>{
     if(url.startsWith('blob:')||url.startsWith('data:'))return url
-    throw Error('Only embedded GLB files are supported.')
+    throw Error('仅支持内嵌资源的 GLB 文件。')
   })
   const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js')
   const product=await new GLTFLoader(manager).parseAsync(input,'')
@@ -75,7 +75,7 @@ function searchSurface(body,slot){
   return v=>{
     point=v;best=Infinity;found=-1
     visit(root)
-    if(found<0)throw Error('Could not fit a malformed mesh vertex.')
+    if(found<0)throw Error('网格顶点数据异常，无法贴合。')
     return {ids:[t[found],t[found+1],t[found+2]],coeff:bary.toArray(),near}
   }
 }
@@ -84,7 +84,7 @@ function align(meshes,slot){
   const bounds=new T.Box3(),piece=new T.Box3()
   for(const mesh of meshes)bounds.union(piece.setFromBufferAttribute(mesh.geometry.attributes.position))
   const size=bounds.getSize(vec()),center=bounds.getCenter(vec()),ratio=size.x/max(.001,size.y)
-  if(size.y<1e-6||size.x<1e-6)throw Error('Auto fit needs a garment oriented upright along +Y.')
+  if(size.y<1e-6||size.x<1e-6)throw Error('自动贴合要求服装沿 +Y 轴竖直摆放。')
   // Use the original aspect ratio to distinguish a top from a jacket or a
   // full-length trouser from a short skirt. Preserve relative accessory sizes.
   let top,width,height,depth,z
@@ -120,7 +120,7 @@ function fitGeometry(body,geo,search,anchorNormals,auto){
   const samples=[],v=vec()
   for(let i=0;i<n;i++){
     v.fromBufferAttribute(p,i)
-    if(!Number.isFinite(v.x+v.y+v.z))throw Error('Garment contains non-finite coordinates.')
+    if(!Number.isFinite(v.x+v.y+v.z))throw Error('服装包含无效坐标。')
     const {ids,coeff,near}=search(v)
     weights(body,geo.attributes,i,ids,coeff)
     frame(body.anchor,anchorNormals,ids,coeff)
@@ -142,16 +142,16 @@ function fitGeometry(body,geo,search,anchorNormals,auto){
 }
 
 export async function loadGarment(body,bytes,{slot='outer',fit='auto'}={}){
-  if(!['outer','bottom','head'].includes(slot))throw Error('Choose an outer, bottom or head garment slot.')
-  if(!['auto','anchor'].includes(fit))throw Error('Choose auto or anchor fitting.')
+  if(!['outer','bottom','head'].includes(slot))throw Error('请选择服装部位：外套、下装或头饰。')
+  if(!['auto','anchor'].includes(fit))throw Error('请选择自动或锚点贴合方式。')
   const scene=await readLocalGLB(bytes),group=new T.Group(),pieces=[]
-  group.name='Imported '+slot
+  group.name='导入的'+({outer:'外套',bottom:'下装',head:'头饰'}[slot]||slot)
   group.userData.ultrahumanGarment={id:'import:'+slot,type:'import',name:group.name}
   const dispose=()=>{for(const piece of pieces)release(piece.mesh);group.clear();group.removeFromParent()}
   try{
     scene.traverse(node=>{
       if(!node.isMesh||!node.geometry?.attributes.position?.count)return
-      if(node.isInstancedMesh)throw Error('Convert garment instances to mesh geometry before export.')
+      if(node.isInstancedMesh)throw Error('导出前请将服装实例转换为网格几何体。')
       const geo=node.geometry.clone()
       const p=new T.BufferAttribute(new Float32Array(3*geo.attributes.position.count),3)
       // Incoming quantized or interleaved positions cannot safely store metre
@@ -179,11 +179,11 @@ export async function loadGarment(body,bytes,{slot='outer',fit='auto'}={}){
       // Never mix extra weight sets from the source rig with the fitted palette.
       for(const key of Object.keys(geo.attributes))if(/^(joints|weights)_\d+$/i.test(key))geo.deleteAttribute(key)
       const mats=(Array.isArray(node.material)?node.material:[node.material]).map(m=>m.clone())
-      const mesh=draw(node.name||'Garment panel',geo,mats.length===1?mats[0]:mats)
+      const mesh=draw(node.name||'服装裁片',geo,mats.length===1?mats[0]:mats)
       pieces.push({mesh,mats,original:mats.map(m=>m.color?.clone())})
       group.add(mesh)
     })
-    if(!pieces.length)throw Error('No triangle meshes found in this GLB.')
+    if(!pieces.length)throw Error('此 GLB 文件中未找到三角网格。')
     if(fit==='auto')align(group.children,slot)
     const search=searchSurface(body,slot),n=normals(body.anchor,body.triangles)
     let vertices=0

@@ -53,7 +53,7 @@ function trackTable(rig,n){
       const Track=d===4?QuaternionKeyframeTrack:VectorKeyframeTrack
       tracks.push(new Track(key,times,data))
     }
-    if(!tracks.length)throw Error('The selected range has no motion. Choose a different clip or time.')
+    if(!tracks.length)throw Error('所选范围内没有动作，请选择其他片段或时间。')
     return new AnimationClip(name,times.at(-1),tracks).optimize()
   }
   return {record,complete}
@@ -67,9 +67,9 @@ export function resetAssembly(rig){
 }
 export async function animation(rig,b,m,state,source,progress){
   const {clip,start=0,end=clip.length,fps=clip.fps}=source
-  if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end>clip.length+1e-6||start>end||fps<1||fps>120)throw Error('Invalid animation range.')
+  if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end>clip.length+1e-6||start>end||fps<1||fps>120)throw Error('动画范围无效。')
   const frames=Math.max(2,Math.ceil((end-start)*fps-1e-6)+1)
-  if(frames>5500)throw Error('Choose a shorter animation segment.')
+  if(frames>5500)throw Error('请选择更短的动画片段。')
   const times=Float32Array.from({length:frames},(_,i)=>Math.min(i/fps,Math.max(1/fps,end-start)))
   const table=trackTable(rig,frames)
   const sample=clip.sampler({rig:b})
@@ -96,5 +96,5 @@ export function shapeReel(group){
   group.traverse(o=>{
     if(o.morphTargetInfluences?.length===poses.length)tracks.push(new NumberKeyframeTrack(o.uuid+'.morphTargetInfluences',times,data))
   })
-  return new AnimationClip('Expression review',times.at(-1),tracks)
+  return new AnimationClip('表情预览',times.at(-1),tracks)
 }

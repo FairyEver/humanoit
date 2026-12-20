@@ -4,8 +4,8 @@ import {projectModal} from './project-dialogs.js'
 import './coffee.css'
 
 export function coffeeButton(){
-  return attr(button('Buy us coffee',openCoffee,'Coffee','pg-app-btn pg-coffee-btn','Support Humanoit with a coffee'),
-    {'aria-label':'Buy us coffee','aria-haspopup':'dialog'})
+  return attr(button('请我们喝杯咖啡',openCoffee,'Coffee','pg-app-btn pg-coffee-btn','买杯咖啡支持 Humanoit'),
+    {'aria-label':'请我们喝杯咖啡','aria-haspopup':'dialog'})
 }
 
 function dialogFor(title,ic){
@@ -16,11 +16,11 @@ function dialogFor(title,ic){
 }
 
 export function thankForCoffee(){
-  const dialog=dialogFor('Thank you','Heart')
-  const thanks=div('pg-coffee-thanks',icon('Coffee'),h('strong','','That coffee is very much appreciated.'),
-    span('','Humanoit stays free — you just made the next update a little easier to write.'))
+  const dialog=dialogFor('谢谢','Heart')
+  const thanks=div('pg-coffee-thanks',icon('Coffee'),h('strong','','非常感谢你的这杯咖啡。'),
+    span('','Humanoit 始终免费——你让下一次更新写起来轻松了一点。'))
   dialog.append(div('pg-coffee-body',thanks),
-    div('pg-dialog-foot',button('Back to work',()=>dialog.close(),'','pg-btn primary')))
+    div('pg-dialog-foot',button('返回工作',()=>dialog.close(),'','pg-btn primary')))
   dialog.showModal()
 }
 
@@ -28,25 +28,25 @@ async function api(path,signal,tier){
   const response=await fetch('/coffee/'+path,{signal,mode:'same-origin',redirect:'error',credentials:'omit',
     ...(tier?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tier})}:{})})
   const data=await response.json().catch(()=>null)
-  if(!response.ok||!data?.ok)throw Error(data?.error||'Donations are unavailable.')
+  if(!response.ok||!data?.ok)throw Error(data?.error||'捐赠服务暂不可用。')
   return data
 }
 
 function openCoffee(){
-  const dialog=dialogFor('Buy us a coffee','Coffee')
+  const dialog=dialogFor('请我们喝杯咖啡','Coffee')
   const controller=new AbortController()
   const {signal}=controller
   const close=()=>dialog.close()
   const error=attr(div('pg-coffee-error'),{role:'alert'})
-  const options=attr(div('pg-coffee-loading',icon('LoaderCircle'),span('','Checking with Stripe…')),{'aria-live':'polite'})
-  const submit=button('Continue to Stripe',checkout,'ExternalLink','pg-btn primary pg-coffee-submit')
+  const options=attr(div('pg-coffee-loading',icon('LoaderCircle'),span('','正在与 Stripe 确认…')),{'aria-live':'polite'})
+  const submit=button('前往 Stripe 继续',checkout,'ExternalLink','pg-btn primary pg-coffee-submit')
   submit.disabled=true
   let selected,tab
   dialog.append(div('pg-coffee-body',
-    h('p','pg-coffee-intro','Humanoit is free, and it stays that way. If it made your work easier, a coffee is a lovely way to say so — nothing is unlocked, nothing changes, we just get a nicer morning.'),
+    h('p','pg-coffee-intro','Humanoit 免费，而且会一直免费。如果它让你的工作更轻松，请喝杯咖啡是很好的表达方式——不会解锁任何功能，也不会有任何变化，只是让我们有个更美好的早晨。'),
     options,error,
-    div('pg-coffee-secure',icon('Lock'),span('','Payment is handled on Stripe’s own checkout page. Card details never reach Humanoit.'))),
-    div('pg-dialog-foot',button('Maybe later',close,'','pg-btn'),submit))
+    div('pg-coffee-secure',icon('Lock'),span('','支付在 Stripe 自己的结账页面完成，银行卡信息不会传送到 Humanoit。'))),
+    div('pg-dialog-foot',button('稍后再说',close,'','pg-btn'),submit))
   dialog.addEventListener('close',()=>{
     controller.abort()
     tab?.close()
@@ -57,11 +57,11 @@ function openCoffee(){
     if(!dialog.open)return
     if(!enabled){
       options.className='pg-coffee-note'
-      options.textContent='Donations are not switched on yet — the Stripe key is still missing on the server. Nothing to do on your side.'
+      options.textContent='捐赠功能尚未开启——服务器上仍缺少 Stripe 密钥。你这边无需操作。'
       return
     }
-    if(!tiers?.length)throw Error('Donations are unavailable.')
-    const group=attr(div('pg-coffee-tiers'),{role:'radiogroup','aria-label':'Coffee size'})
+    if(!tiers?.length)throw Error('捐赠服务暂不可用。')
+    const group=attr(div('pg-coffee-tiers'),{role:'radiogroup','aria-label':'咖啡档位'})
     const check=span('pg-coffee-tier-check',icon('Check'))
     function select(index){
       selected=tiers[index].id
@@ -88,7 +88,7 @@ function openCoffee(){
     })
     group.append(...items)
     select(Math.floor(tiers.length/2))
-    const custom=attr(h('a','pg-coffee-custom','Donate a custom amount',icon('ExternalLink')),
+    const custom=attr(h('a','pg-coffee-custom','自定义金额捐赠',icon('ExternalLink')),
       {href:'/donate',target:'_blank',rel:'noopener'})
     options.replaceWith(group,custom)
     submit.disabled=false
@@ -103,7 +103,7 @@ function openCoffee(){
     // user's project in this tab, inaccessible to the payment page.
     tab=window.open('about:blank','_blank')
     if(!tab){
-      error.textContent='Your browser blocked the Stripe tab. Please allow pop-ups and try again.'
+      error.textContent='你的浏览器阻止了 Stripe 标签页。请允许弹出窗口后重试。'
       return
     }
     tab.opener=null
@@ -112,11 +112,11 @@ function openCoffee(){
     submit.setAttribute('aria-busy','true')
     choices.forEach(item=>item.disabled=true)
     error.textContent=''
-    submit.replaceChildren(icon('LoaderCircle'),span('','Opening Stripe…'))
+    submit.replaceChildren(icon('LoaderCircle'),span('','正在打开 Stripe…'))
     try{
       const {url}=await api('checkout',signal,selected)
       if(!dialog.open)return
-      if(tab.closed||!url?.startsWith('https://checkout.stripe.com/'))throw Error('Stripe could not start the checkout.')
+      if(tab.closed||!url?.startsWith('https://checkout.stripe.com/'))throw Error('Stripe 无法启动结账。')
       tab.location.replace(url)
       tab=null
       close()
@@ -127,7 +127,7 @@ function openCoffee(){
       choices.forEach(item=>item.disabled=false)
       submit.disabled=false
       submit.removeAttribute('aria-busy')
-      submit.replaceChildren(icon('ExternalLink'),span('','Continue to Stripe'))
+      submit.replaceChildren(icon('ExternalLink'),span('','前往 Stripe 继续'))
       error.textContent=e.message
     }
   }

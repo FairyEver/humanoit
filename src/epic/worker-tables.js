@@ -2,6 +2,6 @@
 // verified tables from its parent before loading any character modules.
 export let inheritedTables
 export function inheritTables(tables){
-  if(!tables)throw Error('Missing character tables from the preview worker.')
+  if(!tables)throw Error('预览工作线程缺少角色表。')
   inheritedTables=tables
 }

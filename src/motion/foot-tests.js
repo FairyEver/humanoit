@@ -21,8 +21,8 @@ export function footTestKeys(id,t){
     curl,lift:curl*1.1,shift:shift(phase),previousLoad:{left:.5+prev,right:.5-prev}}
 }
 export const footTests=Object.fromEntries([
-  ['FootStand','Standing'],['FootRaise','Heel raise'],['FootSpread','Spread'],
-  ['FootCurl','Curl'],['FootShift','Weight shift']
+  ['FootStand','站立'],['FootRaise','抬脚跟'],['FootSpread','张开'],
+  ['FootCurl','蜷曲'],['FootShift','重心转移']
 ].map(([id,label])=>[id,{id,label,footTest:true,body:true,planted:true,length:4,fps:30,frames:121,
   sampler:()=>t=>footTestKeys(id,t)}]))
 

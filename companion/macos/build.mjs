@@ -24,8 +24,8 @@ async function buildIcon(work, resources) {
 
 // The shared packager supplies a self-contained, target-architecture Node runtime.
 export async function buildMac({ stage, out, arch }) {
-  if (arch !== 'arm64' && arch !== 'x64') throw new Error(`Unsupported macOS architecture: ${arch}`)
-  if (process.platform !== 'darwin') throw new Error('Building the macOS companion requires a Mac with Xcode.')
+  if (arch !== 'arm64' && arch !== 'x64') throw new Error(`不支持的 macOS 架构：${arch}`)
+  if (process.platform !== 'darwin') throw new Error('构建 macOS 伴侣服务需要安装了 Xcode 的 Mac。')
   const cpu = arch === 'x64' ? 'x86_64' : arch
   const node = join(stage, 'bin/node')
   await access(node, constants.X_OK)

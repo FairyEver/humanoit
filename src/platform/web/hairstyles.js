@@ -10,7 +10,7 @@ async function directory(root){
   catch(e){if(e.name==='NotFoundError')return;throw e}
   const path=await root.resolve(dir)
   if(dir.kind!=='directory'||path?.length!==1||path[0]!==hairstylesFolder)
-    throw problem(403,'Choose a local Hairstyles folder.')
+    throw problem(403,'请选择本地的发型文件夹。')
   return dir
 }
 
@@ -34,14 +34,14 @@ export async function listHairstyles({projects,id}){
 }
 
 export async function readHairstyle({projects},{file,version},preview){
-  if(!validHairstyle(file))throw problem(400,'Choose a valid .hair filename.')
+  if(!validHairstyle(file))throw problem(400,'请选择有效的 .hair 文件名。')
   const dir=await directory(projects)
-  if(!dir)throw problem(404,'Hairstyles folder not found.')
+  if(!dir)throw problem(404,'未找到发型文件夹。')
   const style=await inspect(dir,file)
   checkHairstyle(metadata(style),version)
   const selected=preview?await inspect(dir,hairstylePreview(file)):style
-  if(!selected)throw problem(404,'Hairstyle thumbnail not found.')
-  if(selected.size>hairstyleLimit(preview))throw problem(413,'Hairstyle file too large.')
+  if(!selected)throw problem(404,'未找到发型缩略图。')
+  if(selected.size>hairstyleLimit(preview))throw problem(413,'发型文件过大。')
   const bytes=new Uint8Array(await selected.arrayBuffer())
   if(bytes.byteLength!==selected.size)throw hairstyleChanged()
   checkHairstyle(metadata(await inspect(dir,file)),version)

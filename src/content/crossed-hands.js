@@ -4,7 +4,7 @@ import {builtInHands} from './hand-presets.js'
 // The paired pose is calibrated on Petite. Open it as a separate draft
 // so a library click never replaces another character or its scene.
 export function crossedHands(state){
-  state.name='Crossed hands'
+  state.name='交叉双手'
   state.pose='a'
   state.angles={
     clavicle_l:[2.94643,3.29374,-15.88158],upperarm_l:[50.88985,24.17258,-37.68556],

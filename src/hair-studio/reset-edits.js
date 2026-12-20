@@ -3,9 +3,9 @@ import {regions,stride} from './curves.js'
 import {setGuideWidth} from './guide-width.js'
 
 const categories={
-  Shape:'Shape, Sculpt and Part',Comb:'Comb and Grab',Puff:'Puff',Smooth:'Smooth',Grow:'Grow',
-  Cut:'Cut and Scissors',Tint:'Tint and Untint',Roots:'Painted root lengths',
-  Pin:'Pins',Refine:'Lock refinements',All:'All edits'
+  Shape:'造型、雕刻与分缝',Comb:'梳理与抓取',Puff:'蓬松',Smooth:'平滑',Grow:'生长',
+  Cut:'剪短与修剪',Tint:'染色与去色',Roots:'绘制的发根长度',
+  Pin:'固定',Refine:'发束精修',All:'全部编辑'
 }
 const aliases={Sculpt:'Shape',Part:'Shape',Grab:'Comb',Scissors:'Cut',Untint:'Tint'}
 const category=op=>aliases[op]??op
@@ -64,7 +64,7 @@ export function planEditReset(groom,base,zones,{guideFilter,zone},kind){
 
 export function resetEdits(ctx,ui,area){
   const studio=ctx.stage.figure.studio,groom=ctx.s.look.groom,asset=studio.asset
-  const hint=info(''),reset=button('Reset edits',commit,'RotateCcw','secondary fill')
+  const hint=info(''),reset=button('重置编辑',commit,'RotateCcw','secondary fill')
   reset.disabled=true
   // Keep the category after a reset, so a second click cannot silently
   // advance to the next kind of stroke when the inspector is rebuilt.
@@ -74,8 +74,8 @@ export function resetEdits(ctx,ui,area){
     ui.resetChoice={groom,tool:ui.tool,kind}
   }
   const choice=ui.resetChoice
-  const menu=select('Edits to reset',categories,choice.kind,value=>{choice.kind=value;sync()})
-  const box=section(ctx,'Reset edits',[menu,hint,reset])
+  const menu=select('要重置的编辑',categories,choice.kind,value=>{choice.kind=value;sync()})
+  const box=section(ctx,'重置编辑',[menu,hint,reset])
   area.append(box)
   let previous
   function plan(){
@@ -92,11 +92,11 @@ export function resetEdits(ctx,ui,area){
     previous=inputs
     const next=plan(),ids=ui.guideFilter,group=groom.lockGroups?.[ui.groupIndex]
     const saved=group&&ids?.size===group.guides.length&&group.guides.every(id=>ids.has(id))
-    const selection=ids&&(saved?group.name:'Selection')
-    const scope=[selection,ui.zone&&regions[ui.zone]].filter(Boolean).join(' · ')||'All guides'
+    const selection=ids&&(saved?group.name:'所选')
+    const scope=[selection,ui.zone&&regions[ui.zone]].filter(Boolean).join(' · ')||'全部引导线'
     reset.disabled=!next?.affected
-    hint.textContent=!next?'Open a fitted hairstyle to reset edits.':!next.count?'No guides selected in this section.':
-      scope+' · '+next.affected+' of '+next.count+(next.count===1?' guide':' guides')+' affected. Saved groups stay in place.'
+    hint.textContent=!next?'请打开已贴合的发型以重置编辑。':!next.count?'此分区中没有选中的引导线。':
+      scope+' · '+next.affected+'/'+next.count+' 条引导线受影响。已保存的发束组保持不变。'
   }
   function commit(){
     if(ctx.loading)return

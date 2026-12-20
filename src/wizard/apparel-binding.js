@@ -40,14 +40,14 @@ export function apparelBindings(ctx,nodes){
     return keys.get(item)
   }
   return async function binding(node,ids=node.apparel?.layerIds){
-    if(!isApparel(node.id))throw new CommandError('Choose Clothing or an apparel piece.')
+    if(!isApparel(node.id))throw new CommandError('请选择 Clothing 或某件服装。')
     const parent=node.id==='clothing'
     const declared=ids??(parent?items.map(i=>i.id):undefined)
-    if(!declared||!parent&&!declared.length)throw new CommandError('Send apparelBrief with the worn layer ID before previewing this piece.')
+    if(!declared||!parent&&!declared.length)throw new CommandError('请先通过 apparelBrief 提交已穿戴图层的 ID，再预览此服装。')
     const layers=items.filter(i=>declared.includes(i.id))
     if(layers.length!==declared.length||items.length&&(look.clothing===false||s.engine==='momentum')||
       parent&&layers.length!==items.length)
-      throw new CommandError('Show the declared layers. Match the Clothing brief to all visible layers.')
+      throw new CommandError('请显示已声明的图层，并让 Clothing 说明与所有可见图层一致。')
     const layerIds=layers.map(i=>i.id)
     base??=digest([surface(s,look),refs['dressed-front'],refs['dressed-side']])
     const keys=await Promise.all(items.map(layerKey))
@@ -77,9 +77,9 @@ export async function apparelHints(ctx,nodes){
       catch(error){if(!(error instanceof CommandError))throw error}
       if(!matches(node,live)){
         const action=['approved','review','done'].includes(node.status)?
-          'Restart '+node.title+' and renew the garment evidence before proceeding.':
-          'Check the visible layers and renew apparelBrief and evidence for this version.'
-        nodes[node.id]={...node,nextStep:{label:'Outfit changed',action},
+          '重启 '+node.title+' 并更新服装证据后再继续。':
+          '请检查可见图层，并为当前版本重新提交 apparelBrief 和证据。'
+        nodes[node.id]={...node,nextStep:{label:'服装已变更',action},
           apparel:{...a,verdict:a.verdict==='PASS'?'UNVERIFIED':a.verdict,proofs:a.proofs.map(p=>({...p,stale:true}))}}
         continue
       }
@@ -93,19 +93,19 @@ export async function bindApparel(ctx,nodes,event){
   const node=nodes[event.nodeId]
   const parent=node.id==='clothing'
   if(ctx.motion?.active||ctx.motion?.dynamic||ctx.clothing?.pattern||ctx.pending||ctx.loading)
-    throw new CommandError('Return to the idle fitted character before checking apparel.')
+    throw new CommandError('请先返回静止的已贴合角色，再检查服装。')
   const binding=apparelBindings(ctx,nodes)
   const refresh=event.type==='apparelBrief'||parent&&event.type==='fitPreview'
   const live=await binding(node,refresh?event.layerIds:node.apparel?.layerIds)
   const deciding=event.type==='approve'||event.type==='progress'||event.type==='apparelVerdict'&&event.verdict==='PASS'
   if(parent&&(deciding||event.type==='acceptDraft'))for(const other of Object.values(nodes)){
     if(isPiece(other.id)&&other.apparel?.stamp&&other.status==='approved'&&!matches(other,await binding(other)))
-      throw new CommandError(other.title+' changed after approval. Recheck the garment before reviewing Clothing.')
+      throw new CommandError(other.title+' 在通过后发生了变化。请先重新检查该服装，再审核 Clothing。')
   }
   if(deciding)for(const id of live.layerIds){
     const item=ctx.s.wardrobe.items.find(i=>i.id===id)
     if(item.pattern&&(!item.drape||!ctx.clothing?.baked?.(id,{currentPose:true})))
-      throw new CommandError('Bake the current sewn layer in this pose before signing off: '+id)
+      throw new CommandError('在确认签核前，请先烘焙当前姿态下已缝制的图层：'+id)
   }
   return {...event,...live}
 }
@@ -116,5 +116,5 @@ export async function ensureApprovedOutfit(ctx,nodes){
   const node=nodes.clothing
   if(node.status!=='approved'||!node.apparel?.stamp)return
   const live=await bindApparel(ctx,nodes,{type:node.apparel.draft?'acceptDraft':'approve',nodeId:node.id})
-  if(!matches(node,live))throw new CommandError('Outfit changed after approval. Restart Clothing and recheck the current outfit.')
+  if(!matches(node,live))throw new CommandError('服装在通过后发生了变化。请重启 Clothing 并重新检查当前造型。')
 }

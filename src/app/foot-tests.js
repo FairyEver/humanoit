@@ -2,17 +2,19 @@ import {footTests} from '../motion/foot-tests.js'
 import {attr,button,div,h,pressed,span,titleRow,tool} from './ui.js'
 import './foot-tests.css'
 
+const testLabel={FootStand:'站立',FootRaise:'提踵',FootSpread:'张开',FootCurl:'卷曲',FootShift:'重心转移'}
 export function footTestsPanel(ctx){
   const m=ctx.motion
-  const inspect=button('Anatomy',async()=>{
+  const inspect=button('解剖',async()=>{
     try{
       const {openFootTissue}=await import('./foot-tissue.js')
       if(ctx.tab==='Feet'&&inspect.isConnected)await openFootTissue(ctx)
     }catch(error){ctx.error(error)}
-  },'Bone','link','Inspect the current foot and its internal structures')
+  },'Bone','link','检查当前足部及其内部结构')
   const entries=[...Object.entries(footTests),['Footsie',{label:'Footsie 2'}]]
   const buttons=entries.map(([id,clip])=>{
-    const pick=button(clip.label,async()=>{
+    const name=testLabel[id]??clip.label
+    const pick=button(name,async()=>{
       if(m.active&&m.id===id){m.play();return}
       if(ctx.crop!=='feet')ctx.focus('feet')
       // The native standing tests have a wider stance than the take.
@@ -27,20 +29,20 @@ export function footTestsPanel(ctx){
         ctx.view.restore(ctx.beforeFootTests)
         ctx.beforeFootTests=null
       }
-    },'','chip','Preview '+clip.label.toLowerCase()+' without editing the pose')
+    },'','chip','预览'+name+'，不编辑姿势')
     pick.dataset.footTest=id
     return pick
   })
-  const range=attr(h('input'),{type:'range',min:0,step:1,'aria-label':'Foot test frame'})
+  const range=attr(h('input'),{type:'range',min:0,step:1,'aria-label':'足部测试帧'})
   range.oninput=()=>m.seek(Number(range.value)/m.footClip.fps)
-  const play=tool('Play','Play foot test',()=>m.play())
-  const pause=tool('Pause','Pause foot test',()=>m.pause())
-  const stop=tool('Square','End foot test',()=>m.stop())
-  const keep=tool('Check','Keep this frame',()=>m.keep())
+  const play=tool('Play','播放足部测试',()=>m.play())
+  const pause=tool('Pause','暂停足部测试',()=>m.pause())
+  const stop=tool('Square','结束足部测试',()=>m.stop())
+  const keep=tool('Check','保留此帧',()=>m.keep())
   const time=span('foot-test-time')
   const bar=div('foot-test-bar',play,pause,range,time,keep,stop)
-  const panel=div('stack',titleRow('Test motion',inspect),
-    attr(div('chip-grid',buttons),{role:'group','aria-label':'Foot motion tests'}),bar)
+  const panel=div('stack',titleRow('测试运动',inspect),
+    attr(div('chip-grid',buttons),{role:'group','aria-label':'足部运动测试'}),bar)
   function refresh(){
     const active=m.feet&&(m.active||m.loading)
     bar.hidden=!active

@@ -19,7 +19,7 @@ const patterns=[
 ]
 function tissue(pattern){
   const spec=patterns[pattern-1]
-  if(!spec)throw Error('Invalid iris pattern.')
+  if(!spec)throw Error('无效的虹膜图案。')
   const [seed,bundles,collar,depth,furrows,curl,contrast]=spec
   const next=random(seed),table=Float32Array.from({length:32768},()=>2*next()-1)
 

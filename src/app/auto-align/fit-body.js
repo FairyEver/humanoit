@@ -9,17 +9,21 @@ import {solve} from './solve.js'
 // Block coordinate fit. Each camera has its own nuisance parameters.
 // The stance, measurements and contact constraints are shared by all views.
 export async function fitBody(ctx,original,views,modes,progress){
-  const results=[],glutesOnly=modes.includes('glutes')
+  const modeNames={face:'面部',pose:'姿势',body:'体形',glutes:'臀部'}
+const modeName=m=>modeNames[m]??m
+const angleNames={Front:'正面',Side:'侧面',Back:'背面'}
+const angleName=a=>angleNames[a]??a
+const results=[],glutesOnly=modes.includes('glutes')
   const scores=m=>views.map(v=>v.score(m))
   const model=s=>ctx.fitIdentity(false,s)
-  await progress('Checking stance and projection',true)
+  await progress('正在检查站姿与投影',true)
   const support=supportFeet(ctx.body,model(original),views)
   let state=modes.includes('pose')?seedPose(ctx,original,views):original
   if(!support.valid(model(state)))state=original
   async function calibrate(){
     const m=model(state)
     for(const view of views){
-      await progress('Checking '+view.angle.toLowerCase()+' outline')
+      await progress('正在检查'+angleName(view.angle)+'轮廓')
       view.calibrate(m)
     }
   }
@@ -34,7 +38,7 @@ export async function fitBody(ctx,original,views,modes,progress){
   const baseline=scores(model(original))
   for(const mode of modes){
     if(mode==='glutes')continue
-    await progress('Preparing '+mode+' fit',true)
+    await progress('正在准备'+modeName(mode)+'拟合',true)
     const m=model(state)
     const before=scores(m)
     const height=m.creatorValues?.[0]
@@ -70,7 +74,7 @@ export async function fitBody(ctx,original,views,modes,progress){
       // indirect changes through correlated leg and torso sliders.
       if(!pose&&height!=null)residual.push((m.creatorValues[0]-height)*2)
       return {model:m,residual}
-    },(pass,i,n)=>progress('Fitting '+mode+' · pass '+(pass+1)+(n?' · '+(i+1)+'/'+n:'')))
+    },(pass,i,n)=>progress('正在拟合'+modeName(mode)+' · 第 '+(pass+1)+' 轮'+(n?' · '+(i+1)+'/'+n:'')))
     const {start,count}=result
     const {end=start,after=before}=best??{}
     const changed=(best?.changed??0)+Number(pose&&state.pose!==original.pose)
@@ -87,7 +91,7 @@ export async function fitBody(ctx,original,views,modes,progress){
     if(fit){state=fit.state;results.push(fit.info)}
   }
   if(ctx.body.engine==='epic'&&modes.includes('body')&&state.custom){
-    await progress('Checking the full profile',true)
+    await progress('正在检查完整侧面轮廓',true)
     const fit=await fitProfile(ctx,state,views,baseline,support,progress)
     if(fit){state=fit.state;results.push(fit.info)}
   }

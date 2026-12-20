@@ -12,7 +12,7 @@ const lipKeys=appearanceControls.filter(c=>c.group==='Lips').map(c=>c.id)
 export const sharedKey='forma.face.saved.1'
 export const draftKey='forma.face.draft.1'
 export const lookDefaults={...defaults,...Object.fromEntries(accents.map(c=>[c.id,0])),skin:'#e7bba8',hair:'none',hairColor:'#261e1d',frame:-.85,light:'daylight',portraitScatter:85,portraitContrast:0,portraitAngle:0}
-export function faceDocument(head={},look={},name='Untitled face'){
+export function faceDocument(head={},look={},name='未命名脸型'){
   const copy=structuredClone(head)
   if(copy.preset&&!copy.preset.includes(':')&&/^[A-Z]/.test(copy.preset))copy.preset='ue:'+copy.preset
   const vars=Object.fromEntries(Object.entries(lookDefaults).map(([k,v])=>[k,look[k]??v]))
@@ -29,18 +29,18 @@ export function faceJSON(doc){
 
 export async function readFaceFile(file){
   const limit=1.2e6 // Includes the optional lip chart.
-  if(file.size>limit+1024*1024)throw Error('Face file too large')
+  if(file.size>limit+1024*1024)throw Error('脸型文件过大')
   const doc=JSON.parse(await file.text())
   if(file.size>limit){
     const {localSmoothing,...head}=doc?.head??{}
     checkSmoothing(head.smoothing,localSmoothing)
-    if(!localSmoothing||new Blob([JSON.stringify({...doc,head})]).size>limit)throw Error('Face file too large')
+    if(!localSmoothing||new Blob([JSON.stringify({...doc,head})]).size>limit)throw Error('脸型文件过大')
   }
   return doc
 }
 
 export function parseFace(obj,head){
-  if(obj?.version!==1||!head.hasIdentity(obj.head?.preset)||typeof obj.name!=='string'||obj.name.length>120)throw Error('Choose a compatible Humanoit face file')
+  if(obj?.version!==1||!head.hasIdentity(obj.head?.preset)||typeof obj.name!=='string'||obj.name.length>120)throw Error('请选择兼容的 Humanoit 脸型文件')
   if(obj.look)validateLipLook(obj.look)
   const doc=faceDocument(obj.head,obj.look,obj.name)
   if(obj.eyeMaterial)doc.eyeMaterial=readMaterialPreset(obj.eyeMaterial)
@@ -50,25 +50,25 @@ export function parseFace(obj,head){
   checkSmoothing(doc.head.smoothing,doc.head.localSmoothing)
   checkNeckFit(doc.head.neckFit)
   const compression=doc.head.smileCompression
-  if(compression!==undefined&&(!Number.isFinite(compression)||compression<0||compression>100))throw Error('Invalid smile compression')
+  if(compression!==undefined&&(!Number.isFinite(compression)||compression<0||compression>100))throw Error('无效的微笑压缩值')
   if(doc.head.anatomy!=null){
     const allowed=new Set(Object.values(anatomy).flat().map(c=>c.id))
     for(const [side,values] of Object.entries(doc.head.anatomy)){
-      if(!['left','right'].includes(side)||!values||typeof values!=='object'||Array.isArray(values))throw Error('Invalid side')
+      if(!['left','right'].includes(side)||!values||typeof values!=='object'||Array.isArray(values))throw Error('无效的侧别')
       for(const [id,v] of Object.entries(values)){
-        if(!allowed.has(id)||!Number.isFinite(v)||Math.abs(v)>100)throw Error('Invalid facial adjustment')
+        if(!allowed.has(id)||!Number.isFinite(v)||Math.abs(v)>100)throw Error('无效的面部调整值')
       }
     }
   }
   const {points,version}=doc.head.precision
-  if(version!==1||Object.keys(points).length>maxPoints)throw Error('Unsupported point set')
+  if(version!==1||Object.keys(points).length>maxPoints)throw Error('不支持的特征点集合')
   for(const [key,v] of Object.entries(points)){
-    if(!Number.isInteger(+key)||!head.canDetail(+key)||!Array.isArray(v)||v.length!==4||!v.every(Number.isFinite))throw Error('Invalid point')
+    if(!Number.isInteger(+key)||!head.canDetail(+key)||!Array.isArray(v)||v.length!==4||!v.every(Number.isFinite))throw Error('无效的特征点')
   }
   for(const [k,v] of Object.entries(doc.look)){
     if(k==='creatorDental'||k==='creatorLashes'||k==='lipMap')continue
-    if(typeof v!==typeof lookDefaults[k]||(typeof v==='number'&&!Number.isFinite(v)))throw Error('Invalid appearance')
-    if(typeof v==='string'&&k!=='light'&&k!=='hair'&&!/^#[a-f0-9]{6}$/i.test(v))throw Error('Invalid color')
+    if(typeof v!==typeof lookDefaults[k]||(typeof v==='number'&&!Number.isFinite(v)))throw Error('无效的外观设置')
+    if(typeof v==='string'&&k!=='light'&&k!=='hair'&&!/^#[a-f0-9]{6}$/i.test(v))throw Error('无效的颜色值')
   }
   if(!['daylight','nocturne','sand','graphite','softbox'].includes(doc.look.light))doc.look.light='daylight'
   if(!['bun','none','crop'].includes(doc.look.hair))doc.look.hair='none'

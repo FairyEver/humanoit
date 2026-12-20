@@ -27,7 +27,7 @@ async function refresh(command){
     status=await hairRequest('status',undefined,signal)
   }catch(e){
     // Offer a status check on a lost response. Never replay an installation.
-    error=e.message||'Check the local hair service and try again.'
+    error=e.message||'请检查本地毛发服务后重试。'
   }
   if(signal.aborted)return
   request=null
@@ -36,8 +36,8 @@ async function refresh(command){
   if(views.size&&status?.safeHairSetup?.state==='installing')timer=setTimeout(refresh,1500)
 }
 
-const credits=(label='Package terms and credits')=>attr(h('a','',label),{
-  'aria-label':'Package terms and credits',
+const credits=(label='组件条款与致谢')=>attr(h('a','',label),{
+  'aria-label':'组件条款与致谢',
   href:'./licenses/SAFE-Hair.txt',target:'_blank',rel:'noopener noreferrer'
 })
 const backends={metal:'Metal',mps:'Metal',cuda:'CUDA',cpu:'CPU'}
@@ -55,37 +55,37 @@ function components(list,details){
     if(!bytes&&!note&&details.pythonDownloadBytes>0)runtime.push(name)
     else rows.push(h('li','hair-setup-row',label,span('hair-setup-source',host||''),span('hair-setup-count',bytes?size(bytes):'')))
   }
-  if(runtime.length)rows.push(h('li','hair-setup-row',span('',runtime.join(' + ')),span('hair-setup-source','Runtime'),
+  if(runtime.length)rows.push(h('li','hair-setup-row',span('',runtime.join(' + ')),span('hair-setup-source','运行时'),
     span('hair-setup-count','≤ '+size(details.pythonDownloadBytes))))
   list.replaceChildren(...rows)
 }
 
 export function hairSetup(signal,onStatus){
-  const title=h('h3','','3D hair generation')
+  const title=h('h3','','3D 头发生成')
   const state=span('hair-setup-state')
   const message=attr(info(''),{role:'status'})
-  const bar=attr(h('progress'),{'aria-label':'SAFE-Hair installation'})
+  const bar=attr(h('progress'),{'aria-label':'SAFE-Hair 安装进度'})
   const count=span('hair-setup-count')
   const progress=div('hair-setup-progress',div('hair-fit-track',bar),count)
-  const terms=attr(h('ul','hair-setup-terms'),{'aria-label':'SAFE-Hair components'})
-  const notice=h('p','hint hair-setup-notice','By clicking Download, you accept the ',credits('package terms'),
-    ' and agree to use SAFE-Hair only for internal, noncommercial research.')
+  const terms=attr(h('ul','hair-setup-terms'),{'aria-label':'SAFE-Hair 组件'})
+  const notice=h('p','hint hair-setup-notice','点击「下载」即表示您接受 ',credits('组件条款与致谢'),
+    '，并同意仅将 SAFE-Hair 用于内部非商业研究。')
   notice.id='hair-terms-'+crypto.randomUUID()
   let revision,cancelId
-  const install=button('Download',async()=>{
+  const install=button('下载',async()=>{
     if(install.disabled||request||review.hidden)return
     install.disabled=check.disabled=true
     review.hidden=true
     message.hidden=false
-    message.textContent='Starting SAFE-Hair installation…'
+    message.textContent='正在启动 SAFE-Hair 安装…'
     card.scrollIntoView({block:'nearest'})
     await refresh({accepted:true,revision})
   },'Download','primary')
   install.setAttribute('aria-describedby',notice.id)
   const summary=span('hair-setup-state')
   const review=div('hair-setup-confirm',terms,notice,div('hair-setup-actions',install,summary))
-  const check=button('Check again',()=>load(),'RefreshCw','link')
-  const stopInstall=button('Cancel installation',async()=>{
+  const check=button('重新检查',()=>load(),'RefreshCw','link')
+  const stopInstall=button('取消安装',async()=>{
     if(!cancelId||stopInstall.disabled||posting)return
     // Only a status GET may be in flight while this action is available.
     stop()
@@ -94,7 +94,7 @@ export function hairSetup(signal,onStatus){
   },'','link')
   const actions=div('hair-setup-actions',check,stopInstall)
   const header=div('hair-setup-heading',title,state)
-  const scope=h('p','hint','SAFE-Hair is for internal, noncommercial research only. ',credits())
+  const scope=h('p','hint','SAFE-Hair 仅限内部非商业研究用途。 ',credits())
   const card=div('hair-setup',header,message,scope,progress,review,actions)
   card.hidden=true
   function update(status,error){
@@ -109,13 +109,13 @@ export function hairSetup(signal,onStatus){
     scope.hidden=!ready
     header.hidden=ready&&!!onStatus
     message.hidden=header.hidden||canInstall&&!details.message
-    state.textContent=ready?('Ready'+(device?' · '+device:'')):
-      working?'Installing…':error||phase==='error'?'Check setup':canInstall?'Optional':'Unavailable'
-    const upgrade=web?'Update Humanoit Companion to use SAFE-Hair. Quit the old app, disconnect, then choose Connect to get the latest version.':
-      'Set HUMANOIT_SAFE_HAIR_HOME to the local SAFE-Hair folder and restart the hair service.'
-    const text=error||details?.message||(ready?'SAFE-Hair runs on this computer.':
-      !details?upgrade:working?'Setting up SAFE-Hair on this computer…':canInstall?
-        'Install SAFE-Hair to turn portraits into editable strands on this computer.':'SAFE-Hair is unavailable on this computer.')
+    state.textContent=ready?('就绪'+(device?' · '+device:'')):
+      working?'安装中…':error||phase==='error'?'检查设置':canInstall?'可选':'不可用'
+    const upgrade=web?'请更新 Humanoit Companion 以使用 SAFE-Hair。退出旧版应用并断开连接，然后选择「连接」获取最新版本。':
+      '请将 HUMANOIT_SAFE_HAIR_HOME 设置为本地 SAFE-Hair 文件夹，然后重启毛发服务。'
+    const text=error||details?.message||(ready?'SAFE-Hair 在此电脑上运行。':
+      !details?upgrade:working?'正在此电脑上设置 SAFE-Hair…':canInstall?
+        '安装 SAFE-Hair 后，即可在此电脑上将人像转换为可编辑发丝。':'此电脑上无法使用 SAFE-Hair。')
     if(message.textContent!==text)message.textContent=text
     progress.hidden=!working
     actions.hidden=working&&!cancelId||header.hidden||!!canInstall
@@ -129,7 +129,7 @@ export function hairSetup(signal,onStatus){
       if(Number.isFinite(bytes)&&totalBytes>0){
         bar.max=totalBytes
         bar.value=bytes
-        count.textContent=size(bytes)+' of '+size(totalBytes)
+        count.textContent=size(bytes)+' / '+size(totalBytes)
       }else{
         bar.removeAttribute('value')
         count.textContent=bytes>0?size(bytes):''
@@ -138,7 +138,7 @@ export function hairSetup(signal,onStatus){
     if(canInstall){
       const {downloadBytes,pythonDownloadBytes}=details
       const total=(downloadBytes||0)+(pythonDownloadBytes||0)
-      summary.textContent=total?(pythonDownloadBytes?'Up to ':'')+size(total):''
+      summary.textContent=total?(pythonDownloadBytes?'最多 ':'')+size(total):''
       notice.title=details.notice
       components(terms,details)
     }

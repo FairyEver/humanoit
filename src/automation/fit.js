@@ -9,14 +9,14 @@ function check(ctx,item,store,signal){
   signal.throwIfAborted()
   if(item.origin!==ctx.origin||item.folder!==store.id||item.state!==ctx.s||item.snapshot!==JSON.stringify(ctx.snapshot())){
     cleanup(ctx)
-    throw new CommandError('The character or Projects folder changed. Run the fit again.')
+    throw new CommandError('角色或项目文件夹已更改。请重新运行拟合。')
   }
 }
 
 async function fit(ctx,args,store,signal,progress){
   cleanup(ctx)
   const {file,axis='auto',units='auto',heightCm=0,turn=0,variant='combined',fitFace=variant==='combined'}=args
-  if(variant==='body'&&fitFace)throw new CommandError('Choose combined to fit the face.')
+  if(variant==='body'&&fitFace)throw new CommandError('拟合面部请选择 combined。')
   const item={origin:ctx.origin,folder:store.id,state:ctx.s,snapshot:JSON.stringify(ctx.snapshot())}
   const [{readScan,measureScan},{registrationDefaults,buildTarget},{fitCustom,releaseCustomFit,customKeypoints}]=await Promise.all([
     import('../conform/read-scan.js'),import('../conform/custom-target.js'),import('../conform/custom/index.js')
@@ -25,13 +25,13 @@ async function fit(ctx,args,store,signal,progress){
   let keypoints
   if(args.keypoints){
     try{keypoints=readPins(args.keypoints,availablePins(customKeypoints,variant))}
-    catch{throw new CommandError('Use unique template points from Custom mesh → Points for the selected layout. Body excludes head landmarks.')}
+    catch{throw new CommandError('请从“自定义网格 → 点”中为所选布局使用唯一模板点。body 不包含头部地标。')}
   }
   const source=await store.readMesh(file,item.folder).catch(()=>{
-    throw new CommandError('Choose an existing OBJ or GLB up to 256 MB in the authorized Projects folder.')
+    throw new CommandError('请在已授权的项目文件夹中选择不超过 256 MB 的现有 OBJ 或 GLB。')
   })
   const mesh=await readScan(source,{signal,onProgress:progress})
-  if(mesh.format==='GLB'&&units!=='auto')throw new CommandError('GLB uses metres. Leave units on auto.')
+  if(mesh.format==='GLB'&&units!=='auto')throw new CommandError('GLB 使用米。请将 units 保持为 auto。')
   const b=ctx.runtime.root
   const target=buildTarget(b,mesh,null,{...registrationDefaults(),variant,up:axis,units,height:heightCm,turn})
   try{
@@ -41,8 +41,8 @@ async function fit(ctx,args,store,signal,progress){
   }finally{await releaseCustomFit(b)}
   const result=item.fit,d=result.diagnostics
   if(!result.reconstructedPositionsCm.every(Number.isFinite)||!result.positions.every(Number.isFinite))
-    throw new CommandError('Invalid fit. Check the input coordinates and pose.')
-  progress('Checking surface distances…')
+    throw new CommandError('无效的拟合。请检查输入坐标和姿势。')
+  progress('正在检查表面距离…')
   const q=await measureScan(result.reconstructedPositionsCm,target,signal,b.triangles)
   check(ctx,item,store,signal)
   const report=commands.humanoit_fit_mesh.outputSchema.parse({
@@ -55,14 +55,14 @@ async function fit(ctx,args,store,signal,progress){
   })
   item.fitId=report.fitId
   previews.set(ctx,item)
-  ctx.notify('Mesh preview · RMS '+report.finalRmsMm.toFixed(2)+' mm · Fit → scan max '+report.gaps.maxMm.toFixed(2)+' mm'+
-    (q.reverseGaps?' · Scan → fit sample max '+q.reverseGaps.maxMm.toFixed(2)+' mm':'')+' · No changes applied.')
+  ctx.notify('网格预览 · RMS '+report.finalRmsMm.toFixed(2)+' mm · 拟合 → 扫描最大 '+report.gaps.maxMm.toFixed(2)+' mm'+
+    (q.reverseGaps?' · 扫描 → 拟合采样最大 '+q.reverseGaps.maxMm.toFixed(2)+' mm':'')+' · 未应用任何更改。')
   return report
 }
 
 async function apply(ctx,{fitId},store,signal,progress){
   const item=previews.get(ctx)
-  if(!item||fitId!==item.fitId)throw new CommandError('Use the latest fitId from this session or run the fit again.')
+  if(!item||fitId!==item.fitId)throw new CommandError('请使用本会话最新的 fitId，或重新运行拟合。')
   const {commitCustomBody}=await import('../conform/apply.js')
   const guard=()=>check(ctx,item,store,signal)
   guard()
@@ -72,15 +72,15 @@ async function apply(ctx,{fitId},store,signal,progress){
 }
 
 export async function run(ctx,name,args,{signal,progress}){
-  if(ctx.s.engine!=='epic')throw new CommandError('Custom fitting requires the MetaHuman body model.')
-  if(ctx.s.rig)throw new CommandError('Remove the animation rig before fitting.')
-  if(ctx.motion?.active)throw new CommandError('Stop motion playback before fitting.')
+  if(ctx.s.engine!=='epic')throw new CommandError('自定义拟合需要 MetaHuman 身体模型。')
+  if(ctx.s.rig)throw new CommandError('拟合前请先移除动画绑定。')
+  if(ctx.motion?.active)throw new CommandError('拟合前请先停止运动播放。')
   const {projectStore}=await import('../app/project-catalog.js')
   signal.throwIfAborted()
   if(!projectStore||projectStore.connected===false)
-    throw new CommandError('Choose and authorize a Projects folder in Open or Save As.')
+    throw new CommandError('请在“打开”或“另存为”中选择并授权项目文件夹。')
   const preview=name==='humanoit_fit_mesh'
-  const result=await ctx.task(preview?'Reading custom mesh…':'Applying fitted identity…',async()=>{
+  const result=await ctx.task(preview?'正在读取自定义网格…':'正在应用拟合身份…',async()=>{
     try{
       return await (preview?fit:apply)(ctx,args,projectStore,signal,message=>{
         ctx.dom.busy.textContent=message
@@ -92,6 +92,6 @@ export async function run(ctx,name,args,{signal,progress}){
     }
   })
   if(result instanceof CommandError)throw result
-  if(!result)throw new CommandError('Could not complete the fit. Check the editor for details.')
+  if(!result)throw new CommandError('无法完成拟合。请查看编辑器中的详细信息。')
   return result
 }

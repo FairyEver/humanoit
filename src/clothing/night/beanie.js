@@ -9,9 +9,9 @@ const yarn={
   woolHeather:1,woolFuzz:.23,weaveContrast:.93,weaveNormalStrength:.85,roughness:.96
 }
 export const regions={
-  whole:{name:'Whole',fabric:'wool',color:'#1f2221',material:yarn,fit:{ease:0,height:50,tilt:0}},
-  crown:{name:'Crown',fabric:'wool',color:'#1b1f1d',material:yarn,fit:{length:100}},
-  cuff:{name:'Turned cuff',fabric:'wool',color:'#1f2221',material:yarn,fit:{height:50}}
+  whole:{name:'整体',fabric:'wool',color:'#1f2221',material:yarn,fit:{ease:0,height:50,tilt:0}},
+  crown:{name:'帽身',fabric:'wool',color:'#1b1f1d',material:yarn,fit:{length:100}},
+  cuff:{name:'翻边帽口',fabric:'wool',color:'#1f2221',material:yarn,fit:{height:50}}
 }
 
 const {cos,sin,PI,abs,max,min}=Math

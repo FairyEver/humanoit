@@ -59,7 +59,7 @@ export async function fitCheeks(ctx,state,atlas,probe,progress=async()=>{}){
   const goal=cheekSignal(atlas)
   const skip=reason=>({state,info:{changed:0,reason}})
   if(Math.abs(state.attachments.faceReferenceFront.camera?.yaw||0)>14||goal.slice(count*2).filter(Number.isFinite).length<count*.55)
-    return skip('Both cheeks need to be visible in Front.')
+    return skip('正面视图需要同时可见两侧脸颊。')
   const limits={buccalExtension:100,malarVolume:32,cheekTransfer:32,cheekSeptum:50,hollow:25,submalarDepth:55}
   const params=sliders(state.head).filter(p=>p.key in limits).map(p=>{
     const bound=limits[p.key]
@@ -67,8 +67,8 @@ export async function fitCheeks(ctx,state,atlas,probe,progress=async()=>{}){
     return {...p,lo:Math.max(p.lo,Math.min(0,-bound-Math.min(...vals))),
       hi:Math.min(p.hi,Math.max(0,bound-Math.max(...vals)))}
   }).filter(p=>p.hi-p.lo>=6)
-  if(!params.length)return skip('Cheek controls already at limits.')
-  await progress('Measuring cheek contrast')
+  if(!params.length)return skip('脸颊控件已达极限。')
+  await progress('正在测量脸颊对比度')
   const rig=ctx.body.head,pins=protectedPoints(rig,state.head)
   const base=ctx.fitIdentity(false,state),anchor=base.head.anchor.slice()
   // Use the real studio lights, final material and saved hair. Probe the
@@ -76,7 +76,7 @@ export async function fitCheeks(ctx,state,atlas,probe,progress=async()=>{}){
   const sample=model=>probe.read(state.look,model,cheekSignal)
   const start=sample(base)
   const use=goal.map((g,i)=>g!=null&&start[i]!=null?i:-1).filter(i=>i>=0)
-  if(use.filter(i=>i>=2*count).length<count*.55)return skip('Too little visible skin to compare cheeks.')
+  if(use.filter(i=>i>=2*count).length<count*.55)return skip('可见皮肤过少，无法比较两侧脸颊。')
   const safe=motionGuard(rig,ctx.body,state.head,true)
   const residual=signal=>use.map(i=>signal[i]-goal[i])
   // Concentrate the solve on the oblique interface. Whole-cheek mean
@@ -112,7 +112,7 @@ export async function fitCheeks(ctx,state,atlas,probe,progress=async()=>{}){
   const volume=params.findIndex(p=>p.key==='buccalExtension')
   if(volume>=0){
     for(const fraction of [-.5,.5,-1,1]){
-      await progress('Testing buccal volume')
+      await progress('正在测试颊部体积')
       const p=params[volume]
       const candidate=params.map((_,i)=>i===volume?Math.round((fraction<0?p.lo:p.hi)*Math.abs(fraction)):0)
       const trial=evaluate(candidate,true)
@@ -122,7 +122,7 @@ export async function fitCheeks(ctx,state,atlas,probe,progress=async()=>{}){
   for(let pass=0;pass<6;pass++){
     const {x,r}=best,cols=[]
     for(const [j,p] of params.entries()){
-      await progress('Testing '+p.label.toLowerCase()+' · '+(pass+1)+' / 6')
+      await progress('正在测试 '+p.label.toLowerCase()+' · '+(pass+1)+' / 6')
       const d=p.hi-x[j]>=14?14:x[j]-p.lo>=14?-14:p.hi-x[j]>x[j]-p.lo?p.hi-x[j]:p.lo-x[j]
       const trial=evaluate(x.map((v,k)=>j===k?v+d:v),false)
       cols.push(r.map((v,i)=>trial?Math.sqrt(weights[i])*(trial.r[i]-v)/d:0))
@@ -137,7 +137,7 @@ export async function fitCheeks(ctx,state,atlas,probe,progress=async()=>{}){
     for(const factor of [1,.5,.25]){
       const proposed=x.map((v,i)=>clamp(Math.round(v+factor*delta[i]),params[i].lo,params[i].hi))
       if(proposed.every((v,i)=>v===x[i]))break
-      await progress('Checking cheek shape and motion')
+      await progress('正在检查脸颊形态与运动')
       const trial=evaluate(proposed,true)
       if(trial&&trial.cost<best.cost-.05&&error(trial.r)<error(best.r)&&safe(trial.state.head)){
         best=trial;break
@@ -146,7 +146,7 @@ export async function fitCheeks(ctx,state,atlas,probe,progress=async()=>{}){
     if(x===best.x)break
   }
   const before=error(initial),after=error(best.r)
-  if(after>=before-Math.max(.15,before*.025))return skip('No reliable improvement to cheek contrast.')
+  if(after>=before-Math.max(.15,before*.025))return skip('脸颊对比度没有可靠改善。')
   const changes=params.flatMap((p,i)=>best.x[i]?[{key:p.key,delta:best.x[i]}]:[])
   return {state:best.state,info:{changed:changes.length,changes,start:before,end:after,
     units:'weighted mean absolute log contrast × 100',samples:use.length,peakMM:best.peak}}

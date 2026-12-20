@@ -22,9 +22,9 @@ test('mesh preview and apply both require editor control and project file access
   t.after(()=>{if(old)globalThis.document=old;else delete globalThis.document})
   const ctx={s:{engine:'epic',rig:{}}}
   for(const [command,args] of [['humanoit_fit_mesh',{file:'mesh.obj'}],['humanoit_apply_fit',{fitId:crypto.randomUUID()}]]){
-    assert.throws(()=>runEditorCommand(ctx,'inspect',command,args,{files:true}),/Inspect only/)
-    assert.throws(()=>runEditorCommand(ctx,'control',command,args),/project files/)
-    await assert.rejects(runEditorCommand(ctx,'control',command,args,{files:true}),/Remove the animation rig/)
+    assert.throws(()=>runEditorCommand(ctx,'inspect',command,args,{files:true}),/仅可检查/)
+    assert.throws(()=>runEditorCommand(ctx,'control',command,args),/允许项目文件访问/)
+    await assert.rejects(runEditorCommand(ctx,'control',command,args,{files:true}),/移除动画绑定/)
   }
 })
 
@@ -36,7 +36,7 @@ test('MCP accepts only bounded inline 3D keypoints from the active scan layout',
   const saved={unit:'cm',keypoints:[{index:1,position},{index:2,position:[9,8,7]}]}
   const keypoints=[{name:'A',position},saved.keypoints[1]]
   const body=availablePins(template,'body')
-  assert.throws(()=>readPins({...saved,unit:'mm'},body),/centimetres/)
+  assert.throws(()=>readPins({...saved,unit:'mm'},body),/以厘米 \(cm\) 为单位/)
   assert.deepEqual(readPins(saved.keypoints,body),saved.keypoints)
   assert.deepEqual(readPins(inputSchema.parse({file,variant:'body',keypoints}).keypoints,body),
     readPins(JSON.stringify(saved),body))
@@ -45,7 +45,7 @@ test('MCP accepts only bounded inline 3D keypoints from the active scan layout',
   const head=[{index:3,position}]
   assert.deepEqual(readPins(head,availablePins(template,'combined')),head)
   for(const invalid of [head,[{name:'X',position}],[{index:1,position},{name:'A',position}]])
-    assert.throws(()=>readPins(invalid,body),/Unknown or repeated/)
+    assert.throws(()=>readPins(invalid,body),/未知或重复/)
   for(const invalid of ['points.json',saved,[],new Array(103).fill(keypoints[0]),[{name:'../x',position}],
     [{name:'A',position,index:1}],[{index:1,position,file}],[{index:54412,position}],[{index:-1,position}],
     [{index:1,position:[0,1]}],[{index:1,position:[1,2,Infinity]}],[{index:1,position:[100001,0,0]}]])

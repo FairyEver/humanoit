@@ -47,7 +47,7 @@ function svgNode(tag,attrs){
 }
 export function customPreview(b,box,store,hooks){
   const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'})
-  const canvas=attr(renderer.domElement,{'aria-label':'Custom mesh viewport',tabindex:0})
+  const canvas=attr(renderer.domElement,{'aria-label':'自定义网格视口',tabindex:0})
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,2))
   const scene=new T.Scene()
   const camera=new T.OrthographicCamera(-90,90,90,-90,1,6000)
@@ -57,14 +57,14 @@ export function customPreview(b,box,store,hooks){
   direct.position.set(1.6,2.4,2.6);rim.position.set(-1,1,-1.2)
   const fill=new T.HemisphereLight(0xf5f8ff,0xbdc8ee,1.65)
   scene.add(direct,rim,fill)
-  const annotation=svgNode('svg',{class:'scan-guides','aria-label':'Mesh key points'})
+  const annotation=svgNode('svg',{class:'scan-guides','aria-label':'网格关键点'})
   const title=span('scan-tag'),sub=span('scan-tag scan-count')
   const legend=div('scan-scale',span('','0'),h('i'),span('','10+ mm'))
   const shortcuts=div('scan-shortcuts',
-    tool('Scan','Frame both meshes',()=>frame('front')),
-    tool('Rotate3D','View from the side',()=>frame('side')),
-    tool('FlipHorizontal2','View from behind',()=>frame('back')),
-    tool('ZoomIn','Zoom in',()=>zoom(1.32)),tool('ZoomOut','Zoom out',()=>zoom(1/1.32)))
+    tool('Scan','同时取景两个网格',()=>frame('front')),
+    tool('Rotate3D','从侧面查看',()=>frame('side')),
+    tool('FlipHorizontal2','从背面查看',()=>frame('back')),
+    tool('ZoomIn','放大',()=>zoom(1.32)),tool('ZoomOut','缩小',()=>zoom(1/1.32)))
   box.append(canvas,annotation,title,sub,shortcuts,legend)
   const clearCursor=viewportCursor(controls)
   const pins2d=cameraGuides(b,store,box,annotation,{...hooks,invalidate})
@@ -183,9 +183,9 @@ export function customPreview(b,box,store,hooks){
     title.hidden=sub.hidden=!data
     shortcuts.hidden=!data
     if(body){
-      title.textContent=live?'Fitting':residual?'Surface distance':neutral?'Neutral pose':onlyScan?'Input surface':mode==='aligned'||!fit?'Initial alignment':onlyFit?'Reconstructed surface':'Fit overlay'
-      if(checking&&store.delta!==1)title.textContent+=' · Checking 100% · Apply '+Math.round(store.delta*100)+'%'
-      if(!fit&&!live&&data.alignment.estimate&&mode!=='scan')title.textContent='Bounds preview'
+      title.textContent=live?'贴合中':residual?'表面距离':neutral?'中性姿势':onlyScan?'输入表面':mode==='aligned'||!fit?'初始对齐':onlyFit?'重建表面':'贴合叠加'
+      if(checking&&store.delta!==1)title.textContent+=' · 检查 100% · 将应用 '+Math.round(store.delta*100)+'%'
+      if(!fit&&!live&&data.alignment.estimate&&mode!=='scan')title.textContent='边界预览'
       sub.textContent=fmt(data.cm,1)+' cm'
       const source=live||(fit&&mode!=='aligned'?fit:data.alignment)
       const key=(neutral?'n':residual?'e':'f')+delta
@@ -215,7 +215,7 @@ export function customPreview(b,box,store,hooks){
     controls.enabled=!locked&&!activeDrag
     shortcuts.hidden=!!locked||!data
     title.classList.toggle('locked',!!locked)
-    if(locked)title.textContent='View '+(store.cameraIndex+1)+'  ·  Camera locked'
+    if(locked)title.textContent='视图 '+(store.cameraIndex+1)+'  ·  相机已锁定'
     if(store.space==='2d')canvas.classList.toggle('pinning',!!locked&&!store.busy)
     renderer.render(scene,locked||camera)
     labels()

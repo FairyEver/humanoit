@@ -14,29 +14,29 @@ async function readSource(path,signal){
   const file=await open(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK)
   try{
     const info=await file.stat()
-    if(!info.isFile()||info.size!==bodyInput.bytes)throw Error('Unexpected body model size or file type.')
+    if(!info.isFile()||info.size!==bodyInput.bytes)throw Error('身体模型大小或文件类型异常。')
     return decodeBody(await file.readFile({signal}))
   }finally{await file.close()}
 }
 
 export async function convertBody({source,output,signal,progress=()=>{}}){
-  if(!isAbsolute(source)||!isAbsolute(output))throw Error('Expected absolute paths for the source DNA and staged body archive.')
-  if(endianness()!=='LE')throw Error('The body converter requires a little-endian machine.')
+  if(!isAbsolute(source)||!isAbsolute(output))throw Error('源 DNA 和暂存身体归档需要绝对路径。')
+  if(endianness()!=='LE')throw Error('身体转换器需要小端序机器。')
   async function step(message){
     signal?.throwIfAborted()
     progress(message)
     await yieldTask(undefined,{signal})
   }
 
-  await step('Verifying the body model')
+  await step('正在校验身体模型')
   const dna=await readSource(source,signal)
-  await step('Preparing the body surface and region masks')
+  await step('正在准备身体表面与区域遮罩')
   const mesh=surface(dna),regions=masks(dna)
-  await step('Building the skeleton and deformation weights')
+  await step('正在构建骨架与变形权重')
   const skeleton=rig(dna)
-  await step('Verifying and compressing the body archive')
+  await step('正在校验收缩身体归档')
   const bytes=encodeBody(dna,{...mesh,...skeleton,masks:regions.masks},regions.regionNames)
-  await step('Writing the verified body archive')
+  await step('正在写入已验证的身体归档')
   await mkdir(dirname(output),{mode:0o700,recursive:true})
   const file=await open(output,'wx',0o600)
   try{

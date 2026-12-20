@@ -67,26 +67,26 @@ export function checkPattern(item,includeMesh=false){
   function dense(key,n){
     const panels=meshBudget.panels
     const largest=panels.reduce((a,b)=>a[key]>=b[key]?a:b)
-    const help=key==='pins'?'Reduce point pins or tack endpoints.':key==='stitches'?'Reduce sewn spans or increase spacing.':
-      'Increase spacing on the largest panel or simplify its outline.'
-    throw new MeshLimit('Pattern too dense. '+key+' '+n+' exceeds '+limits[key]+
-      '. Largest contributor is panel '+(panels.indexOf(largest)+1)+' at '+largest.spacing+' mm. '+help)
+    const help=key==='pins'?'请减少点固定点或钉扣端点。':key==='stitches'?'请减少缝合跨度或增大间距。':
+      '请增大最大面板的间距或简化其轮廓。'
+    throw new MeshLimit('图案过于密集。'+key+' '+n+' 超过 '+limits[key]+
+      '。最大来源是面板 '+(panels.indexOf(largest)+1)+'，间距 '+largest.spacing+' mm。'+help)
   }
   for(const key of ['lattice','edges','stitches','pins','work'])
     if(meshBudget[key]>limits[key])dense(key,meshBudget[key])
   let mesh
   try{mesh=meshPattern(p,{item})}
   catch(error){
-    if(error.message?.startsWith('Pattern too dense'))throw new MeshLimit(error.message)
+    if(error.message?.startsWith('Pattern too dense')||error.message?.startsWith('图案过于密集'))throw new MeshLimit(error.message)
     if(error instanceof TackError)throw new CommandError(error.message)
-    throw new CommandError('Could not mesh the pattern. Check seam spans, panel outlines and spacing.')
+    throw new CommandError('无法生成图案网格。请检查接缝跨度、面板轮廓和间距。')
   }
   const vertices=mesh.positions.length/3,triangles=mesh.indices.length/3
   for(const info of meshBudget.panels)info.vertices=0
   for(const index of mesh.panelIds)meshBudget.panels[index].vertices++
   if(vertices>limits.vertices)dense('vertices',vertices)
   if(!triangles||!mesh.positions.every(Number.isFinite)||!mesh.rest.every(Number.isFinite))
-    throw new CommandError('Invalid pattern surface. Check panel arrangement and dimensions.')
+    throw new CommandError('无效的图案表面。请检查面板排列和尺寸。')
   return {vertices,triangles,meshBudget,...(includeMesh?{mesh,seamSamples}:{})}
 }
 
@@ -97,9 +97,9 @@ export function checkPattern(item,includeMesh=false){
 function refinePanels(staged,{panels,spacing,maxVertices=limits.vertices}){
   const p=staged.pattern,chosen=new Set(panels)
   const selected=p.panels.filter(panel=>chosen.has(panel.id))
-  if(selected.length!==panels.length)throw new CommandError('Choose distinct panel IDs from the current pattern.')
+  if(selected.length!==panels.length)throw new CommandError('请从当前图案中选择不同的面板 ID。')
   const initial=selected.map(panel=>panelSpacing(p,panel))
-  if(initial.every(mm=>mm<=spacing))throw new CommandError('The chosen panels already meet the requested distance.')
+  if(initial.every(mm=>mm<=spacing))throw new CommandError('所选面板已达到请求的距离。')
   // Try the requested distance first, then a bounded search between the
   // current sampling and target. Seams, pins and pleat grids count too.
   function probe(step){
@@ -125,7 +125,7 @@ function refinePanels(staged,{panels,spacing,maxVertices=limits.vertices}){
       if(candidate){low=step;result=candidate}
       else high=step
     }
-    if(!result)throw new CommandError('No refinement fits the mesh budget. Reduce the selected area or raise maxVertices.')
+    if(!result)throw new CommandError('没有细化方案能符合网格预算。请减小所选区域或提高 maxVertices。')
   }
   staged.pattern=result.pattern
   return result.stats
@@ -135,16 +135,16 @@ function refinePanels(staged,{panels,spacing,maxVertices=limits.vertices}){
 // or share a material object between the staged and live garments.
 function block(item,kind){
   if(item){
-    if(!item.pattern)throw new CommandError('Choose a sewn pattern layer, not a fitted garment.')
-    if(kind&&kind!==item.type)throw new CommandError('Changing the block kind requires a new layer.')
+    if(!item.pattern)throw new CommandError('请选择缝合图案图层，而不是贴合服装。')
+    if(kind&&kind!==item.type)throw new CommandError('更改纸样类型需要新建图层。')
     return item
   }
-  if(!kind)throw new CommandError('Choose a sewing block by kind or supply an existing layer id.')
+  if(!kind)throw new CommandError('请按 kind 选择缝纫纸样，或提供现有图层 id。')
   return createGarment(kind)
 }
 
 export function readPattern(item,args,version){
-  if(item&&args.kind)throw new CommandError('Specify a layer id or a new block kind, not both.')
+  if(item&&args.kind)throw new CommandError('请指定图层 id 或新纸样类型，不能同时指定。')
   const {pattern,name,regions,baseCoverage='none'}=block(item,args.kind)
   return {version,id:item?.id,name,pattern,baseCoverage,meshBudget:patternBudget(pattern),fabrics:Object.keys(fabrics),
     regions:Object.entries(regions).map(([region,r])=>({region,fabric:r.fabric,color:r.material.color}))}
@@ -152,9 +152,9 @@ export function readPattern(item,args,version){
 
 function draft(pattern){
   if(pattern.kind!=='skirt'&&(pattern.pleats||pattern.block))
-    throw new CommandError('Knife pleats require a skirt block.')
+    throw new CommandError('刀褶需要裙片纸样。')
   if(pattern.pleats&&pattern.panels.some(panel=>panel.points.length!==6))
-    throw new CommandError('Use six points per pleated skirt panel or remove pleats.')
+    throw new CommandError('褶裙面板请使用六个点，或移除褶裥。')
   try{
     return normalizePattern({pins:[],seams:[],...pattern},pattern.kind,true)
   }catch(error){
@@ -165,9 +165,9 @@ function draft(pattern){
 
 export function preparePattern(wardrobe,item,args){
   const kind=args.kind??args.pattern?.kind
-  if(kind&&args.pattern&&args.pattern.kind!==kind)throw new CommandError('Pattern and block kind must match.')
+  if(kind&&args.pattern&&args.pattern.kind!==kind)throw new CommandError('图案与纸样类型必须一致。')
   if(item&&!args.refine&&!args.pattern&&!args.name&&!args.fabric&&!args.color&&!args.regions?.length&&!args.baseCoverage)
-    throw new CommandError('Supply the replacement pattern, a name, base coverage or fabric changes.')
+    throw new CommandError('请提供替换图案、名称、基础覆盖或面料更改。')
   const next=block(item,kind)
   const staged=item?{...next,regions:structuredClone(next.regions)}:next
   if(args.name)staged.name=args.name
@@ -186,9 +186,9 @@ export function preparePattern(wardrobe,item,args){
   for(const entry of args.regions??[]){
     const {region}=entry
     if(!Object.hasOwn(staged.regions,region)||seen.has(region)||!entry.fabric&&!entry.color)
-      throw new CommandError('Specify one color or fabric change per existing region.')
+      throw new CommandError('请为每个现有区域指定一个颜色或面料更改。')
     if(region==='whole'&&(args.fabric||args.color||seen.size))
-      throw new CommandError('Put the whole fabric and color first, before panel changes.')
+      throw new CommandError('请将整件面料和颜色放在面板更改之前。')
     seen.add(region)
     apply(region,entry)
   }
@@ -197,6 +197,6 @@ export function preparePattern(wardrobe,item,args){
   if(item)proposal.items[proposal.items.indexOf(item)]=staged
   else addGarment(proposal,staged.type,staged)
   try{checkWardrobeSize(proposal)}
-  catch{throw new CommandError('Reduce garment textures or layers to fit the wardrobe budget.')}
+  catch{throw new CommandError('请减少服装贴图或图层以符合衣橱预算。')}
   return {staged,proposal,...(refined??checkPattern(staged))}
 }

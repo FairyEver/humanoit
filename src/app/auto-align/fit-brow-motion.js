@@ -73,14 +73,14 @@ function refine(a,b,before,delta,mm){
 }
 function paired(landmarks,neutral,target,rig,anchor){
   const a=frame(neutral),b=frame(target)
-  if(!a||!b)return 'Use two sharp front views with both eyes visible.'
+  if(!a||!b)return '请使用两张清晰、双眼均可见的正面视图。'
   // A similarity transform cannot remove yaw, pitch or changes in lens.
   // Reject a moving nose / inner-eye frame before fitting soft tissue.
   for(const pair of [[133,362],[362,133],[1],[2]]){
     const p=a(...pair),q=b(...pair)
     if(!p||!q||pair.length===1&&Math.max(Math.abs(p.x),Math.abs(q.x))>.1||
       Math.hypot(q.x-p.x,q.y-p.y)>.035)
-      return 'Use the same frontal head pose and camera for both photos.'
+      return '两张照片请使用相同的正面头部姿势与相机。'
   }
   const i=3896*3,j=rig.mirrorVertex(3896)*3
   const mm=1000*Math.hypot(anchor[i]-anchor[j],anchor[i+1]-anchor[j+1])
@@ -101,7 +101,7 @@ function paired(landmarks,neutral,target,rig,anchor){
     mark(rig.mirrorVertex(id),[ur,ul],[lr,ll])
   }
   if(landmarks.length<5||[1,-1].some(s=>landmarks.filter(p=>s*p.x>0).length<2))
-    return 'Both brows need reliable landmarks.'
+    return '两侧眉毛都需要可靠的标志点。'
   mark(16044,[9])
 }
 
@@ -141,14 +141,14 @@ export async function fitBrowMotion(ctx,state,input={},progress=async()=>{}){
   const {neutral,target,observations}=input
   const calibrated=Array.isArray(observations)
   if(!calibrated&&(!neutral?.points||!target?.points))
-    return skip('Provide neutral and expressive front views of the same person.')
+    return skip('请提供同一人的中性表情与表情正面视图。')
   const rig=ctx.body?.head
-  if(!rig||!state.head)return skip('Load an editable face first.')
+  if(!rig||!state.head)return skip('请先加载可编辑的面部。')
   const expression=state.head.expression
   const original=typeof expression==='string'?rig.expressionPresets[expression]?.values:expression
   if(Object.entries(original||{}).some(([k,v])=>k.startsWith('brow')&&v)||
     Object.entries(state.head.rawExpression||{}).some(([k,v])=>/^(CTRL_expressions\.)?brow/.test(k)&&v))
-    return skip('Clear existing joint-based brow controls before fitting muscle motion.')
+    return skip('拟合肌肉运动前，请先清除现有的关节式眉毛控件。')
   const other={...original}
   for(const id of muscles)delete other[id]
   const head={...state.head,tissue:true,expression:other}
@@ -165,7 +165,7 @@ export async function fitBrowMotion(ctx,state,input={},progress=async()=>{}){
       rows.push({id,delta,confidence})
       used.add(id)
     }
-    if(rows.filter(r=>r.confidence>=.5).length<5)return skip('Provide at least five reliable surface landmarks.')
+    if(rows.filter(r=>r.confidence>=.5).length<5)return skip('请提供至少五个可靠的表面标志点。')
   }else{
     const error=paired(rows,neutral,target,rig,base)
     if(error)return skip(error)
@@ -173,7 +173,7 @@ export async function fitBrowMotion(ctx,state,input={},progress=async()=>{}){
   const noise=calibrated ? .08 : .7
   const evidence=rows.filter(r=>r.confidence>=.5&&length(r.delta)>noise)
   if(evidence.length<2)
-    return skip('No clear change in brow expression.')
+    return skip('眉毛表情没有明显变化。')
   const bound=!calibrated&&neutral.photo?.data&&target.photo?.data&&ctx.body.triangles
     ?bindBrowTracks(ctx,state,base,rows):null
   // On two photographs antagonist pairs can reproduce detector jitter.
@@ -212,7 +212,7 @@ export async function fitBrowMotion(ctx,state,input={},progress=async()=>{}){
   for(let pass=0;pass<5;pass++){
     const cols=[]
     for(let i=0;i<x.length;i++){
-      if(i%4===0)await progress('Fitting brow motion · Pass '+(pass+1))
+      if(i%4===0)await progress('正在拟合眉毛运动 · 第 '+(pass+1)+' 轮')
       if(bounds[i].hi===bounds[i].lo){
         cols.push(new Float64Array(best.errors.length))
         continue
@@ -237,9 +237,9 @@ export async function fitBrowMotion(ctx,state,input={},progress=async()=>{}){
     if(!improved)break
   }
   if(!(best.rms<initial.rms*.85&&best.cost<initial.cost*.8))
-    return skip('The observed movement could not be explained reliably by the brow muscles.')
+    return skip('观察到的运动无法由眉毛肌肉可靠解释。')
   const changed=muscles.filter((id,i)=>(original?.[id]??0)!==x[i]).length+Number(state.head.tissue!==true)
-  if(!changed)return skip('The fitted brow motion is already active.')
+  if(!changed)return skip('拟合的眉毛运动已处于启用状态。')
   return {state:{...state,head:best.head},info:{changed,samples:rows.length,
     start:initial.rms,end:best.rms,units:'mm',source:calibrated?'markers':'paired landmarks'}}
 }
@@ -248,16 +248,16 @@ export async function fitBrowMotion(ctx,state,input={},progress=async()=>{}){
 // project files or export, and only after an explicit file selection.
 export async function pickBrowMotion(ctx){
   const original=ctx.s,item=original.attachments?.faceReferenceFront
-  if(!item?.id)return ctx.notify('Add a neutral Front face reference first.')
+  if(!item?.id)return ctx.notify('请先添加中性正面面部参考图。')
   if(ctx.loading)return
   const file=await readFile('image/png,image/jpeg,image/webp')
   if(!file||original!==ctx.s||ctx.s.attachments.faceReferenceFront!==item)return
-  if(file.size>32e6)return ctx.notify('Choose a reference smaller than 32 MB.',true)
-  const fit=await ctx.task('Reading expression photos…',async()=>{
+  if(file.size>32e6)return ctx.notify('请选择小于 32 MB 的参考图。',true)
+  const fit=await ctx.task('正在读取表情照片…',async()=>{
     let cancelled=false
     const cancel=e=>{if(e.key==='Escape')cancelled=true}
     const progress=async label=>{
-      ctx.dom.busy.textContent=label+' · Esc to cancel'
+      ctx.dom.busy.textContent=label+' · 按 Esc 取消'
       await new Promise(resolve=>setTimeout(resolve,16))
       if(cancelled||ctx.s!==original)throw new DOMException('Cancelled','AbortError')
     }
@@ -269,17 +269,17 @@ export async function pickBrowMotion(ctx){
         image.src=URL.createObjectURL(blob)
         try{
           await image.decode()
-          if(image.naturalWidth*image.naturalHeight>48e6)throw Error('Use a photo up to 48 megapixels.')
+          if(image.naturalWidth*image.naturalHeight>48e6)throw Error('请使用不超过 4800 万像素的照片。')
           const data=await detect(image,true,item.flip)
           if(data.error)throw Error(data.error)
           return data
         }finally{URL.revokeObjectURL(image.src)}
       }
       const neutral=await measure(new Blob([await getAsset(item.id)]))
-      await progress('Tracking changed landmarks')
+      await progress('正在追踪变化的标志点')
       const target=await measure(file)
       const result=await fitBrowMotion(ctx,ctx.snapshot(),{neutral,target},progress)
-      await progress('Checking brow motion')
+      await progress('正在检查眉毛运动')
       return result
     }catch(e){
       if(e.name==='AbortError')return {cancelled:true}
@@ -287,9 +287,9 @@ export async function pickBrowMotion(ctx){
     }finally{window.removeEventListener('keydown',cancel,true)}
   })
   if(!fit||ctx.s!==original)return
-  if(fit.cancelled)return ctx.notify('Brow motion fit cancelled.')
+  if(fit.cancelled)return ctx.notify('眉毛运动拟合已取消。')
   if(!fit.info.changed)return ctx.notify(fit.info.reason)
   ctx.edit(s=>{s.head=fit.state.head},'commit',{panel:true})
-  if(ctx.s===original&&ctx.s.head===fit.state.head)ctx.notify('Fitted brow motion · Undo to restore')
+  if(ctx.s===original&&ctx.s.head===fit.state.head)ctx.notify('已拟合眉毛运动 · 撤销可恢复')
   return fit.info
 }

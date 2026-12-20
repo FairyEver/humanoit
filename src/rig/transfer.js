@@ -14,7 +14,7 @@ export function factorSkin(matrix,n){
   for(let i=0;i<n;i++)matrix[i*n+i]=matrix[i*n+i]*1.003+.02
   for(let k=0;k<n;k++){
     const o=k*n,d=matrix[o+k]
-    if(!(d>0))throw Error('The animation skin matrix is singular.')
+    if(!(d>0))throw Error('动画蒙皮矩阵为奇异矩阵。')
     const v=inv[k]=1/d
     let count=0
     for(let i=k+1;i<n;i++)if(Math.abs(matrix[o+i])>1e-14)active[count++]=i

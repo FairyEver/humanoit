@@ -43,7 +43,7 @@ export function createRegions(b){
   const nv=b.vertexCount*3,nj=b.jointNames.length*3,nr=b.rawNames.length
   function validate(file,{v,j,seam}){
     if(file.raw.length!==nr||v.length!==nv||j.length!==nj||seam.length&&seam.length!==nv)
-      throw Error('Invalid regional inputs')
+      throw Error('无效的区域输入')
   }
   return (masks,source,base,active,region,symmetry,type)=>{
     if(!active.length||active.length>3||!['Both','Shape','Skeleton'].includes(type)||
@@ -57,7 +57,7 @@ export function createRegions(b){
       regions.push(region.slice(0,-1)+(region.endsWith('_l')?'r':'l'))
     for(const name of regions){
       for(const id of masks.table[name].joints)
-        if(!Number.isInteger(id)||id<0||3*id>=nj)throw Error('Invalid joint mask')
+        if(!Number.isInteger(id)||id<0||3*id>=nj)throw Error('无效的关节遮罩')
     }
     return blendFields(masks,source,base,active,{global,regions},type)
   }

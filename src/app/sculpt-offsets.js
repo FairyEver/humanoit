@@ -3,10 +3,10 @@ import {neckSections} from '../survey/neck.js'
 
 export const sculptOffsets={
   ...profileOffsets,
-  shoulderSpan:['Shoulder breadth',-36,36],shoulderLevel:['Shoulder height',-40,40],neckLift:['Neck height',-22,22],
+  shoulderSpan:['肩宽',-36,36],shoulderLevel:['肩高',-40,40],neckLift:['颈部高度',-22,22],
   ...Object.fromEntries(neckSections.map(([id,label,max,,min=-max])=>[id,[label,min,max]])),
-  sternalDrop:['Sternum position',-16,16],pelvisLift:['Pelvis height',-24,24],pelvicSpan:['Pelvis breadth',-26,26],
-  calfLength:['Shin length',-40,40],headWidth:['Head breadth',-18,18],headDepth:['Head depth',-18,18],headHeight:['Head height',-18,18],
-  palmDepth:['Palm thickness',-6,6],heelWidth:['Heel breadth',-12,12],ballDepth:['Forefoot depth',-9,9],
-  innerAnkle:['Inner ankle',-8,8],outerAnkle:['Outer ankle',-8,8],forefoot:['Forefoot breadth',-14,14]
+  sternalDrop:['胸骨位置',-16,16],pelvisLift:['骨盆高度',-24,24],pelvicSpan:['骨盆宽度',-26,26],
+  calfLength:['小腿长度',-40,40],headWidth:['头部宽度',-18,18],headDepth:['头部深度',-18,18],headHeight:['头部高度',-18,18],
+  palmDepth:['手掌厚度',-6,6],heelWidth:['脚跟宽度',-12,12],ballDepth:['前脚掌厚度',-9,9],
+  innerAnkle:['内踝',-8,8],outerAnkle:['外踝',-8,8],forefoot:['前脚掌宽度',-14,14]
 }

@@ -19,7 +19,7 @@ async function attach(s,key,bytes,name){
   s.attachments[key]=await saveAsset(bytes,name,{bytes:bytes.byteLength})
 }
 export async function buildRig(ctx,mode){
-  if(!modes.includes(mode)||ctx.s.engine!=='epic')throw Error('Choose a supported MetaHuman rig.')
+  if(!modes.includes(mode)||ctx.s.engine!=='epic')throw Error('请选择支持的 MetaHuman 绑定。')
   const step=progress(ctx)
   ctx.motion.stop()
   const s=detachRig(ctx.snapshot())
@@ -28,15 +28,15 @@ export async function buildRig(ctx,mode){
     const m=ctx.fitIdentity(false,neutral)
     const rig=joinRig(posedRig(b,m),b,m,neutral.head)
     rig.skeleton.dispose()
-    await step('Calibrating the neutral body…')
+    await step('正在校准中性身体…')
     const body=await writeDNA(b,'body',m,neutral)
-    await step('Calibrating the face…')
+    await step('正在校准面部…')
     const face=await writeDNA(b,'face',m,neutral)
     if(mode==='shapes'){
-      const bytes=await fittedShapes(b.head,neutral.head,(i,n)=>step('Fitting expressions · '+i+' / '+n))
+      const bytes=await fittedShapes(b.head,neutral.head,(i,n)=>step('正在贴合表情 · '+i+' / '+n))
       await attach(s,'rigShapes',bytes,'expressions.ark.gz')
     }
-    await step('Saving rig data…')
+    await step('正在保存绑定数据…')
     await attach(s,'rigBody',body,'body.dna')
     await attach(s,'rigFace',face,'face.dna')
     s.rig={version:1,mode,signature:await rigSignature({...s,rig:{mode}}),
@@ -45,23 +45,23 @@ export async function buildRig(ctx,mode){
     await checkRig(normalizeProject(s,ctx.library),getAsset)
   }finally{ctx.draw();ctx.repaint()}
   await ctx.replace(s,{fit:false,keep:true,id:ctx.saveId,tab:'Pose',sub:'Rigging'})
-  ctx.notify('Rig ready · '+(mode==='shapes'?'1,185 joints and 51 expressions':'1,185 joints'))
+  ctx.notify('绑定就绪 · '+(mode==='shapes'?'1,185 个关节与 51 个表情':'1,185 个关节'))
 }
 export async function removeRig(ctx){
   const doc=detachRig(ctx.snapshot())
   await ctx.replace(doc,{fit:false,keep:true,id:ctx.saveId})
-  ctx.notify('Rig removed. Shape editing is available again.')
+  ctx.notify('已移除绑定，可再次编辑形态。')
 }
 // Fit the face directly for a game export without creating DNA files,
 // locking the editor or replacing the user's existing animation rig.
 export async function exportGame(ctx,name,onGarments){
-  if(ctx.s.engine!=='epic')throw Error('Choose a MetaHuman character for game export.')
+  if(ctx.s.engine!=='epic')throw Error('请选择 MetaHuman 角色以进行游戏导出。')
   const state=neutralState(ctx.snapshot()),step=progress(ctx)
   try{
-    await step('Preparing the game skeleton…')
+    await step('正在准备游戏骨骼…')
     const m=ctx.fitIdentity(false,state)
     const shapes=await transientShapes(ctx.runtime.root.head,state.head,
-      (i,n)=>step('Fitting expressions · '+i+' / '+n))
+      (i,n)=>step('正在贴合表情 · '+i+' / '+n))
     ctx.stage.update(m,{...state.look,shade:'studio'},false)
     return await withBakedHair(ctx,()=>glb(ctx.stage,name,ctx.resolution||2048,
       {state,shapes,game:true,progress:step},{onGarments}))
@@ -69,10 +69,10 @@ export async function exportGame(ctx,name,onGarments){
 }
 export async function exportAnimation(ctx,name,onGarments){
   const s=ctx.snapshot()
-  if(!s.rig)throw Error('Build a rig in Pose → Rigging first.')
+  if(!s.rig)throw Error('请先在 姿势 → 绑定 中构建绑定。')
   await checkRig(s,getAsset)
   const state=neutralState(s),step=progress(ctx)
-  await step('Reading the fitted rig…')
+  await step('正在读取已贴合的绑定…')
   const shapes=s.attachments.rigShapes?decodeShapes(await getAsset(s.attachments.rigShapes.id)):null
   const source=s.rig.options?.clip
   const motion=source?.id?{clip:await loadClip(source.id),start:source.start,end:source.end}:null

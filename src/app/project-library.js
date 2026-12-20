@@ -14,7 +14,7 @@ export async function tx(table,mode,fn,extra=[]){
   return new Promise((resolve,reject)=>{
     const t=db.transaction([table,...extra],mode),q=fn(t.objectStore(table),t)
     t.oncomplete=()=>resolve(q.result)
-    t.onabort=t.onerror=()=>reject(t.error||Error('Cannot access the project library'))
+    t.onabort=t.onerror=()=>reject(t.error||Error('无法访问项目库'))
   })
 }
 export async function listProjects(){return (await tx('projects','readonly',t=>t.getAll())).sort((a,b)=>b.updated-a.updated)}

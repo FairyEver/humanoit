@@ -28,13 +28,13 @@ export function writeJoint(ctx,s,id,field,values,mirror=ctx.poseMirror){
 }
 
 const segments={
-  upperarm:'upper arm',uparm:'upper arm',lowerarm:'forearm',lowarm:'forearm',
-  thigh:'thigh',upleg:'thigh',calf:'shin',lowleg:'shin',foot:'foot',clavicle:'collarbone'
+  upperarm:'上臂',uparm:'上臂',lowerarm:'前臂',lowarm:'前臂',
+  thigh:'大腿',upleg:'大腿',calf:'小腿',lowleg:'小腿',foot:'足部',clavicle:'锁骨'
 }
 export function boneLabel(start,end){
   const side=start.match(/^([lr])_|_([lr])$/)
   const label=segments[start.replace(/^[lr]_|_[lr]$/g,'')]
-  if(label&&side)return ((side[1]??side[2])==='l'?'Left ':'Right ')+label
+  if(label&&side)return ((side[1]??side[2])==='l'?'左侧':'右侧')+label
   return (start+' → '+end).replaceAll('_',' ')
 }
 
@@ -101,7 +101,7 @@ function gizmo(f,active,grip){
       '<path class="axis-line far" d="'+path(circle.slice(0,33))+'"/>'+
       '<path class="axis-line" d="'+path(circle.slice(32))+'"/>'+
       (active?'<circle class="twist-grip" cx="'+x+'" cy="'+y+'" r="4"/>':'')+
-      '<path data-pose-handle="twist" class="axis-target" d="'+path(circle)+'Z"><title>Drag to twist this bone</title></path></g>'
+      '<path data-pose-handle="twist" class="axis-target" d="'+path(circle)+'Z"><title>拖动以扭转此骨骼</title></path></g>'
   }
   let out=''
   for(const [k,{dir,tip,depth,label,color}] of f.arrows.entries()){
@@ -110,7 +110,7 @@ function gizmo(f,active,grip){
     const key='move'+k,d=path([add(f.origin,dir,8),tip])
     out+='<g class="pose-axis'+(active===key?' active':'')+'" style="--axis:'+color+'">'+
       '<path class="axis-line" '+(depth?'stroke-dasharray="4 4"':'')+' d="'+d+'"/>'+
-      '<path data-pose-handle="'+key+'" class="axis-target" d="'+d+'"><title>Move '+label+'</title></path>'+
+      '<path data-pose-handle="'+key+'" class="axis-target" d="'+d+'"><title>移动 '+label+'</title></path>'+
       '<path data-pose-handle="'+key+'" class="arrow-head" d="'+tipPath+'"/>'+
       '<text x="'+(tip[0]+dir[0]*10)+'" y="'+(tip[1]+dir[1]*10+4)+'">'+label+'</text></g>'
   }
@@ -141,8 +141,8 @@ function rotationDrag({at,r},origin,start){
 export function poseGizmo(ctx,root,reference=null){
   let active=null,finish,targets=[],bones=[],grip=-Math.PI/2
   const name=span('pose-picked'),readout=span('pose-readout')
-  const mirror=tool('FlipHorizontal2','Mirror paired joints',()=>{ctx.poseMirror=!ctx.poseMirror;ctx.repaint()},'pose-mirror')
-  const close=tool('X','Deselect (Esc)',()=>ctx.selectJoint(null))
+  const mirror=tool('FlipHorizontal2','镜像成对关节',()=>{ctx.poseMirror=!ctx.poseMirror;ctx.repaint()},'pose-mirror')
+  const close=tool('X','取消选择 (Esc)',()=>ctx.selectJoint(null))
   const bar=div('pose-float',div('pose-caption',name,mirror,close),readout)
   root.append(bar)
   bar.hidden=true
@@ -229,19 +229,19 @@ export function poseGizmo(ctx,root,reference=null){
       if(turn){
         const amount=clamp(turn.angle(d),-180,180)
         grip=turn.t+amount*rad
-        readout.textContent='Twist · '+amount.toFixed(1)+'°'
+        readout.textContent='扭转 · '+amount.toFixed(1)+'°'
         ctx.edit(s=>twist(s,amount),'drag')
         return
       }
       const a=f.arrows[k]
       const delta=key==='plane'?f.unproject(...d):a.vector.clone().multiplyScalar(dot(d,a.dir)*a.speed)
       const distance=key==='plane'?delta.length():delta.dot(a.vector)
-      readout.textContent=(key==='plane'?'Move':a.label)+'  '+(distance*100).toFixed(2)+' cm'
+      readout.textContent=(key==='plane'?'移动':a.label)+'  '+(distance*100).toFixed(2)+' cm'
       if(solve){
         ctx.edit(s=>solve(s,delta),'drag')
         const actual=point().sub(initial)
         const limited=key==='plane'?Math.hypot(...diff(f.pixels(actual),d))>3:Math.abs(actual.dot(a.vector)-distance)>.0025
-        readout.textContent=(limited?'Limit · ':'Move · ')+(actual.length()*100).toFixed(1)+' cm'
+        readout.textContent=(limited?'限制 · ':'移动 · ')+(actual.length()*100).toFixed(1)+' cm'
         return
       }
       const next=delta.applyQuaternion(f.inverse).toArray().map((n,j)=>clamp(base[j]+n,-4,4))

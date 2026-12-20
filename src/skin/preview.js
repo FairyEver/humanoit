@@ -8,7 +8,7 @@ export function previewSkin(stage,saved){
   let overrides=saved?skinValues(saved):{},tone
   const nav=document.createElement('nav')
   nav.className='sk-switch'
-  nav.innerHTML='<button>Body</button><button>Skin</button>'
+  nav.innerHTML='<button>体形</button><button>皮肤</button>'
   const [body,skin]=nav.children
   const view=cameraTools(stage,document.querySelector('#view'))
   let panel

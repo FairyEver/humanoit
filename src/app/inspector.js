@@ -5,10 +5,10 @@ import {attr,div,h,icon,info,tool} from './ui.js'
 // Optional valid() invalidates deleted objects. release() clears scene selection.
 export function propertyInspector(){
   let ctx
-  const clear=tool('X','Clear selection',()=>select(null))
-  const header=div('rail-title pg-panel-chrome',h('h2','',icon('SlidersHorizontal'),'Properties'),clear)
+  const clear=tool('X','清除选择',()=>select(null))
+  const header=div('rail-title pg-panel-chrome',h('h2','',icon('SlidersHorizontal'),'属性检查器'),clear)
   const content=div('property-content')
-  const root=attr(h('aside','inspector pg-particle-panel',header,content),{'aria-label':'Properties'})
+  const root=attr(h('aside','inspector pg-particle-panel',header,content),{'aria-label':'属性检查器'})
   let selection=null,bindings=[]
   function watch(fn){bindings.push(fn);fn()}
   function refresh(){
@@ -19,7 +19,7 @@ export function propertyInspector(){
     bindings=[]
     clear.hidden=!selection
     if(!selection){
-      content.replaceChildren(div('empty',icon('MousePointer2'),info('No selection')))
+      content.replaceChildren(div('empty',icon('MousePointer2'),info('未选择对象')))
       return
     }
     const {title,icon:ico}=selection

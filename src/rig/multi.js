@@ -14,7 +14,7 @@ export function multiWeightLayout(rig,b,m){
   let maximum=0,sets=1
   function store(list){
     const sum=list.reduce((v,a)=>v+a[1],0)
-    if(!Number.isFinite(sum)||sum<=0)throw Error('Invalid multi-weight vertex.')
+    if(!Number.isFinite(sum)||sum<=0)throw Error('多权重顶点无效。')
     for(const entry of list)entry[1]/=sum
     maximum=Math.max(maximum,list.length)
     return list.sort((a,b)=>b[1]-a[1]||a[0]-b[0])

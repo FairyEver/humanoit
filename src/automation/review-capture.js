@@ -9,7 +9,7 @@ import {previewFile} from './wizard.js'
 export async function captureBranch(ctx,nodeId,options){
   const portrait=nodeId==='head'||nodeId==='hair'
   if(!portrait&&nodeId!=='body'&&nodeId!=='clothing')
-    throw new CommandError('Choose Body, Head, Hair or Clothing for a review capture.')
+    throw new CommandError('请选择 Body、Head、Hair 或 Clothing 进行审核拍摄。')
   const {signal,guard}=options
   const {origin,s,stage,model}=ctx
   const edit=ctx.undo?.at(-1)
@@ -17,15 +17,15 @@ export async function captureBranch(ctx,nodeId,options){
     signal.throwIfAborted()
     guard()
     if(ctx.origin!==origin||ctx.s!==s||ctx.stage!==stage||ctx.model!==model||ctx.undo?.at(-1)!==edit)
-      throw new CommandError('The character changed. Capture the comparison again.')
-    if(!stage?.model)throw new CommandError('Wait for the character to finish loading.')
+      throw new CommandError('角色已更改。请重新拍摄对比图。')
+    if(!stage?.model)throw new CommandError('请等待角色加载完成。')
   }
   check()
   try{
     await Promise.all([stage.figure.surface.library.ready(),readyGarmentMaps(stage.figure.group)])
   }catch{
     check()
-    throw new CommandError('Check skin and clothing textures before capturing the comparison.')
+    throw new CommandError('拍摄对比图前请检查皮肤和服装贴图。')
   }
 
   // Native capture renders synchronously and restores the viewport in

@@ -23,7 +23,7 @@ export function viewDirections(){return directions.slice()}
 // Work on the L1 sphere so shared edges agree exactly across all eight faces.
 export function viewWeights(x,y,z,ids,weights){
   const d=Math.abs(x)+Math.abs(y)+Math.abs(z)
-  if(!(d>0&&Number.isFinite(d)))throw Error('Invalid hair view direction')
+  if(!(d>0&&Number.isFinite(d)))throw Error('无效的毛发视图方向')
   const sx=x<0?-1:1,sy=y<0?-1:1,sz=z<0?-1:1
   const ax=r*Math.abs(x)/d,ay=r*Math.abs(y)/d
   let i=Math.floor(ax),j=Math.floor(ay)

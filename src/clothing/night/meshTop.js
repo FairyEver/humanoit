@@ -4,8 +4,8 @@ export {cut} from './longTee.js'
 // The jersey lining is part of the torso cut. Only the arms use open net.
 export const regions={
   ...tee,
-  body:{...tee.body,name:'Lined body'},
-  sleeves:{name:'Fine mesh',fabric:'lace',color:'#161515',fit:{length:100,ease:0},
+  body:{...tee.body,name:'带里衣身'},
+  sleeves:{name:'细网眼',fabric:'lace',color:'#161515',fit:{length:100,ease:0},
     material:{opacity:.97,roughness:.85,laceScale:94,laceDensity:.56,weaveContrast:.04,weaveNormalStrength:.34}},
   seams:{...tee.seams,color:'#141214'}
 }

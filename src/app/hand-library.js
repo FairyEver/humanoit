@@ -14,11 +14,11 @@ export function handLibrary(ctx){
   })
   // The web editor holds the character pack in one browser tab. Park the
   // current project with its undo stack and reuse the same live workspace.
-  const open=()=>ctx.task('Opening crossed hands…',()=>{
+  const open=()=>ctx.task('正在打开交叉双手…',()=>{
     const state=crossedHands(stateFor('asian','epic',ctx.library))
     return ctx.replace(state,{newProject:true,tab:'Hands',sub:'Shape'})
   })
-  library.append(button('Open crossed hands study',open,'FilePlus2','hand-study',
-    'Open the paired pose and close-up lighting in a new project tab'))
+  library.append(button('打开交叉双手范例',open,'FilePlus2','hand-study',
+    '在新的项目标签页中打开配对姿势与特写灯光'))
   return library
 }

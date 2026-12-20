@@ -11,18 +11,18 @@ import {contentFiles} from '../../../services/content-catalog.mjs'
 export async function nativeFiles(report){
   if(!await companion.ensure('packages',{startup:true}))return
   if(report){
-    report('Checking Companion for updates…')
+    report('正在检查伴侣服务更新…')
     while(await companion.update(report)){
       await companion.checkNative(new AbortController().signal,['packages'])
       if(!await companion.ensure('packages',{startup:true}))return
     }
     if(!await companion.ensure('packages',{startup:true}))return
-    report('Checking local packages…')
+    report('正在检查本地扩展包…')
   }
   const [result,check]=await Promise.all([packageBase,characterBase].map(route=>companion.request('packages',route,{})))
   const known=key=>Object.hasOwn(files,key)
   if(result.ok&&check.status===404)return workspaceLibrary((await result.json()).present.filter(known))
-  if(!result.ok||!check.ok)throw Error('Update Companion to read local packages.')
+  if(!result.ok||!check.ok)throw Error('请更新伴侣服务以读取本地扩展包。')
   // The full inventory includes optional files. Require a verified hash for
   // every startup file so same-size corruption offers setup before boot.
   const verified=new Set((await check.json()).present)
@@ -33,7 +33,7 @@ export function packClientId(){
   return new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>{
       port1.close()
-      reject(Error('Close other editor tabs and reload to update the workspace service.'))
+      reject(Error('请关闭其他编辑器标签页并重新加载，以更新工作区服务。'))
     },5000)
     port1.onmessage=event=>{clearTimeout(timer);port1.close();resolve(event.data)}
     navigator.serviceWorker.controller.postMessage('humanoit-pack-client',[port2])
@@ -66,12 +66,12 @@ export function servePack(sw){
         if(key.startsWith('Tables/')||key.endsWith('.txt')||key.endsWith('.json'))tables.set(key,bytes.slice(0))
       }
       resolve(bytes)
-    }catch{reject(Error('Character file unavailable.'))}
+    }catch{reject(Error('角色文件不可用。'))}
     finally{active--;consume()}
   }
   function read(key){
     return new Promise((resolve,reject)=>{
-      if(!Object.hasOwn(files,key)||signal.aborted)throw Error('Unavailable package file.')
+      if(!Object.hasOwn(files,key)||signal.aborted)throw Error('扩展包文件不可用。')
       queue.push({key,resolve,reject})
       consume()
     })

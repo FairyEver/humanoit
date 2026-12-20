@@ -16,8 +16,8 @@ export function wardrobeVersion(items){
 
 const chartRegions=damageRegions({type:'stocking'}).filter(key=>key!=='whole')
 function vector(v){
-  if(!Array.isArray(v)||v.length!==3)throw Error('Invalid damage anchor.')
-  for(let i=0;i<3;i++)if(!Number.isFinite(v[i])||Math.abs(v[i])>10)throw Error('Invalid damage anchor.')
+  if(!Array.isArray(v)||v.length!==3)throw Error('破损定位点无效。')
+  for(let i=0;i<3;i++)if(!Number.isFinite(v[i])||Math.abs(v[i])>10)throw Error('破损定位点无效。')
   return v.slice()
 }
 const dimension=n=>Number.isFinite(n)&&n>0&&n<=1
@@ -26,23 +26,23 @@ const dimension=n=>Number.isFinite(n)&&n>0&&n<=1
 // mesh index and any deformed points have no meaning after a refit.
 function readMark(mark,ids){
   const {id,kind,side,region,width,length,progress,seed}=mark??{}
-  if(!Number.isSafeInteger(id)||id<1||ids.has(id))throw Error('Invalid or duplicate damage mark ID.')
+  if(!Number.isSafeInteger(id)||id<1||ids.has(id))throw Error('破损标记 ID 无效或重复。')
   ids.add(id)
   if(!['run','opening'].includes(kind)||!['l','r'].includes(side)||!chartRegions.includes(region)||
     !dimension(width)||!dimension(length)||!Number.isFinite(progress)||progress<0||progress>1||
-    !Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Invalid damage mark.')
+    !Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('破损标记无效。')
   const point=vector(mark.point),normal=vector(mark.normal),tangent=vector(mark.tangent)
   // Permit float32 roundoff while rejecting degenerate projection frames.
   const dot=normal[0]*tangent[0]+normal[1]*tangent[1]+normal[2]*tangent[2]
   if(Math.abs(Math.hypot(...normal)-1)>.01||Math.abs(Math.hypot(...tangent)-1)>.01||Math.abs(dot)>.01)
-    throw Error('Invalid damage anchor orientation.')
+    throw Error('破损定位点朝向无效。')
   const out={id,kind,side,region,point,normal,tangent,width,length,progress,seed}
   if(mark.pattern!==undefined){
     const {hole,run,stretch,dx,dy}=mark.pattern??{}
     if(!Number.isInteger(hole)||hole<0||hole>6||!Number.isInteger(run)||run<0||run>5||
         !Number.isFinite(stretch)||stretch<1||stretch>3||
         !Number.isFinite(dx)||Math.abs(dx)>.2||!Number.isFinite(dy)||Math.abs(dy)>.3)
-      throw Error('Invalid damage pattern.')
+      throw Error('破损图案无效。')
     out.pattern={hole,run,stretch,dx,dy}
   }
   return out
@@ -50,12 +50,12 @@ function readMark(mark,ids){
 
 export function normalizeDamageBake(value){
   if(value===undefined)return
-  if(value?.version!==1||value.chart!==1||![1,2].includes(value.generator))throw Error('Unsupported damage bake version.')
+  if(value?.version!==1||value.chart!==1||![1,2].includes(value.generator))throw Error('不支持的破损烘焙版本。')
   if(!Array.isArray(value.marks)||!value.marks.length||value.marks.length>MAX_DAMAGE_MARKS)
-    throw Error('A damage bake needs 1 to '+MAX_DAMAGE_MARKS+' marks.')
+    throw Error('一次破损烘焙需要 1 至 '+MAX_DAMAGE_MARKS+' 个标记。')
   const ids=new Set()
   const marks=Array.from(value.marks,m=>readMark(m,ids)).sort((a,b)=>a.id-b.id)
   const generator=marks.some(m=>m.pattern)?2:1
-  if(value.generator!==generator)throw Error('Inconsistent damage generator.')
+  if(value.generator!==generator)throw Error('破损生成器不一致。')
   return {version:1,chart:1,generator,marks}
 }

@@ -8,7 +8,7 @@ const base=import.meta.env?.BASE_URL||'./'
 const local={mode:'same-origin',credentials:'same-origin',redirect:'error',cache:'no-store'}
 function record(name){
   if(typeof name!=='string'||!Object.hasOwn(files,'Runtime/'+name))
-    throw Error('Unknown character package file.')
+    throw Error('未知的角色资源包文件。')
   return files['Runtime/'+name]
 }
 
@@ -19,7 +19,7 @@ export function runtimeURL(name,root=globalThis.conformRoot||base,image=true){
   if(root===base)return image&&/\.(jpg|webp|png)$/.test(name)?packImage(name,base+name):base+name
   const url=new URL(name,root)
   if(url.origin!==globalThis.location?.origin||url.username||url.password)
-    throw Error('Character files must come from the editor origin.')
+    throw Error('角色文件必须来自编辑器源。')
   return url.href
 }
 export function fetchRuntime(name,{root,signal}={}){
@@ -56,10 +56,10 @@ export async function readRuntime(name,{root,signal,onProgress}={}){
     return data
   }
   const response=await fetchRuntime(name,{root,signal})
-  if(!response.ok)throw Error('Character package file unavailable · '+name)
+  if(!response.ok)throw Error('角色资源包文件不可用 · '+name)
   if(!onProgress||!response.body){
     const data=new Uint8Array(await response.arrayBuffer())
-    if(!expectedHash(item,data.length))throw Error('Incompatible character package file · '+name)
+    if(!expectedHash(item,data.length))throw Error('角色资源包文件不兼容 · '+name)
     onProgress?.(1)
     return data
   }
@@ -71,12 +71,12 @@ export async function readRuntime(name,{root,signal,onProgress}={}){
     for(;;){
       const {value,done}=await reader.read()
       if(done)break
-      if(offset+value.length>bytes)throw Error('Oversized character package file · '+name)
+      if(offset+value.length>bytes)throw Error('角色资源包文件过大 · '+name)
       data.set(value,offset)
       offset+=value.length
       onProgress(offset/bytes)
     }
-    if(!expectedHash(item,offset))throw Error('Incomplete character package file · '+name)
+    if(!expectedHash(item,offset))throw Error('角色资源包文件不完整 · '+name)
     if(offset===bytes)return data
     onProgress(1)
     return data.slice(0,offset)
@@ -92,15 +92,15 @@ export async function readAthletic(){
   if(typeof window==='undefined'&&globalThis.process?.versions?.node)
     return installed('BodySources/Athletic.body')
   const response=await packFetch(base+'api/humanoit/athletic-body',local)
-  if(!response.ok)throw Error('Athletic body data unavailable')
+  if(!response.ok)throw Error('Athletic 身体数据不可用')
   return new Uint8Array(await response.arrayBuffer())
 }
 
 // The browser receives a decoded tile from the local server or web worker.
 // The original compressed source never needs to enter the material loader.
 export async function readBodyTile(index){
-  if(!Number.isInteger(index)||index<0||index>8)throw Error('Invalid body texture index')
+  if(!Number.isInteger(index)||index<0||index>8)throw Error('身体贴图索引无效')
   const response=await packFetch(base+'api/humanoit/body-detail/'+index,local)
-  if(!response.ok)throw Error('Body detail maps unavailable')
+  if(!response.ok)throw Error('身体细节贴图不可用')
   return new Uint8Array(await response.arrayBuffer())
 }

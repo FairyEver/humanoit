@@ -14,65 +14,65 @@ function pad(t){
 // Inner turns rotate the front of each lip toward the seam, tapering off
 // before the wet contact. Shared motion of the seam keeps the seal intact.
 export const lipProfiles=[
-  ['upperCentrePad','Central pad volume',({x,u,d},v)=>{
+  ['upperCentrePad','中央唇垫体积',({x,u,d},v)=>{
     const w=pad(x/10)
     v.y=-.88*w*pad(d/7)
     v.z=1.9*w*pad((u-.45)/1.09)
   }],
-  ['upperWingPad','Upper side pad volume',({x,u},v)=>{
+  ['upperWingPad','上唇侧垫体积',({x,u},v)=>{
     const w=pad((x-11)/13)
     v.y=.92*w*pad((u-.9)/1.2)
     v.z=1.75*w*pad((u-.55)/1.18)
   }],
-  ['lowerPairPad','Lower paired pad volume',({x,l},v)=>{
+  ['lowerPairPad','下唇成对唇垫体积',({x,l},v)=>{
     const w=pad((x-7.5)/12)
     v.y=-.93*w*pad((l-.86)/.94)
     v.z=2.1*w*pad((l-.56)/1.01)
   }],
-  ['lowerCleft','Lower pad separation',({x,l},v)=>{
+  ['lowerCleft','下唇垫间距',({x,l},v)=>{
     const w=pad(x/6.7)
     v.y=.5*w*pad((l-.9)/.93)
     v.z=-1.25*w*pad((l-.56)/.9)
   }],
-  ['upperConvexity','Upper roundness',({x,u},v)=>{
+  ['upperConvexity','上唇圆润度',({x,u},v)=>{
     // Ease off over the separate side pad, where a smile already draws
     // the thin lateral upper lip sharply back toward the oral cavity.
     v.z=1.42*pad((u-.5)/.8)*(1-.22*ease((x-5)/7))
   }],
-  ['lowerConvexity','Lower roundness',({l},v)=>{
+  ['lowerConvexity','下唇圆润度',({l},v)=>{
     v.z=1.7*pad((l-.53)/.76)
   }],
-  ['lowerShelf','Lower lip shelf',({x,l},v)=>{
+  ['lowerShelf','下唇唇台',({x,l},v)=>{
     // The ledge runs broadly across the centre before narrowing at the
     // corners. Lift the roll slightly as its leading face comes forward.
     const w=1-ease((x-7)/13)
     v.y=.46*w*pad((l-.99)/.69)
     v.z=1.6*w*pad((l-.89)/.65)
   }],
-  ['lowerUndercut','Break below shelf',({x,below},v)=>{
+  ['lowerUndercut','唇台下方转折',({x,below},v)=>{
     // below stays in millimetres so thinning the outer lip cannot squeeze
     // the transition to the chin into a crease a single triangle wide.
     v.z=-1.55*(1-ease((x-8)/13))*pad((below-3.4)/6.5)
   }],
-  ['upperInnerRoll','Upper inner roll',({u},v)=>{
+  ['upperInnerRoll','上唇内卷',({u},v)=>{
     const w=pad((u-.29)/.58)
     v.y=-.46*w
     v.z=.87*w
   }],
-  ['lowerInnerRoll','Lower inner roll',({l},v)=>{
+  ['lowerInnerRoll','下唇内卷',({l},v)=>{
     const w=pad((l-.25)/.5)
     v.y=.57*w
     v.z=1.12*w
   }],
   // A broad swept seam can be adjusted independently of the central
   // tubercle. Both walls move together to avoid introducing a slit.
-  ['sealWing','Outer seam curve',({x,d},v)=>{
+  ['sealWing','外侧唇缝曲线',({x,d},v)=>{
     v.y=1.75*pad((x-14)/11)*pad(d/10)
   }],
-  ['bowNotch','Central bow notch',({x,u},v)=>{
+  ['bowNotch','中央唇峰凹陷',({x,u},v)=>{
     v.y=-1.1*pad(x/5.7)*pad((u-1)/1.15)
   }],
-  ['lipCornerTaper','Corner taper',({x,d},v)=>{
+  ['lipCornerTaper','嘴角收窄',({x,d},v)=>{
     const w=pad((x-19)/11)
     v.y=-.42*d*w*pad(d/13)
     v.z=-.75*w*pad(d/10)

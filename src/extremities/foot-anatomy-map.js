@@ -5,7 +5,7 @@ export function footCageMap(body,fit,side){
   const {anchor,baseIndex,indices}=body
   const sign=side==='left'?1:-1,uv=fit[side]?.map
   const count=fit.position?.length/3
-  const mismatch=()=>{throw Error('Footsie 2 requires the matching Humanoit body topology.')}
+  const mismatch=()=>{throw Error('Footsie 2 需要匹配的 Humanoit 身体拓扑。')}
   if(!anchor||!baseIndex||!indices||!uv||!Number.isInteger(count)||!count||!fit.tri?.length)mismatch()
   const levels=[]
   for(let k=0;k<indices.length;k+=3){

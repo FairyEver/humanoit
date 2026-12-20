@@ -3,8 +3,8 @@ import {clamp} from '../math/mesh.js'
 import {footwear} from './floor.js'
 
 const positions={front:[0,0],threeQuarter:[.65,.072],left:[Math.PI*.5,0],back:[Math.PI,0],right:[-Math.PI*.5,0],top:[0,Math.PI/2],bottom:[0,-Math.PI/2]}
-export const views={front:'Front',threeQuarter:'Three-quarter',left:'Left',right:'Right',back:'Back',top:'Top',bottom:'Bottom'}
-export const crops={full:'Full body',far:'Far',head:'Head',eyes:'Eyes',mouth:'Mouth',torso:'Torso',hips:'Hips',handPair:'Both hands',hands:'Hand',legs:'Legs',feet:'Feet'}
+export const views={front:'正面',threeQuarter:'四分之三侧',left:'左侧',right:'右侧',back:'背面',top:'顶视',bottom:'底视'}
+export const crops={full:'全身',far:'远景',head:'头部',eyes:'眼部',mouth:'口部',torso:'躯干',hips:'臀部',handPair:'双手',hands:'手部',legs:'腿部',feet:'足部'}
 export function readViewpoint(view){
   const point=a=>Array.isArray(a)&&a.length===3&&[0,1,2].every(i=>Number.isFinite(a[i])&&Math.abs(a[i])<10000)
   if(!point(view?.position)||!point(view?.target))return null
@@ -252,12 +252,12 @@ export function cameraTools(stage,host){
     return true
   }
   function name(){
-    if(stage.cropDepth||!stage.camera.up.equals(T.Object3D.DEFAULT_UP))return 'Custom'
+    if(stage.cropDepth||!stage.camera.up.equals(T.Object3D.DEFAULT_UP))return '自定义'
     const az=orbit.getAzimuthalAngle(),el=Math.PI/2-orbit.getPolarAngle()
     for(const [k,[a,e]] of Object.entries(positions)){
       if(Math.abs(Math.atan2(Math.sin(a-az),Math.cos(a-az)))<.024&&Math.abs(e-el)<.09)return views[k]
     }
-    return 'Custom'
+    return '自定义'
   }
   const onStart=()=>{stop();stage.onInteraction?.()}
   orbit.addEventListener('start',onStart)

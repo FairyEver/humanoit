@@ -5,7 +5,7 @@ import {handles,workspaceLock} from './handles.js'
 function fromTab(client,present){
   return {present,async read(key){
     // Library items may be installed after the workspace opened.
-    if(!present.includes(key)&&!contentFiles.has(key))throw Error('Missing package file.')
+    if(!present.includes(key)&&!contentFiles.has(key))throw Error('缺少扩展包文件。')
     const {port1,port2}=new MessageChannel()
     return new Promise((resolve,reject)=>{
       const timeout=setTimeout(()=>finish(),30000)
@@ -13,7 +13,7 @@ function fromTab(client,present){
         clearTimeout(timeout)
         port1.close()
         if(bytes instanceof ArrayBuffer)resolve(new Blob([bytes]))
-        else reject(Error('Companion unavailable.'))
+        else reject(Error('伴侣服务不可用。'))
       }
       port1.onmessage=event=>finish(event.data)
       client.postMessage({type:'humanoit-pack-file',key},[port2])
@@ -54,7 +54,7 @@ self.addEventListener('fetch',event=>{
     const owner=held.find(lock=>lock.name===workspaceLock)
     if(!owner)return new Response(null,{status:403})
     const pack=await handles(store=>store.get('pack'))
-    if(!pack?.native)throw Error('Connect Companion first.')
+    if(!pack?.native)throw Error('请先连接伴侣服务。')
     return packResponse(fromTab(await self.clients.get(pack.client),pack.present),path)
-  })().catch(()=>new Response('Private character data unavailable',{status:404})))
+  })().catch(()=>new Response('私有角色数据不可用',{status:404})))
 })

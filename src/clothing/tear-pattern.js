@@ -15,7 +15,7 @@ export function mergedCut(first,second){
 // The draw pass consumes this very same rest-space frame. A signed depth
 // window stops a stamp on the shin from reappearing on the back of the leg.
 export function preparePattern(run,pattern){
-  if(!stockingDetail)throw Error('This tear pattern needs the Stocking detail package. See Settings → Packages.')
+  if(!stockingDetail)throw Error('此破损版型需要“丝袜细节”资源包。请前往“设置 → 资源包”。')
   const {hole,stretch}=pattern
   run.pattern=pattern
   const [u,v]=anchors[hole]

@@ -34,7 +34,7 @@ export function jacketBuilder(frame){
       }
       const indices=new Uint32Array(size)
       for(const {name,start} of groups)indices.set(faces.get(name),start)
-      if(!positions.every(Number.isFinite)||!uv.every(Number.isFinite))throw Error('A tailored panel has invalid coordinates.')
+      if(!positions.every(Number.isFinite)||!uv.every(Number.isFinite))throw Error('一个西装裁片的坐标无效。')
       return {positions:new Float32Array(positions),uv:new Float32Array(uv),indices,regions,groups}
     }
   }

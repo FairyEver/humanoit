@@ -45,7 +45,7 @@ export function clothSheet(cut,s){
     const local=i-start
     let u=local%(w+1),v=Math.floor(local/(w+1))
     if(v>h){
-      if(!tree.closest(...cut.positions.subarray(3*i,3*i+3),Infinity,null))throw Error('Unbound cloth trim')
+      if(!tree.closest(...cut.positions.subarray(3*i,3*i+3),Infinity,null))throw Error('未绑定的布料饰边')
       const f=tree.face,a=indices[f]-start,b=indices[f+1]-start,c=indices[f+2]-start
       if(hanging){
         trim.set([a+start,b+start,c+start],3*(i-border))

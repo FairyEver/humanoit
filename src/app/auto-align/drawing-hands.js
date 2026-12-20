@@ -232,7 +232,7 @@ export async function refineHands(ctx,state,views,progress){
     if(rest&&folded(body.triangles,rest,m.restPositions,body.vertexCount))return
     candidates.push({s,cost})
   }
-  await solve(fit,evaluate,()=>progress('Fitting wrists, thumbs and fingertips'))
+  await solve(fit,evaluate,()=>progress('正在拟合手腕、拇指与指尖'))
   // Check the best pose first. An earlier iteration can still improve
   // the fit if the final one closes the space between two fingers.
   for(const {s} of candidates.sort((a,b)=>a.cost-b.cost)){

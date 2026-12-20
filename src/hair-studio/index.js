@@ -188,7 +188,7 @@ export function hairStudio(body,parent){
       return
     }
     view.useContact(preview.contact,preview.contactSlots,preview.strandOrder)
-    if(motion&&motion.length!==view.motion.image.data.length)throw Error('Hair guides changed during playback. Rebuild Dynamic.')
+    if(motion&&motion.length!==view.motion.image.data.length)throw Error('播放期间头发引导线发生了变化，请重建动力学。')
     if(motion){
       view.motion.image.data.set(motion)
       view.motion.needsUpdate=true
@@ -304,7 +304,7 @@ export function hairStudio(body,parent){
     // the fitted scalp once, so each expression keeps the same strands.
     const head=m.preview?.scalp??m.head??m.rest?.head
     if(s.cut==='custom'){
-      if(!asset)throw Error('Reopen the project file containing this wig.')
+      if(!asset)throw Error('请重新打开包含此假发的项目文件。')
       validateGroomAsset(s,asset)
       const next=asset.strandOnly?'strands':JSON.stringify(s.fit)
       if(shapeKey!==next){
@@ -316,7 +316,7 @@ export function hairStudio(body,parent){
         }
       }
       if(s.pending)return
-      if(!asset.src)throw Error('Approve this shape before editing strands.')
+      if(!asset.src)throw Error('请先确认此形状，再编辑发丝。')
     }else if(source)clear()
     if(base?.cut!==s.cut){
       base=s.cut==='custom'?{...asset,cut:s.cut}:{...preset(s.cut),cut:s.cut}
@@ -335,7 +335,7 @@ export function hairStudio(body,parent){
     const roots=new Float32Array(base.roots.length)
     bind(roots,head)
     const {cut,density,length,part,volume,curl,clump,frizz,hold,zones,edits}=s
-    if(!Number.isInteger(density)||density<1||density>20000||!knownCut(cut))throw Error('Invalid hair preset or strand count.')
+    if(!Number.isInteger(density)||density<1||density>20000||!knownCut(cut))throw Error('无效的发型预设或发丝数量。')
     const geometryEdits=edits.filter(e=>e.op!=='Tint'&&e.op!=='Untint')
     const next=JSON.stringify([cut,density,length,part,volume,curl,clump,frizz,hold,zones,geometryEdits,s.curlGuides,s.endHeight,s.tipVariation])
     const layers=m.preview?null:surfaces(m)
@@ -402,7 +402,7 @@ export function hairStudio(body,parent){
   function bakeInput(frame,settings){
     fitMotion(frame,settings)
     if(settings.renderMode!=='strands'&&typeof Worker!=='undefined'&&!session.bake)
-      throw Error('The hairstyle changed during motion setup. Restart Dynamic.')
+      throw Error('运动设置期间发型已更改，请重新启动力学。')
     if(settings.renderMode!=='strands'&&session.bake){
       const {rig,key:lockKey}=session.bake
       return {settings,rig,lockKey,scale:frame.head.scale}

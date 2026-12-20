@@ -2,13 +2,13 @@
 // the character's left. The editor projects their real right-side partners.
 export const groups={
   Eyes:[
-    [3896,'Outer corner',22],[4009,'Inner corner',17],[4050,'Upper lid',16],[7636,'Lower lid',16],
-    [7547,'Inner crease',11],[7518,'Outer crease',12],[4032,'Inner lash line',10],[3988,'Upper lash line',10],[3913,'Outer lash line',10],[3952,'Inner lower rim',11],[3899,'Outer lower rim',10]],
-  Brows:[[5117,'Brow head',22],[5120,'Brow arch',26],[5118,'Brow tail',23],[16044,'Glabella',22],[2949,'Forehead',55],[2947,'Forehead curve',56],[2943,'Brow ridge',34],[23051,'Temple',46]],
-  Nose:[[2935,'Bridge',25],[9819,'Root',18],[22588,'Sidewall',26],[17064,'Dorsum',24],[17088,'Tip',22],[7171,'Nostril rim',15],[11233,'Wing base',19],[11424,'Wing',19],[17148,'Base',18]],
-  Lips:[[6135,'Corner',24],[12104,'Cupid’s bow',14],[6155,'Bow peak',13],[6099,'Upper contour',15],[6405,'Lip line',16],[12691,'Lip seal',17],[3121,'Lower contour',16],[12071,'Lower lip',18],[15046,'Chin fold',34],[7260,'Dimple',24]],
-  Contour:[[5111,'Upper cheek',46],[9921,'Cheek width',51],[3667,'Smile line',30],[5369,'Lower cheek',47],[9318,'Mid cheek',38],[10376,'Cheek contour',38],[23185,'Jaw edge',55],[23430,'Jaw slope',55],[10895,'Chin curve',55],[2977,'Chin base',56],[5339,'Jaw angle',63],[10985,'Jawline',51],[5542,'Chin side',39],[16958,'Chin tip',42],[2982,'Under chin',38]],
-  Ears:[[8143,'Upper helix',34],[8020,'Lower helix',24],[22111,'Tragus',17],[4384,'Lobe',22]]
+    [3896,'外眼角',22],[4009,'内眼角',17],[4050,'上眼睑',16],[7636,'下眼睑',16],
+    [7547,'内眼褶',11],[7518,'外眼褶',12],[4032,'内侧睫毛线',10],[3988,'上睫毛线',10],[3913,'外侧睫毛线',10],[3952,'内侧下睑缘',11],[3899,'外侧下睑缘',10]],
+  Brows:[[5117,'眉头',22],[5120,'眉峰',26],[5118,'眉尾',23],[16044,'眉间',22],[2949,'额头',55],[2947,'额弧',56],[2943,'眉骨',34],[23051,'太阳穴',46]],
+  Nose:[[2935,'鼻梁',25],[9819,'鼻根',18],[22588,'鼻侧壁',26],[17064,'鼻背',24],[17088,'鼻尖',22],[7171,'鼻孔缘',15],[11233,'鼻翼基底',19],[11424,'鼻翼',19],[17148,'鼻底',18]],
+  Lips:[[6135,'嘴角',24],[12104,'唇峰',14],[6155,'唇峰顶',13],[6099,'上唇轮廓',15],[6405,'唇线',16],[12691,'闭唇线',17],[3121,'下唇轮廓',16],[12071,'下唇',18],[15046,'颏唇沟',34],[7260,'酒窝',24]],
+  Contour:[[5111,'上颊',46],[9921,'颧宽',51],[3667,'笑纹',30],[5369,'下颊',47],[9318,'中颊',38],[10376,'颊部轮廓',38],[23185,'下颌缘',55],[23430,'下颌斜度',55],[10895,'下巴曲线',55],[2977,'下巴基底',56],[5339,'下颌角',63],[10985,'下颌线',51],[5542,'下巴侧面',39],[16958,'下巴尖',42],[2982,'下巴下方',38]],
+  Ears:[[8143,'上耳轮',34],[8020,'下耳轮',24],[22111,'耳屏',17],[4384,'耳垂',22]]
 }
 export const curves={
   Eyes:[[4009,4032,3988,3913,3896,3899,7636,3952,4009],[7547,7518]],
@@ -30,5 +30,5 @@ export function newPoints(head,layer,id,mirror){
 export function locationName(head,id){
   const pair=head.mirrorVertex(id)
   const d=definition.get(id)??definition.get(pair)
-  return d?d.label+(id===pair?'':definition.has(id)?' · L':' · R'):'Surface '+id
+  return d?d.label+(id===pair?'':definition.has(id)?' · 左':' · 右'):'表面点 '+id
 }

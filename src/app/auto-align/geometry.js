@@ -18,7 +18,7 @@ export function register(rows,face){
   const height=(c*dot+s*cross)/energy
   const x=tx-height*(c*sx-s*sy),y=ty-height*(s*sx+c*sy)
   if(!(height>=.01&&height<=100&&Math.abs(x)<=100&&Math.abs(y)+height/2<=100))
-    throw Error('Could not register this view. Check the angle and crop.')
+    throw Error('无法配准此视图。请检查角度与裁剪。')
   return {placement:face?{x,y,height,rotation:-angle*180/Math.PI}:{x,y:y-height/2,height},
     transform:p=>({x:x+height*(c*p.x-s*p.y),y:y+height*(s*p.x+c*p.y)})}
 }

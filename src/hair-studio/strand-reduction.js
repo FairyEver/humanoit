@@ -83,7 +83,7 @@ export function projectStrands(input,axes,delta){
       }
     }
   }
-  if(index!==total)throw Error('Invalid strand subdivision count')
+  if(index!==total)throw Error('无效的发丝细分数量')
   starts[count]=index
   return {x,y,z,width,arc,pigment,phase,starts,extent,axes}
 }
@@ -198,7 +198,7 @@ export function reduceStrands(samples,weights,budget,{threshold=.047,guard=0,bia
     for(let j=a+1;j<=b;j++){
       if(j!==b&&(costs[j]<cut||costs[j]===cut&&ties--<=0))continue
       const q=phase[left],p=i*N+(q/fractions|0),steps=phase[j]-q
-      if(steps>63||steps<=0||size>=budget)throw Error('Invalid reduced strand interval')
+      if(steps>63||steps<=0||size>=budget)throw Error('无效的简化发丝区间')
       words[size*2]=(spatial?spatialBend:0)|(p<<10)|((q%fractions)<<6)|steps
       words[size*2+1]=spatial?fitArch(x,y,z,left,j):fitBend(x,y,left,j)
       // Actual midpoint of both curved endpoints, expressed relative to

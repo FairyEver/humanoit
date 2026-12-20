@@ -7,7 +7,7 @@ export function bindFaceModel(db,model){
   const patches=model.patches.map((p,i)=>{
     const template=db.patches[i]
     if(template?.id!==p.id||template.modes!==p.modes||template.ids.length!==p.ids.length||
-      !template.ids.every((v,k)=>v===p.ids[k]))throw Error('Face regions do not match the loaded template.')
+      !template.ids.every((v,k)=>v===p.ids[k]))throw Error('面部区域与已加载模板不匹配。')
     const origin=new Float32Array(3)
     for(const v of p.ids)for(let k=0;k<3;k++)origin[k]+=mean[3*v+k]
     for(let k=0;k<3;k++)origin[k]/=p.ids.length

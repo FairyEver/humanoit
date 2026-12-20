@@ -11,12 +11,12 @@ const sizes={min:32,max:8192,maxArea:4096*4096*2}
 export async function bitmap(bytes){
   const data=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes)
   const is=(i,...p)=>p.every((v,j)=>data[i+j]===v)
-  if(!is(0,137,80,78,71,13,10,26,10)&&!is(0,255,216,255)&&!(is(0,82,73,70,70)&&is(8,87,69,66,80)))throw Error('Choose a PNG, JPEG or WebP texture.')
-  if(data.length>40e6)throw Error('Choose a texture under 40 MB.')
+  if(!is(0,137,80,78,71,13,10,26,10)&&!is(0,255,216,255)&&!(is(0,82,73,70,70)&&is(8,87,69,66,80)))throw Error('请选择 PNG、JPEG 或 WebP 贴图。')
+  if(data.length>40e6)throw Error('请选择小于 40 MB 的贴图。')
   const image=await createImageBitmap(new Blob([data]),{colorSpaceConversion:'none',premultiplyAlpha:'none'})
   if(Math.min(image.width,image.height)<sizes.min||Math.max(image.width,image.height)>sizes.max||image.width*image.height>sizes.maxArea){
     image.close()
-    throw Error('Use a texture from 32 px to 8K, up to 32 megapixels.')
+    throw Error('贴图尺寸需在 32 px 至 8K 之间，且不超过 3200 万像素。')
   }
   return image
 }
@@ -44,7 +44,7 @@ function texture(images,kind,maxTextureSize,forceSize){
     }
   }
   const map=new T.CanvasTexture(target)
-  map.name=['Custom base color','Custom tangent normal','Custom roughness cavity occlusion'][kind]
+  map.name=['自定义基础色','自定义切线法线','自定义粗糙度腔隙遮蔽'][kind]
   if(kind===0)map.colorSpace=T.SRGBColorSpace
   map.anisotropy=4
   return map
@@ -66,7 +66,7 @@ function reliefMaps(groups,maxTextureSize){
     layer.dispose()
   }
   const map=new T.DataArrayTexture(data,2*size,size,depth)
-  map.name='Custom tangent and surface detail'
+  map.name='自定义切线与表面细节'
   map.generateMipmaps=true;map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter
   map.anisotropy=4;map.needsUpdate=true
   return {map,maskIndex:depth-1}

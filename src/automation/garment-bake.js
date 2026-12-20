@@ -6,9 +6,9 @@ import {versionOf} from './outfit.js'
 // the garment. A job handle is valid for one grant and one worn instance.
 const jobs=new WeakMap()
 const messages={
-  stale:'The garment, pose or editor changed. Inspect the layer before baking again.',
-  error:'Could not bake this garment. Check pins, panel placement and the local NeDO service in the editor.',
-  cancelled:'Bake cancelled. No new drape was applied.'
+  stale:'服装、姿势或编辑器已更改。重新烘焙前请检查图层。',
+  error:'无法烘焙此服装。请检查编辑中的固定点、面板摆放和本地 NeDO 服务。',
+  cancelled:'烘焙已取消。未应用新的垂坠效果。'
 }
 
 function report(ctx,item,job){
@@ -29,32 +29,32 @@ function report(ctx,item,job){
 
 export function run(ctx,name,args,{signal,transfer}){
   const {s,origin,clothing}=ctx
-  if(s.engine!=='epic')throw new CommandError('Choose a MetaHuman character to bake a garment.')
+  if(s.engine!=='epic')throw new CommandError('请选择 MetaHuman 角色以烘焙服装。')
   const item=s.wardrobe?.items.find(i=>i.id===args.id)
-  if(!item?.pattern)throw new CommandError('Choose a worn sewn pattern from humanoit_list_outfit.')
+  if(!item?.pattern)throw new CommandError('请从 humanoit_list_outfit 中选择一个穿着的缝合纸样。')
   const prior=jobs.get(item)
   const current=prior&&prior.transfer===transfer&&prior.origin===origin?prior:null
-  if(args.job&&args.job!==current?.id)throw new CommandError('Unknown garment bake. Check status by layer id.')
+  if(args.job&&args.job!==current?.id)throw new CommandError('未知的服装烘焙。请按图层 id 检查状态。')
   if(name==='humanoit_garment_bake_status'){
     // A manual rebake can replace a completed assistant job in the same tab.
     const latest=args.job||current?.status==='baking'||current?.drape===item.drape
     return report(ctx,item,latest?current:null)
   }
   if(name==='humanoit_cancel_garment_bake'){
-    if(current?.status!=='baking')throw new CommandError('This garment bake is no longer running.')
+    if(current?.status!=='baking')throw new CommandError('此服装烘焙已不再运行。')
     current.cancel.abort()
     return report(ctx,item,current)
   }
-  if(name!=='humanoit_bake_garment')throw new CommandError('Unknown garment bake command.')
-  if(versionOf(ctx)!==args.version)throw new CommandError('Outfit changed. Read humanoit_list_outfit again.')
-  if(!item.visible||s.look.clothing===false)throw new CommandError('Show the garment before baking.')
-  if(clothing.baking)throw new CommandError('Wait for the clothing bake to finish.')
+  if(name!=='humanoit_bake_garment')throw new CommandError('未知的服装烘焙命令。')
+  if(versionOf(ctx)!==args.version)throw new CommandError('穿搭已更改。请重新读取 humanoit_list_outfit。')
+  if(!item.visible||s.look.clothing===false)throw new CommandError('烘焙前请显示服装。')
+  if(clothing.baking)throw new CommandError('请等待布料烘焙完成。')
   if(ctx.motion?.active||ctx.motion?.dynamic||ctx.motion?.baking||clothing.pattern||ctx.footLift?.active)
-    throw new CommandError('Stop animation and exit Pattern or foot inspection before baking.')
+    throw new CommandError('烘焙前请停止动画并退出 Pattern 或足部检查。')
   if(!item.pattern.pins.length&&!item.pattern.panels.some(panel=>panel.points.some(point=>point.pin)))
-    throw new CommandError('Add a pin or pinned edge to the pattern before baking.')
+    throw new CommandError('烘焙前请为纸样添加固定点或固定边缘。')
   if(!web&&typeof location!=='undefined'&&!['127.0.0.1','localhost','[::1]'].includes(location.hostname))
-    throw new CommandError('Open the local editor to use the garment solver.')
+    throw new CommandError('请打开本地编辑器以使用服装求解器。')
 
   const cancel=new AbortController()
   const job={id:crypto.randomUUID(),status:'baking',progress:0,cancel,origin,transfer,drape:item.drape}

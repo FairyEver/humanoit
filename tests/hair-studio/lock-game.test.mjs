@@ -138,7 +138,7 @@ test('an example is explicit, an incompatible supplied clip is rejected',async()
   assert.equal(clip.sample,true)
   const {bones}=gameRig(bake,clip,true)
   assert.ok(bones[1].translations[45]>bones[1].translations[0])
-  await assert.rejects(gamePackage(bake,fibers,look,'Bad',{motion:[new Float32Array(1),motion[1]]}),/animation/)
+  await assert.rejects(gamePackage(bake,fibers,look,'Bad',{motion:[new Float32Array(1),motion[1]]}),/动画/)
 })
 
 test('a 10 Hz periodic clip closes at exactly five seconds and a labeled solver sample stays untouched',()=>{

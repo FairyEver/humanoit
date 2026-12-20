@@ -49,7 +49,7 @@ function near(t,grid,u,v){
   return found
 }
 function uvTable(mesh,t,grid){
-  if(!mesh.uv.length||mesh.tex.some(i=>i<0))throw Error('Missing UVs. Choose original point order if this mesh still follows the template.')
+  if(!mesh.uv.length||mesh.tex.some(i=>i<0))throw Error('缺少 UV。如果此网格仍遵循模板，请选择原始点顺序。')
   const transforms=[[1,0,'original'],[2,0,'packed atlas']]
   if(t.slot==='body')transforms.push([1,1,'body tile'])
   // V may have been inverted by a glTF exporter.
@@ -65,25 +65,25 @@ function uvTable(mesh,t,grid){
   if(score)for(const id of mesh.tex){
     if(table[id])continue
     const found=get(id)
-    if(!found)throw Error('UV '+(id+1)+' differs from the template. Restore the UVs or use original point order.')
+    if(!found)throw Error('UV '+(id+1)+' 与模板不一致。请恢复 UV 或使用原始点顺序。')
     table[id]=found
   }
-  if(!score)throw Error('This UV set does not match the selected template. Restore the UVs or use original point order.')
+  if(!score)throw Error('此 UV 集与所选模板不匹配。请恢复 UV 或使用原始点顺序。')
   return {table,mode}
 }
 export function matchTemplate(mesh,t,{byUV=true,seamToleranceCm=.01}={}){
   const n=mesh.positions.length/3,src=mesh.triangles
-  if(src.length!==t.triangleCount*3||n<t.count)throw Error('This part needs '+t.count.toLocaleString('en-US')+' template points and '+t.triangleCount.toLocaleString('en-US')+' triangles. Found '+n.toLocaleString('en-US')+' and '+(src.length/3).toLocaleString('en-US')+'.')
+  if(src.length!==t.triangleCount*3||n<t.count)throw Error('此部件需要 '+t.count.toLocaleString('en-US')+' 个模板点和 '+t.triangleCount.toLocaleString('en-US')+' 个三角形。实际找到 '+n.toLocaleString('en-US')+' 个点和 '+(src.length/3).toLocaleString('en-US')+' 个三角形。')
   const {triangles,grid}=indexLayout(t)
   const {table,mode}=byUV?uvTable(mesh,t,grid):{mode:'point order'}
   const map=new Int32Array(n).fill(-1),used=new Uint8Array(t.faces.length/4)
   if(!byUV){
     if(n===t.count)for(let i=0;i<n;i++)map[i]=i
     else if(n===t.vertex.length)map.set(t.vertex)
-    else throw Error('The point count changed. Use the original UVs to join split seams.')
+    else throw Error('点数已变化。请使用原始 UV 以合并拆分的接缝。')
   }
   function assign(source,dest){
-    if(map[source]!==-1&&map[source]!==dest)throw Error('UVs map one point to multiple template vertices. Check the seams and vertex order.')
+    if(map[source]!==-1&&map[source]!==dest)throw Error('UV 将一个点映射到多个模板顶点。请检查接缝和顶点顺序。')
     map[source]=dest
   }
   if(byUV){
@@ -112,7 +112,7 @@ export function matchTemplate(mesh,t,{byUV=true,seamToleranceCm=.01}={}){
       }
     }
   }
-  const mismatch=i=>Error('Triangle '+(i/3+1)+' has different connections from the template. '+(byUV?'Keep the original UV layout and polygon boundaries.':'Try UV matching if a tool reordered points.'))
+  const mismatch=i=>Error('三角形 '+(i/3+1)+' 与模板的连接关系不同。'+(byUV?'请保留原始 UV 布局和多边形边界。':'如果工具重新排列了顶点，请尝试 UV 匹配。'))
   for(let i=0;i<src.length;i+=3){
     const a=src[i],b=src[i+1],c=src[i+2]
     let code
@@ -124,7 +124,7 @@ export function matchTemplate(mesh,t,{byUV=true,seamToleranceCm=.01}={}){
       for(const x of A)for(const y of B)for(const z of C){
         const k=triangles.get(key(x,y,z,t.count))
         if(k===undefined||map[a]>=0&&map[a]!==x||map[b]>=0&&map[b]!==y||map[c]>=0&&map[c]!==z)continue
-        if(code!==undefined&&code!==k)throw Error('Two template faces share ambiguous UVs. Use original point order.')
+        if(code!==undefined&&code!==k)throw Error('两个模板面共享有歧义的 UV。请使用原始点顺序。')
         code=k;pa=x;pb=y;pc=z
       }
       if(code===undefined)throw mismatch(i)
@@ -132,18 +132,18 @@ export function matchTemplate(mesh,t,{byUV=true,seamToleranceCm=.01}={}){
     }else code=triangles.get(key(map[a],map[b],map[c],t.count))
     if(code===undefined)throw mismatch(i)
     const face=code>>2,mask=1<<(code&3)
-    if(used[face]&mask)throw Error('Duplicated triangle in template face '+(face+1)+'.')
+    if(used[face]&mask)throw Error('模板面 '+(face+1)+' 中存在重复三角形。')
     used[face]|=mask
   }
   for(let i=0;i<used.length;i++){
     const ok=t.faces[i*4+3]<0?used[i]===1:used[i]===5||used[i]===10
-    if(!ok)throw Error('Inconsistent triangulation in polygon '+(i+1)+'. Keep the original template faces.')
+    if(!ok)throw Error('多边形 '+(i+1)+' 的三角化不一致。请保留原始模板面。')
   }
   const positions=new Float32Array(t.count*3),seen=new Uint8Array(t.count)
   let split=0,maxSeamCm=0
   for(let i=0;i<n;i++){
     const dest=map[i],d=dest*3,s=i*3,p=mesh.positions
-    if(dest<0)throw Error('Unused point '+(i+1)+' in the uploaded mesh.')
+    if(dest<0)throw Error('上传的网格中存在未使用的点 '+(i+1)+'。')
     if(seen[dest]){
       split++
       maxSeamCm=Math.max(maxSeamCm,Math.hypot(positions[d]-p[s],positions[d+1]-p[s+1],positions[d+2]-p[s+2]))
@@ -152,7 +152,7 @@ export function matchTemplate(mesh,t,{byUV=true,seamToleranceCm=.01}={}){
       seen[dest]=1
     }
   }
-  if(seen.includes(0))throw Error('Incomplete correspondence. Some template points are missing.')
-  if(maxSeamCm>seamToleranceCm)throw Error('Open UV seam of '+(maxSeamCm*10).toFixed(2)+' mm. Weld the two sides before fitting.')
+  if(seen.includes(0))throw Error('对应关系不完整。缺少部分模板点。')
+  if(maxSeamCm>seamToleranceCm)throw Error('UV 接缝未闭合，间隙为 '+(maxSeamCm*10).toFixed(2)+' mm。贴合前请焊接两侧。')
   return {positions,map,split,maxSeamCm,mode,byUV,slot:t.slot,ids:t.ids}
 }

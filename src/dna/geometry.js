@@ -11,7 +11,7 @@ export function transfer(archive,lod,p){
     const vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2]
     let nx=ty*vz-tz*vy,ny=tz*vx-tx*vz,nz=tx*vy-ty*vx
     const length=Math.hypot(tx,ty,tz),area=Math.hypot(nx,ny,nz)
-    requireDNA(length>1e-10&&area>1e-12,'A driver triangle collapsed on the neutral mesh.')
+    requireDNA(length>1e-10&&area>1e-12,'驱动三角形在中性网格上坍缩。')
     tx/=length;ty/=length;tz/=length
     nx/=area;ny/=area;nz/=area
     const u=w[k],v=w[k+1],s=w[k+2],x=offset[k],y=offset[k+1],z=offset[k+2]
@@ -39,7 +39,7 @@ export function polygonNormals(p,faces){
   }
   for(let i=0;i<out.length;i+=3){
     const len=Math.hypot(out[i],out[i+1],out[i+2])
-    requireDNA(len>1e-11,'A neutral body vertex has no usable area normal.')
+    requireDNA(len>1e-11,'中性身体顶点没有可用的面积法线。')
     out[i]/=len;out[i+1]/=len;out[i+2]/=len
   }
   return out
@@ -48,16 +48,16 @@ export function polygonNormals(p,faces){
 export function checkSkin(skin,n){
   const {offsets,jointIds,weights}=skin??{}
   requireDNA(offsets?.length===n+1&&offsets[0]===0&&offsets[n]===weights?.length&&
-    jointIds?.length===weights.length&&weights.length<=12*n,'Expected the complete welded body skin.')
+    jointIds?.length===weights.length&&weights.length<=12*n,'需要完整的焊接身体蒙皮。')
   for(let v=0;v<n;v++){
     const first=offsets[v],end=offsets[v+1]
-    requireDNA(end>first&&end-first<=12,'Invalid influence count.')
+    requireDNA(end>first&&end-first<=12,'影响数量无效。')
     let total=0
     for(let k=first;k<end;k++){
-      requireDNA(Number.isInteger(jointIds[k])&&jointIds[k]>=0&&jointIds[k]<342&&weights[k]>=0&&weights[k]<=1.001,'Invalid bone index or weight.')
+      requireDNA(Number.isInteger(jointIds[k])&&jointIds[k]>=0&&jointIds[k]<342&&weights[k]>=0&&weights[k]<=1.001,'骨骼索引或权重无效。')
       total+=weights[k]
     }
-    requireDNA(Math.abs(total-1)<.001,'Body weights must sum to one.')
+    requireDNA(Math.abs(total-1)<.001,'身体权重之和必须为 1。')
   }
 }
 
@@ -96,7 +96,7 @@ export function reduceSkin(archive,lod,skin,parents){
       weights[cursor]=v
       jointIds[cursor++]=joint
     }
-    requireDNA(sum>0,'A lower LOD lost its joint influences.')
+    requireDNA(sum>0,'较低 LOD 丢失了关节影响。')
     for(let j=offsets[i];j<cursor;j++)weights[j]/=sum
     offsets[i+1]=cursor
     for(const joint of active)local[joint]=0
@@ -118,9 +118,9 @@ function writeSkin(w,skin,ids,n,limit){
 }
 export function writeGeometry(b,m,archive,variant){
   const w=new Writer(variant==='combined'?8000000:5000000)
-  requireDNA(m.restPositions?.length===3*54412,'Expected 54,412 welded neutral positions.')
+  requireDNA(m.restPositions?.length===3*54412,'需要 54,412 个焊接中性位置。')
   const rest=Float32Array.from(m.restPositions,v=>v*100)
-  requireDNA(rest.every(v=>Math.abs(v)<=1000),'Invalid neutral surface coordinates.')
+  requireDNA(rest.every(v=>Math.abs(v)<=1000),'中性表面坐标无效。')
   checkSkin(m.skin,54412)
   w.u32(4)
   for(let lod=0;lod<4;lod++){
@@ -143,29 +143,29 @@ export function writeGeometry(b,m,archive,variant){
 
 function readSkin(r,n,expected,fixed){
   const limit=r.u16()
-  requireDNA(fixed||limit===expected,'Invalid skin maximum for this LOD.')
-  r.expect(n,'skin vertex')
+  requireDNA(fixed||limit===expected,'该 LOD 的蒙皮上限无效。')
+  r.expect(n,'蒙皮顶点')
   const capacity=fixed?Math.floor((r.bytes.length-r.p-8*n-4)/6):n*limit
   const offsets=new Uint32Array(n+1),jointIds=new Uint16Array(capacity),weights=new Float32Array(capacity)
   let cursor=0
   const seen=new Uint32Array(342)
   for(let i=0;i<n;i++){
     const count=r.u32()
-    requireDNA(count>0&&count<=(fixed?342:limit)&&cursor+count<=capacity,'Invalid influence count at vertex '+i+'.')
+    requireDNA(count>0&&count<=(fixed?342:limit)&&cursor+count<=capacity,'顶点 '+i+' 的影响数量无效。')
     let sum=0
     for(let j=0;j<count;j++){
       const value=r.float(1.001)
-      requireDNA(value>=(fixed?-1e-6:0),'Negative skin influence.')
+      requireDNA(value>=(fixed?-1e-6:0),'蒙皮影响为负值。')
       weights[cursor+j]=value
       sum+=value
     }
     // One vertex on the stock combined LOD 1 has total weight .99863946.
     // Only the low LODs have a wider tolerance for discarded influences.
-    requireDNA(Math.abs(sum-1)<(limit===12?.001:.002),'Skin influences do not sum to one.')
-    r.expect(count,'skin joint')
+    requireDNA(Math.abs(sum-1)<(limit===12?.001:.002),'蒙皮影响之和不为 1。')
+    r.expect(count,'蒙皮关节')
     for(let j=0;j<count;j++){
       const joint=r.u16()
-      requireDNA(joint<342&&seen[joint]!==i+1,'Unknown or duplicate skin joint.')
+      requireDNA(joint<342&&seen[joint]!==i+1,'未知或重复的蒙皮关节。')
       seen[joint]=i+1
       jointIds[cursor++]=joint
     }
@@ -176,7 +176,7 @@ function readSkin(r,n,expected,fixed){
 
 export function readGeometry(data,archive,variant,fixed){
   const r=new Reader(data),meshes=[]
-  r.expect(4,'LOD mesh')
+  r.expect(4,'LOD 网格')
   for(let lod=0;lod<4;lod++){
     const part=new Reader(r.take(r.u32()))
     const count=variant==='body'?archive['bodyIndex'+lod].length:archive.counts[lod]
@@ -184,12 +184,12 @@ export function readGeometry(data,archive,variant,fixed){
     const uv=archive[variant+lod+'UV']
     // The original UV and face layout are required for body-to-vertex
     // correspondence. Reject a re-indexed mesh even if its count matches.
-    requireDNA(equalBytes(part.take(uv.length),uv)||fixed,'Unexpected UV layout at LOD '+lod+'.')
+    requireDNA(equalBytes(part.take(uv.length),uv)||fixed,'LOD '+lod+' 的 UV 布局不符合预期。')
     const normals=part.xyz(count,1.01)
     const topology=archive[variant+lod+'Topology']
-    requireDNA(equalBytes(part.take(topology.length),topology)||fixed,'Unexpected face topology at LOD '+lod+'.')
+    requireDNA(equalBytes(part.take(topology.length),topology)||fixed,'LOD '+lod+' 的面拓扑不符合预期。')
     const skin=readSkin(part,count,archive.limits[lod],fixed)
-    part.expect(0,'blend shape')
+    part.expect(0,'混合形状')
     part.done()
     meshes.push({positions,normals,skin})
   }

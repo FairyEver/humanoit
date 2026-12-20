@@ -71,8 +71,8 @@ const tone={
 }
 
 export const builtInHands=[{
-  id:'tapered-almond',name:'Tapered almond',
-  description:'Slender fingers, defined knuckles and sheer pink nails.',
+  id:'tapered-almond',name:'收窄杏仁形',
+  description:'纤细的手指、轮廓分明的指关节与透亮的粉色指甲。',
   identity:captureHands({
     digits:{...proportions,...enamel,left,right},
     look:{handDetail:{left:tone,right:{...tone,

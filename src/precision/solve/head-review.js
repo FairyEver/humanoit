@@ -14,14 +14,14 @@ export function reviewHeadFit({data,pose,rig,bvh,head:sampleHead},fit,options,sa
   const checked=new WeakMap()
   let guard=null,refinement=null
   if(options.guardMotion){
-    say('Checking fitted eye controls through the blink…')
+    say('正在通过眨眼检查拟合的眼部控件…')
     const result=guardMotion({...args,head,changes:report.changes,onSweep:(h,m)=>checked.set(h,m)})
     head=result.head
     const {accepted,reason,initialFlags,restored={}}=result.report
     guard={accepted,reason,initialFlags,restored}
   }
   if(options.refine){
-    say('Refining broad residuals with precision points…')
+    say('正在使用精调点细化大范围残差…')
     const result=refinePoints({...args,head})
     head=result.head
     const {accepted,reason,added,peakMm,protectedMm}=result.report
@@ -30,11 +30,11 @@ export function reviewHeadFit({data,pose,rig,bvh,head:sampleHead},fit,options,sa
 
   // Refinement checks its result against the slider fit. Recheck the final
   // surface against the original input, on the original fixed sample split.
-  say('Measuring reserved face regions and checking motion…')
+  say('正在测量保留的面部区域并检查动态…')
   const nearest=measureSurface(bvh),base=pose(sampleHead).slice()
   const {samples,excludedSamples}=fitSamples(data,base,nearest)
   const candidate=pose(head)
-  if(!candidate.every(Number.isFinite))throw Error('Invalid candidate geometry')
+  if(!candidate.every(Number.isFinite))throw Error('无效的候选几何体')
   let normalWarnings=0
   const final=validationStats(samples.map(({i,name,normal,hold})=>{
     const hit=nearest(point(candidate,i))
@@ -43,7 +43,7 @@ export function reviewHeadFit({data,pose,rig,bvh,head:sampleHead},fit,options,sa
   }))
   const initial=report.history[0].validation,sliders=report.history.at(-1).validation
   if(!initial.All||!final.All||samples.length!==report.samples||excludedSamples!==report.excludedSamples||
-    Object.keys(initial).some(name=>final[name]?.n!==initial[name].n))throw Error('Face validation samples changed')
+    Object.keys(initial).some(name=>final[name]?.n!==initial[name].n))throw Error('面部验证样本已变化')
   const safetyFlags=[]
   if(folded(data.triangles,base,candidate))safetyFlags.push('foldedSurface')
   if(protectedPoints(rig,sampleHead).some(i=>displaced(base,candidate,i)))safetyFlags.push('movedPin')

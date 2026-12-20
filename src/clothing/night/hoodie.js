@@ -11,17 +11,17 @@ const fleece=(name,fit)=>({name,fit,color:'#2a2c2c',fabric:'jersey',
   physical:{weight:370,warp:74,weft:58,shear:32,bend:41,damping:46,friction:65,thickness:3.1},
   material:{weaveTiling:14,weaveContrast:.052,weaveNormalStrength:.37,roughness:.91}})
 export const regions={
-  whole:fleece('Whole',{ease:0,length:100}),
-  body:fleece('Body'),
-  sleeves:{...fleece('Sleeves',{ease:0,length:100}),color:'#262828'},
-  ribbing:{name:'Cuffs and hem',fabric:'rib',color:'#212323',
+  whole:fleece('整体',{ease:0,length:100}),
+  body:fleece('衣身'),
+  sleeves:{...fleece('衣袖',{ease:0,length:100}),color:'#262828'},
+  ribbing:{name:'袖口与下摆',fabric:'rib',color:'#212323',
     physical:{weight:470,warp:79,weft:46,shear:36,bend:47,damping:50,friction:72,thickness:3.9},
     material:{roughness:.9,weaveContrast:.053}},
-  hood:fleece('Hood',{height:50}),
-  pocket:{...fleece('Pocket',{scale:100}),color:'#262727'},
-  stitching:{...fleece('Seams'),color:'#232526'},
-  cord:{name:'Drawstrings',fabric:'jersey',color:'#161818',fit:{length:100}},
-  hardware:{name:'Eyelets and tips',fabric:'satin',color:'#a3a19c',material:{metalness:.94,roughness:.24}}
+  hood:fleece('兜帽',{height:50}),
+  pocket:{...fleece('口袋',{scale:100}),color:'#262727'},
+  stitching:{...fleece('缝线'),color:'#232526'},
+  cord:{name:'抽绳',fabric:'jersey',color:'#161818',fit:{length:100}},
+  hardware:{name:'孔眼与绳头',fabric:'satin',color:'#a3a19c',material:{metalness:.94,roughness:.24}}
 }
 
 // Coordinates in mm above the waist. Each front or back quarter shares

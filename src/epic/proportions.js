@@ -5,19 +5,19 @@ import {readMeasures} from './tapes.js'
 // Relative to the fitted identity, before posing. Linear dimensions are
 // percentages, landmark shifts are millimetres in the standing bind frame.
 export const primaryProportions=[
-  ['head','Head size',-12,35],['headWidth','Head width',-15,20],['neck','Neck width',-32,20],
-  ['shoulderY','Shoulder height',-60,30,'mm'],['shoulder','Shoulder span',-22,18],
-  ['underarm','Underarm fullness',-8,16,'mm'],['arm','Arm length',-20,25],['upper','Upper arm width',-30,30],
-  ['lower','Forearm width',-30,30],['hand','Hand size',-26,20],
-  ['chestSide','Upper rib flare',-8,24,'mm'],['chest','Rib width',-24,28],['waist','Waist width',-30,30],['hip','Hip width',-22,32],
-  ['pelvisY','Pelvis height',-55,65,'mm'],['kneeY','Knee height',-50,55,'mm'],
-  ['thigh','Thigh width',-22,30],['knee','Knee width',-25,25],
-  ['calf','Calf width',-30,30],['ankle','Ankle width',-25,30],['foot','Foot size',-22,20],
-  ['ribDepth','Rib depth',-25,30],['waistDepth','Waist depth',-25,30],
-  ['seatDepth','Hip depth',-20,30],['legDepth','Thigh depth',-22,30],['shinDepth','Shin depth',-25,30],
-  ['headZ','Head forward',-45,45,'mm'],['ribZ','Chest forward',-40,40,'mm'],
-  ['waistZ','Waist forward',-36,36,'mm'],['seatZ','Hips forward',-40,40,'mm'],
-  ['kneeZ','Knees forward',-40,40,'mm'],['ankleZ','Ankles forward',-30,30,'mm']
+  ['head','头部大小',-12,35],['headWidth','头部宽度',-15,20],['neck','颈部宽度',-32,20],
+  ['shoulderY','肩部高度',-60,30,'mm'],['shoulder','肩宽',-22,18],
+  ['underarm','腋下丰满度',-8,16,'mm'],['arm','手臂长度',-20,25],['upper','上臂宽度',-30,30],
+  ['lower','前臂宽度',-30,30],['hand','手部大小',-26,20],
+  ['chestSide','上肋外扩',-8,24,'mm'],['chest','胸廓宽度',-24,28],['waist','腰部宽度',-30,30],['hip','臀部宽度',-22,32],
+  ['pelvisY','骨盆高度',-55,65,'mm'],['kneeY','膝部高度',-50,55,'mm'],
+  ['thigh','大腿宽度',-22,30],['knee','膝部宽度',-25,25],
+  ['calf','小腿宽度',-30,30],['ankle','脚踝宽度',-25,30],['foot','足部大小',-22,20],
+  ['ribDepth','胸廓深度',-25,30],['waistDepth','腰部深度',-25,30],
+  ['seatDepth','臀部深度',-20,30],['legDepth','大腿深度',-22,30],['shinDepth','胫部深度',-25,30],
+  ['headZ','头部前移',-45,45,'mm'],['ribZ','胸部前移',-40,40,'mm'],
+  ['waistZ','腰部前移',-36,36,'mm'],['seatZ','臀部前移',-40,40,'mm'],
+  ['kneeZ','膝部前移',-40,40,'mm'],['ankleZ','脚踝前移',-30,30,'mm']
 ].map(([id,label,min,max,unit='%'])=>({id,label,min,max,unit,step:1,default:0}))
 
 export const proportions=[...primaryProportions,...footProportions]
@@ -31,10 +31,10 @@ export function editProportions(detail){
 }
 
 export function checkProportions(values){
-  if(!values||typeof values!=='object'||Array.isArray(values))throw Error('Invalid body proportions')
+  if(!values||typeof values!=='object'||Array.isArray(values))throw Error('无效的身体比例')
   for(const [key,v] of Object.entries(values)){
     const field=proportions.find(p=>p.id===key)
-    if(!field||!Number.isFinite(v)||v<field.min||v>field.max)throw Error('Invalid body proportion '+key)
+    if(!field||!Number.isFinite(v)||v<field.min||v>field.max)throw Error('无效的身体比例项 '+key)
   }
 }
 

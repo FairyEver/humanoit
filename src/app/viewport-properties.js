@@ -10,7 +10,7 @@ import {button,div,titleRow} from './ui.js'
 export function viewportProperties(ctx){
   let session,undock
   return {
-    key:'viewport',title:'Viewport',icon:'Monitor',
+    key:'viewport',title:'视口',icon:'Monitor',
     undockSettings(){return undock()},
     release(){session?.cancel()},
     render(watch){
@@ -22,8 +22,8 @@ export function viewportProperties(ctx){
         live=state()
         dirty=false
         session=settingsSession(ctx)
-        const cancel=button('Cancel',()=>{session.cancel();mount()},'','secondary')
-        const save=button('Save viewport settings',async()=>{
+        const cancel=button('取消',()=>{session.cancel();mount()},'','secondary')
+        const save=button('保存视口设置',async()=>{
           if(busy)return
           busy=true
           panel.inert=true
@@ -39,7 +39,7 @@ export function viewportProperties(ctx){
           dirty=pages.some(page=>page.fields.some(session.dirty))
           actions.hidden=!dirty
         })
-        const fields=div('pad stack',titleRow('Advanced'),picker,pages.flatMap(page=>[titleRow(page.title),page.content]))
+        const fields=div('pad stack',titleRow('高级'),picker,pages.flatMap(page=>[titleRow(page.title),page.content]))
         fields.oninput=e=>{
           if(e.target.type==='number'){dirty=true;actions.hidden=false}
         }

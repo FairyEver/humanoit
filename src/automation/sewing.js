@@ -7,7 +7,7 @@ import {CommandError} from './errors.js'
 // carrying a pin of its own. Tacks support an island without welding it.
 export function inspectSewing(item,version){
   const pattern=item?.pattern
-  if(!pattern)throw new CommandError('Choose a sewn pattern layer.')
+  if(!pattern)throw new CommandError('请选择缝合图案图层。')
   const {mesh,seamSamples}=checkPattern(item,true)
   const {map,groups}=weld(mesh)
   const fixed=new Set(mesh.pins.map(i=>map[i]))

@@ -7,10 +7,10 @@ export const clearance=.001
 // Glossy black acetate with a trace of warm brown visible through the bevel.
 const polished={normalStrength:0,weaveContrast:0,weaveNormalStrength:0,roughness:.195}
 export const regions={
-  whole:{name:'Frame',fabric:'leather',color:'#150906',fit:{scale:100,height:50,offset:4},material:polished},
-  temples:{name:'Temples',fabric:'leather',color:'#120a0c',material:polished},
-  lenses:{name:'Lenses',fabric:'woven',color:'#4b4148',material:{...polished,opacity:.073,roughness:.084}},
-  hardware:{name:'Hinges and rivets',fabric:'woven',color:'#dbd9d2',material:{...polished,metalness:.78,roughness:.178}}
+  whole:{name:'镜框',fabric:'leather',color:'#150906',fit:{scale:100,height:50,offset:4},material:polished},
+  temples:{name:'镜腿',fabric:'leather',color:'#120a0c',material:polished},
+  lenses:{name:'镜片',fabric:'woven',color:'#4b4148',material:{...polished,opacity:.073,roughness:.084}},
+  hardware:{name:'铰链与铆钉',fabric:'woven',color:'#dbd9d2',material:{...polished,metalness:.78,roughness:.178}}
 }
 
 // Use the same opaque scene sampler as the portrait's eye occlusion pass.

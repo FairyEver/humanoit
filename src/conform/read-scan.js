@@ -10,13 +10,13 @@ function request(worker,payload,signal,onProgress){
       if(data.error)return finish(reject,Error(data.error))
       finish(resolve,data.value)
     }
-    worker.onerror=e=>finish(reject,Error(e.message||'Unable to process this surface.'))
+    worker.onerror=e=>finish(reject,Error(e.message||'无法处理此表面。'))
     try{worker.postMessage(payload)}catch(error){finish(reject,error)}
   })
 }
 
 export function readScan(file,{signal,onProgress}={}){
-  if(!file.size||file.size>320e6)throw Error('Choose a GLB or OBJ up to 320 MB.')
+  if(!file.size||file.size>320e6)throw Error('请选择不超过 320 MB 的 GLB 或 OBJ 文件。')
   signal?.throwIfAborted()
   const worker=new Worker(new URL('./scan-worker.js',import.meta.url),{type:'module',name:'Scan reader'})
   return request(worker,file,signal,onProgress)

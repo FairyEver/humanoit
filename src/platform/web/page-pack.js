@@ -7,14 +7,14 @@ export function pagePack(present,readFile){
   const keys=new Set(present),images=new Map()
   let closed=false
   const root={present,async read(key){
-    if(closed||!keys.has(key)&&!contentFiles.has(key))throw Error('Missing package file.')
+    if(closed||!keys.has(key)&&!contentFiles.has(key))throw Error('缺少扩展包文件。')
     return new Blob([await readFile(key)])
   }}
   async function read(path,signal){
     signal?.throwIfAborted()
-    if(closed)throw Error('Workspace closed.')
+    if(closed)throw Error('工作区已关闭。')
     const response=await packResponse(root,path).catch(()=>
-      new Response('Private character data unavailable',{status:404,headers:{'Cache-Control':'private, no-store'}}))
+      new Response('私有角色数据不可用',{status:404,headers:{'Cache-Control':'private, no-store'}}))
     signal?.throwIfAborted()
     return response
   }

@@ -19,17 +19,17 @@ function swatch(name,shader,weight,warp,weft,shear,bend,damping,friction,thickne
   return {name,shader,physical:{weight,warp,weft,shear,bend,damping,friction,thickness,selfCollision:true}}
 }
 export const fabrics={
-  wool:swatch('Chunky wool','wool',410,67,42,32,47,56,65,5),
-  woven:swatch('Cotton poplin','woven',140,89,82,40,28,26,44,1.5),
-  jersey:swatch('Cotton jersey','jersey',180,65,45,23,14,35,58,1.8),
-  denim:swatch('Denim','denim',390,97,92,75,69,43,59,2.5),
-  satin:swatch('Silk satin','satin',92,86,78,23,12,22,23,1.1),
-  velvet:swatch('Velvet','velvet',300,79,73,53,38,45,74,2.4),
-  leather:swatch('Soft leather','leather',560,93,85,77,76,55,64,3),
-  lace:swatch('Lace','lace',80,65,59,34,18,31,51,1),
-  rib:swatch('Knitted elastic','rib',225,72,48,40,26,43,72,1.4),
-  hosiery:swatch('Sheer nylon','hosiery',32,46,31,15,7,24,38,.35),
-  silk:swatch('Silk hosiery','silk',50,54,38,18,8,22,27,.45)
+  wool:swatch('粗纺羊毛','wool',410,67,42,32,47,56,65,5),
+  woven:swatch('棉质府绸','woven',140,89,82,40,28,26,44,1.5),
+  jersey:swatch('棉质平纹针织','jersey',180,65,45,23,14,35,58,1.8),
+  denim:swatch('牛仔布','denim',390,97,92,75,69,43,59,2.5),
+  satin:swatch('真丝缎','satin',92,86,78,23,12,22,23,1.1),
+  velvet:swatch('天鹅绒','velvet',300,79,73,53,38,45,74,2.4),
+  leather:swatch('软皮革','leather',560,93,85,77,76,55,64,3),
+  lace:swatch('蕾丝','lace',80,65,59,34,18,31,51,1),
+  rib:swatch('针织弹力布','rib',225,72,48,40,26,43,72,1.4),
+  hosiery:swatch('透薄尼龙','hosiery',32,46,31,15,7,24,38,.35),
+  silk:swatch('真丝丝袜','silk',50,54,38,18,8,22,27,.45)
 }
 // One layer of nylon also clears the covered foot detail (up to 0.28 mm).
 export const stockingClearance=fabrics.hosiery.physical.thickness
@@ -77,10 +77,10 @@ function baseRegions(type,design){
   const {fabric,color}=templates[type]
   if(templates[type].geometry){
     const fit=type==='projectShoes'?{scale:100,ease:0,length:100}:{scale:100,turn:0}
-    const whole=region('Whole',fabric,{fit,color:'#3c3230'})
+    const whole=region('整体',fabric,{fit,color:'#3c3230'})
     const regions={whole}
     for(const id of meshRegions(design)){
-      const name=id[0].toUpperCase()+id.slice(1)
+      const name=(type==='projectShoes'?({upper:'鞋面',lining:'里料',sole:'鞋底',heel:'鞋跟'}[id]):null)??(id[0].toUpperCase()+id.slice(1))
       const lining=id==='lining',sole=['sole','heel'].includes(id)
       const part=region(name,fabric,{color:lining?'#967b62':sole?'#2b2524':whole.material.color})
       part.material.roughness=sole?.72:lining?.61:.39
@@ -89,7 +89,7 @@ function baseRegions(type,design){
     return regions
   }
   if(templates[type].surface==='jewelry'){
-    const metal=region('Metal',fabric,{fit:{...design.fit}})
+    const metal=region('金属',fabric,{fit:{...design.fit}})
     if(design.digit)metal.fit.inclination??=0
     if(isBandStack(design))metal.fit.bandShadow??=0
     Object.assign(metal.material,design.finish)
@@ -110,13 +110,13 @@ function baseRegions(type,design){
       Object.assign(r.material,{roughness:.68,weaveTiling:15.2,weaveContrast:.042,weaveNormalStrength:.34})
       return r
     }
-    const snaps=region('Metal snaps','woven',{color:'#cdbba2'})
+    const snaps=region('金属按扣','woven',{color:'#cdbba2'})
     Object.assign(snaps.material,{metalness:.87,roughness:.28,weaveContrast:0,weaveNormalStrength:0})
-    const base={whole:piece('Whole',{ease:0,offset:3,length:100}),jersey:piece('Body'),
-      seams:piece('Seams',{},type==='sandTop'?'#d1a279':'#b88662'),snaps}
-    return type==='sandTop'?{...base,sleeves:piece('Sleeves',{length:100,ease:0}),
-      cuffs:piece('Cuffs',{length:100}),hem:piece('Neck and hem',{},'#cc9e79')}:
-      {...base,waistband:piece('Waistband',{height:50},'#bd8e6a'),binding:piece('Binding',{},'#e7bf9f')}
+    const base={whole:piece('整体',{ease:0,offset:3,length:100}),jersey:piece('衣身'),
+      seams:piece('缝线',{},type==='sandTop'?'#d1a279':'#b88662'),snaps}
+    return type==='sandTop'?{...base,sleeves:piece('衣袖',{length:100,ease:0}),
+      cuffs:piece('袖口',{length:100}),hem:piece('领口与下摆',{},'#cc9e79')}:
+      {...base,waistband:piece('腰头',{height:50},'#bd8e6a'),binding:piece('包边',{},'#e7bf9f')}
   }
   if(templates[type].draped){
     const panel=(name,color,roughness=.53,shader='satin',opacity=1,fit={})=>{
@@ -124,24 +124,24 @@ function baseRegions(type,design){
       Object.assign(part.material,{roughness,weaveContrast:.125,weaveTiling:8})
       return part
     }
-    const gold=panel('Gold piping','#ffc260',.35,'woven')
+    const gold=panel('金色滚边','#ffc260',.35,'woven')
     gold.material.metalness=.62
-    const jewel=panel('Sunstone','#f09928',.23,'woven')
+    const jewel=panel('日光石','#f09928',.23,'woven')
     jewel.material.metalness=.35
-    const whole=panel('Whole','#78192c',.54,'satin',1,{length:100,ease:0})
+    const whole=panel('整体','#78192c',.54,'satin',1,{length:100,ease:0})
     if(type==='sunveil')return {whole,
-      hood:panel('Head wrap','#691125'),lining:panel('Under scarf','#380d1b',.72,'jersey'),
-      veil:panel('Face veil','#601326',.7,'woven',1,{height:50,longWrap:false}),
-      mantle:panel('Shoulder drape','#7f152a',.71),
-      wrap:panel('Crossed stole','#670e21',.69),
-      train:panel('Silk train','#7e0e22',.6,'satin',.95),
-      chiffon:panel('Saffron chiffon','#ee7b26',.64,'woven',.31),gold,jewel}
-    return {whole,jersey:panel('Long sleeves','#591025',.63,'jersey'),
-      shorts:panel('Fitted shorts','#53101f',.64,'jersey'),
-      bodice:panel('Bodice','#751026'),belt:panel('Waist cincher','#4c0b1c',.46),
-      gore:panel('Flared panels','#83132c'),pleat:panel('Inset folds','#580e23'),
-      cascade:panel('Rear flounce','#83132c'),
-      facing:panel('Center panel','#671024'),gold,jewel}
+      hood:panel('头巾','#691125'),lining:panel('内衬头巾','#380d1b',.72,'jersey'),
+      veil:panel('面纱','#601326',.7,'woven',1,{height:50,longWrap:false}),
+      mantle:panel('肩部披纱','#7f152a',.71),
+      wrap:panel('交叉披肩','#670e21',.69),
+      train:panel('真丝拖尾','#7e0e22',.6,'satin',.95),
+      chiffon:panel('藏红花色雪纺','#ee7b26',.64,'woven',.31),gold,jewel}
+    return {whole,jersey:panel('长袖','#591025',.63,'jersey'),
+      shorts:panel('修身短裤','#53101f',.64,'jersey'),
+      bodice:panel('衣身','#751026'),belt:panel('束腰','#4c0b1c',.46),
+      gore:panel('喇叭裁片','#83132c'),pleat:panel('嵌褶','#580e23'),
+      cascade:panel('后摆荷叶边','#83132c'),
+      facing:panel('中央裁片','#671024'),gold,jewel}
   }
   if(type==='sweater'){
     const knit=(name,fit={},settings={})=>{
@@ -150,12 +150,12 @@ function baseRegions(type,design){
       return part
     }
     return {
-      whole:knit('Whole',{ease:0,length:100,offset:14}),
-      bodice:knit('Bodice'),
-      neckline:knit('Foldover neck',{height:100,tilt:12},{woolGradient:false,woolRepeat:32,woolCourse:6}),
-      waistband:knit('Waistband',{},{color:'#606469',woolGradient:false,woolRepeat:32,woolCourse:6}),
-      sleeves:knit('Sleeves',{ease:0,length:100},{woolFade:450,woolHemColor:'#50545a'}),
-      cuffs:knit('Cuffs',{length:100},{color:'#4b5056',woolGradient:false,woolRepeat:16,woolStripe:true,woolCourse:5})
+      whole:knit('整体',{ease:0,length:100,offset:14}),
+      bodice:knit('衣身'),
+      neckline:knit('翻折领',{height:100,tilt:12},{woolGradient:false,woolRepeat:32,woolCourse:6}),
+      waistband:knit('腰头',{},{color:'#606469',woolGradient:false,woolRepeat:32,woolCourse:6}),
+      sleeves:knit('衣袖',{ease:0,length:100},{woolFade:450,woolHemColor:'#50545a'}),
+      cuffs:knit('袖口',{length:100},{color:'#4b5056',woolGradient:false,woolRepeat:16,woolStripe:true,woolCourse:5})
     }
   }
   if(type==='jacket'){
@@ -164,37 +164,37 @@ function baseRegions(type,design){
       Object.assign(r.material,{roughness:.81,weaveContrast:.145,weaveTiling:7.5})
       return r
     }
-    const buttons=piece('Buttons',{},'#8f8a83')
+    const buttons=piece('纽扣',{},'#8f8a83')
     Object.assign(buttons.material,{metalness:.81,roughness:.32})
     return {
-      whole:piece('Whole',{offset:5,ease:0,length:100}),bodice:piece('Bodice'),
-      sleeves:piece('Sleeves',{length:100,ease:0}),cuffs:piece('Cuffs',{length:100}),
-      collar:piece('Stand collar',{height:100}),lapel:piece('Lapels'),
-      bow:piece('Neck bow',{scale:100},'#292830'),backTie:piece('Back tie',{scale:100},'#201f27'),
-      trim:piece('Ivory trim',{},'#aea7a4'),seams:piece('Seam binding',{},'#201f25'),buttons
+      whole:piece('整体',{offset:5,ease:0,length:100}),bodice:piece('衣身'),
+      sleeves:piece('衣袖',{length:100,ease:0}),cuffs:piece('袖口',{length:100}),
+      collar:piece('立领',{height:100}),lapel:piece('驳领'),
+      bow:piece('领结',{scale:100},'#292830'),backTie:piece('后系带',{scale:100},'#201f27'),
+      trim:piece('象牙色饰边',{},'#aea7a4'),seams:piece('缝线滚边',{},'#201f25'),buttons
     }
   }
   if(type==='stocking'){
     const damage={enabled:true,threshold:190,hold:damageHold.default}
     return {
-      whole:region('Whole',fabric,{fit:{stretch:100,offset:stockingClearance},damage}),
-      band:region('Top band','rib',{fit:{height:54,tilt:0,highTop:false},contact:{enabled:true}}),
-      leg:region('Leg',fabric,{damage}),
-      heel:region('Heel',fabric,{opacity:.87,damage:{...damage,threshold:210}}),
-      toe:region('Toe',fabric,{opacity:.93,damage:{...damage,threshold:225}})
+      whole:region('整体',fabric,{fit:{stretch:100,offset:stockingClearance},damage}),
+      band:region('顶部袜口','rib',{fit:{height:54,tilt:0,highTop:false},contact:{enabled:true}}),
+      leg:region('腿部',fabric,{damage}),
+      heel:region('脚跟',fabric,{opacity:.87,damage:{...damage,threshold:210}}),
+      toe:region('脚尖',fabric,{opacity:.93,damage:{...damage,threshold:225}})
     }
   }
   if(type==='ribbon'){
     const dye='#74263b'
     return {
-      whole:region('Whole',fabric,{color:dye,fit:{stretch:100,offset:.7}}),
-      band:region('Band','rib',{color:dye,fit:{height:72,tilt:0},contact:{enabled:true,width:12}}),
-      bow:region('Bow',fabric,{color:dye,fit:{scale:100,turn:0,fan:false}}),
-      tails:region('Tails',fabric,{color:dye})
+      whole:region('整体',fabric,{color:dye,fit:{stretch:100,offset:.7}}),
+      band:region('带环','rib',{color:dye,fit:{height:72,tilt:0},contact:{enabled:true,width:12}}),
+      bow:region('蝴蝶结',fabric,{color:dye,fit:{scale:100,turn:0,fan:false}}),
+      tails:region('飘带',fabric,{color:dye})
     }
   }
   const contact=type==='skirt'?{enabled:true,ratio:95,stiffness:70}:{}
-  return {whole:region('Whole',fabric,{color,fit:{ease:0,length:100,offset:3,autoSize:type!=='custom'},contact})}
+  return {whole:region('整体',fabric,{color,fit:{ease:0,length:100,offset:3,autoSize:type!=='custom'},contact})}
 }
 function panelRegion(whole,name){
   // A new panel takes a copy of the current garment fabric. Fit, waist
@@ -222,7 +222,7 @@ function normalizeRegion(base,source,maps,type,region){
     for(const [key,val] of Object.entries(material)){
       if(typeof val!=='string'||!val.startsWith('@map:'))continue
       const id=val.slice(5)
-      if(!/^\d+$/.test(id)||!Array.isArray(maps)||!Object.hasOwn(maps,id))throw Error('Missing garment texture.')
+      if(!/^\d+$/.test(id)||!Array.isArray(maps)||!Object.hasOwn(maps,id))throw Error('缺少服装纹理。')
       material[key]=maps[id]
     }
     base.material=normalizeMaterial(material,base.material)
@@ -238,21 +238,21 @@ export function createWardrobe(){
 }
 function copyDamage(item,{damageProfile,damageBake}){
   if(damageProfile===undefined&&damageBake===undefined)return
-  if(!damageRegions(item).length)throw Error('This garment does not support knit damage.')
+  if(!damageRegions(item).length)throw Error('此服装不支持针织破损。')
   if(damageProfile!==undefined){
-    if(damageProfile!=='classic'&&damageProfile!=='staged')throw Error('Unsupported damage profile.')
+    if(damageProfile!=='classic'&&damageProfile!=='staged')throw Error('不支持的破损配置。')
     item.damageProfile=damageProfile
   }
   if(damageBake!==undefined)item.damageBake=normalizeDamageBake(damageBake)
 }
 export function setBaseCoverage(item,value){
-  if(!item.pattern||!['none','top','bottom','both'].includes(value))throw Error('Invalid sewn garment base coverage.')
+  if(!item.pattern||!['none','top','bottom','both'].includes(value))throw Error('缝制服装的基础覆盖范围无效。')
   // Keep legacy archives unchanged and make clearing the override reversible.
   if(value==='none')delete item.baseCoverage
   else item.baseCoverage=value
 }
 function buildGarment(type,options,maps){
-  if(!read(templates,type))throw Error('Unknown garment type.')
+  if(!read(templates,type))throw Error('未知的服装类型。')
   const template=templates[type]
   let accessory
   if(template.surface==='jewelry'){
@@ -274,7 +274,7 @@ function buildGarment(type,options,maps){
   if(defaults.digit)item.digit=fingers.includes(options.digit)||toes.includes(options.digit)?options.digit:defaults.digit
   if(safeId(options.preset))item.preset=options.preset
   if(type==='stocking'){
-    if(options.fitVersion!=null&&![1,2].includes(options.fitVersion))throw Error('Unsupported stocking fit version.')
+    if(options.fitVersion!=null&&![1,2].includes(options.fitVersion))throw Error('不支持的丝袜贴合版本。')
     item.fitVersion=2
   }
   copyDamage(item,options)
@@ -288,7 +288,7 @@ function buildGarment(type,options,maps){
   if(!accessory&&!template.side&&!template.stretchFit&&options.drape!=null)item.drape=normalizeDrape(options.drape)
   if(template.surface==='loose'){
     item.pattern=options.pattern==null?createPattern(type):normalizePattern(options.pattern,type,true)
-    if(item.pattern.kind!==type)throw Error('Pattern does not match its garment type.')
+    if(item.pattern.kind!==type)throw Error('版型与服装类型不匹配。')
     syncRegions(item)
     for(const panel of item.pattern.panels)normalizeRegion(item.regions[panel.id],read(options.regions,panel.id),maps)
   }
@@ -306,7 +306,7 @@ export function syncRegions(item){
   const next={whole}
   for(const panel of item.pattern.panels){
     const key=panel.id
-    if(typeof key!=='string'||!key.length||key.length>80||key in Object.prototype||key==='prototype'||Object.hasOwn(next,key))throw Error('Invalid or duplicate garment panel.')
+    if(typeof key!=='string'||!key.length||key.length>80||key in Object.prototype||key==='prototype'||Object.hasOwn(next,key))throw Error('服装裁片无效或重复。')
     const name=safeName(panel.name,key)
     const r=read(item.regions,key)??panelRegion(whole,name)
     r.name=name
@@ -320,8 +320,8 @@ export function selectedGarment(wardrobe){
   return wardrobe?.items.find(item=>item.id===wardrobe.selected)??wardrobe?.items[0]??null
 }
 function insert(wardrobe,item,index){
-  if(wardrobe.items.length>=maxItems)throw Error('An outfit supports up to '+maxItems+' garments.')
-  if(wardrobe.items.some(g=>g.id===item.id))throw Error('Duplicate garment ID.')
+  if(wardrobe.items.length>=maxItems)throw Error('每套穿搭最多支持 '+maxItems+' 件服装。')
+  if(wardrobe.items.some(g=>g.id===item.id))throw Error('服装 ID 重复。')
   wardrobe.items.splice(index,0,item)
   wardrobe.selected=item.id
   return item
@@ -336,7 +336,7 @@ export function addGarment(wardrobe,type,options={}){
 }
 function indexOf(wardrobe,id){
   const i=wardrobe.items.findIndex(item=>item.id===id)
-  if(i<0)throw Error('Select a garment first.')
+  if(i<0)throw Error('请先选择一件服装。')
   return i
 }
 export function removeGarment(wardrobe,id=wardrobe.selected){
@@ -355,7 +355,7 @@ export function duplicateGarment(wardrobe,id=wardrobe.selected){
   const i=indexOf(wardrobe,id)
   const item=structuredClone(wardrobe.items[i])
   item.id=newId()
-  item.name=item.name.slice(0,75)+' copy'
+  item.name=item.name.slice(0,75)+' 副本'
   return insert(wardrobe,item,i)
 }
 export function resetGarment(wardrobe,id=wardrobe.selected){
@@ -373,7 +373,7 @@ function defaultRegions(item){
   return defaults
 }
 export function defaultRegion(item,key=item.region){
-  if(!Object.hasOwn(item.regions,key))throw Error('Select a garment region first.')
+  if(!Object.hasOwn(item.regions,key))throw Error('请先选择一个服装区域。')
   const defaults=defaultRegions(item)
   return read(defaults,key)??panelRegion(defaults.whole,item.regions[key].name)
 }
@@ -399,7 +399,7 @@ function newFinish(current,shader){
 }
 export function applyFabric(target,id){
   const preset=read(fabrics,id)
-  if(!preset)throw Error('Unknown fabric preset.')
+  if(!preset)throw Error('未知的面料预设。')
   delete target.zfab
   target.fabric=id
   target.physical={...preset.physical}
@@ -407,7 +407,7 @@ export function applyFabric(target,id){
   return target
 }
 function affected(item,key,all){
-  if(!Object.hasOwn(item.regions,key))throw Error('Select a garment region first.')
+  if(!Object.hasOwn(item.regions,key))throw Error('请先选择一个服装区域。')
   return key==='whole'&&all?Object.values(item.regions):[item.regions[key]]
 }
 export function setFabric(item,key,id){
@@ -417,7 +417,7 @@ export function setFabric(item,key,id){
 export function editRegion(item,key,group,property,value){
   // Whole-garment surface edits change the requested property, preserving
   // local overrides on other fields and the elastic settings on each edge.
-  if(group!=='material'&&!Object.hasOwn(ranges,group))throw Error('Unknown garment setting.')
+  if(group!=='material'&&!Object.hasOwn(ranges,group))throw Error('未知的服装设置。')
   let targets=affected(item,key,group==='material'||group==='physical')
   if(group==='damage'){
     const keys=damageRegions(item)
@@ -444,7 +444,7 @@ function textureTable(){
   function intern(uri){
     if(indices.has(uri))return indices.get(uri)
     size+=uri.length
-    if(uri.length>1.5e6||size>maxTextures)throw Error('Garment textures exceed the project budget.')
+    if(uri.length>1.5e6||size>maxTextures)throw Error('服装纹理超出项目容量限制。')
     const ref='@map:'+maps.length
     indices.set(uri,ref)
     maps.push(uri)
@@ -475,19 +475,19 @@ export function packWardrobe(wardrobe){
 }
 export function normalizeWardrobe(input){
   if(input==null)return undefined
-  if(!isRecord(input)||![1,2].includes(input.version)||!Array.isArray(input.items)||input.items.length>maxItems)throw Error('Invalid wardrobe or unsupported wardrobe version.')
+  if(!isRecord(input)||![1,2].includes(input.version)||!Array.isArray(input.items)||input.items.length>maxItems)throw Error('衣橱数据无效或版本不受支持。')
   const {intern}=textureTable()
   if(input.maps!==undefined){
-    if(!Array.isArray(input.maps))throw Error('Invalid garment texture table.')
+    if(!Array.isArray(input.maps))throw Error('服装纹理表无效。')
     for(const uri of input.maps){
-      if(typeof uri!=='string'||!uri.startsWith('data:image/'))throw Error('Invalid garment texture.')
+      if(typeof uri!=='string'||!uri.startsWith('data:image/'))throw Error('服装纹理无效。')
       intern(uri)
     }
   }
   const result=createWardrobe()
   const ids=new Set()
   for(const item of input.items){
-    if(!isRecord(item)||!safeId(item.id)||ids.has(item.id))throw Error('Invalid or duplicate garment ID.')
+    if(!isRecord(item)||!safeId(item.id)||ids.has(item.id))throw Error('服装 ID 无效或重复。')
     ids.add(item.id)
     const garment=buildGarment(item.type,item,input.maps)
     // Older stockings used twice the nylon thickness as their default.

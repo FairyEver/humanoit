@@ -6,11 +6,11 @@ import {grid,settle,tape,smooth,mix,bell,crease} from '../sand-finish.js'
 const {PI,sin,cos,sqrt}=Math
 const jersey={fabric:'jersey',color:'#191b1b',material:{roughness:.91,weaveNormalStrength:.48,weaveContrast:.2,weaveTiling:14}}
 export const regions={
-  whole:{...jersey,name:'Whole',fit:{length:100,ease:0}},
-  body:{...jersey,name:'Body'},
-  sleeves:{...jersey,name:'Sleeves',fit:{length:100,ease:0}},
-  finish:{...jersey,name:'Neck and hems',color:'#1b1c1b'},
-  seams:{...jersey,name:'Topstitch',color:'#202120'}
+  whole:{...jersey,name:'整体',fit:{length:100,ease:0}},
+  body:{...jersey,name:'衣身'},
+  sleeves:{...jersey,name:'衣袖',fit:{length:100,ease:0}},
+  finish:{...jersey,name:'领口与下摆',color:'#1b1c1b'},
+  seams:{...jersey,name:'明线',color:'#202120'}
 }
 
 // Short, broken fibres run along the panel grain. Sample the yarn cloud

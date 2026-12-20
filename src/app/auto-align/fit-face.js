@@ -104,7 +104,7 @@ export async function fitFace(ctx,state,views,scope,progress){
       x.set(offsets,first)
       return x
     }},x=>({residual:measure({frames:frames.map(f=>f(x))},original).flatMap(v=>v.residual)}),
-    ()=>progress('Registering face views'))
+    ()=>progress('正在配准面部视图'))
   controls.initial=align.state
   const baseline=controls.change(align.state)
   const before=measure(baseline,original)
@@ -121,7 +121,7 @@ export async function fitFace(ctx,state,views,scope,progress){
     const model=ctx.fitIdentity(false,s)
     const residual=measure(s,model).flatMap(v=>v.residual)
     return {model,residual}
-  },(pass,i,n)=>progress('Fitting face · pass '+(pass+1)+(n?' · '+(i+1)+'/'+n:'')))
+  },(pass,i,n)=>progress('正在拟合面部 · 第 '+(pass+1)+' 轮'+(n?' · '+(i+1)+'/'+n:'')))
   const {start,count}=result
   const {state:fitted,final,after,end,changed}=best??{state:baseline,final:before,after:prior,end:start,changed:0}
   const placements=views.map((view,i)=>[view.key,final[i].placement])

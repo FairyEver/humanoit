@@ -11,7 +11,7 @@ export async function dnaKind(bytes){
 // Accept legacy projects with no format tag. The codecs verify topology,
 // layers and template versions before exposing any fitted measurements.
 export async function readIdentity(root,kind,bytes,metadata={}){
-  if(kind!=='face'&&kind!=='body')throw Error('Unknown character identity type.')
+  if(kind!=='face'&&kind!=='body')throw Error('未知的角色身份类型。')
   if(metadata.format==='creator-'+kind){
     if(kind==='face')return (await import('../state/face.js')).importCreatorFace(root,bytes,metadata)
     return (await import('../state/body.js')).importCreatorBody(root,bytes,metadata)

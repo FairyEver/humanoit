@@ -49,11 +49,11 @@ export function fitSurface({data,pose,head,bvh,rig,iterations=12,split=true,fitB
   const coupled=new Set('mouthHeight mouthWidth mouthDepth upperLip lowerLip cornerLift cheekVolume noseLength noseWidth noseDepth tipAngle bridge mandibleDepth maxillaDepth midfaceLength biteDepth dentalWidth jawPitch'.split(' '))
   const params=sliders(base,split).filter(c=>include(c.key)&&(fitBite||(!coupled.has(c.key)&&
     (c.region!=='Skeleton'||['boneSpan','chinShift','boneChinHeight','boneChinDepth'].includes(c.key)))))
-  if(!params.length)throw Error('No sliders available')
+  if(!params.length)throw Error('没有可用的滑块')
   const change=x=>adjusted(base,params,x)
   const start=pose(base),nearest=measureSurface(bvh)
   const {samples,excludedSamples}=fitSamples(data,start,nearest)
-  if(samples.length<1200||!samples.some(s=>s.hold))throw Error('Insufficient matching facial surface. Check the alignment.')
+  if(samples.length<1200||!samples.some(s=>s.hold))throw Error('匹配的面部表面不足。请检查对齐。')
   const arcs=[]
   for(const chain of [[2912,2911,13051,2910,12104,2909,12207,2908,12407,2907,12409,2906],
                     [12689,2882,12687,2881,12685,2880,12177,2879,12071,2878]]){

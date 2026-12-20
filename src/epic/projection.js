@@ -16,7 +16,7 @@ function ungroundedHeight(body, raw) {
 export function projectedState(body, entry) {
   const scale = entry.scale,
     id = entry.faceId ?? 'ue:' + entry.name
-  if (!(scale > 0 && Number.isFinite(scale))) throw Error('Invalid stored uniform scale.')
+  if (!(scale > 0 && Number.isFinite(scale))) throw Error('存储的统一缩放比例无效。')
   let previous, positions, joints
   function evaluate(targets, pose, options) {
     const projected = {}

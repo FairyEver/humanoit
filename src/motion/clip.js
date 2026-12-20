@@ -4,11 +4,11 @@ import {Euler,Quaternion} from 'three'
 import {eyeMotion,eyeChannels} from '../portrait/eye-motion.js'
 
 const fps=30,frames=1360,length=(frames-1)/fps
-const face={asset:'Idle · Face',fps:2*fps,frames:frames*2}
-const body={asset:'Idle · Body',fps,frames}
+const face={asset:'待机 · 面部',fps:2*fps,frames:frames*2}
+const body={asset:'待机 · 身体',fps,frames}
 export const clips={Idle:{id:'Idle',length,fps,frames,body,face}}
-export const labelOfClip=id=>id
-export const clipGroups=[['Built in',Object.keys(clips)]]
+export const labelOfClip=id=>id==='Idle'?'待机':id
+export const clipGroups=[['内置',Object.keys(clips)]]
 const radians=Math.PI/180
 const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
 
@@ -46,7 +46,7 @@ function sampler({rig,independent=false,animateEyes=true}){
     if(ids[name]!==undefined)raw[ids[name]]+=value
   }
   return seconds=>{
-    if(!Number.isFinite(seconds))throw Error('Invalid animation time')
+    if(!Number.isFinite(seconds))throw Error('动画时间无效')
     const time=Math.max(0,Math.min(seconds,independent?(face.frames-1)/face.fps:length))
     // Whole cycles make the pose and velocity continuous at the seam.
     const phase=time>=length?0:time*(2*Math.PI/length)
@@ -109,6 +109,6 @@ function sampler({rig,independent=false,animateEyes=true}){
 }
 const fingerCurls=[['index',[10,15,3]],['middle',[15,20,4]],['ring',[18,25,5]],['pinky',[12,20,4]]]
 export async function loadClip(id){
-  if(!Object.hasOwn(clips,id))throw Error('Unknown preview track')
+  if(!Object.hasOwn(clips,id))throw Error('未知的预览轨道')
   return {...clips[id],sampler}
 }

@@ -2,16 +2,16 @@ import {neckSections} from '../survey/neck.js'
 // Look up controls on the neutral surface. Triangle indices follow the same
 // points through morphing, posing, camera changes and UV splits.
 const face={
-  skull:['Head','faceWidth','skullDepth','temples','forehead'],
-  forhead:['Forehead','forehead','temples','browHeight','browArch'],
-  eye:['Eyes','eyeSize','eyeOpen','eyeWidth','eyeTilt','eyeSpace','eyeHeight','eyeDepth'],
-  brow:['Brows','browHeight','browArch','browDepth','eyeHeight'],
-  cheek:['Cheek','cheekVolume','cheekbone','cheekHeight','faceWidth'],
-  ear:['Ear','earSize','earHeight','earAngle'],
-  nose:['Nose','noseWidth','noseLength','noseDepth','bridge','tipAngle'],
-  mouth:['Mouth','mouthWidth','upperLip','lowerLip','mouthHeight','mouthDepth','cornerLift'],
-  jaw:['Jaw','jawWidth','jawHeight','chinWidth','chinLength'],
-  chin:['Chin','chinLength','chinDepth','chinWidth','jawWidth']
+  skull:['头部','faceWidth','skullDepth','temples','forehead'],
+  forhead:['额头','forehead','temples','browHeight','browArch'],
+  eye:['眼睛','eyeSize','eyeOpen','eyeWidth','eyeTilt','eyeSpace','eyeHeight','eyeDepth'],
+  brow:['眉毛','browHeight','browArch','browDepth','eyeHeight'],
+  cheek:['脸颊','cheekVolume','cheekbone','cheekHeight','faceWidth'],
+  ear:['耳朵','earSize','earHeight','earAngle'],
+  nose:['鼻子','noseWidth','noseLength','noseDepth','bridge','tipAngle'],
+  mouth:['嘴部','mouthWidth','upperLip','lowerLip','mouthHeight','mouthDepth','cornerLift'],
+  jaw:['下颌','jawWidth','jawHeight','chinWidth','chinLength'],
+  chin:['下巴','chinLength','chinDepth','chinWidth','jawWidth']
 }
 
 function headRegion(body,i){
@@ -68,22 +68,22 @@ export function surfaceRegion(body,i){
 // First entry is the local name. Numbers are Body Params IDs, strings are
 // sculpt offsets. The remaining groups point at their own inspector pages.
 const regions={
-  thigh:['Thigh','thighDepth','seatBlend',11,6,12,7],
-  knee:['Knee',12,13,11,6,'calfLength'],
-  calf:['Calf',13,'calfLength',12,6],
-  ankle:['Ankle',13,'innerAnkle','outerAnkle'],
-  foot:['Foot'],hand:['Hand',26,19],
-  wrist:['Wrist',19,25,26],
-  forearm:['Forearm',25,16,19,18,'forearmProfile'],
-  elbow:['Elbow',18,16,15,25],
-  bicep:['Upper arm',17,15,'armProfile',18,29],
-  shoulders:['Shoulders','shoulderDepth','shoulderRoot',21,14,'deltoid','shoulderSpan','shoulderLevel','trapezius','shoulderBlade',15],
-  neck_01:['Neck','neckBlend',10,9,24,'neckLift',...neckSections.map(([id])=>id)],
-  back:['Upper back','neckBlend','shoulderDepth',21,20,'posture','napeSlope','trapezius','neckBack','shoulderBlade',1],
-  chest:['Chest',1,2,3,23],
-  waist:['Waist','waistDepth','lumbarCurve',4,'taper','abdomen',8,20,3],
-  pelvis:['Hips',7,8,'pelvicSpan','pelvisLift',4],
-  gluteus:['Glutes','seatBlend','thighDepth','waistDepth',7,8]
+  thigh:['大腿','thighDepth','seatBlend',11,6,12,7],
+  knee:['膝盖',12,13,11,6,'calfLength'],
+  calf:['小腿',13,'calfLength',12,6],
+  ankle:['脚踝',13,'innerAnkle','outerAnkle'],
+  foot:['脚'],hand:['手',26,19],
+  wrist:['手腕',19,25,26],
+  forearm:['前臂',25,16,19,18,'forearmProfile'],
+  elbow:['肘部',18,16,15,25],
+  bicep:['上臂',17,15,'armProfile',18,29],
+  shoulders:['肩部','shoulderDepth','shoulderRoot',21,14,'deltoid','shoulderSpan','shoulderLevel','trapezius','shoulderBlade',15],
+  neck_01:['颈部','neckBlend',10,9,24,'neckLift',...neckSections.map(([id])=>id)],
+  back:['上背','neckBlend','shoulderDepth',21,20,'posture','napeSlope','trapezius','neckBack','shoulderBlade',1],
+  chest:['胸部',1,2,3,23],
+  waist:['腰部','waistDepth','lumbarCurve',4,'taper','abdomen',8,20,3],
+  pelvis:['髋部',7,8,'pelvicSpan','pelvisLift',4],
+  gluteus:['臀部','seatBlend','thighDepth','waistDepth',7,8]
 }
 const details={
   ankle:['ankles','ankleDepth','ankleBone'],foot:['length','feet','instep','archHeight','heelWidth','forefootWidth'],
@@ -112,7 +112,7 @@ export function regionControls(ctx,key,catalog){
       const c=ctx.body.head.controls.find(c=>c.id===id)
       return shape({...c,area:c.group==='Eyes'?'Eyes':'Face'})
     })
-    if(key==='skull')items.push(shape({area:'Face',id:'scale',label:'Head scale'}))
+    if(key==='skull')items.push(shape({area:'Face',id:'scale',label:'头部缩放'}))
     return {title,items}
   }
   if(!title){

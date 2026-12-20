@@ -175,8 +175,8 @@ async function bakeBody(input,fps,stride,keys,identity){
     return new Promise((resolve,reject)=>{
       const worker=new Worker(new URL('./section-worker.js',import.meta.url),{type:'module',name:'Motion section '+(i+1)})
       workers.push(worker)
-      worker.onerror=e=>reject(Error(e.message||'Motion section failed'))
-      worker.onmessageerror=()=>reject(Error('Could not read motion section'))
+      worker.onerror=e=>reject(Error(e.message||'运动分段失败'))
+      worker.onmessageerror=()=>reject(Error('无法读取运动分段'))
       worker.onmessage=({data})=>{
         if(data.error){reject(Error(data.error));return}
         if(data.step){
@@ -243,5 +243,5 @@ self.onmessage=async({data})=>{
     if(!decoder){decoder=bake(data);await decoder;return}
     const decode=await decoder,frame=decode(data)
     if(frame)self.postMessage(frame,[frame.buffer])
-  }catch(e){self.postMessage({error:e.message||'Dynamic preview stopped',name:e.name,stack:e.stack})}
+  }catch(e){self.postMessage({error:e.message||'动态预览已停止',name:e.name,stack:e.stack})}
 }

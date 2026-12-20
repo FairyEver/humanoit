@@ -17,7 +17,7 @@ const script=fileURLToPath(new URL('./convert.py',import.meta.url))
 function runDna(args,{cwd,signal,input}){
   signal?.throwIfAborted()
   const configured=verifiedPython()||process.env.HUMANOIT_CHARACTER_PYTHON
-  if(configured&&!isAbsolute(configured))throw Error('HUMANOIT_CHARACTER_PYTHON requires an absolute path.')
+  if(configured&&!isAbsolute(configured))throw Error('HUMANOIT_CHARACTER_PYTHON 必须是绝对路径。')
   const win=process.platform==='win32'
   const venv=join(humanoitPaths().sourceModels,'Momentum','venv',win?'Scripts/python.exe':'bin/python')
   const python=configured||(existsSync(venv)?venv:win?'python.exe':'python3')
@@ -30,8 +30,8 @@ function runDna(args,{cwd,signal,input}){
       if(signal?.aborted)return reject(signal.reason)
       if(!err)return resolve(stdout)
       if(err.code==='ENOENT'||stderr?.includes('ModuleNotFoundError'))
-        return reject(Error('Set HUMANOIT_CHARACTER_PYTHON to an absolute Python 3.10+ path with NumPy and restart the local service.'))
-      reject(pythonFailure('DNA and posing',{...err,stderr}))
+        return reject(Error('请将 HUMANOIT_CHARACTER_PYTHON 设为包含 NumPy 的 Python 3.10+ 绝对路径，并重启本地服务。'))
+      reject(pythonFailure('DNA 与姿势',{...err,stderr}))
     })
     // Wait for the child to exit before the caller removes its staging files.
     const abort=()=>job.kill()
@@ -58,7 +58,7 @@ export async function checkDna({signal}={}){
     return {available:true}
   }catch{
     signal?.throwIfAborted()
-    const reason='Set HUMANOIT_CHARACTER_PYTHON to an absolute Python 3.10+ path with NumPy and restart the local service.'
+    const reason='请将 HUMANOIT_CHARACTER_PYTHON 设为包含 NumPy 的 Python 3.10+ 绝对路径，并重启本地服务。'
     return {available:false,reason}
   }
 }
@@ -67,22 +67,22 @@ export async function convertDna({sources,outputs,progress=()=>{},signal}){
   signal?.throwIfAborted()
   const paths=recipe.outputs.map(key=>outputs[key])
   if(paths.some(path=>!path||!isAbsolute(path))||new Set(paths).size!==paths.length)
-    throw Error('Expected distinct staging paths for all dna outputs.')
+    throw Error('所有 DNA 输出需要互不相同的暂存路径。')
   const records={}
   for(const expected of recipe.inputs){
     signal?.throwIfAborted()
     const name=basename(expected),pin=pins.inputs[name],path=sources[name]
     if(!path||!isAbsolute(path)||pin?.path!==expected||!pin.sha256)
-      throw Error('Missing dna input · '+name)
+      throw Error('缺少 DNA 输入 · '+name)
     const info=await lstat(path).catch(()=>null)
-    if(!info?.isFile()||info.size!==pin.bytes)throw Error('Invalid dna input · '+name)
+    if(!info?.isFile()||info.size!==pin.bytes)throw Error('无效的 DNA 输入 · '+name)
     records[name]={path,bytes:pin.bytes,sha256:pin.sha256}
   }
   await sandbox(signal,async cwd=>{
-    progress('Building DNA templates, posing controls and topology')
+    progress('正在构建 DNA 模板、姿势控制与拓扑')
     await runDna([],{cwd,signal,input:JSON.stringify(records)})
     signal?.throwIfAborted()
-    progress('Checking the DNA and posing files')
+    progress('正在检查 DNA 与姿势文件')
     // Verify all outputs before the first write. Only clean up files that
     // this invocation opened exclusively, never a caller's original files.
     const buffers=[]

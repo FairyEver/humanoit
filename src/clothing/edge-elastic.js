@@ -13,7 +13,7 @@ export function addEdgeElastic(pattern,map,pinned,tacks){
     const length=Math.hypot(rest2d[2*a]-rest2d[2*b],rest2d[2*a+1]-rest2d[2*b+1])
     if(length<1e-7)continue
     const target=length*band.ratio
-    if(!(target>0&&target<=10))throw Error('Reduce the elastic segment length or spacing.')
+    if(!(target>0&&target<=10))throw Error('请缩短弹性段长度或增大间距。')
     // Springs in series soften with subdivision. Scale inversely with
     // interval length up to the backend limit of 12 N/m at 20 mm.
     const k=band.strength*Math.min(12,.24/length)

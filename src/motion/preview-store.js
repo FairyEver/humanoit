@@ -103,14 +103,14 @@ function open(){
       request.result.createObjectStore('frames')
     }
     request.onerror=()=>reject(request.error)
-    request.onblocked=()=>reject(Error('Dynamic preview storage is blocked'))
+    request.onblocked=()=>reject(Error('动态预览存储被阻止'))
     request.onsuccess=()=>resolve(request.result)
   })
 }
 function complete(tx){
   return new Promise((resolve,reject)=>{
     tx.oncomplete=resolve
-    tx.onabort=()=>reject(tx.error||Error('Could not persist the preview'))
+    tx.onabort=()=>reject(tx.error||Error('无法保存预览'))
   })
 }
 
@@ -202,16 +202,16 @@ function size(value){
 
 export function splitPreview(samples,hairKey,packets){
   const base=[],hair=[]
-  if(hairKey&&(!validFans(samples)||!packets&&samples[0]?.fan!==undefined))throw Error('Invalid lock fan track')
+  if(hairKey&&(!validFans(samples)||!packets&&samples[0]?.fan!==undefined))throw Error('发束扇形轨道无效')
   for(const {motion,contact,contactSize,joinContacts,support,fan,...pose} of samples){
     base.push(pose)
     if(hairKey){
-      if(!(motion instanceof Float32Array)||!motion.length)throw Error('Incomplete hair motion')
+      if(!(motion instanceof Float32Array)||!motion.length)throw Error('头发运动数据不完整')
       if(packets){
         const packet=packets[hair.length]
         if(!(packet instanceof Int16Array)||!(support instanceof Uint8Array)||support.byteLength!==supportBytes)
-          throw Error('Incomplete lock motion or garment support')
-        if(fan&&lockMotionLength(packet)!==motion.length)throw Error('Lock fan does not match motion packet')
+          throw Error('发束运动或服装支撑数据不完整')
+        if(fan&&lockMotionLength(packet)!==motion.length)throw Error('发束扇形数据与运动数据包不匹配')
         hair.push(fan?{motion:packet,support,fan}:{motion:packet,support})
       }
       else hair.push({motion,contact,contactSize,joinContacts})
@@ -225,7 +225,7 @@ export function splitPreview(samples,hairKey,packets){
 export async function savePreview(key,{samples,layouts,stats,face,generation,patternKey},hairKey,packets){
   const {base,hair}=splitPreview(samples,hairKey,packets)
   const bodyBytes=generation?0:size(base)+size(layouts)+size(face),hairBytes=size(hair)
-  if(bodyBytes+hairBytes>capacity)throw Error('Dynamic preview exceeds local cache size')
+  if(bodyBytes+hairBytes>capacity)throw Error('动态预览超出本地缓存容量')
   const db=await open()
   try{
     const tx=db.transaction(['bakes','frames'],'readwrite')
@@ -237,12 +237,12 @@ export async function savePreview(key,{samples,layouts,stats,face,generation,pat
     recent.onsuccess=()=>{
       try{
         const old=recent.result.find(row=>row.key===key)
-        if(generation&&generation!==old?.generation)throw Error('Dynamic preview replaced during hair solve')
+        if(generation&&generation!==old?.generation)throw Error('头发求解期间动态预览已被替换')
         const saved=Date.now(),count=samples.length
         const row=generation?old:{key,count,revision,bodyBytes,face,stats,patternKey,generation:crypto.randomUUID(),hair:[]}
         row.saved=saved
         row.bytes=row.bodyBytes+hairBytes
-        if(row.bytes>capacity)throw Error('Dynamic preview exceeds local cache size')
+        if(row.bytes>capacity)throw Error('动态预览超出本地缓存容量')
         if(!generation){
           if(old)erase(key)
           frames.put(layouts,[key,-1])

@@ -36,11 +36,11 @@ const panel=z.strictObject({
 })
 const span=z.strictObject({panel:region,edge:z.number().int().min(0).max(255),start:unit.optional(),end:unit.optional()})
 const ease=z.strictObject({
-  side:z.enum(['a','b']).describe('Longer span to gather onto the other panel. Align edges in 3D before sewing.'),
-  count:z.int().min(1).max(64).describe('Folds along the seam. Allow at least four particle steps per fold.'),
-  reach:z.number().min(5).max(500).describe('Distance into the panel in mm, at least two particle steps.'),
-  profile:z.enum(['soft','pleat']).optional().describe('Rounded gathers (default) or pressed returns. Incompatible with skirt block pleats.'),
-  press:z.number().min(0).max(100).optional().describe('NeDO crease strength in percent. Defaults to zero.')
+  side:z.enum(['a','b']).describe('汇聚到另一面板的较长跨度。缝合前请在 3D 中对齐边缘。'),
+  count:z.int().min(1).max(64).describe('沿接缝的褶皱数量。每道褶皱至少需要四个粒子步长。'),
+  reach:z.number().min(5).max(500).describe('伸入面板的距离，单位为毫米，至少两个粒子步长。'),
+  profile:z.enum(['soft','pleat']).optional().describe('圆润抽褶（默认）或压褶回折。与裙片刀褶不兼容。'),
+  press:z.number().min(0).max(100).optional().describe('NeDO 折痕强度百分比。默认值为零。')
 })
 const seam=z.strictObject({a:span,b:span,strength:unit.optional(),tear:z.number().min(1).max(10).optional(),ease:ease.optional()})
 const pleats=z.strictObject({
@@ -50,13 +50,13 @@ const pleats=z.strictObject({
 const endpoint=point.extend({panel:region})
 const tack=z.strictObject({
   a:endpoint,b:endpoint,
-  length:z.number().min(1).max(500).optional().describe('Rest length in mm. Defaults to 3.'),
-  strength:unit.optional().describe('Spring strength. Defaults to 1. Set to 0 to release.')
+  length:z.number().min(1).max(500).optional().describe('静止长度，单位为毫米。默认 3。'),
+  strength:unit.optional().describe('弹簧强度。默认 1。设为 0 可释放。')
 })
 const pattern=z.strictObject({
   kind,panels:z.array(panel).min(1).max(64),spacing,
   seams:z.array(seam).max(1024).optional(),pins:z.array(endpoint).max(4096).optional(),
-  tacks:z.array(tack).max(512).optional().describe('Join two cloth points on or inside their panels in draft mm. Place layers close in 3D. Edge and pleat marks snap to mesh samples.'),
+  tacks:z.array(tack).max(512).optional().describe('在草稿毫米坐标中连接面板上或面板内的两个布料点。请在 3D 中将图层靠近放置。边缘和褶裥标记会吸附到网格采样点。'),
   block:z.literal('knife').optional(),pleats:pleats.optional()
 })
 const count=z.number().nonnegative()
@@ -71,13 +71,13 @@ const garmentName=z.string().trim().min(1).max(80)
 
 export const commands={
   humanoit_read_pattern:{
-    description:'Read a native sewing block by kind or an existing project layer by id. Use one only. Returns drafting coordinates, seams, pins, garment tacks, meshBudget estimates and fabric choices without texture data. Requires control and, for existing layers, project files access.',
+    description:'按 kind 读取原生缝纫纸样，或按 id 读取现有项目图层。只能使用其中之一。返回制图坐标、接缝、固定点、服装钉扣、meshBudget 估算和面料选择，不包含贴图数据。需要控制权限，对于现有图层还需项目文件访问权限。',
     inputSchema:z.strictObject({kind:kind.optional(),id:id.optional()}),
     outputSchema:z.strictObject({version,id:id.optional(),name:garmentName,pattern,meshBudget,baseCoverage,
       fabrics:z.array(fabric),regions:z.array(z.strictObject({region,fabric,color})).max(65)}),readOnly:true
   },
   humanoit_set_pattern:{
-    description:'Create an editable sewn layer from kind or a complete pattern, or update a layer by id in one undoable edit. Get version and a starting block from humanoit_read_pattern. Draft in mm with Y down. Use tacks between fabric points and pins for body support. Optional panel.spacing overrides pattern.spacing (5–100 mm). Use refine with panel IDs, target spacing and optional maxVertices to adapt density within the budget. Read meshBudget for achieved distances. The denser seam wins. Knife pleats share rows. Preview returns panel vertex counts and meshBudget. Outgoing edges own pin, elastic and quadratic control. Seam edge indices start at 0, spans are directed 0–1. Whole fabric resets physical settings and finishes before region overrides. baseCoverage replaces entire parts of the Studio one-piece while visible. Defaults to none for new layers. Preview validates the mesh without editing. Requires control and, with id, project files access.',
+    description:'根据 kind 或完整纸样创建可编辑的缝合图层，或按 id 在一次可撤销编辑中更新图层。从 humanoit_read_pattern 获取版本号和起始纸样。以毫米为单位、Y 轴向下制图。使用 tacks 连接布料点，使用 pins 支撑身体。可选的 panel.spacing 会覆盖 pattern.spacing（5–100 mm）。使用 refine 配合面板 ID、目标间距和可选 maxVertices，在预算内调整密度。读取 meshBudget 查看实际达到的间距。更密的接缝优先。刀褶共享行。预览会返回面板顶点数和 meshBudget。出边拥有固定点、松紧和二次控制。接缝边索引从 0 开始，跨度方向为 0–1。whole 面料会在区域覆盖前重置物理设置和整理参数。baseCoverage 在可见时替换 Studio 连体衣的相应部分。新图层默认为 none。预览会验证网格而不编辑。需要控制权限，提供 id 时还需项目文件访问权限。',
     inputSchema:z.strictObject({version,id:id.optional(),kind:kind.optional(),name:garmentName.optional(),
       pattern:pattern.optional(),fabric:fabric.optional(),color:color.optional(),regions:z.array(dye).max(65).optional(),
       refine:z.strictObject({panels:z.array(region).min(1).max(64),spacing:z.number().min(5).max(100),
@@ -86,23 +86,23 @@ export const commands={
     outputSchema:z.strictObject({version,id:id.optional(),applied:z.boolean(),vertices:z.number().int(),triangles:z.number().int(),meshBudget})
   },
   humanoit_list_outfit:{
-    description:'List included Clothing Library presets and current layers, outermost first. studioBase shows which halves of the painted Studio one-piece remain active. Sewn layers report baseCoverage. Pass a worn id and region for fit and material controls. Sewn patterns also expose physical settings per panel. NeDO averages warp, weft and shear into one isotropic stiffness. Each welded seam particle uses the earliest joined panel in pattern order. Returns the version required by outfit edits. Requires control.',
+    description:'列出内置服装库预设和当前图层，最外层在前。studioBase 显示绘制的 Studio 连体衣哪些部分仍处于启用状态。缝合图层会报告 baseCoverage。传入穿着图层 id 和区域可获取贴合与材质控件。缝合纸样还会显示每个面板的物理设置。NeDO 将经向、纬向和剪切平均为单一各向同性刚度。每个焊接接缝粒子使用按纸样顺序最早加入的面板。返回服装编辑所需的版本号。需要控制权限。',
     inputSchema:z.strictObject({id:id.optional(),region:region.optional()}),
     outputSchema:outfit.extend({presets:z.array(preset).max(256),details:details.optional()}),readOnly:true
   },
   humanoit_wear_garment:{
-    description:'Add one included preset to the outfit as a new layer. Conflicting alternatives may be hidden. Requires control. Undoable.',
+    description:'将一个内置预设作为新图层添加到穿搭。冲突的替代项可能会被隐藏。需要控制权限。可撤销。',
     inputSchema:z.strictObject({version,preset:id}),
     outputSchema:outfit.extend({added:id})
   },
   humanoit_adjust_garment:{
-    description:'Adjust a worn layer in one undoable edit. Use controls from humanoit_list_outfit. Optional shader resets the optical finish before changes. Inspect overrides with humanoit_inspect_garment_material first. Whole material and physical changes apply across regions. For sewn patterns, set fabric before physical overrides, then bake again and inspect the drape. On a whole sewn layer, baseCoverage replaces parts of the Studio one-piece while visible. Check openings from every angle. Set visible to hide or show, or index to reorder (0 outermost). Requires control.',
+    description:'在一次可撤销编辑中调整穿着的图层。使用 humanoit_list_outfit 中的控件。可选的 shader 会在更改前重置光学外观。请先用 humanoit_inspect_garment_material 检查覆盖项。whole 材质和物理更改会应用到所有区域。对于缝合纸样，先设置面料再进行物理覆盖，然后重新烘焙并检查垂坠效果。对整层缝合图层，baseCoverage 会在可见时替换 Studio 连体衣的部分区域。请从各个角度检查开口。设置 visible 以隐藏或显示，或设置 index 重新排序（0 为最外层）。需要控制权限。',
     inputSchema:z.strictObject({version,id,region:region.default('whole'),shader:shader.optional(),changes:z.array(change).max(64).default([]),
       baseCoverage:baseCoverage.optional(),visible:z.boolean().optional(),index:z.number().int().min(0).max(31).optional()}),
     outputSchema:outfit.extend({details})
   },
   humanoit_remove_garment:{
-    description:'Remove one authorized worn layer from the current project by instance id. Does not delete library items. Undoable. Requires control.',
+    description:'按实例 id 从当前项目中移除一个已授权的穿着图层。不会删除库项目。可撤销。需要控制权限。',
     inputSchema:z.strictObject({version,id}),outputSchema:outfit
   }
 }

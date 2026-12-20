@@ -11,20 +11,20 @@ export function settingsDialog(ctx,start='editor'){
   const integrations=integrationPages(changed)
   const groups=settingsPages(ctx,session,integrations,changed)
   const pages=groups.flatMap(g=>g.pages)
-  const {dialog,main,close}=ctx.modal('Settings',{cls:'settings-window',
+  const {dialog,main,close}=ctx.modal('设置',{cls:'settings-window',
     onDismiss(){integrations.clear();session.cancel();dock?.restore()}})
   dialog.addEventListener('close',()=>pages.forEach(page=>page.dispose?.()),{once:true})
   const dismiss=dialog.querySelector('.modal-top button')
   dialog.querySelector('h2').prepend(icon('Settings'))
-  const search=attr(h('input'),{type:'search',placeholder:'Search settings','aria-label':'Search settings',autocomplete:'off',spellcheck:false})
-  const tree=attr(h('nav','settings-tree'),{'aria-label':'Settings categories'})
+  const search=attr(h('input'),{type:'search',placeholder:'搜索设置','aria-label':'搜索设置',autocomplete:'off',spellcheck:false})
+  const tree=attr(h('nav','settings-tree'),{'aria-label':'设置分类'})
   const rail=div('settings-rail',div('search',icon('Search'),search),tree)
   const content=div('settings-content')
-  const empty=div('settings-empty',icon('Search'),h('h3','','No matching settings'),
-    button('Clear search',()=>{resetSearch();search.focus()},'','secondary'))
+  const empty=div('settings-empty',icon('Search'),h('h3','','没有匹配的设置'),
+    button('清除搜索',()=>{resetSearch();search.focus()},'','secondary'))
   const message=attr(span('settings-message'),{role:'status'})
-  const save=button('Save',submit,'Save','primary')
-  const cancel=button('Cancel',close,'','secondary')
+  const save=button('保存',submit,'Save','primary')
+  const cancel=button('取消',close,'','secondary')
   const footer=div('settings-footer',message,cancel,save)
   let selected=pages.find(p=>p.id===start)||pages[0],busy=false
   for(const group of groups){
@@ -43,9 +43,9 @@ export function settingsDialog(ctx,start='editor'){
       list.append(page.control)
       page.index=[group.title,page.title,page.aliases,page.content.textContent,
         ...Array.from(page.content.querySelectorAll('[aria-label]'),el=>el.getAttribute('aria-label'))].join(' ').toLowerCase()
-      const scope=page.scope||(page.project?'Current project':page.account?'Local account':'This browser')
-      const note=page.project?'Save the project to keep these changes in its file.':
-        page.account?'Saved on this computer for your account. Keys stay out of project files.':null
+      const scope=page.scope||(page.project?'当前项目':page.account?'本地账户':'此浏览器')
+      const note=page.project?'保存项目以将这些更改写入项目文件。':
+        page.account?'已保存在此电脑的本地账户中，密钥不会写入项目文件。':null
       page.panel=attr(h('section','settings-page',
         div('settings-heading',h('h2','',page.title),span('settings-scope',icon(page.project?'Folder':page.account?'LockKeyhole':'Monitor'),scope)),
         note&&info(note),page.content),{'aria-label':page.title})
@@ -108,7 +108,7 @@ export function settingsDialog(ctx,start='editor'){
     }
     save.disabled=busy||!dirty
     message.classList.remove('error')
-    message.textContent=dirty?'Unsaved changes':''
+    message.textContent=dirty?'有未保存的更改':''
   }
   function error(text){
     message.classList.add('error')
@@ -118,7 +118,7 @@ export function settingsDialog(ctx,start='editor'){
     busy=value
     dialog.setAttribute('aria-busy',String(value))
     rail.inert=content.inert=cancel.disabled=dismiss.disabled=save.disabled=value
-    if(value)message.textContent='Saving…'
+    if(value)message.textContent='正在保存…'
     else changed()
   }
   async function submit(){
@@ -132,7 +132,7 @@ export function settingsDialog(ctx,start='editor'){
       resetSearch()
       show(invalid)
       invalid.input.focus()
-      return error('Check the API key for spaces or invalid characters.')
+      return error('请检查 API 密钥是否包含空格或无效字符。')
     }
     saving(true)
     try{
@@ -142,7 +142,7 @@ export function settingsDialog(ctx,start='editor'){
       dialog.close()
     }catch(e){
       saving(false)
-      error(e.message.startsWith('Could not save integrations')?e.message:'Could not save settings. Check browser storage and try again.')
+      error(e.message.startsWith('无法保存集成设置')?e.message:'无法保存设置，请检查浏览器存储后重试。')
     }
   }
   dialog.addEventListener('cancel',e=>{e.preventDefault();if(!busy)close()})

@@ -8,7 +8,7 @@ export function preparePreview(mesh){
 
 export const clearance=.0004
 export const regions={
-  whole:{name:'Looped cord',fabric:'rib',color:'#100a0a',fit:{height:50,thickness:1.58,clearance:0},
+  whole:{name:'环形细绳',fabric:'rib',color:'#100a0a',fit:{height:50,thickness:1.58,clearance:0},
     material:{roughness:.65,weaveNormalStrength:.04,weaveContrast:.015}}
 }
 

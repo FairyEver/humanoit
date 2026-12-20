@@ -12,7 +12,7 @@ const clamp=(n,a,b)=>Math.min(b,Math.max(a,n))
 const key=(a,b)=>a*65536+b
 const steps=1e7
 const mark=t=>Math.round(t*steps)
-function limit(){throw new Error('Pattern too dense for live preview. Increase particle spacing or reduce the cut.')}
+function limit(){throw new Error('版型过密，无法实时预览。请增大粒子间距或缩小剪裁范围。')}
 
 // Build common span samples before triangulation. A pair of unequal edges
 // gets the same number of stitches, including at both ends of a partial join.
@@ -93,7 +93,7 @@ function triangulate(points,spacing,pins,marks){
     if(det>1e-7)put(i,j,k)
     if(det< -1e-7)put(i,k,j)
   }
-  if(!half.size)throw Error('Unable to triangulate the panel.')
+  if(!half.size)throw Error('无法对裁片进行三角剖分。')
   // A triangulator can omit points on perfectly straight sides. Reinsert
   // those marks before mapping seams, elastic and attachment constraints.
   const used=new Set([...half.keys()].map(k=>k>>>16))
@@ -103,7 +103,7 @@ function triangulate(points,spacing,pins,marks){
     while(!used.has(b))b=(b+1)%boundary
     if(!half.has(key(a,b)))[a,b]=[b,a]
     const c=half.get(key(a,b))
-    if(c===undefined)throw Error('Check overlapping panel edges.')
+    if(c===undefined)throw Error('请检查重叠的裁片边缘。')
     drop(a,b,c);put(a,i,c);put(i,b,c);used.add(i)
   }
   improve([...half.keys()])
@@ -202,7 +202,7 @@ function triangulate(points,spacing,pins,marks){
     const a=e>>>16,b=e&65535
     if(a<b&&a<c)indices.push(a,b,c)
   }
-  if(indices.length!==3*(2*points.length-2-boundary))throw Error('Invalid panel surface. Check overlapping edges.')
+  if(indices.length!==3*(2*points.length-2-boundary))throw Error('裁片表面无效。请检查重叠的边缘。')
   return {indices,ids}
 }
 

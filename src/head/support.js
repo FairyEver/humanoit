@@ -4,22 +4,22 @@ import {Matrix3,Vector3} from 'three'
 import {HEAD,JOINTS,LEFT} from './archive.js'
 export const supportControls={
   Skeleton:[
-    ['maxillaAdvance','Upper jaw forward'],['maxillaLift','Upper jaw height'],['maxillaPitch','Upper jaw pitch'],
-    ['archCant','Bite plane cant'],['archYaw','Bite plane yaw'],['archAdvance','Both jaws forward'],
-    ['mandibleAdvance','Lower jaw forward'],['boneRamus','Ramus length'],['boneBody','Jaw body length'],
-    ['boneAngle','Mandible angle'],['boneSpan','Jaw corner span'],['chinShift','Chin deviation'],
-    ['boneChinHeight','Chin bone height'],['boneChinDepth','Chin bone projection'],
-    ['pivotHeight','Jaw pivot height'],['pivotDepth','Jaw pivot depth'],
-    ['upperArchWidth','Upper arch width'],['lowerArchWidth','Lower arch width'],
-    ['upperArchDepth','Upper arch depth'],['lowerArchDepth','Lower arch depth'],
-    ['openingGlide','Opening glide'],['sideGlide','Side glide']
+    ['maxillaAdvance','上颌前伸'],['maxillaLift','上颌高度'],['maxillaPitch','上颌俯仰'],
+    ['archCant','咬合平面倾斜'],['archYaw','咬合平面偏转'],['archAdvance','上下颌前伸'],
+    ['mandibleAdvance','下颌前伸'],['boneRamus','下颌支长度'],['boneBody','下颌体长度'],
+    ['boneAngle','下颌角'],['boneSpan','下颌角宽度'],['chinShift','下巴偏移'],
+    ['boneChinHeight','下巴骨高度'],['boneChinDepth','下巴骨投影'],
+    ['pivotHeight','下颌枢轴高度'],['pivotDepth','下颌枢轴深度'],
+    ['upperArchWidth','上牙弓宽度'],['lowerArchWidth','下牙弓宽度'],
+    ['upperArchDepth','上牙弓深度'],['lowerArchDepth','下牙弓深度'],
+    ['openingGlide','张口滑动'],['sideGlide','侧向滑动']
   ],
   Tissue:[
-    ['temporalPad','Temple fat'],['deepCheek','Deep cheek support'],['medialPad','Inner cheek fat'],
-    ['middlePad','Middle cheek fat'],['lateralPad','Outer cheek fat'],['buccalPad','Buccal fullness'],
-    ['jowlPad','Jowl fullness'],['submentalPad','Under-chin thickness'],['mentalPad','Chin pad thickness'],
-    ['masseterBulk','Masseter bulk'],['orbitalPad','Lower orbital pad'],
-    ['submalarDepth','Under-cheek depth'],['malarShift','Cheek pad lift']
+    ['temporalPad','太阳穴脂肪'],['deepCheek','深层脸颊支撑'],['medialPad','内侧脸颊脂肪'],
+    ['middlePad','中部脸颊脂肪'],['lateralPad','外侧脸颊脂肪'],['buccalPad','颊部饱满度'],
+    ['jowlPad','下颌缘饱满度'],['submentalPad','下巴下方厚度'],['mentalPad','下巴垫厚度'],
+    ['masseterBulk','咬肌体积'],['orbitalPad','下眶脂肪垫'],
+    ['submalarDepth','脸颊下方深度'],['malarShift','脸颊脂肪垫提升']
   ]
 }
 const sat=x=>Math.max(0,Math.min(1,x))

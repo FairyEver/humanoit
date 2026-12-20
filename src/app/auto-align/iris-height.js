@@ -119,7 +119,7 @@ export function irisMotionGuard({head,anchor,triangles},baseline,progress){
   const refs=[]
   return async candidate=>{
     for(let i=0;i<poses.length;i+=10){
-      await progress('Checking eyelids in motion')
+      await progress('正在检查运动中的眼睑')
       const end=Math.min(i+10,poses.length)
       for(let j=i;j<end;j++){
         const base=pose(baseline,poses[j])

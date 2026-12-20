@@ -6,6 +6,17 @@ import {browMuscles} from '../head/brow-muscles.js'
 import {h,attr,div,tool,choose,select,pressed,span} from './ui.js'
 import './tissue-view.css'
 
+const muscleZh={
+  'Inner lift · Frontalis':'内侧上提 · 额肌','Outer lift · Frontalis':'外侧上提 · 额肌',
+  'Gather · Corrugator':'聚拢 · 皱眉肌','Lower · Depressor':'下压 · 降眉肌',
+  'Squeeze · Orbicularis':'收紧 · 眼轮匝肌','Lower bridge · Procerus':'鼻根下压 · 降眉间肌'
+}
+function muscleLabel(label){
+  const m=label.match(/^(.*) ([LR])$/)
+  if(m)return (muscleZh[m[1]]??m[1])+(m[2]==='L'?' 左':' 右')
+  return muscleZh[label]??label
+}
+
 // Inspect a detached simulation of the current identity. Only the named
 // activations are passed to the volume, leaving global pose and gaze alone.
 export function tissueView(ctx){
@@ -18,10 +29,10 @@ export function tissueView(ctx){
   const skull=registerSkull(rest,body.triangles)
   const tissue=createTissue(body)
   const current=typeof settings.expression==='string'?rig.expressionPresets[settings.expression]?.values:settings.expression
-  const samples={current:['As edited',current||{}],lift:['Raise both brows',{frontalMedialL:1,frontalMedialR:1,frontalLateralL:1,frontalLateralR:1}],
-    gather:['Furrow',rig.expressionPresets.browFurrow.values],query:['Question',rig.expressionPresets.browQuery.values],
-    ring:['Orbital squeeze',{orbitalSqueezeL:1,orbitalSqueezeR:1}]}
-  for(const [id,label] of browMuscles)samples[id]=[label,{[id]:1}]
+  const samples={current:['按当前编辑',current||{}],lift:['同时抬高双眉',{frontalMedialL:1,frontalMedialR:1,frontalLateralL:1,frontalLateralR:1}],
+    gather:['皱眉',rig.expressionPresets.browFurrow.values],query:['疑问',rig.expressionPresets.browQuery.values],
+    ring:['眶周收紧',{orbitalSqueezeL:1,orbitalSqueezeR:1}]}
+  for(const [id,label] of browMuscles)samples[id]=[muscleLabel(label),{[id]:1}]
   let action=browMuscles.some(([id])=>current?.[id])?'current':'query'
   const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
   renderer.setPixelRatio(Math.min(devicePixelRatio,2))
@@ -55,7 +66,7 @@ export function tissueView(ctx){
   const axis=new T.Vector3(0,1,0),a=new T.Vector3(),b=a.clone(),dir=a.clone(),frame=new T.Object3D()
   const activeColor=new T.Color(0xff582c),passiveColor=new T.Color(0x84423b),color=new T.Color()
   const draw=()=>renderer.render(scene,camera)
-  const activation=attr(h('input'),{type:'range',min:0,max:100,value:100,'aria-label':'Muscle drive'})
+  const activation=attr(h('input'),{type:'range',min:0,max:100,value:100,'aria-label':'肌肉驱动'})
   const amount=h('output')
   function update(){
     const t=activation.valueAsNumber/100
@@ -78,20 +89,20 @@ export function tissueView(ctx){
     draw()
   }
   const viewport=div('tissue-canvas',renderer.domElement)
-  const layers=choose('Visible anatomy',[['bone','Bone'],['fibres','Muscle paths'],['shell','Tissue mesh']],'fibres',id=>{
+  const layers=choose('可见解剖',[['bone','骨骼'],['fibres','肌肉路径'],['shell','软组织网格']],'fibres',id=>{
     for(const b of layers.children)pressed(b,b.dataset.id===id)
     shell.visible=id==='shell';fibres.visible=id!=='bone'
     draw()
   })
   shell.visible=false
-  const selection=select('Simulated action',Object.entries(samples).map(([k,[label]])=>[k,label]),action,v=>{action=v;update()})
+  const selection=select('模拟动作',Object.entries(samples).map(([k,[label]])=>[k,label]),action,v=>{action=v;update()})
   const credit=attr(h('a','','BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International'),{href:'./licenses/BodyParts3D.txt',target:'_blank',rel:'noopener'})
   const modal=attr(h('dialog','tissue-view',
-    div('tissue-line',h('h2','','Upper face'),layers,tool('X','Close anatomy',()=>modal.close())),
-    viewport,div('tissue-line',selection,span('','Drive'),activation,amount),
-    h('p','','Drag to rotate and scroll to zoom. Orange paths show activation. Preview only.'),
-    h('p','','Estimated anatomy fitted to this face. ',credit)
-  ),{'aria-label':'Upper face simulation'})
+    div('tissue-line',h('h2','','上半面部'),layers,tool('X','关闭解剖',()=>modal.close())),
+    viewport,div('tissue-line',selection,span('','驱动'),activation,amount),
+    h('p','','拖动旋转，滚轮缩放。橙色路径表示激活。仅供预览。'),
+    h('p','','拟合至该面部的预估解剖。',credit)
+  ),{'aria-label':'上半面部模拟'})
   const observer=new ResizeObserver(()=>{
     const w=viewport.clientWidth,h=viewport.clientHeight
     if(!w||!h)return

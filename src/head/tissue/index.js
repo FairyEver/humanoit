@@ -89,7 +89,7 @@ function solve(cage,expr){
       result.contactScale=step
       break
     }
-    if(!step)throw Error('No valid tissue contact configuration')
+    if(!step)throw Error('没有有效的组织接触配置')
   }
   result.p=contact
   return result

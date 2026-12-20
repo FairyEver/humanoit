@@ -6,7 +6,7 @@ import {HEAD} from '../../head/archive.js'
 // All distances after registration are millimetres in the editor's head frame.
 export const point=(p,i)=>new Vector3().fromArray(p,3*i).multiplyScalar(1000).sub(origin)
 const origin=new Vector3(0,1602,55)
-export const anchors=[[825,'Leftmost eye corner'],[938,'Inner corner of that eye'],[4009,'Inner corner of the other eye'],[3896,'Rightmost eye corner'],[17088,'Nose tip'],[17148,'Base of the nose'],[16958,'Front of the chin']]
+export const anchors=[[825,'最左侧眼角'],[938,'该眼内眼角'],[4009,'另一眼内眼角'],[3896,'最右侧眼角'],[17088,'鼻尖'],[17148,'鼻底'],[16958,'下巴前缘']]
 function geometry(p,t){
   const g=new BufferGeometry()
   g.setAttribute('position',new BufferAttribute(p,3))

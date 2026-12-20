@@ -8,7 +8,7 @@ import {bindSections} from './section-bindings.js'
 // The editor keeps its brush guide IDs. The two levels here are dense motion
 // indices for just this fitted geometry. The same bake feeds preview and export.
 export function buildLocks(input,progress=()=>{}){
-  if(!input.ids.length)throw Error('Cannot build an empty hairstyle')
+  if(!input.ids.length)throw Error('无法构建空的发型')
   const clusters=clusterLocks(input)
   const {groups,parent,parentCount,parentRepresentatives}=clusters
   const fiberLocks=new Uint16Array(input.ids.length)

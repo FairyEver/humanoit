@@ -15,19 +15,19 @@ function openPicker(input){
   const title=input.getAttribute('aria-label')
   const pop=attr(div('pg-floating-panel'),{popover:'auto',role:'dialog','aria-label':title})
   const preview=div('color-preview')
-  const head=div('pg-panel-chrome',preview,span('',title),tool('X','Close picker',()=>pop.hidePopover()))
+  const head=div('pg-panel-chrome',preview,span('',title),tool('X','关闭取色器',()=>pop.hidePopover()))
   const svCursor=div('pg-color-sv-cursor'),hueCursor=div('pg-color-hue-cursor')
   const sv=div('pg-color-sv',svCursor),hue=div('pg-color-hue',hueCursor)
   const field=(label,type)=>attr(h('input','pg-input mono'),{type,'aria-label':label,autocomplete:'off',spellcheck:false})
-  const hex=field('Hex color','text')
-  const rgb=['Red','Green','Blue'].map(name=>attr(field(name,'number'),{min:0,max:255}))
-  const labels=div('pg-color-labelrow',span('','Hex'),div('pg-color-rgblabel',['R','G','B'].map(c=>span('',c))))
+  const hex=field('十六进制颜色','text')
+  const rgb=['红','绿','蓝'].map(name=>attr(field(name,'number'),{min:0,max:255}))
+  const labels=div('pg-color-labelrow',span('','HEX'),div('pg-color-rgblabel',['R','G','B'].map(c=>span('',c))))
   const fields=div('pg-color-fields',labels,div('pg-color-field',hex),div('pg-color-rgb',rgb))
   const start=input.value
-  const copy=button('Copy',()=>{copied=input.value;paste.disabled=false;copy.lastChild.textContent='Copied'},'Copy','pg-btn')
-  const paste=button('Paste',()=>apply(copied),'','pg-btn')
+  const copy=button('复制',()=>{copied=input.value;paste.disabled=false;copy.lastChild.textContent='已复制'},'Copy','pg-btn','复制颜色')
+  const paste=button('粘贴',()=>apply(copied),'','pg-btn','粘贴已复制的颜色')
   paste.disabled=!copied
-  const revert=button('Original',()=>apply(start),'RotateCcw','pg-btn')
+  const revert=button('原始',()=>apply(start),'RotateCcw','pg-btn','恢复为原始颜色')
   pop.append(head,div('pg-color-inline',sv,hue,fields),div('color-actions',copy,paste,revert))
   const container=input.closest('dialog')||document.body
   container.append(pop)
@@ -58,7 +58,7 @@ function openPicker(input){
     rgb.forEach((el,i)=>el.value=parseInt(hex.value.slice(i*2,i*2+2),16))
   }
   function apply(color,drag=false){
-    copy.lastChild.textContent='Copy'
+    copy.lastChild.textContent='复制'
     if(!drag)hsv=hexToHsv(color)
     input.value=color;paint()
     input.dispatchEvent(new Event('input',{bubbles:true}))

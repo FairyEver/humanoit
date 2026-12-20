@@ -152,7 +152,7 @@ function packed(data, key) {
     start[j] = p
     for (let i = offsets[j]; i < offsets[j + 1]; i += 2) p += ranges[i + 1] - ranges[i]
   }
-  if (p !== values.length) throw new Error('Unexpected packed vector length')
+  if (p !== values.length) throw new Error('打包向量长度异常')
   return function apply(coefficients, out, from = 0) {
     for (let row = 0; row < coefficients.length; row++) {
       const c = coefficients[row]

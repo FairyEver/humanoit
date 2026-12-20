@@ -87,7 +87,7 @@ export function shapeTool(ctx,ui,makeStroke=shapeStroke){
   canvas.addEventListener('pointerdown',e=>{
     if(e.button!==0||e.altKey||drag||studio.source?.visible||!studio.root.visible||!studio.view)return
     e.stopImmediatePropagation()
-    if(playing())return ctx.notify('Pause playback before shaping hair.')
+    if(playing())return ctx.notify('请先暂停播放，再调整发型形状。')
     if(document.activeElement?.matches('.groom-studio input[type=number]'))document.activeElement.blur()
     if(abort.signal.aborted)return
     const rect=canvas.getBoundingClientRect(),start={x:e.clientX-rect.left,y:e.clientY-rect.top}
@@ -101,7 +101,7 @@ export function shapeTool(ctx,ui,makeStroke=shapeStroke){
       const through=!tracing&&(ui.tool==='Sculpt'||ui.tool==='Part')&&ui.through&&!ui.singleGuide
       const projection=through?{w:rect.width,h:rect.height}:projectLocks(stage,studio,rect.width,rect.height)
       const hits=through?[]:pickLocks(projection,start,ui)
-      if(!through&&!hits.length){cancel();ctx.notify('Start the stroke on a visible lock.');return}
+      if(!through&&!hits.length){cancel();ctx.notify('请从可见的发束开始绘制。');return}
       drag.hits=hits
       drag.trace=makeStroke(projection,hits,stage.camera,studio.root)
       const ratio=devicePixelRatio

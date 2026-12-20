@@ -16,13 +16,13 @@ const validId=id=>Number.isInteger(+id)&&String(+id)===id&&+id>=0&&+id<HEAD
 export function checkSmoothing(layer,local){
   const record=v=>v&&typeof v==='object'&&!Array.isArray(v)
   if(local!==undefined&&(!record(local)||Object.entries(local).some(([id,v])=>!validId(id)||!validOffset(v))))
-    throw Error('Invalid face smoothing layer')
+    throw Error('无效的面部平滑图层')
   if(layer===undefined)return
   if(!record(layer)||Object.entries(layer).some(([key,value])=>{
     if(key==='paint')return !record(value)||Object.entries(value).some(([id,v])=>
       !validId(id)||!Number.isFinite(v)||Math.abs(v)>100)
     return !smoothRegions.includes(key)||!Number.isFinite(value)||percent(value)!==value
-  }))throw Error('Invalid face smoothing layer')
+  }))throw Error('无效的面部平滑图层')
 }
 
 export function smoothingPins(head,settings){
@@ -221,7 +221,7 @@ export function smoothingLayer(db,anchor,triangles){
     // rigging. Adding a dab never changes the source of the regional field.
     if(local)for(const [key,d] of Object.entries(local)){
       const id=+key
-      if(!validId(key)||!validOffset(d))throw Error('Invalid face smoothing layer')
+      if(!validId(key)||!validOffset(d))throw Error('无效的面部平滑图层')
       if(pins.has(id)||db.mask[id]<.9||!relaxWeight(anchor,id))continue
       if(out===delta)out=delta.slice()
       v.fromArray(d).multiplyScalar(.1/db.mask[id]).applyMatrix3(inverse)

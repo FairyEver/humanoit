@@ -120,13 +120,13 @@ export async function verifyHairAssets(home,signal){
 }
 
 function label(asset){
-  if(asset.compressed)return 'the USC-HairSalon template inputs'
-  if(asset.path.startsWith('model/'))return 'SAFE-Hair source files'
-  if(asset.path.startsWith('features/'))return 'DINOv2 source files'
-  if(asset.path.startsWith('assets/face-parsing/'))return 'the face parsing model'
-  if(asset.path.endsWith('.task'))return 'the face landmark model'
-  if(asset.path.endsWith('.npz'))return 'the curl library'
-  return 'the SAFE-Hair model'
+  if(asset.compressed)return 'USC-HairSalon 模板输入文件'
+  if(asset.path.startsWith('model/'))return 'SAFE-Hair 源文件'
+  if(asset.path.startsWith('features/'))return 'DINOv2 源文件'
+  if(asset.path.startsWith('assets/face-parsing/'))return '面部解析模型'
+  if(asset.path.endsWith('.task'))return '面部特征点模型'
+  if(asset.path.endsWith('.npz'))return '卷发库'
+  return 'SAFE-Hair 模型'
 }
 
 // Reuse complete files after interrupted setup. Never publish a partial or
@@ -145,11 +145,11 @@ export async function installHairAssets(home,{progress,signal}={}){
     for(const name of asset.path.split('/').slice(0,-1)){
       dir=join(dir,name)
       await mkdir(dir,{recursive:true,mode:0o700})
-      if(await realpath(dir)!==dir)throw Error('Unexpected SAFE-Hair package link.')
+      if(await realpath(dir)!==dir)throw Error('SAFE-Hair 扩展包链接异常。')
     }
-    report('Checking '+name)
+    report('正在检查'+name)
     if(!await verified(path,asset,signal)){
-      const message='Downloading '+name
+      const message='正在下载'+name
       for(let attempt=0;;attempt++){
         try{
           report(message)
@@ -160,14 +160,14 @@ export async function installHairAssets(home,{progress,signal}={}){
           // Preserve filesystem error codes for the setup service. Never
           // forward private paths or signed CDN addresses to the web UI.
           if(error.code&&error.syscall)throw error
-          if(error instanceof AssetError)throw Error('Could not install '+name+'. '+error.message)
-          if(attempt===2)throw Error('Could not download '+name+'. Check your connection and retry.')
-          report('Retrying '+name)
+          if(error instanceof AssetError)throw Error('无法安装'+name+'。'+error.message)
+          if(attempt===2)throw Error('无法下载'+name+'。请检查网络连接后重试。')
+          report('正在重试'+name)
           await delay(1000*(attempt+1),undefined,{signal})
         }
       }
     }
     done+=transferSize(asset)
   }
-  progress?.({message:'Verified SAFE-Hair assets',bytes:done,totalBytes:hairAssetBytes})
+  progress?.({message:'已验证 SAFE-Hair 资源',bytes:done,totalBytes:hairAssetBytes})
 }

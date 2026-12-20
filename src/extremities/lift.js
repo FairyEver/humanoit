@@ -89,7 +89,7 @@ export function createLegLift(body,model){
   const v=new Vector3(),start=new Vector3(),delta=new Vector3(),q=new Quaternion()
   return function lift(source,side,amount){
     if(!(amount>0))return source
-    if(side!=='left'&&side!=='right')throw new RangeError('Choose one foot to lift')
+    if(side!=='left'&&side!=='right')throw new RangeError('请选择一只要抬起的脚。')
     const leg=legs[side]??=bindLeg(body,model.skin,side)
     const transforms=solve(leg,source.joints,Math.min(amount,1))
     positions.set(source.positions)

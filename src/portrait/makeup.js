@@ -21,11 +21,11 @@ export function maskName(group,layer){
 export const maskList=m=>makeupGroups.map(k=>maskName(k,m?.[k])).filter(Boolean)
 export const hasMakeup=m=>!!m&&makeupGroups.some(k=>maskName(k,m[k]))
 export function checkedMakeup(input={}){
-  if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Invalid makeup document.')
+  if(!input||typeof input!=='object'||Array.isArray(input))throw Error('无效的妆容文档。')
   const out={}
   for(const [name,fields] of Object.entries(makeupDefaults)){
     const group=input[name]===undefined?{}:input[name]
-    const valid=(ok,key)=>{if(!ok)throw Error('Invalid makeup setting · '+name+' '+key)}
+    const valid=(ok,key)=>{if(!ok)throw Error('无效的妆容设置 · '+name+' '+key)}
     valid(group&&typeof group==='object'&&!Array.isArray(group),'layer')
     const normalized=out[name]={}
     for(const [key,reset] of Object.entries(fields)){

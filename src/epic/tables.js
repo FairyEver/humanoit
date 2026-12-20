@@ -12,7 +12,7 @@ async function readTables(){
   if(pageTables())return pageTables()
   const response=await packFetch(url,{credentials:'same-origin',cache:'no-store'})
   if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))
-    throw Error('Local character data unavailable')
+    throw Error('本地角色数据不可用')
   return response.json()
 }
 
@@ -24,7 +24,7 @@ function workerTables(){
   request.open('GET',url,false)
   request.send()
   if(request.status!==200||!request.getResponseHeader('Content-Type')?.includes('application/json'))
-    throw Error('Local character data unavailable')
+    throw Error('本地角色数据不可用')
   return JSON.parse(request.responseText)
 }
 

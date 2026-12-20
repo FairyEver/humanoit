@@ -3,20 +3,20 @@ import {createFootAnatomy} from '../extremities/foot-anatomy.js'
 import {footTissueScene,tissueColors} from './foot-tissue-scene.js'
 import './foot-tissue.css'
 
-const layers={bone:'Bones',muscle:'Muscles',tendon:'Tendons',pad:'Pads'}
-const overlays={anatomy:'Anatomy',activation:'Activation',thickness:'Thickness',pressure:'Pressure',ground:'Floor distance',clearance:'Toe clearance'}
+const layers={bone:'骨骼',muscle:'肌肉',tendon:'肌腱',pad:'趾垫'}
+const overlays={anatomy:'解剖',activation:'激活',thickness:'厚度',pressure:'压力',ground:'距地面',clearance:'脚趾离地间隙'}
 const inspectors=new WeakMap()
 const percent=x=>fmt(x*100,0)+'%'
 const mm=x=>fmt(x,1)+' mm'
 
 function legend(mode,stats){
-  if(mode==='activation')return 'Low to high drive · pads show relative load'
-  if(mode==='thickness')return 'Estimated cover · 25+ to 0 mm'
-  if(mode==='clearance')return 'Vertex gaps · '+stats.gaps.map(x=>fmt(x,1)).join(' / ')+' mm · warm under 5 mm'
-  if(mode==='pressure'&&stats.pressure)return 'Relative pressure · peak '+percent(stats.peak)
-  if(mode==='anatomy')return 'Drag to orbit · scroll to zoom · click a structure'
-  const source=mode==='pressure'?'No load field · showing floor distance':'Floor distance'
-  return source+' · 5 to 0 mm · lowest '+mm(stats.low)
+  if(mode==='activation')return '驱动由低到高 · 趾垫显示相对负载'
+  if(mode==='thickness')return '预估覆盖层 · 25+ 至 0 mm'
+  if(mode==='clearance')return '顶点间隙 · '+stats.gaps.map(x=>fmt(x,1)).join(' / ')+' mm · 低于 5 mm 显示暖色'
+  if(mode==='pressure'&&stats.pressure)return '相对压力 · 峰值 '+percent(stats.peak)
+  if(mode==='anatomy')return '拖动旋转 · 滚轮缩放 · 点击结构'
+  const source=mode==='pressure'?'无负载场 · 显示距地面距离':'距地面距离'
+  return source+' · 5 至 0 mm · 最低 '+mm(stats.low)
 }
 
 function range(label,value,change){
@@ -38,14 +38,14 @@ export function openFootTissue(ctx){
     layers:new Set(Object.keys(layers)),selected:null,isolate:false,pivots:false}
   let scene,model,closed=false,revision=0,raf=0,version=-1,previousSide=ctx.side
   const viewport=div('ft-viewport'),note=attr(div('ft-notice'),{role:'status'})
-  const side=choose('Inspect foot',[['left','Left'],['right','Right']],state.side,load)
-  const closeButton=tool('X','Close foot anatomy',close)
-  const pivots=pressed(button('Pivots',()=>{
+  const side=choose('检查足部',[['left','左足'],['right','右足']],state.side,load)
+  const closeButton=tool('X','关闭足部解剖',close)
+  const pivots=pressed(button('枢轴',()=>{
     state.pivots=!state.pivots
     state.isolate=false
     refresh()
-  },'Waypoints','secondary','Show native ankle, ball and toe pivots'),false)
-  const heading=div('ft-row',h('h2','','Foot anatomy'),side,pivots,closeButton)
+  },'Waypoints','secondary','显示原生踝、跖球与脚趾枢轴'),false)
+  const heading=div('ft-row',h('h2','','足部解剖'),side,pivots,closeButton)
   const layerButtons=div('ft-row ft-layers')
   for(const [kind,label] of Object.entries(layers)){
     const b=pressed(button(label,()=>{
@@ -59,8 +59,8 @@ export function openFootTissue(ctx){
     b.style.setProperty('--ft-swatch','#'+tissueColors[kind].toString(16))
     layerButtons.append(b)
   }
-  const picker=select('Structure',[['','Select a structure']],'',i=>pick(i===''?null:model.parts[+i]),'ft-parts')
-  const isolate=button('Isolate',()=>{
+  const picker=select('结构',[['','选择结构']],'',i=>pick(i===''?null:model.parts[+i]),'ft-parts')
+  const isolate=button('隔离',()=>{
     state.isolate=!state.isolate
     if(state.isolate&&['pressure','ground','clearance'].includes(state.mode)){
       state.mode='anatomy'
@@ -68,25 +68,25 @@ export function openFootTissue(ctx){
     }
     refresh()
   },'Focus','secondary')
-  const overlay=select('Diagnostic overlay',overlays,state.mode,v=>{
+  const overlay=select('诊断叠加层',overlays,state.mode,v=>{
     const plantar=mode=>mode==='pressure'||mode==='ground'
     if(scene&&plantar(v)!==plantar(state.mode))scene.focus(plantar(v)?'sole':'three')
     state.mode=v
     if(['pressure','ground','clearance'].includes(v))state.isolate=false
     refresh()
   })
-  const skin=range('Skin',state.opacity,v=>{state.opacity=v;refresh()})
-  const cut=range('Cut',state.cut,v=>{state.cut=v;refresh()})
-  const axis=select('Section plane',[['','No section'],['x','Section X'],['y','Section Y'],['z','Section Z']],'',v=>{state.axis=v;refresh()})
-  const cameras=div('ft-cameras',...Object.entries({three:'Reset',side:'Side',sole:'Sole',top:'Top',leg:'Leg'}).map(
+  const skin=range('皮肤',state.opacity,v=>{state.opacity=v;refresh()})
+  const cut=range('剖切',state.cut,v=>{state.cut=v;refresh()})
+  const axis=select('剖面',[['','无剖面'],['x','剖面 X'],['y','剖面 Y'],['z','剖面 Z']],'',v=>{state.axis=v;refresh()})
+  const cameras=div('ft-cameras',...Object.entries({three:'重置',side:'侧面',sole:'足底',top:'顶视',leg:'小腿'}).map(
     ([id,name])=>button(name,()=>{scene.focus(id);refresh()},id==='three'?'RotateCcw':'','link')))
   const scale=span('ft-scale'),description=span(''),readout=span('ft-readout')
   const credit=attr(h('a','','BodyParts3D'),{href:'./licenses/BodyParts3D.txt',target:'_blank',rel:'noopener'})
   const controls=div('ft-controls',div('ft-row',overlay,skin),layerButtons,div('ft-row',axis,cut),div('ft-row',picker,isolate),readout)
   const footer=div('ft-footer',div('ft-row',scale,description),
-    h('p','','Estimated anatomy for animation · ',credit,' · © The Database Center for Life Science · CC BY 4.0'))
+    h('p','','动画用预估解剖 · ',credit,' · © The Database Center for Life Science · CC BY 4.0'))
   viewport.append(cameras,note)
-  const panel=attr(h('section','foot-tissue',heading,viewport,controls,footer),{'aria-label':'Foot anatomy'})
+  const panel=attr(h('section','foot-tissue',heading,viewport,controls,footer),{'aria-label':'足部解剖'})
   panel.onkeydown=e=>{
     if(e.key==='Escape'){e.stopPropagation();close()}
   }
@@ -131,10 +131,10 @@ export function openFootTissue(ctx){
     scale.hidden=mode==='anatomy'
     description.textContent=legend(mode,stats)
     if(selected){
-      const drive=selected.kind==='pad'?'Load '+percent(selected.pressure):
-        selected.kind==='bone'?'':'Drive '+percent(selected.activation)
-      readout.textContent=[drive,'Cover '+mm(selected.thickness),'Floor '+mm(selected.ground)].filter(Boolean).join(' · ')
-    }else readout.textContent=model.parts.length+' structures · '+state.side+' foot'
+      const drive=selected.kind==='pad'?'负载 '+percent(selected.pressure):
+        selected.kind==='bone'?'':'驱动 '+percent(selected.activation)
+      readout.textContent=[drive,'覆盖 '+mm(selected.thickness),'距地面 '+mm(selected.ground)].filter(Boolean).join(' · ')
+    }else readout.textContent=model.parts.length+' 个结构 · '+(state.side==='left'?'左足':'右足')
   }
   function render(){
     raf=0
@@ -157,7 +157,7 @@ export function openFootTissue(ctx){
     pivots.disabled=true
     controls.hidden=cameras.hidden=footer.hidden=true
     note.hidden=false
-    note.textContent='Fitting anatomy…'
+    note.textContent='正在拟合解剖…'
     try{
       const result=await createFootAnatomy(body,id)
       if(closed||ticket!==revision){result.dispose?.();return}
@@ -181,8 +181,8 @@ export function openFootTissue(ctx){
       controls.hidden=cameras.hidden=footer.hidden=true
       note.hidden=false
       pivots.disabled=true
-      note.replaceChildren(span('',error.message),button('Open Packages',()=>ctx.preferences('packages'),'Folder','secondary'),
-        button('Retry',()=>load(id),'RefreshCw','secondary'))
+      note.replaceChildren(span('',error.message),button('打开资源包',()=>ctx.preferences('packages'),'Folder','secondary'),
+        button('重试',()=>load(id),'RefreshCw','secondary'))
     }
   }
   ctx.dom.host.parentElement.append(panel)

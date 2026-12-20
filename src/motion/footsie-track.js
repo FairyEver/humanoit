@@ -3,10 +3,10 @@ import {Quaternion} from 'three'
 const sides=['left','right']
 const stride=100,fps=24,opening=5,maxClearance=Math.fround(.016)
 // The optional private package supplies the duration when selected.
-export const footsie={label:'Footsie · Standing',frames:0,fps,length:0,body:true,footsie:true,planted:true}
+export const footsie={label:'Footsie · 站立',frames:0,fps,length:0,body:true,footsie:true,planted:true}
 
 function check(ok){
-  if(!ok)throw Error('Invalid Footsie barefoot loop. Check the Footsie 2 package in Settings → Integrations → Packages.')
+  if(!ok)throw Error('Footsie 赤足循环无效。请在设置 → 集成 → 扩展包中检查 Footsie 2 资源包。')
 }
 
 // The original barefoot edit and its extension share a 5 s opening.
@@ -53,7 +53,7 @@ export function footsieTrack(meta,bytes,idle,fit,support){
     const sample=idle.sampler(options)
     const feet={left:new Float32Array(stride),right:new Float32Array(stride)}
     return seconds=>{
-      if(!Number.isFinite(seconds))throw Error('Invalid animation time')
+      if(!Number.isFinite(seconds))throw Error('动画时间无效')
       const time=Math.min(length,Math.max(0,seconds))
       const frame=time*fps,j=Math.floor(frame),f=frame-j
       const i=j*stride,k=Math.min(j+1,frames-1)*stride

@@ -8,7 +8,7 @@ export const hasRegions=h=>!!(h&&(h.appliedBlends?.length||Object.keys(h.strokes
   h.creatorBlend&&Object.values(h.blend||{}).some(op=>(Array.isArray(op)?op:[op]).some(x=>x?.weight>0))))
 const named=(db,id)=>{
   const index=db.byName[id]?.index
-  if(!Number.isInteger(index))throw Error('Unrecognized facial region.')
+  if(!Number.isInteger(index))throw Error('未识别的面部区域。')
   return index
 }
 
@@ -28,7 +28,7 @@ function limit(x,lo,hi,soft){
 }
 
 export function createRegions(model,db){
-  if(model.patches.length!==22||model.mean.length!==92115)throw Error('The face editor requires the latest fitting data.')
+  if(model.patches.length!==22||model.mean.length!==92115)throw Error('面部编辑器需要最新的拟合数据。')
   const origins=Float32Array.from(model.patches.flatMap(p=>Array.from(p.origin)))
   const size=model.patches.reduce((sum,p)=>sum+3*p.ids.length,0)
   function details(state,buffer,scale=1){
@@ -59,7 +59,7 @@ export function createRegions(model,db){
   }
   function transform(state,id,kind,value,{symmetry=true,bounds:bounded=true}={}){
     const i=named(db,id),p=db.patches[i],t=state[i],b=bounds(state,id)
-    if(![1,2,3,4].includes(kind)||(kind===4?!(value>0&&Number.isFinite(value)):value?.length!==3||!value.every(Number.isFinite)))throw Error('Invalid facial transform.')
+    if(![1,2,3,4].includes(kind)||(kind===4?!(value>0&&Number.isFinite(value)):value?.length!==3||!value.every(Number.isFinite)))throw Error('无效的面部变换。')
     const clamp=(v,lo,hi)=>bounded?limit(v,lo,hi,kind===1):v
     const translation=b.translation,rotation=b.rotation
     if(kind===4)t.scale=clamp(value,b.minScale,b.maxScale)
@@ -88,7 +88,7 @@ export function createRegions(model,db){
     return state
   }
   function blend(state,id,sources,mode='both',symmetry=true,absolute=false){
-    if(!modes.includes(mode)||!sources.length||sources.length>3||sources.some(s=>!Number.isFinite(s.weight)||s.weight<0))throw Error('Invalid face blend.')
+    if(!modes.includes(mode)||!sources.length||sources.length>3||sources.some(s=>!Number.isFinite(s.weight)||s.weight<0))throw Error('无效的面部混合。')
     const global=id==='global'
     const selected=global?db.patches.filter(p=>p.id!=='neck'):[db.patches[named(db,id)]]
     if(!global&&symmetry&&selected[0].mirror!==id)selected.push(db.patches[named(db,selected[0].mirror)])
@@ -104,7 +104,7 @@ export function createRegions(model,db){
   }
   function geometry(state,detailScale=1){
     const result=projectRegions(model,state,detailScale)
-    if(!result.every(Number.isFinite))throw Error('Invalid face projection.')
+    if(!result.every(Number.isFinite))throw Error('无效的面部投影。')
     return result
   }
   return {size,bounds,transform,blend,geometry,origins,details}
@@ -113,9 +113,9 @@ export function createRegions(model,db){
 export function applyTransforms(db,state,h){
   for(const [id,row] of Object.entries(h.regionEdits||{})){
     const p=state[named(db,id)]
-    if(!Array.isArray(row)||row.length!==8||!row.every(x=>Number.isFinite(x)&&Math.abs(x)<1000)||row[0]<.01||row[0]>10)throw Error('Invalid saved facial transform.')
+    if(!Array.isArray(row)||row.length!==8||!row.every(x=>Number.isFinite(x)&&Math.abs(x)<1000)||row[0]<.01||row[0]>10)throw Error('无效的已保存面部变换。')
     p.scale=row[0];p.translation=row.slice(1,4);p.quaternion.fromArray(row,4)
-    if(Math.abs(p.quaternion.length()-1)>.0001)throw Error('Invalid facial rotation.')
+    if(Math.abs(p.quaternion.length()-1)>.0001)throw Error('无效的面部旋转。')
     const e=new Euler().setFromQuaternion(p.quaternion,'ZYX')
     p.rotation=[e.x*rad,e.y*rad,e.z*rad]
   }

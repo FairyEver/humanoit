@@ -97,23 +97,23 @@ const chunk=z.strictObject({
 })
 export const commands={
   humanoit_wizard_poll:{
-    description:'Read New Human workflow, feedback and image IDs. During review keep polling with since (last revision) and waitMs:25000. After approval read head.nextStep. Start or recover the enabled Tripo Head scan first, in parallel with Body, Hair and Clothing. Requires the wizard ID from Copy LLM instructions, control and capture. Read humanoit://wizard.',
+    description:'读取 New Human 工作流程、反馈和图像 ID。在审核期间，使用 since（上次修订）和 waitMs:25000 持续轮询。通过后读取 head.nextStep。先启动或恢复已启用的 Tripo 头部扫描，与体形、发型和服装并行进行。需要来自“复制 LLM 说明”的向导 ID，以及控制权限和拍摄权限。请阅读 humanoit://wizard。',
     inputSchema:z.strictObject({...session,since:revision.optional(),waitMs:z.int().min(0).max(30000).optional()}),
     outputSchema:receipt.extend({state:snapshot.optional()}),readOnly:true
   },
   humanoit_wizard_image:{
-    description:'Read one private image from the selected New Human workflow. Requires control and capture.',
+    description:'读取所选 New Human 工作流程中的一张私有图像。需要控制权限和拍摄权限。',
     inputSchema:z.strictObject({...session,imageId}),
     outputSchema:z.strictObject({imageId,image:z.strictObject({mimeType,data:z.string().min(1).max(maxEncoded)})}),readOnly:true
   },
   humanoit_wizard_update:{
-    description:'Write progress, chat, output slots or apparel changes, restart a branch, fitPhotos for body or a photo-only head, fitPortrait for a frontal skin, complexion, brows, eyes, lighting or lips pass, retainHead to decline a measured mesh fit with a reason, fitHair for opted-in local SAFE-Hair research, or request an authorized paid generation or scan. The tenth preview triggers user review. Submit fitted parts with status review and agents:[] while visible. For garments and Clothing read humanoit://clothing. Name layers and features with apparelBrief, show fit-preview drafts immediately, capture detail for every garment layer and every feature including the weakest, test light and sewn motion. Use apparelVerdict to record REWORK for visible misses and UNVERIFIED for missing proof. Require independent critic first, maker and lead PASS for the same version. Lead rechecks defects with correction and closes listing their revisions. Submit Clothing after every piece passes and the artist approves. Only the artist can accept a draft with exceptions. Use done only for Assembly. Remove returned workers. For a dependency send progress with agents:[] and a waiting summary. The editor captures the front and left beside their references. Only the artist approves. A rejected decision means revise from the latest feedback and request review again. Use the latest revision. Poll on conflict. Requires control and capture. Scan also requires project files.',
+    description:'写入进度、对话、输出槽位或服装更改，重启分支，为体形或仅照片头部执行 fitPhotos，为正面皮肤的肤色、气色、眉毛、眼睛、光照或嘴唇处理执行 fitPortrait，使用 retainHead 并附带原因拒绝已测量的网格拟合，为自愿启用的本地 SAFE-Hair 研究执行 fitHair，或请求已授权的付费生成或扫描。第十次预览会触发用户审核。在可见时以 status 为 review 和 agents:[] 提交已拟合部件。对于服装和 Clothing，请阅读 humanoit://clothing。使用 apparelBrief 命名图层和特征，立即展示 fit-preview 草稿，为每个服装图层和每个特征（包括最弱的特征）拍摄细节，测试光照和缝合运动。使用 apparelVerdict 将可见缺陷记录为 REWORK，将缺少凭证记录为 UNVERIFIED。必须首先由独立评审员检查，再由制作者和负责人对同一版本给出 PASS。负责人使用 correction 重新检查缺陷，并通过列出其修订号来关闭缺陷。每件服装都通过且美术师批准后再提交 Clothing。只有美术师可以接受带例外的草稿。仅在 Assembly 阶段使用 done。移除返回的工作者。对于依赖项，发送 agents:[] 的进度并附带等待摘要。编辑器会在参考视图旁拍摄正面和左侧。只有美术师可以批准。被拒绝的决定意味着需要根据最新反馈修改并再次请求审核。请使用最新修订。冲突时请轮询。需要控制权限和拍摄权限。扫描还需要项目文件权限。',
     inputSchema:z.strictObject({...edit,event}),outputSchema:receipt
   },
   humanoit_wizard_publish:{
-    description:'For a fitting comparison use slot "fit-preview" and capture:{} on Body, Head, Hair, Clothing or an apparel child with referenceViews. The editor pairs the approved Preview assets with fresh front and left captures, keeping the node in progress. Identify each garment with apparelBrief before its first preview. For Head use face-front and face-side, never an original photo. Publish the separate three-angle Head render as "triptych". Other slots accept capture (humanoit_capture settings) or an external image chunk (max 49152 base64 characters, offset starts at 0, continue at nextOffset until final). Requires control and capture.',
+    description:'进行拟合比较时，请在 Body、Head、Hair、Clothing 或具有 referenceViews 的服装子项上使用槽位 "fit-preview" 和 capture:{}。编辑器会将已批准的 Preview 资源与新的正面和左侧拍摄配对，同时保持节点处于进行中状态。在首次预览前使用 apparelBrief 标识每件服装。对于 Head 请使用 face-front 和 face-side，切勿使用原始照片。将独立的三角度头部渲染发布为 "triptych"。其他槽位接受 capture（humanoit_capture 设置）或外部图像分块（最多 49152 个 base64 字符，偏移从 0 开始，以 nextOffset 继续直到 final）。需要控制权限和拍摄权限。',
     inputSchema:z.strictObject({...edit,nodeId,slot,capture:controls.humanoit_capture.inputSchema.optional(),chunk:chunk.optional()})
-      .refine(args=>!!args.capture!==!!args.chunk,'Choose one capture or chunk.'),
+      .refine(args=>!!args.capture!==!!args.chunk,'请选择 capture 或 chunk 之一。'),
     outputSchema:receipt.extend({nextOffset:z.int().positive().optional()})
   }
 }

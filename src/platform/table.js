@@ -11,7 +11,7 @@ function value(node){
       break
     case 'ArrayExpression':return node.elements.map(value)
     case 'ObjectExpression':return Object.fromEntries(node.properties.map(p=>{
-      if(p.type!=='Property'||p.computed||p.kind!=='init'||p.shorthand||p.method)throw Error('Invalid table property')
+      if(p.type!=='Property'||p.computed||p.kind!=='init'||p.shorthand||p.method)throw Error('无效的数据表属性')
       return [p.key.name??p.key.value,value(p.value)]
     }))
     case 'CallExpression':{
@@ -20,7 +20,7 @@ function value(node){
         return Object.freeze(value(node.arguments[0]))
     }
   }
-  throw Error('Expected literal table data')
+  throw Error('需要字面量数据表数据')
 }
 
 export function parseTable(key,input){
@@ -28,9 +28,9 @@ export function parseTable(key,input){
   const entries=parse(input,{ecmaVersion:2022,sourceType:'module'}).body.map(statement=>{
     const d=statement.declaration
     if(statement.type!=='ExportNamedDeclaration'||d?.kind!=='const'||d.declarations.length!==1)
-      throw Error('Invalid generated table '+key)
+      throw Error('无效的生成数据表 '+key)
     const {id,init}=d.declarations[0]
-    if(id.type!=='Identifier'||!init)throw Error('Invalid generated table '+key)
+    if(id.type!=='Identifier'||!init)throw Error('无效的生成数据表 '+key)
     return [id.name,value(init)]
   })
   return Object.fromEntries(entries)

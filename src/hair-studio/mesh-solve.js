@@ -10,14 +10,14 @@ export async function meshSolve(mesh,params,progress,signal){
       cancel=()=>fail('Solve cancelled')
       signal.addEventListener('abort',cancel)
       window.addEventListener('pagehide',cancel)
-      timer=setTimeout(()=>fail('Hair solve timed out. Try a simpler mesh.'),180000)
+      timer=setTimeout(()=>fail('发型求解超时，请尝试更简单的网格。'),180000)
       worker.onmessage=({data})=>{
         if(data.type==='progress')progress(data.percent)
         if(data.type==='done')resolve(data.groom)
         if(data.type==='error')fail(data.error)
       }
-      worker.onmessageerror=()=>fail('Could not transfer the hair mesh.')
-      worker.onerror=e=>fail(e.message||'Could not start the hair solver. Check your connection and try again.')
+      worker.onmessageerror=()=>fail('无法传输发型网格。')
+      worker.onerror=e=>fail(e.message||'无法启动发型求解器，请检查网络连接后重试。')
       const transfers=[mesh.positions.buffer,mesh.indices.buffer]
       if(mesh.triangleUv)transfers.push(mesh.triangleUv.buffer,mesh.baseColorTex.rgba8.buffer)
       worker.postMessage({id:1,mesh,params},transfers)

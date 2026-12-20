@@ -21,8 +21,8 @@ const runtime={
 // The data root, as in services/humanoit-home.mjs: HUMANOIT_HOME or ~/Humanoit.
 // The command changes directory, so it stops on a relative root before it
 // downloads or writes anything.
-const shellGuard='case "${HUMANOIT_HOME:-/}" in /*) ;; *) echo \'HUMANOIT_HOME requires an absolute path.\' >&2; exit 1;; esac'
-const powershellGuard="if ($env:HUMANOIT_HOME -and $env:HUMANOIT_HOME -notmatch '^([A-Za-z]:[\\\\/]|[\\\\/]{2})') { throw 'HUMANOIT_HOME requires an absolute path.' }"
+const shellGuard='case "${HUMANOIT_HOME:-/}" in /*) ;; *) echo \'HUMANOIT_HOME 必须是绝对路径。\' >&2; exit 1;; esac'
+const powershellGuard="if ($env:HUMANOIT_HOME -and $env:HUMANOIT_HOME -notmatch '^([A-Za-z]:[\\\\/]|[\\\\/]{2})') { throw 'HUMANOIT_HOME 必须是绝对路径。' }"
 const shellRoot='${HUMANOIT_HOME:-${HOME:?}/Humanoit}'
 const powershellRoot="$(if ($env:HUMANOIT_HOME) { $env:HUMANOIT_HOME } else { Join-Path $HOME 'Humanoit' })"
 
@@ -36,17 +36,17 @@ function shellRuntime(platform,hash){
     'runtime=node',
     "if command -v node >/dev/null && node -e 'var v=process.versions.node.split(\".\"); process.exit(+v[0]>22||+v[0]===22&&+v[1]>=12?0:1)'; then :; else "+
       'case "$(uname -m)" in arm64|aarch64) '+select('arm64')+';; x86_64|amd64) '+select('x64')+
-      ";; *) echo 'Unsupported CPU. Install Node.js 22.12 or later.' >&2; exit 1;; esac",
+      ";; *) echo '不支持的 CPU。请安装 Node.js 22.12 或更高版本。' >&2; exit 1;; esac",
     'tools="'+shellRoot+'/Tools"',
     'runtime="$tools/$pkg/bin/node"',
     'if [ ! -e "$runtime" ]; then '+
-      'echo "Installing $pkg for Humanoit..."; '+
+      'echo "正在为 Humanoit 安装 $pkg..."; '+
       '(tmp=$(mktemp -d "${TMPDIR:-/tmp}/humanoit-node.XXXXXXXX") && cd "$tmp" && '+
       'curl -qfsS --max-filesize 70000000 "'+nodeDist+'$pkg.tar.gz" -o node.tgz && '+
       'echo "$archive  node.tgz" | '+hash+' -c - && '+
       'tar -xzf node.tgz "$pkg/bin/node" "$pkg/LICENSE" && '+
       'mkdir -p "$tools" && mv "$pkg" "$tools/" && rm node.tgz && cd .. && rmdir "$tmp") || exit 1; fi',
-    '(cd "$tools/$pkg" && echo "$exe  bin/node" | '+hash+' -c -) || { echo "Check the cached runtime at $tools/$pkg" >&2; exit 1; }; fi'
+    '(cd "$tools/$pkg" && echo "$exe  bin/node" | '+hash+' -c -) || { echo "请检查位于 $tools/$pkg 的缓存运行时" >&2; exit 1; }; fi'
   ].join('; ')
 }
 
@@ -58,32 +58,32 @@ function windowsRuntime(){
     "if ($runtime) { try { if ([version](& $runtime -p 'process.versions.node') -lt [version]'22.12.0') { $runtime=$null } } catch { $runtime=$null } }",
     "if (-not $runtime) { $tools=Join-Path "+powershellRoot+" 'Tools'",
     "$runtime=Join-Path $tools '"+pkg+"/node.exe'",
-    "if (-not (Test-Path -LiteralPath $runtime)) { Write-Host 'Installing Node.js for Humanoit...'",
+    "if (-not (Test-Path -LiteralPath $runtime)) { Write-Host '正在为 Humanoit 安装 Node.js...'",
     "$tmp=Join-Path ([IO.Path]::GetTempPath()) ('humanoit-node.'+[guid]::NewGuid().ToString('N'))",
     "$null=New-Item -ItemType Directory -Path $tmp",
     "$bundle=Join-Path $tmp 'node.zip'",
     "curl.exe -qfsS --max-filesize 70000000 '"+nodeDist+pkg+".zip' -o $bundle",
-    "if ($LASTEXITCODE -ne 0 -or (Get-FileHash -Algorithm SHA256 -LiteralPath $bundle).Hash -ne '"+archive+"') { throw 'Node.js download failed verification.' }",
+    "if ($LASTEXITCODE -ne 0 -or (Get-FileHash -Algorithm SHA256 -LiteralPath $bundle).Hash -ne '"+archive+"') { throw 'Node.js 下载校验失败。' }",
     "tar.exe -xf $bundle -C $tmp '"+pkg+"/node.exe' '"+pkg+"/LICENSE'",
-    "if ($LASTEXITCODE -ne 0) { throw 'Node.js extraction failed.' }",
+    "if ($LASTEXITCODE -ne 0) { throw 'Node.js 解压失败。' }",
     "$null=[IO.Directory]::CreateDirectory($tools)",
     "Move-Item -LiteralPath (Join-Path $tmp '"+pkg+"') -Destination $tools",
     "Remove-Item -LiteralPath $bundle",
     "[IO.Directory]::Delete($tmp) }",
-    "if ((Get-FileHash -Algorithm SHA256 -LiteralPath $runtime).Hash -ne '"+exe+"') { throw \"Check the cached Node.js runtime at $runtime\" } }"
+    "if ((Get-FileHash -Algorithm SHA256 -LiteralPath $runtime).Hash -ne '"+exe+"') { throw \"请检查位于 $runtime 的缓存 Node.js 运行时\" } }"
   ].join('; ')
 }
 
 export function companionCommand(manifest,origin,platform){
   if(!/^(?:https:\/\/[a-z0-9.-]+|http:\/\/(?:localhost|127\.0\.0\.1))(?::\d{1,5})?$/.test(origin)||
-    new URL(origin).origin!==origin)throw Error('Untrusted editor address.')
-  if(manifest?.protocol!==1||!Array.isArray(manifest.downloads))throw Error('Invalid Companion manifest.')
+    new URL(origin).origin!==origin)throw Error('不可信的编辑器地址。')
+  if(manifest?.protocol!==1||!Array.isArray(manifest.downloads))throw Error('无效的伴侣服务清单。')
   const item=manifest.downloads.find(row=>row?.platform==='cli'&&row.arch==='any')
   const sha=item?.sha256
   const installer=item?.installerSha256
   if(typeof sha!=='string'||!/^[a-f0-9]{64}$/.test(sha)||item.file!=='humanoit-companion-cli-'+sha.slice(0,16)+'.zip'||
     installer!==undefined&&(typeof installer!=='string'||!/^[a-f0-9]{64}$/.test(installer))||
-    !Number.isSafeInteger(item.size)||item.size<=0||item.size>maxCompanionBytes)throw Error('Invalid Companion package.')
+    !Number.isSafeInteger(item.size)||item.size<=0||item.size>maxCompanionBytes)throw Error('无效的伴侣服务安装包。')
   const url=origin+'/companion/'+item.file
   const windows=platform==='windows'
   const terminal=windows?'PowerShell':'Terminal'
@@ -96,7 +96,7 @@ export function companionCommand(manifest,origin,platform){
     "$null=New-Item -ItemType Directory -Path $dir",
     "$zip=Join-Path $dir 'companion.zip'",
     curl+'$zip',
-    "if ($LASTEXITCODE -ne 0 -or (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash -ne '"+sha+"') { throw 'Companion download failed verification.' }",
+    "if ($LASTEXITCODE -ne 0 -or (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash -ne '"+sha+"') { throw '伴侣服务下载校验失败。' }",
     "Expand-Archive -LiteralPath $zip -DestinationPath $dir",
     "$entry=Join-Path $dir 'Humanoit Companion/install.mjs'"
   ].join('; '):[
@@ -112,12 +112,12 @@ export function companionCommand(manifest,origin,platform){
   const select=!installer?fresh:windows?[
     "$release=Join-Path "+powershellRoot+" '"+release+"'",
     "if (Test-Path -LiteralPath $release) { $entry=Join-Path $release 'install.mjs'",
-    "if ((Get-FileHash -Algorithm SHA256 -LiteralPath $entry).Hash -ne '"+installer+"') { throw \"Companion changed. Move $release aside and try again.\" } } else { "+fresh+" }"
+    "if ((Get-FileHash -Algorithm SHA256 -LiteralPath $entry).Hash -ne '"+installer+"') { throw \"伴侣服务已变更。请将 $release 移走后重试。\" } } else { "+fresh+" }"
   ].join('; '):[
     'release="'+shellRoot+'/'+release+'"',
     'if [ -e "$release" ] || [ -L "$release" ]; then '+
       '(cd "$release" && echo "'+installer+'  install.mjs" | '+hash+' -c -) || '+
-      '{ echo "Companion changed. Move $release aside and try again." >&2; exit 1; }; '+
+      '{ echo "伴侣服务已变更。请将 $release 移走后重试。" >&2; exit 1; }; '+
       'entry="$release/install.mjs"; else '+fresh+'; fi'
   ].join(' && ')
   const command=windows?[
@@ -126,7 +126,7 @@ export function companionCommand(manifest,origin,platform){
     select,
     windowsRuntime(),
     "& $runtime $entry",
-    "if ($LASTEXITCODE -ne 0) { throw 'Companion stopped. Review the message above.' } }"
+    "if ($LASTEXITCODE -ne 0) { throw '伴侣服务已停止。请查看上方的消息。' } }"
   ].join('; '):'('+[
     'umask 077',
     shellGuard,

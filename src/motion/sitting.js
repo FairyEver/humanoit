@@ -5,11 +5,11 @@ import {createFolds} from '../extremities/folds.js'
 import {createFootContact} from '../extremities/foot-contact.js'
 
 const frames=4655,fps=30,length=(frames-1)/fps
-export const sitting={label:'Sitting · foot motion',frames,fps,length,body:true,seated:true}
+export const sitting={label:'坐姿 · 足部动作',frames,fps,length,body:true,seated:true}
 
 export function seatedTrack(bytes,idle){
   const data=new Float32Array(bytes)
-  if(data.length!==frames*60||!data.every(Number.isFinite))throw Error('Invalid seated foot track')
+  if(data.length!==frames*60||!data.every(Number.isFinite))throw Error('坐姿足部轨道无效')
   return {...sitting,sampler(options){
     const sample=idle.sampler(options),q=new Float32Array(60)
     const first=sample(0).raw.slice()

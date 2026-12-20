@@ -28,7 +28,7 @@ const mainRig=new Set([...epicPoseControls.map(a=>a[0]),'spine_01','spine_03','s
 const fingerPattern=/^(thumb|index|middle|ring|pinky|bigtoe|indextoe|middletoe|ringtoe|littletoe)_(metacarpal|0[123])_[lr]$/
 export function overlay(ctx,root){
   const svg=document.createElementNS(NS,'svg')
-  svg.setAttribute('class','overlay');svg.setAttribute('aria-label','Viewport guides')
+  svg.setAttribute('class','overlay');svg.setAttribute('aria-label','视口参考线')
   root.append(svg)
   const pose=poseGizmo(ctx,root)
   const v=new T.Vector3(),p=new T.Vector3(),facing=new T.Vector3(),cam=new T.Vector3(),normal=new T.Vector3(),rc=new T.Raycaster()
@@ -73,7 +73,7 @@ export function overlay(ctx,root){
     return '<g class="ruler">'+path(d,'ticks')+l+'</g>'
   }
   function label(x,y,title,cls=''){
-    const w=title.length*6.32+20
+    const w=[...title].reduce((sum,ch)=>sum+(ch.charCodeAt(0)>255?12:6.32),0)+20
     const a=fixed(clamp(x-w/2,6,Math.max(6,width-w-6))),b=fixed(clamp(y-12,4,height-29))
     return '<g class="callout '+cls+'"><rect rx="6" x="'+a+'" y="'+b+'" width="'+w+'" height="24"/>'+text(a+w*.5,b+16,title)+'</g>'
   }
@@ -210,7 +210,7 @@ export function overlay(ctx,root){
           -p.fromArray(ctx.stage.model.positions,3*brushVertex).add(position).applyMatrix4(camera.matrixWorldInverse).z:0
         brushRadius=brush.radius*(depth>0?.0005*height*camera.projectionMatrix.elements[5]/depth:px)
         return photo+balance+circle(x,y,brushRadius,'precision-radius face-brush'+cls)+
-          (paused?label(x,y-brushRadius-17,'Move onto editable skin'):'')
+          (paused?label(x,y-brushRadius-17,'移到可编辑皮肤上'):'')
       }
       const front=id=>{
         p.fromArray(m.positions,3*id)
@@ -262,7 +262,7 @@ export function overlay(ctx,root){
       const y=Math.min(...points.map(p=>p[1]))
       lines+=path('M'+points.map(pt).join('L'),'digit-path '+row.side)
       for(const p of points)lines+=circle(p[0],p[1],p===last?4:3,'digit-sample')
-      const title=row.side[0].toUpperCase()+' · '+fmt(row.mm,2)+' mm'
+      const title=(row.side==='right'?'右':'左')+' · '+fmt(row.mm,2)+' mm'
       labels+=label(x,y-25,title,'active')
     }
     return lines+labels
@@ -445,19 +445,19 @@ export function overlay(ctx,root){
   function brushDrag(event){
     if(ctx.pending)return
     const notify=(message,error)=>{brushMessage=message;ctx.notify(message,error)}
-    if(!ctx.body.head.picker)return notify('The face brush is still loading.')
+    if(!ctx.body.head.picker)return notify('面部笔刷仍在加载。')
     ctx.eyes.set('off')
     const brush=ctx.precision.brush,{mode}=brush,local=mode==='Smooth'||mode==='Restore'
     let stroke,vertex
     try{
       vertex=brushPick(event.clientX,event.clientY)
-      if(vertex==null)return notify('Choose a spot on the face.')
+      if(vertex==null)return notify('请选择面部上的位置。')
       stroke=local?createFaceRelax(ctx,brush):{
         canDab:id=>ctx.body.head.canDetail(id)&&smoothZone(ctx.body.anchor,id),
         dab:smoothingStroke(ctx.body,ctx.s.head.smoothing,brush)
       }
       if(!stroke.canDab(vertex))return notify(local?
-        'Choose exposed facial skin, away from the eyelid or lip opening.':'Brush the cheeks, chin or forehead.')
+        '请选择裸露的面部皮肤，避开眼睑或嘴唇开口。':'请刷抹脸颊、下巴或额头。')
     }catch(error){return notify(error.message,true)}
     dragging=true;brushPointer=event.pointerId;brushVertex=vertex;brushHover(event)
     cancelBrush=trackFaceBrush(ctx,event,{
@@ -489,7 +489,7 @@ export function overlay(ctx,root){
     if(brush)return brushDrag(event)
     const vertex=faceVertex(event)
     if(vertex==null)return
-    if(!ctx.body.head.canDetail(vertex))return ctx.notify('Choose a point on the editable face.')
+    if(!ctx.body.head.canDetail(vertex))return ctx.notify('请选择可编辑面部上的点。')
     return addPoint(ctx,vertex)
   }
   root.addEventListener('pointerdown',add,true)

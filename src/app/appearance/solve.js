@@ -11,6 +11,8 @@ import {lashSettings} from '../../portrait/head-properties.js'
 import {paintEye} from '../../portrait/eye-settings.js'
 import {clamp,middle,measure,patch,readAtlas,sample,transfer} from './transfer.js'
 
+const layerNames={light:'光照',cheeks:'脸颊',brows:'眉毛',skin:'皮肤'}
+const layerName=k=>layerNames[k]??k
 const hex=rgb=>'#'+rgb.map(x=>Math.round(clamp(x,0,255)).toString(16).padStart(2,'0')).join('')
 const avg=(a,b,t=.5)=>a.map((n,i)=>n*(1-t)+b[i]*t)
 const adjusted=(color,goal,current,gain)=>hex(goal.map((v,i)=>
@@ -97,30 +99,30 @@ export async function fitColors(ctx,state,pair,data,step,skinOnly){
   try{
     const {uv,toPixel}=projection(ctx,pair,data,model)
     const atlas=readAtlas(uv,data.photo),goal=measure(atlas)
-    if(goal.cheek[0]<15||goal.cheek[1]<10||goal.chin[0]<15)throw Error('Use a brighter front photo with visible cheeks and chin.')
-    await step('Separating pigment and highlights')
+    if(goal.cheek[0]<15||goal.cheek[1]<10||goal.chin[0]<15)throw Error('请使用更亮且脸颊和下巴可见的正面照片。')
+    await step('正在分离色素与高光')
     const base=state.look
     const keepLips=skinOnly||!!base.lipMap
     let look=estimate(base,atlas,goal,data,toPixel,skinOnly)
     await prepareMakeup(look.creatorMakeup)
-    await step('Measuring the studio render')
+    await step('正在测量摄影棚渲染')
     test=probe(ctx,pair.item(),uv)
     const initial=test.read({...base,shade:'studio'},model)
     if(initial.cheek.every(v=>v<12)||initial.chin.every(v=>v<12))
-      throw Error('Unable to measure the skin. Check Studio lighting and textures.')
+      throw Error('无法测量皮肤。请检查“工作室”光照与贴图。')
     const start=loss(goal,initial,keepLips)
     let best={error:Infinity}
     for(let pass=0;pass<5;pass++){
-      await step((keepLips?'Matching skin · ':'Matching skin and lips · ')+(pass+1)+' / 5')
+      await step((keepLips?'正在匹配皮肤 · ':'正在匹配皮肤与嘴唇 · ')+(pass+1)+' / 5')
       const measured=test.read(look,model),error=loss(goal,measured,keepLips)
       if(error<best.error)best={look,measured,error}
       look=refine(best.look,goal,best.measured,pass<2?1:.55,keepLips)
     }
-    await step('Checking appearance')
+    await step('正在检查外观')
     const improved=best.error<start
     return {state:improved?{...state,look:best.look}:state,info:{
       changed:improved?1:0,start,end:improved?best.error:start,goal,initial,measured:improved?best.measured:initial,
-      reason:improved?undefined:'Color fit did not improve.'}}
+      reason:improved?undefined:'颜色拟合没有改善。'}}
   }finally{test?.dispose()}
 }
 
@@ -128,26 +130,26 @@ export async function fitColors(ctx,state,pair,data,step,skinOnly){
 // so a stored freckle stays on its final patch of skin. Commit only once.
 export async function solveAppearance(ctx,pair,mode='skin'){
   if(ctx.loading||ctx.pending)return
-  if(!pair.item())return ctx.notify('Add a front face reference first.',true)
-  if(ctx.motion.active||ctx.comparing)return ctx.notify('Stop playback and close Compare first.',true)
+  if(!pair.item())return ctx.notify('请先添加正面面部参考图。',true)
+  if(ctx.motion.active||ctx.comparing)return ctx.notify('请先停止播放并关闭对比。',true)
   const original=ctx.s
   const colors=mode==='skin'||mode==='complexion'
-  if(!colors&&!['cheeks','brows','light','lighting','all'].includes(mode))throw Error('Unknown appearance layer.')
+  if(!colors&&!['cheeks','brows','light','lighting','all'].includes(mode))throw Error('未知的外观图层。')
   if(!colors&&(isRigged(original)||!original.head))
-    return ctx.notify('Identity locked. Select Skin only to fit colors.',true)
+    return ctx.notify('身份已锁定。请选择“仅皮肤”以拟合颜色。',true)
   let cancelled=false
   const cancel=e=>{if(e.key==='Escape'){e.stopImmediatePropagation();cancelled=true}}
   const step=async label=>{
-    ctx.dom.busy.textContent=label+' · Esc to cancel'
+    ctx.dom.busy.textContent=label+' · 按 Esc 取消'
     await new Promise(r=>setTimeout(r,16))
     if(cancelled||ctx.s!==original)throw new DOMException('Cancelled','AbortError')
   }
-  const fit=await ctx.task('Reading front reference…',async()=>{
+  const fit=await ctx.task('正在读取正面参考图…',async()=>{
     window.addEventListener('keydown',cancel,true)
     try{
       const data=await detect(pair.layer.querySelector('img'),true,pair.item().flip)
       if(data.error)throw Error(data.error)
-      await step('Projecting the fitted face')
+      await step('正在投影拟合后的面部')
       let state=ctx.snapshot()
       const info={}
       async function apply(key,promise){
@@ -165,7 +167,7 @@ export async function solveAppearance(ctx,pair,mode='skin'){
       if(mode==='all'||colors)await apply('skin',fitColors(ctx,state,pair,data,step,mode==='complexion'))
       // Evaluate strand contrast against the actual fitted skin.
       if(mode==='all'||mode==='brows')await apply('brows',fitBrows(ctx,state,data,step))
-      await step('Checking fitted layers')
+      await step('正在检查拟合图层')
       return {state,info}
     }catch(e){
       if(e.name==='AbortError')return {cancelled:true}
@@ -177,7 +179,7 @@ export async function solveAppearance(ctx,pair,mode='skin'){
     }
   })
   if(!fit||original!==ctx.s)return
-  if(fit.cancelled)return ctx.notify('Appearance solve cancelled.')
+  if(fit.cancelled)return ctx.notify('外观求解已取消。')
   const {state,info}=fit
   const changes=Object.entries(info).filter(([,result])=>result.changed)
   if(changes.length){
@@ -187,7 +189,7 @@ export async function solveAppearance(ctx,pair,mode='skin'){
     },'commit',{panel:true})
     if(original!==ctx.s)return
     const unchanged=Object.keys(info).filter(k=>!info[k].changed)
-    ctx.notify('Fitted '+changes.map(([key])=>key).join(', ')+(unchanged.length?' · Unchanged '+unchanged.join(', '):'')+' · Undo to restore')
-  }else ctx.notify(Object.values(info).map(i=>i.reason).filter(Boolean).join(' ')||'No reliable improvement.')
+    ctx.notify('已拟合 '+changes.map(([key])=>layerName(key)).join('、')+(unchanged.length?' · 未更改 '+unchanged.map(layerName).join('、'):'')+' · 撤销可恢复')
+  }else ctx.notify(Object.values(info).map(i=>i.reason).filter(Boolean).join(' ')||'没有可靠改善。')
   return {...info.skin,layers:info}
 }

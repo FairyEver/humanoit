@@ -19,15 +19,15 @@ export function resetStroke(h,mark){
 }
 export function applyStrokes(state,settings){
   const records=Object.values(settings.strokes||{})
-  if(records.length>1536)throw Error('Too many facial edits.')
+  if(records.length>1536)throw Error('面部编辑次数过多。')
   for(const r of records){
-    if(!r||!Array.isArray(r.vector)||r.vector.length!==3||!r.vector.every(Number.isFinite)||!Array.isArray(r.regions)||r.regions.length>22)throw Error('Invalid sculpt state.')
+    if(!r||!Array.isArray(r.vector)||r.vector.length!==3||!r.vector.every(Number.isFinite)||!Array.isArray(r.regions)||r.regions.length>22)throw Error('无效的雕刻状态。')
     for(const entry of r.regions){
       const patch=state[entry?.[0]],n=patch?.weights?.length
-      if(!n||!Array.isArray(entry)||entry.length!==n+1)throw Error('Invalid facial region.')
+      if(!n||!Array.isArray(entry)||entry.length!==n+1)throw Error('无效的面部区域。')
       for(let k=0;k<n;k++){
         const v=entry[k+1]
-        if(!Number.isFinite(v)||Math.abs(v)>1000)throw Error('Invalid landmark edit.')
+        if(!Number.isFinite(v)||Math.abs(v)>1000)throw Error('无效的标记点编辑。')
         patch.weights[k]+=v
       }
     }
@@ -40,7 +40,7 @@ export function makeStrokeTool(db,listing,identity){
   function apply(h,before,mark,value){
     const markers=listing.markers(before)
     const i=markers.findIndex(m=>m.id===mark.id)
-    if(i<0)throw Error('Choose a landmark first.')
+    if(i<0)throw Error('请先选择标记点。')
     const sym=before.symmetry!==false,mirror=sym?mark.mirror:null
     const key=mark.id+(sym?'_pair':'_solo')
     const start=readStroke(before,mark.id)
@@ -57,7 +57,7 @@ export function makeStrokeTool(db,listing,identity){
       if(sym&&mirror!==mark.id)targets.set(db.mirror[mark.vertex],[-d[0],d[1],d[2]])
       pinnedSolve(state,markers,targets,before)
     }else{
-      if(!db.dmt)throw Error('Wait for the Creator solver to finish loading.')
+      if(!db.dmt)throw Error('请等待 Creator 求解器加载完成。')
       db.dmt.forward(state,markers,new Float32Array([i,...d,sym?1:0]),before)
     }
     const entry=before.strokes?.[key]

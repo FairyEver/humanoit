@@ -58,10 +58,10 @@ function Wizard({ctx,close}){
         event.type==='compare'?compareExisting(ctx,state,event.nodeId):
         event.type==='new'?newWizard():dispatch(event))
       if(event.type==='reject'&&next.nodes[event.nodeId].decision==='rejected')
-        notify(next.nodes[event.nodeId].title+' rejected. Your feedback and the other fits are saved.')
-      if(event.type==='start'&&!next.instructionsCopied)notify('References saved. Copy the LLM instructions above and paste them into your assistant’s chat.')
-      if(approving)notify(next.nodes.head.job==='scan'?'10 views approved. Tripo is building the head mesh.':
-        next.tripo?'10 views approved. Check Head for the next scan step.':'10 views approved. Body, Head, Hair and Clothing are ready for your agent.')
+        notify(next.nodes[event.nodeId].title+' 已驳回。你的反馈与其他贴合方案已保存。')
+      if(event.type==='start'&&!next.instructionsCopied)notify('参考图已保存。请复制上方的 LLM 指令并粘贴到助手的对话中。')
+      if(approving)notify(next.nodes.head.job==='scan'?'10 个视角已通过。Tripo 正在构建头部网格。':
+        next.tripo?'10 个视角已通过。请在「头部」查看下一步扫描：':'10 个视角已通过。体形、头部、发型和服装已准备好，可供你的助手使用。')
       return next
     }catch(error){
       notify(error.message)
@@ -70,7 +70,7 @@ function Wizard({ctx,close}){
   }
   const submit=event=>act(event).catch(()=>{})
   function replace(){
-    if(confirm('Clear this wizard and its private attachments? Saved editor projects and exported files stay on disk.'))
+    if(confirm('要清空此新建角色向导及其私有附件吗？已保存的编辑器项目和导出的文件仍保留在磁盘上。'))
       submit({type:'new'})
   }
   const props={state,busy,act,imageUrl,downloadScan,notify}
@@ -79,7 +79,7 @@ function Wizard({ctx,close}){
   const label=workflowLabel(state,phase)
   const reviews=state.paused?[]:Object.values(state.nodes).filter(node=>node.status==='review')
   const reviewing=reviews[0]
-  const reviewLabel=reviewing&&({previews:'Review 10 views',ideation:'Review portrait',result:'Review character'}[reviewing.id]||'Review '+reviewing.title)
+  const reviewLabel=reviewing&&({previews:'审核 10 个视角',ideation:'审核人像',result:'审核角色'}[reviewing.id]||'审核 '+reviewing.title)
   // Settings and the wizard share the same build request. Generate its
   // contents on demand so a pairing secret never becomes part of state.
   const handoff={
@@ -96,21 +96,21 @@ function Wizard({ctx,close}){
   },[ctx,state.id])
   return <>
     <header className="hw-header">
-      <Workflow size={16}/><h2>Human wizard</h2>
-      {reviews.length>1?<select className="hw-review-link" aria-label="Review submitted fits" value=""
+      <Workflow size={16}/><h2>新建角色向导</h2>
+      {reviews.length>1?<select className="hw-review-link" aria-label="审核已提交的贴合方案" value=""
           onChange={e=>navigation.current?.(e.target.value)}>
-        <option disabled value="">Review {reviews.length} fits</option>
-        {reviews.map(node=><option key={node.id} value={node.id}>Review {node.title}</option>)}
+        <option disabled value="">审核 {reviews.length} 个贴合方案</option>
+        {reviews.map(node=><option key={node.id} value={node.id}>审核 {node.title}</option>)}
       </select>:reviewing?<button className="hw-review-link" onClick={()=>navigation.current?.(reviewing.id)}>
         {reviewLabel}
       </button>:<span className="hw-state" role="status">{label}</span>}
       {state.started&&!complete&&<button className="secondary" disabled={busy}
         onClick={()=>submit({type:state.paused?'resume':'pause'})}>
-        {state.paused?<Play size={14}/>:<Pause size={14}/>}{state.paused?'Resume':'Pause all'}
+        {state.paused?<Play size={14}/>:<Pause size={14}/>}{state.paused?'继续':'全部暂停'}
       </button>}
-      <button className="link" aria-label="Start a new wizard" title="Start a new wizard" disabled={busy}
-        onClick={replace}><Plus size={15}/><span>New wizard</span></button>
-      <button className="tool" aria-label="Back to editor" title="Back to editor · Wizard saved in this browser" onClick={close}><X size={18}/></button>
+      <button className="link" aria-label="开始新建角色向导" title="开始新建角色向导" disabled={busy}
+        onClick={replace}><Plus size={15}/><span>新建角色向导</span></button>
+      <button className="tool" aria-label="返回编辑器" title="返回编辑器 · 向导已保存在此浏览器中" onClick={close}><X size={18}/></button>
     </header>
     <Setup key={'setup'+state.id} {...props} assistant={ctx.assistant} handoff={handoff} onSettings={ctx.preferences}
       allowGeneration={state.allowGeneration} setAllowGeneration={enabled=>submit({type:'generation',enabled})}/>
@@ -122,7 +122,7 @@ function Wizard({ctx,close}){
 function wizardWorkspace(ctx){
   const panel=document.createElement('section')
   panel.className='hw-root'
-  panel.setAttribute('aria-label','Human wizard')
+  panel.setAttribute('aria-label','新建角色向导')
   panel.ondragover=panel.ondrop=event=>{
     event.preventDefault()
     event.stopPropagation()
@@ -153,7 +153,7 @@ export async function showWizard(ctx){
   panel.append(toast,busy)
   root.append(panel)
   button.setAttribute('aria-pressed','true')
-  button.title='Back to editor'
+  button.title='返回编辑器'
   history.replaceState({...history.state,wizardOpen:true},'')
   ctx.closeWizard=()=>{
     render('hidden')
@@ -162,7 +162,7 @@ export async function showWizard(ctx){
     layout.inert=wasInert
     delete ctx.closeWizard
     button.setAttribute('aria-pressed','false')
-    button.title='Open wizard'
+    button.title='打开新建角色向导'
     const entry={...history.state}
     delete entry.wizardOpen
     history.replaceState(entry,'')

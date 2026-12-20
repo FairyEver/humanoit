@@ -41,16 +41,16 @@ export function cameraMatch(read,write,done){
     const [lo,hi]=cameraLimits[key]
     write({[key]:clamp(value,lo,hi)},phase)
   }
-  const projection=choose('Comparison projection',['Ortho','Perspective'],'Ortho',v=>write({ortho:v==='Ortho'}))
+  const projection=choose('对比投影',[['Ortho','正交'],['Perspective','透视']],'Ortho',v=>write({ortho:v==='Ortho'}))
   const info=span('ref-distance')
-  const reset=tool('RotateCcw','Reset reference camera',()=>write(null))
-  const row=div('ref-camera-row',projection,info,reset,button('Done',done,'Check','primary small'))
+  const reset=tool('RotateCcw','重置参考图相机',()=>write(null))
+  const row=div('ref-camera-row',projection,info,reset,button('完成',done,'Check','primary small'))
   const fields=div('ref-fields')
   const refresh=[]
   function field(key,name,unit,step){
-    const [min,max]=cameraLimits[key],label='Camera '+name.toLowerCase()
+    const [min,max]=cameraLimits[key],label='相机'+name
     const track=attr(h('input','track'),{type:'range',min,max,step,'aria-label':label})
-    const value=attr(h('input'),{type:'number',min,max,step,'aria-label':label+' value'})
+    const value=attr(h('input'),{type:'number',min,max,step,'aria-label':label+'数值'})
     const box=stepper(track,value,span('u',unit),label,d=>update(key,+track.value+d*step))
     const group=div('ref-field',span('',name),box)
     fields.append(group)
@@ -73,19 +73,19 @@ export function cameraMatch(read,write,done){
       box.style.setProperty('--amount',100*(v-min)/(max-min)+'%')
     })
   }
-  field('focal','Lens','mm',.5)
-  field('size','Size','%',.1)
-  field('yaw','Yaw','°',.1)
-  field('pitch','Pitch','°',.1)
-  field('roll','Roll','°',.1)
+  field('focal','镜头','mm',.5)
+  field('size','尺寸','%',.1)
+  field('yaw','偏航','°',.1)
+  field('pitch','俯仰','°',.1)
+  field('roll','滚转','°',.1)
   const panel=div('ref-camera',row,fields)
   function sync(show){
     panel.hidden=!show
     if(!show)return
     const c=read()
     for(const b of projection.children)pressed(b,b.dataset.id===(c.ortho?'Ortho':'Perspective'))
-    info.textContent=c.ortho?'Parallel projection':'Super 35 · '+distance(c).toFixed(2)+' m'
-    info.title='Lens changes camera distance to hold the model size. Size adjusts the framing.'
+    info.textContent=c.ortho?'平行投影':'Super 35 · '+distance(c).toFixed(2)+' m'
+    info.title='镜头会改变相机距离以保持模型大小。尺寸用于调整取景范围。'
     for(const fn of refresh)fn(c)
   }
   return {panel,sync}

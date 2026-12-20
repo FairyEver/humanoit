@@ -12,7 +12,7 @@ import {streamHair,joinStreamHair} from './sitting-hair.js'
 
 async function fetchBytes(base,file){
   const r=await fetch(new URL('motion/'+file,base))
-  if(!r.ok)throw Error('Could not load '+file)
+  if(!r.ok)throw Error('无法加载 '+file)
   return r.arrayBuffer()
 }
 export async function streamSitting(input){
@@ -45,7 +45,7 @@ export async function streamSitting(input){
   }
   function fallback(){
     if(!fullTake)return
-    if(take&&!feet)throw Error('The whole animation could not be cached. Free browser storage or choose a shorter take.')
+    if(take&&!feet)throw Error('无法缓存整个动画。请释放浏览器存储空间或选择更短的片段。')
     fullTake=false
     self.postMessage({uncached:true})
   }
@@ -75,8 +75,8 @@ export async function streamSitting(input){
     return new Promise((resolve,reject)=>{
       const init=!lane.worker
       const worker=lane.worker??=new Worker(new URL('./section-worker.js',import.meta.url),{type:'module',name:take?'Animation section':'Sitting section'})
-      worker.onerror=e=>reject(Error(e.message||'Seated worker failed'))
-      worker.onmessageerror=()=>reject(Error('Could not read seated interval'))
+      worker.onerror=e=>reject(Error(e.message||'坐姿工作线程失败'))
+      worker.onmessageerror=()=>reject(Error('无法读取坐姿区间'))
       worker.onmessage=({data})=>{
         if(data.error){reject(Error(data.error));return}
         if(data.progress!=null){
@@ -144,7 +144,7 @@ export async function streamSitting(input){
     }
     const {samples,layouts}=data
     if(!header)header=layouts
-    if(!cached&&!compatible(layouts))throw Error('Seated garment layout changed between sections')
+    if(!cached&&!compatible(layouts))throw Error('坐姿服装布局在分段之间发生变化')
     const view=rig?samples.map(s=>({...s})):samples
     ready.set(id,{samples:view,checkpoint:data.checkpoint,decode:previewDecoder(body,view,layouts,stride,take,start*stride,input.items)})
     if(rig){

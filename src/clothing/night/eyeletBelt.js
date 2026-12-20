@@ -6,10 +6,10 @@ import {leather,nickel,wire,spaced,liftFront} from './hipChain-hardware.js'
 export {finish} from './hipChain-hardware.js'
 
 export const regions={
-  whole:{...leather,name:'Waist belt',fit:{height:50,offset:3}},
-  tails:{...leather,material:{...leather.material,roughness:.62},color:'#0a090a',name:'Hanging straps',fit:{length:100}},
-  eyelets:{...nickel,name:'Eyelets'},
-  buckle:{...nickel,name:'Buckle and clips'}
+  whole:{...leather,name:'腰带',fit:{height:50,offset:3}},
+  tails:{...leather,material:{...leather.material,roughness:.62},color:'#0a090a',name:'垂坠带尾',fit:{length:100}},
+  eyelets:{...nickel,name:'孔眼'},
+  buckle:{...nickel,name:'搭扣与夹扣'}
 }
 
 const {sin,cos,PI,abs,max}=Math

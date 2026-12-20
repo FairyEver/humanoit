@@ -6,14 +6,14 @@ import {HEAD} from './archive.js'
 // keeping the full native skin weights, pose correctives and rig exports.
 // Attachments and stiffnesses are design estimates, not measured physiology.
 const groups=[
-  ['frontalMedial','Inner lift · Frontalis'],
-  ['frontalLateral','Outer lift · Frontalis'],
-  ['corrugator','Gather · Corrugator'],
-  ['depressorBrow','Lower · Depressor'],
-  ['orbitalSqueeze','Squeeze · Orbicularis']
+  ['frontalMedial','内侧提升 · 额肌'],
+  ['frontalLateral','外侧提升 · 额肌'],
+  ['corrugator','聚拢 · 皱眉肌'],
+  ['depressorBrow','下拉 · 降眉肌'],
+  ['orbitalSqueeze','收紧 · 眼轮匝肌']
 ]
-export const browMuscles=groups.flatMap(([id,label])=>['L','R'].map(side=>[id+side,label+' '+side,'Brow muscles']))
-browMuscles.push(['procerus','Lower bridge · Procerus','Brow muscles'])
+export const browMuscles=groups.flatMap(([id,label])=>['L','R'].map(side=>[id+side,label+(side==='L'?' 左':' 右'),'Brow muscles']))
+browMuscles.push(['procerus','鼻根下拉 · 降眉间肌','Brow muscles'])
 
 const clamp=x=>Math.max(0,Math.min(1,Number(x)||0))
 const diff=(a,b)=>a.map((x,i)=>x-b[i])

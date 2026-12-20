@@ -12,7 +12,7 @@ export function footLibrary(ctx){
     items:starter.feet,optional:loadFootProfile,capture:captureFeet,same:sameFeet,apply:applyFeet,thumbnail:footThumbnail,
     list:listFeet,save:saveFeet,rename:renameFeet,remove:deleteFeet
   })
-  const open=()=>ctx.task('Opening Footsie 2…',async()=>{
+  const open=()=>ctx.task('正在打开 Footsie 2…',async()=>{
     const state=await footsieStudy(stateFor('neutral','epic',ctx.library))
     return ctx.replace(state,{newProject:true,tab:'Feet',sub:'Shape'})
   }).then(changed=>{
@@ -21,7 +21,7 @@ export function footLibrary(ctx){
     ctx.files.remember()
     return ctx.motion.start('Footsie',0,0)
   })
-  library.append(button('Open Footsie 2 study',open,'FilePlus2','hand-study',
-    'Open the fitted pair with study lighting in a separate project tab'))
+  library.append(button('打开 Footsie 2 范例',open,'FilePlus2','hand-study',
+    '在新的项目标签页中打开带范例灯光的拟合双足'))
   return library
 }

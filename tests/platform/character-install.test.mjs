@@ -66,7 +66,7 @@ test('setup uses only pinned dependency packs and rejects oversized transfers',a
   assert.equal(new Set(sources.map(s=>s.name)).size,23)
   assert.ok(sources.every(s=>!s.direct&&s.remote&&s.pack))
   t.mock.method(globalThis,'fetch',async()=>new Response(Buffer.concat([archive,Buffer.alloc(1)])))
-  await assert.rejects(fetchSources(dir,items,options()),/exceeded/)
+  await assert.rejects(fetchSources(dir,items,options()),/超出预期大小/)
   assert.deepEqual(await readdir(dir),[])
 })
 
@@ -75,19 +75,19 @@ test('interruption, changed pack or bad member never publish an incomplete archi
   const stop=new AbortController()
   await assert.rejects(fetchSources(dir,items,{...options(),signal:stop.signal,
     receivePack:async()=>{stop.abort();return archive}}),{name:'AbortError'})
-  await assert.rejects(unpackSources(items,archive.subarray(1)),/Incomplete/)
-  await assert.rejects(unpackSources([{...items[0],pack:'0'.repeat(40)}],archive),/Unexpected/)
+  await assert.rejects(unpackSources(items,archive.subarray(1)),/不完整/)
+  await assert.rejects(unpackSources([{...items[0],pack:'0'.repeat(40)}],archive),/Epic 依赖归档异常/)
   await assert.rejects(fetchSources(dir,[items[0],{...items[1],sha256:'a'.repeat(64)}],
-    {...options(),receivePack:async()=>archive}),/verification failed/)
+    {...options(),receivePack:async()=>archive}),/来源校验失败/)
   assert.deepEqual(await readdir(dir),[])
-  await assert.rejects(installCharacter('constructor',{...options(),pack:dir,root:dir}),/Unknown/)
-  await assert.rejects(installCharacter('maps',{...options(),pack:dir,root:dir}),/body model/)
+  await assert.rejects(installCharacter('constructor',{...options(),pack:dir,root:dir}),/未知的角色资源包/)
+  await assert.rejects(installCharacter('maps',{...options(),pack:dir,root:dir}),/身体模型/)
 })
 
 test('the managed source cache rejects a linked directory',async t=>{
   const root=await temp(t),outside=await temp(t)
   await symlink(outside,join(root,'sources'),'junction')
-  await assert.rejects(privateDirectory(root,'sources'),/link/)
+  await assert.rejects(privateDirectory(root,'sources'),/异常链接/)
   assert.deepEqual(await readdir(outside),[])
 })
 
@@ -107,6 +107,6 @@ test('character setup accepts no URLs, request bodies, foreign origins or stale 
   assert.equal((await post({},'path')).status,400)
   const result=await post({})
   assert.match(result.headers.get('content-type'),/ndjson/)
-  assert.match(await result.text(),/body model/)
+  assert.match(await result.text(),/身体模型/)
   assert.deepEqual(await readdir(root),[])
 })

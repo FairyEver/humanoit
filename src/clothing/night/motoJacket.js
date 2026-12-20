@@ -12,14 +12,14 @@ const leather=(name,roughness,fit={},color='#1e1e1f')=>({
   name,fit,fabric:'leather',color,material:{roughness,weaveContrast:.07,weaveTiling:9,weaveNormalStrength:.32}
 })
 export const regions={
-  whole:leather('Whole',.44,{length:100,ease:0}),
-  body:leather('Shell',.46),
-  sleeves:leather('Sleeves',.43,{ease:0,length:100}),
-  lapels:leather('Collar and lapels',.395),
-  belt:leather('Belt and keepers',.425),
-  welts:leather('Facings and pockets',.45,{},'#111113'),
-  thread:leather('Topstitching',.72,{},'#333134'),
-  hardware:leather('Antique nickel',.34,{},'#a29e96')
+  whole:leather('整体',.44,{length:100,ease:0}),
+  body:leather('衣身',.46),
+  sleeves:leather('衣袖',.43,{ease:0,length:100}),
+  lapels:leather('衣领与翻领',.395),
+  belt:leather('腰带与带袢',.425),
+  welts:leather('贴边与口袋',.45,{},'#111113'),
+  thread:leather('明线',.72,{},'#333134'),
+  hardware:leather('古镍五金',.34,{},'#a29e96')
 }
 Object.assign(regions.hardware.material,{metalness:.91,weaveContrast:0,weaveNormalStrength:0})
 

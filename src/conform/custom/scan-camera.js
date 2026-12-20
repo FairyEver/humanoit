@@ -84,7 +84,7 @@ function intersect(records,surface){
     const {type,matrix,indices,samples,weight}=row
     if(type!==2&&!row.align)continue
     inverse.fromArray(matrix)
-    if(!inverse.determinant())throw Error('Cannot cast rays with a singular camera projection matrix.')
+    if(!inverse.determinant())throw Error('相机投影矩阵奇异，无法投射射线。')
     inverse.invert()
     if(type===2)cast(row.index,row.x,row.y,weight*weight)
     else for(let i=0;i<indices.length&&3*i<samples.length;i++)
@@ -120,9 +120,9 @@ function alignedState(b,keypoints,hits){
     mask[j++]=weight
   }
   if(n<3||!nonCollinear(source)||!nonCollinear(target))
-    throw Error('Place at least 3 non-collinear head points on the scan. Check that the camera rays hit the surface.')
+    throw Error('请在扫描模型上放置至少 3 个不共线的头部点。请检查相机射线是否命中表面。')
   const {scale,matrix}=solveAlignment(source,target,{mask})
-  if(!(scale>.05&&scale<10))throw Error('Check head scale and landmark placement. Use centimetres.')
+  if(!(scale>.05&&scale<10))throw Error('请检查头部比例和标志点位置。使用厘米单位。')
   // Skinning rotates about the pelvis in its bind frame. Translate after
   // moving the pivot and before scaling the entire model.
   const rotation=new Quaternion().setFromRotationMatrix(new Matrix4().fromArray(matrix))

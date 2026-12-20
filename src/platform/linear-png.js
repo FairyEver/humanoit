@@ -9,7 +9,7 @@ const crcTable=Uint32Array.from({length:256},(_,i)=>{
 export function linearPng(pixels,width,height,channels=1){
   if(!Number.isSafeInteger(width)||width<1||!Number.isSafeInteger(height)||height<1||
       ![1,3].includes(channels)||pixels.length!==width*height*channels)
-    throw Error('Invalid linear texture.')
+    throw Error('无效的线性纹理。')
   const stride=width*channels,rows=new Uint8Array((stride+1)*height)
   for(let y=0;y<height;y++)rows.set(pixels.subarray(y*stride,(y+1)*stride),y*(stride+1)+1)
   const compressed=zlibSync(rows,{level:4})

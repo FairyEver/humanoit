@@ -26,17 +26,17 @@ export function blendTools(ctx,ui,area){
     state.name=name
     sync()
   }
-  const snapshot=button('Snapshot',()=>{
-    if(ready())remember(structuredClone(groom),'Current shape at snapshot')
-  },'Copy','secondary','Keep the current hairstyle as the blend source for this session')
-  const open=button('Open .hair',async()=>{
+  const snapshot=button('快照',()=>{
+    if(ready())remember(structuredClone(groom),'快照时的当前形状')
+  },'Copy','secondary','将当前发型保留为本次会话的混合来源')
+  const open=button('打开 .hair',async()=>{
     if(!ready()||loading)return
     loading=true
     sync()
     try{
       const chosen=await readFile('.hair')
       if(!chosen||!ready()||!box.isConnected)return
-      if(chosen.size>hairstyleLimit(false))throw Error('Choose a hairstyle under 130 MB.')
+      if(chosen.size>hairstyleLimit(false))throw Error('请选择小于 130 MB 的发型文件。')
       const [{readBlendSource},bytes]=await Promise.all([import('./blend-file.js'),chosen.arrayBuffer()])
       if(!ready()||!box.isConnected)return
       remember(readBlendSource(bytes,asset,studio.assetId,groom),chosen.name)
@@ -44,12 +44,12 @@ export function blendTools(ctx,ui,area){
       if(ready()&&box.isConnected)ctx.error(error)
     }finally{loading=false;sync()}
   },'Upload','secondary')
-  const clear=tool('X','Clear blend source',()=>remember(null,''))
-  const protect=select('Protect group',[['','None'],...groups.map(g=>[g.name,g.name])],
+  const clear=tool('X','清除混合来源',()=>remember(null,''))
+  const protect=select('保护分组',[['','无'],...groups.map(g=>[g.name,g.name])],
     state.protect,v=>{state.protect=v;sync()})
-  const amount=slider(ctx,{label:'Blend amount',min:1,max:100,unit:'%'},()=>state.amount,v=>{state.amount=v})
-  const finish=toggle('Include local finish',state.finish,v=>{state.finish=v;sync()})
-  const apply=button('Apply blend',()=>{
+  const amount=slider(ctx,{label:'混合量',min:1,max:100,unit:'%'},()=>state.amount,v=>{state.amount=v})
+  const finish=toggle('包含局部质感',state.finish,v=>{state.finish=v;sync()})
+  const apply=button('应用混合',()=>{
     if(!ready()||loading||!state.other)return
     try{
       const result=planBlend(asset,groom,state.other,selection(),state.finish)
@@ -59,7 +59,7 @@ export function blendTools(ctx,ui,area){
       },'commit',{panel:true,scene:false})
       if(ctx.s.look.groom?.edits===result.groom.edits){
         if(ctx.motion.active)ctx.motion.refresh()
-        ctx.notify('Blended '+result.changed+(result.changed===1?' guide.':' guides.'))
+        ctx.notify('已混合 '+result.changed+' 条引导线。')
       }
     }catch(error){ctx.error(error)}
   },'Blend','primary fill')
@@ -79,17 +79,17 @@ export function blendTools(ctx,ui,area){
     if(previous&&inputs.every((v,i)=>v===previous[i]))return
     previous=inputs
     const count=selection().size
-    status.textContent=count+(count===1?' guide':' guides')
-    file.textContent=state.name||'Take a snapshot before editing or open another save of the same strands.'
+    status.textContent=count+' 条引导线'
+    file.textContent=state.name||'编辑前请先创建快照，或打开同一发丝的其他保存文件。'
     snapshot.disabled=open.disabled=!enabled
     clear.hidden=!state.other
     clear.disabled=!enabled
     apply.disabled=!enabled||!state.other||!count
-    hint.textContent=!count?'No guides left. Check Section, Lock group and Protect.':
-      'Moves the selected guides toward the source.'+(state.finish?' Also blends tint strength, local thickness and root offsets.':' Keeps the current finish.')
+    hint.textContent=!count?'没有可用引导线，请检查分区、发束分组和保护设置。':
+      '将选中的引导线移向来源。'+(state.finish?' 同时混合挑染强度、局部粗细和发根偏移。':' 保留当前质感。')
   }
-  const box=section(ctx,'Blend saves',[div('groom-row',snapshot,open,clear),file,
-    groups.length>0&&row('Protect',protect),amount,finish,hint,apply],false,status)
+  const box=section(ctx,'混合已保存发型',[div('groom-row',snapshot,open,clear),file,
+    groups.length>0&&row('保护',protect),amount,finish,hint,apply],false,status)
   area.append(box)
   ctx.watch(sync)
 }

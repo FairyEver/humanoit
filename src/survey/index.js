@@ -5,13 +5,13 @@ export { survey, surveyTargets, sources } from './targets.js'
 
 export function measureSurvey(b, m, { space = 'posed', diagnostics } = {}) {
   if (space === 'bind') m = { positions: m.restPositions ?? m.positions, joints: m.restJoints ?? m.joints }
-  else if (space !== 'posed') throw new RangeError('Use posed or bind space')
+  else if (space !== 'posed') throw new RangeError('请使用 posed 或 bind 空间')
   if (
     b.engine !== 'epic' ||
     m.positions.length !== b.anchor.length ||
     m.joints.length !== 3 * b.jointNames.length
   )
-    throw new RangeError('Expected a Humanoit Epic mesh with its matching skeleton')
+    throw new RangeError('需要带有匹配骨骼的 Humanoit Epic 网格')
   const group = sections(b),
     p = m.positions,
     j = m.joints

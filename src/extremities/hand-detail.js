@@ -8,26 +8,26 @@ const patches=new WeakMap()
 // No handDetail entry means the original skin, including on older projects.
 // Surface parameters are local to one hand and have no effect on the light rig.
 export const handFields=[
-  ['tendon','Extensor tendons',44,0,150],['tendonFlex','Tendon response',45],
-  ['knuckle','Knuckle contours',35,0,150],['cushion','Soft tissue depth',32],
-  ['ridge','Finger joint relief',0,0,150],
-  ['distalRidge','End joint relief',0,-50,150],
-  ['tendonLight','Tendon lightness',22],['knuckleSheen','Knuckle sheen',32,0,150],
-  ['knuckleLight','Knuckle lightness',0,-100],['knuckleContrast','Knuckle contrast',20],
-  ['blanch','Pale knuckle crests',28,0,150],
-  ['veinColor','Vein color',38,0,150],['veinRelief','Vein relief',12,0,150],
-  ['veinWidth','Vein width',100,40,160],['veinPattern','Vein layout',50],
-  ['veinSweep','Vein sweep',0,-100],
-  ['lightness','Hand lightness',0,-100],['saturation','Hand saturation',0,-100],
-  ['cool','Cool undertone',0,-100],['pigment','Pigment variation',35,0,150],
-  ['backWarmth','Back of hand warmth',0,-100,150],
-  ['mcpWarmth','Base knuckles',42,-100,150],['pipWarmth','Middle joints',53,-100,150],
-  ['dipWarmth','End joints',40,-100,150],['tipWarmth','Fingertips',28,-100,150],
-  ['thumbWarmth','Thumb pad warmth',12,-100,150],['thumbLight','Thumb lightness',0,-100],
-  ['thumbContrast','Thumb pad contrast',0,0,125],
-  ['webFlush','Thumb web flush',30],['webScatter','Finger web translucency',25,0,125],
-  ['cuticleWarmth','Nail folds',24,-100,150],['wrinkles','Joint creases',18],
-  ['roughness','Surface roughness',0,-100]
+  ['tendon','伸肌腱',44,0,150],['tendonFlex','肌腱响应',45],
+  ['knuckle','指节轮廓',35,0,150],['cushion','软组织厚度',32],
+  ['ridge','指关节起伏',0,0,150],
+  ['distalRidge','末节关节起伏',0,-50,150],
+  ['tendonLight','肌腱亮度',22],['knuckleSheen','指节光泽',32,0,150],
+  ['knuckleLight','指节亮度',0,-100],['knuckleContrast','指节对比度',20],
+  ['blanch','指节顶端发白',28,0,150],
+  ['veinColor','静脉颜色',38,0,150],['veinRelief','静脉起伏',12,0,150],
+  ['veinWidth','静脉宽度',100,40,160],['veinPattern','静脉分布',50],
+  ['veinSweep','静脉走向',0,-100],
+  ['lightness','手部亮度',0,-100],['saturation','手部饱和度',0,-100],
+  ['cool','冷调底色',0,-100],['pigment','色素变化',35,0,150],
+  ['backWarmth','手背暖度',0,-100,150],
+  ['mcpWarmth','根部指节',42,-100,150],['pipWarmth','中指节',53,-100,150],
+  ['dipWarmth','末节关节',40,-100,150],['tipWarmth','指尖',28,-100,150],
+  ['thumbWarmth','拇指垫暖度',12,-100,150],['thumbLight','拇指亮度',0,-100],
+  ['thumbContrast','拇指垫对比度',0,0,125],
+  ['webFlush','虎口红润',30],['webScatter','指蹼透光度',25,0,125],
+  ['cuticleWarmth','甲褶',24,-100,150],['wrinkles','关节褶皱',18],
+  ['roughness','表面粗糙度',0,-100]
 ].map(([id,label,value,min=0,max=100])=>({id,label,value,min,max,unit:'%',step:1}))
 const source=Object.fromEntries(handFields.map(c=>[c.id,c.value]))
 export const sourceHandDetail={left:{...source},right:{...source,veinPattern:36}}

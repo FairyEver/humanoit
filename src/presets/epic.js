@@ -14,7 +14,7 @@ import { digitAngles } from '../extremities/angles.js'
 import { createFolds } from '../extremities/folds.js'
 
 function check(ok, reason) {
-  if (!ok) throw new Error('Creator presets · ' + reason)
+  if (!ok) throw new Error('Creator 预设 · ' + reason)
 }
 async function read(filename, { signal, directory } = {}) {
   // Explicit offline index-building input stays outside the package API.
@@ -33,7 +33,7 @@ function compatible(body) {
       body.vertexCount === 54412 &&
       body.jointNames.length === 342 &&
       body.rawNames.length === 429,
-    'A matching MetaHuman body rig is required.'
+    '需要匹配的 MetaHuman 身体绑定。'
   )
 }
 function unpackSnapshot(bytes) {
@@ -43,10 +43,10 @@ function unpackSnapshot(bytes) {
   check(
     bytes.length === 4 + length * 4 &&
       new DataView(bytes.buffer, bytes.byteOffset, 4).getUint32(0) === 0x55454231,
-    'Unsupported body state.'
+    '不支持的身体状态。'
   )
   const storage = new Float32Array(bytes.buffer, bytes.byteOffset + 4, length)
-  check(storage.every(Number.isFinite), 'Non-finite snapshot values.')
+  check(storage.every(Number.isFinite), '快照包含非有限数值。')
   let i = 0
   const take = (n) => storage.subarray(i, (i += n))
   const positions = take(54412 * 3)
@@ -64,7 +64,7 @@ function savedTargets(body, entry) {
   const active = {}
   for (const [key, target] of Object.entries(entry.targets ?? {})) {
     const i = body.contours.findIndex((row) => row.name === key || (key === 'Chest' && row.name === 'Bust'))
-    check(i >= 0, 'Unknown archived measurement ' + key)
+    check(i >= 0, '未知的存档测量项 ' + key)
     active[i] = body.contours[i].type === 'Semantic' ? target : Math.fround(target * entry.scale)
   }
   return active
@@ -74,7 +74,7 @@ function savedTargets(body, entry) {
 export async function loadEpicPresetFile(body, entry, options = {}) {
   compatible(body)
   const { name, kind } = entry
-  check(/^[a-zA-Z0-9_-]+$/.test(name) && ['preset', 'fixed'].includes(kind), 'Invalid preset identifier.')
+  check(/^[a-zA-Z0-9_-]+$/.test(name) && ['preset', 'fixed'].includes(kind), '无效的预设标识符。')
   const [bytes, deltas] = await Promise.all([
     verified(name + '.bin', entry.size, entry.sha256, options),
     entry.deltaSize ? readDeltas(entry, options) : null,
@@ -82,7 +82,7 @@ export async function loadEpicPresetFile(body, entry, options = {}) {
   let file, raw
   if (kind === 'fixed') {
     file = await readIdentity(body,'body',bytes)
-    check(file.info.fixed === name, 'Incorrect compatibility body.')
+    check(file.info.fixed === name, '兼容身体不匹配。')
     raw = Float32Array.from(body.fitter.fitter.toRaw(file.prior))
   } else {
     const state = unpackSnapshot(bytes)
@@ -136,7 +136,7 @@ export async function loadEpicPresetFile(body, entry, options = {}) {
 export async function loadEpicPresets(body, options = {}) {
   compatible(body)
   const maskBytes = await read('regions-v1.bin', options)
-  const unavailable = () => { throw new RangeError('This project requires a retired character preset.') }
+  const unavailable = () => { throw new RangeError('此项目需要已停用的角色预设。') }
   return {
     entries: [], presets: [], fixed: [],
     get: () => undefined,
@@ -155,21 +155,21 @@ const groupPatterns = {
 }
 function readRegions(bytes) {
   const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  check(v.getUint32(0) === 0x4d495831, 'Unsupported regional blend data.')
+  check(v.getUint32(0) === 0x4d495831, '不支持的区域混合数据。')
   const size = v.getUint32(4, true),
     n = v.getUint32(8, true),
     start = 12 + ((size + 3) & ~3)
-  check(bytes.byteLength === start + 6 * n, 'Incomplete blend masks.')
+  check(bytes.byteLength === start + 6 * n, '混合遮罩不完整。')
   const table = JSON.parse(new TextDecoder().decode(bytes.subarray(12, 12 + size)))
   const weights = new Float32Array(bytes.buffer, bytes.byteOffset + start, n)
   const ids = new Uint16Array(bytes.buffer, bytes.byteOffset + start + n * 4, n)
   const keys = Object.keys(table)
   check(
     keys.length === 27 && weights.every((x) => x >= 0 && x <= 1) && ids.every((x) => x < 54412),
-    'Invalid regional tables.'
+    '无效的区域表。'
   )
   for (const row of Object.values(table)) {
-    check(row.offset >= 0 && row.count > 0 && row.offset + row.count <= n, 'Invalid regional mask size.')
+    check(row.offset >= 0 && row.count > 0 && row.offset + row.count <= n, '无效的区域遮罩大小。')
   }
   function select(region, symmetry) {
     const chosen = new Set()
@@ -179,7 +179,7 @@ function readRegions(bytes) {
       if (Object.hasOwn(groupPatterns, name)) {
         for (const part of keys) if (groupPatterns[name].test(part)) chosen.add(part)
       } else {
-        check(Object.hasOwn(table, name), 'Unknown blend region ' + name)
+        check(Object.hasOwn(table, name), '未知的混合区域 ' + name)
         chosen.add(name)
         if (symmetry && /_[lr]$/.test(name))
           chosen.add(name.slice(0, -1) + (name.endsWith('_l') ? 'r' : 'l'))
@@ -192,12 +192,12 @@ function readRegions(bytes) {
 
 async function verified(filename, size, hash, options) {
   const compressed = await read(filename, options)
-  check(compressed.byteLength === size, 'Incomplete snapshot for ' + filename)
+  check(compressed.byteLength === size, '快照不完整：' + filename)
   if (globalThis.crypto?.subtle) {
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', compressed))
     check(
       Array.from(digest, (x) => x.toString(16).padStart(2, '0')).join('') === hash,
-      'Incorrect archive for ' + filename
+      '存档校验失败：' + filename
     )
   }
   return gunzipSync(compressed)
@@ -212,7 +212,7 @@ async function readDeltas(entry, options) {
     v.getUint32(0) === 0x444c5431 &&
       (a.length === n + j || a.length === 2 * n + j) &&
       a.every(Number.isFinite),
-    'Invalid offset fields.'
+    '无效的偏移字段。'
   )
   return {
     v: a.subarray(0, n),
@@ -243,7 +243,7 @@ function residuals(body, file) {
     file?.raw?.length === 429 &&
       file.restPositions?.length === 54412 * 3 &&
       file.restJoints?.length === 342 * 3,
-    'Blending requires a loaded identity or a captured frame.'
+    '混合操作需要已加载的身份或已捕获的帧。'
   )
   const scale = file.scale ?? 1
   const p = deform(body, file.raw),
@@ -340,7 +340,7 @@ function fromFrame(body, m, { id = 'frame', name = id, faceId = null, head, scal
       m.restRotations?.length === 342 * 4 &&
       m.raw?.length === 429 &&
       m.skin,
-    'A complete fitted model is required to capture a frame.'
+    '捕获帧需要完整的已拟合模型。'
   )
   const heel = body.contours[0].vertex[0] * 3 + 1
   const desc = {
@@ -734,15 +734,15 @@ function blendEditor(body, masks) {
     for (const row of sources) {
       const w = row?.weight
       if (w === undefined || w === null || w === 0) continue
-      check(Number.isFinite(w) && w > 0 && w <= 1, 'Blend weights must lie between 0 and 1.')
+      check(Number.isFinite(w) && w > 0 && w <= 1, '混合权重必须介于 0 和 1 之间。')
       check(
         row.file?.raw?.length === 429 && row.file.restPositions,
-        'Each weighted source must be an opened identity.'
+        '每个带权重的来源都必须是已打开的身份。'
       )
       active.push({ file: row.file, alpha: Math.fround(w), offset: residuals(body, row.file) })
     }
     if (!active.length) return null
-    check(['Both', 'Shape', 'Skeleton'].includes(type), 'Unexpected blend type ' + type)
+    check(['Both', 'Shape', 'Skeleton'].includes(type), '意外的混合类型 ' + type)
     const selection = select(region, symmetry)
     if (!selection.regions.length) return null
     if (sourceFrame)

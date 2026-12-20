@@ -64,7 +64,7 @@ function fitRanges(item,region){
 }
 
 function details(item,region){
-  if(!Object.hasOwn(item.regions,region))throw new CommandError('Choose a region from humanoit_list_outfit.')
+  if(!Object.hasOwn(item.regions,region))throw new CommandError('请从 humanoit_list_outfit 中选择区域。')
   const {fit,material,physical}=item.regions[region]
   const controls=[]
   for(const [key,range] of Object.entries(fitRanges(item,region)??{})){
@@ -93,12 +93,12 @@ function details(item,region){
 
 function validate(item,{region,shader,changes,index,visible,baseCoverage},count){
   if(!shader&&!baseCoverage&&index===undefined&&visible===undefined&&!changes.length)
-    throw new CommandError('Specify changes, base coverage, visibility or a layer index.')
-  if(baseCoverage&&(!item.pattern||region!=='whole'))throw new CommandError('Set base coverage on a whole sewn garment.')
-  if(index>=count)throw new CommandError('Choose an existing layer index.')
+    throw new CommandError('请指定更改、基础覆盖、可见性或图层索引。')
+  if(baseCoverage&&(!item.pattern||region!=='whole'))throw new CommandError('请在整层缝合服装上设置基础覆盖。')
+  if(index>=count)throw new CommandError('请选择现有的图层索引。')
   if(shader){
-    if(surfaceFamily(item)==='jewelry')throw new CommandError('This accessory uses a fixed metal finish.')
-    if(!Object.hasOwn(item.regions,region))throw new CommandError('Choose a region from humanoit_list_outfit.')
+    if(surfaceFamily(item)==='jewelry')throw new CommandError('此配饰使用固定金属表面。')
+    if(!Object.hasOwn(item.regions,region))throw new CommandError('请从 humanoit_list_outfit 中选择区域。')
     // Validate a combined edit against the new shader before touching the worn layer.
     const target={...item.regions[region]}
     item={...item,regions:{[region]:target}}
@@ -109,36 +109,36 @@ function validate(item,{region,shader,changes,index,visible,baseCoverage},count)
   for(const {group,key,value} of changes){
     const field=available.find(c=>c.group===group&&c.key===key)
     if(!field||seen.has(field)||typeof field.value!==typeof value||value<field.min||value>field.max)
-      throw new CommandError('Use unique controls, types and ranges from humanoit_list_outfit.')
+      throw new CommandError('请使用 humanoit_list_outfit 中唯一且类型和范围有效的控件。')
     seen.add(field)
   }
 }
 
 export function run(ctx,name,args){
   const {s,clothing}=ctx
-  if(s.engine!=='epic')throw new CommandError('Choose a MetaHuman character to edit the outfit.')
+  if(s.engine!=='epic')throw new CommandError('请选择 MetaHuman 角色以编辑穿搭。')
   const items=s.wardrobe?.items??[]
   const item=items.find(i=>i.id===args.id)
-  if(args.id&&!item)throw new CommandError('Unknown worn layer. Read humanoit_list_outfit again.')
+  if(args.id&&!item)throw new CommandError('未知的穿着图层。请重新读取 humanoit_list_outfit。')
   if(name==='humanoit_inspect_sewing')return inspectSewing(item,versionOf(ctx))
   if(name==='humanoit_read_pattern')return readPattern(item,args,versionOf(ctx))
   if(name==='humanoit_list_outfit'){
-    if(args.region&&!item)throw new CommandError('Choose a worn layer id to inspect a region.')
+    if(args.region&&!item)throw new CommandError('检查区域前请先选择穿着图层 id。')
     return {...outfit(ctx),presets,details:item&&details(item,args.region??'whole')}
   }
-  if(args.version!==versionOf(ctx))throw new CommandError('Outfit changed. Read humanoit_list_outfit again.')
+  if(args.version!==versionOf(ctx))throw new CommandError('穿搭已更改。请重新读取 humanoit_list_outfit。')
   if(ctx.motion?.active||ctx.motion?.dynamic||clothing?.pattern)
-    throw new CommandError('Stop motion and exit Pattern before editing the outfit.')
+    throw new CommandError('编辑穿搭前请停止运动并退出 Pattern。')
   let pattern
   if(name==='humanoit_set_pattern'){
-    if(!item&&items.length>=32)throw new CommandError('The outfit already has 32 layers.')
+    if(!item&&items.length>=32)throw new CommandError('穿搭已有 32 个图层。')
     pattern=preparePattern(s.wardrobe,item,args)
     if(args.preview)return {version:args.version,id:item?.id,applied:false,vertices:pattern.vertices,triangles:pattern.triangles,meshBudget:pattern.meshBudget}
   }else if(name==='humanoit_wear_garment'){
-    if(!presets.some(p=>p.id===args.preset))throw new CommandError('Choose a preset from humanoit_list_outfit.')
-    if(items.length>=32)throw new CommandError('The outfit already has 32 layers.')
+    if(!presets.some(p=>p.id===args.preset))throw new CommandError('请从 humanoit_list_outfit 中选择预设。')
+    if(items.length>=32)throw new CommandError('穿搭已有 32 个图层。')
   }else if(name==='humanoit_adjust_garment')validate(item,args,items.length)
-  else if(name!=='humanoit_remove_garment')throw new CommandError('Unknown outfit command.')
+  else if(name!=='humanoit_remove_garment')throw new CommandError('未知的穿搭命令。')
 
   let added,restore,applied=false
   ctx.edit(state=>{
@@ -170,7 +170,7 @@ export function run(ctx,name,args){
   },'commit',{panel:true})
   if(!applied||ctx.s!==s||pattern&&s.wardrobe!==pattern.proposal){
     restore?.()
-    throw new CommandError('The editor rejected the outfit edit. Check the active project.')
+    throw new CommandError('编辑器拒绝了此穿搭编辑。请检查当前项目。')
   }
   if(pattern)return {version:versionOf(ctx),id:pattern.staged.id,applied:true,vertices:pattern.vertices,triangles:pattern.triangles,meshBudget:pattern.meshBudget}
   const result=outfit(ctx)

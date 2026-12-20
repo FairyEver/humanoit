@@ -1,14 +1,14 @@
 import {clamp,smooth} from '../math/mesh.js'
 
 export const footProportions=[
-  ['footReach','Ankle to toe length',-15,18,'%'],
-  ['footZ','Foot forward',-18,18,'mm'],
-  ['ankleCuff','Lower ankle width',-20,22,'%'],
-  ['toeLine','Toe row offset',-14,14,'mm'],
-  ['heelContour','Sole rounding',0,9,'mm'],
-  ['achilles','Achilles depth',-10,10,'mm'],
-  ['outerSlope','Outer foot slope',-8,8,'mm'],
-  ['archSlope','Instep projection',-12,12,'mm']
+  ['footReach','踝趾长度',-15,18,'%'],
+  ['footZ','足部前移',-18,18,'mm'],
+  ['ankleCuff','脚踝下段宽度',-20,22,'%'],
+  ['toeLine','脚趾排列偏移',-14,14,'mm'],
+  ['heelContour','足底圆润度',0,9,'mm'],
+  ['achilles','跟腱深度',-10,10,'mm'],
+  ['outerSlope','足外侧坡度',-8,8,'mm'],
+  ['archSlope','脚背突出度',-12,12,'mm']
 ].map(([id,label,min,max,unit])=>({id,label,min,max,unit,step:.5,default:0}))
 
 // Work in the current ankle-to-ball frame, after the global foot size and

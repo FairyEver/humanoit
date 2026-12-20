@@ -2,8 +2,8 @@ import {silver,necklace,charm} from './pendant-chain.js'
 export {finish,clearance} from './pendant-chain.js'
 
 export const regions={
-  whole:silver('Long chain',{offset:6,length:100,fine:false}),
-  short:silver('Short chain',{},'#c8b9a8'),middle:silver('Beadwork'),charm:silver('Cross and drops',{},'#f3ede3')
+  whole:silver('长链',{offset:6,length:100,fine:false}),
+  short:silver('短链',{},'#c8b9a8'),middle:silver('珠饰'),charm:silver('十字与水滴吊坠',{},'#f3ede3')
 }
 
 export function cut(b,body,frame,item){

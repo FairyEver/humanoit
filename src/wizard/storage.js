@@ -22,7 +22,7 @@ async function access(mode,run){
         catch(error){failure=error;tx.abort()}
       }
       tx.oncomplete=()=>resolve(result)
-      tx.onabort=()=>reject(failure||tx.error||Error('Cannot access the saved wizard.'))
+      tx.onabort=()=>reject(failure||tx.error||Error('无法访问已保存的新建角色向导。'))
     })
   }finally{db.close()}
 }
@@ -44,7 +44,7 @@ export async function loadWizard(){
     return {state,blobs}
   })
   if(snapshot)for(const blob of snapshot.blobs.values()){
-    if(!(blob instanceof Blob))throw Error('A saved wizard attachment is missing.')
+    if(!(blob instanceof Blob))throw Error('已保存的新建角色向导附件缺失。')
   }
   return snapshot
 }
@@ -53,16 +53,16 @@ export function saveWizard(previous,state,blobs=new Map()){
   return access('readwrite',(store,current)=>{
     // IndexedDB serializes overlapping read/write transactions across tabs.
     if(current?.id!==previous?.id||current?.revision!==previous?.revision)
-      throw new DOMException('This wizard changed in another tab. Reload to continue.','ConflictError')
+      throw new DOMException('此新建角色向导已在另一个标签页中变更。请重新加载以继续。','ConflictError')
     if(current?.id===state.id&&state.revision<=current.revision)
-      throw Error('The wizard revision must advance before saving.')
+      throw Error('保存前新建角色向导的修订号必须递增。')
     const before=current?attachments(current):new Set()
     const after=attachments(state)
     for(const id of before)if(!after.has(id))store.delete(id)
     for(const id of after){
       if(before.has(id))continue
       const blob=blobs.get(id)
-      if(!(blob instanceof Blob))throw Error('An attachment is missing. Add it again before saving.')
+      if(!(blob instanceof Blob))throw Error('缺少附件。请在保存前重新添加。')
       store.add(blob,id)
     }
     store.put(state,'current')

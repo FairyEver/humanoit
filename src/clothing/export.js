@@ -27,7 +27,7 @@ function blend(src,dst,i,indices,factors){
   }
   const best=Array.from(combined).sort((a,b)=>b[1]-a[1]).slice(0,4)
   const sum=best.reduce((s,[,w])=>s+w,0)
-  if(!(sum>0))throw Error('No supporting skin weights for a garment vertex.')
+  if(!(sum>0))throw Error('服装顶点缺少可用的蒙皮权重。')
   for(let j=0;j<best.length;j++){
     dst.skinIndex.array[4*i+j]=best[j][0]
     dst.skinWeight.array[4*i+j]=best[j][1]/sum
@@ -68,11 +68,11 @@ export function importBinder(body,surface){
   for(let i=0;i<body.baseIndex.length;i++)row[body.baseIndex[i]]=i
   return (geometry,samples)=>{
     const n=geometry.attributes.position.count,dst=skin(n)
-    if(samples.length!==n)throw Error('Imported garment fit does not match its mesh.')
+    if(samples.length!==n)throw Error('导入的服装贴合数据与网格不匹配。')
     for(let i=0;i<n;i++){
       const {ids,coeff}=samples[i]
       const indices=ids.map(id=>row[id])
-      if(indices.some(index=>!(index>=0)))throw Error('Missing body vertex for a fitted garment.')
+      if(indices.some(index=>!(index>=0)))throw Error('贴合服装缺少身体顶点。')
       blend(surface.attributes,dst,i,indices,coeff)
     }
     geometry.setAttribute('skinIndex',dst.skinIndex)
@@ -88,7 +88,7 @@ export function garmentBinder(body){
     const points=geometry.attributes.position,dst=skin(points.count)
     for(let i=0;i<points.count;i++){
       p.fromBufferAttribute(points,i)
-      if(!bvh.closestPointToPoint(p,hit))throw Error('Could not fit the garment to this body.')
+      if(!bvh.closestPointToPoint(p,hit))throw Error('无法将服装贴合到此身体。')
       const k=3*hit.faceIndex,idx=body.index.array
       const ids=[idx[k],idx[k+1],idx[k+2]]
       tri.setFromAttributeAndIndices(position,...ids)
@@ -109,7 +109,7 @@ export function garmentOwner(obj,root){
 
 export function garmentName(owner,obj){
   // OBJ records are newline-delimited. Garment names are user-editable.
-  const name=owner.name||owner.type||'Garment'
+  const name=owner.name||owner.type||'服装'
   return (obj.name&&obj.name!==name?name+' · '+obj.name:name).replace(/[\r\n]/g,' ')
 }
 
@@ -218,7 +218,7 @@ function stripedHem(u,dye,geometry){
     }
   }
   const tex=new T.DataTexture(pixels,w,h)
-  tex.name='Woven hem'
+  tex.name='织纹下摆'
   tex.colorSpace=T.SRGBColorSpace
   tex.minFilter=T.LinearMipMapLinearFilter;tex.magFilter=T.LinearFilter
   tex.generateMipmaps=true;tex.needsUpdate=true
@@ -262,13 +262,13 @@ export function garmentCoverage(g,material){
 export function garmentMaterials(){
   const cache=new Map(),maps=new Set(),fitted=new Set(),tiles=new Map()
   function knit(src,g,options){
-    const name=options.name||'Stocking'
+    const name=options.name||'袜类'
     try{
       const materials=bakeKnit(src,g,{...options,name},texturePixels,maps)
       for(const m of materials)fitted.add(m)
       return materials
     }catch(error){
-      throw Error(`${name} could not be exported. ${error.message}`,{cause:error})
+      throw Error(`${name} 无法导出。${error.message}`,{cause:error})
     }
   }
   function portable(src,geometry){

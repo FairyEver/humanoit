@@ -14,10 +14,10 @@ export function setGaze(head,x,y){
 
 export function gazePad(read,change){
   const dot=span('gaze-dot')
-  const pad=attr(div('gaze-target',dot),{tabindex:0,role:'group','aria-label':'Gaze target. Drag or use arrow keys. Home centers the gaze.'})
+  const pad=attr(div('gaze-target',dot),{tabindex:0,role:'group','aria-label':'视线目标。拖动或使用方向键。按 Home 键使视线居中。'})
   const label=span('gaze-value')
-  const reset=button('Center gaze',()=>apply(0,0,'commit'),'RotateCcw')
-  const root=div('gaze-control',div('gaze-caption',h('strong','','Gaze'),label,reset),pad)
+  const reset=button('视线居中',()=>apply(0,0,'commit'),'RotateCcw')
+  const root=div('gaze-control',div('gaze-caption',h('strong','','视线'),label,reset),pad)
   let x,y
   function refresh(){
     const e=read()

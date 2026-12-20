@@ -12,28 +12,29 @@ function gesture(e,studio){
 
 function shortcuts(ctx,canvas){
   if(!ctx)return [
-    ...(canvas.classList.contains('pinning')?[['Click','Place point']]:[]),
-    ['Drag','Rotate'],['Shift / Ctrl','Pan']
+    ...(canvas.classList.contains('pinning')?[['点击','放置点']]:[]),
+    ['拖动','旋转'],['Shift / Ctrl','平移']
   ]
-  const orbit=['Alt + drag','Rotate']
-  if(ctx.dom.finder.active)return [['Click','Hold controls'],orbit,['Esc','Exit']]
+  const orbit=['Alt + 拖动','旋转']
+  if(ctx.dom.finder.active)return [['点击','固定控件'],orbit,['Esc','退出']]
   if(ctx.adding&&ctx.tab==='Face'&&ctx.sub==='Precision'&&ctx.precision?.mode==='Smooth'){
     const mode=ctx.precision.brush.mode
-    return [[mode==='Smooth'||mode==='Restore'?'Hold / drag':'Drag',mode],orbit,['Esc','Cancel']]
+    const modeLabel={Smooth:'平滑',Restore:'恢复'}[mode]||mode
+    return [[mode==='Smooth'||mode==='Restore'?'按住拖动':'拖动',modeLabel],orbit,['Esc','取消']]
   }
-  if(ctx.adding)return [['Click','Add point']]
+  if(ctx.adding)return [['点击','添加点']]
   if(!ctx.s.rig){
     if(ctx.tab==='Face'&&ctx.sub==='Sculpt')
-      return [orbit,['Shift + drag','Depth'],['Ctrl + click','Toggle point'],['Alt + click','Pin']]
-    if(ctx.tab==='Face'&&ctx.sub==='Transform'&&ctx.faceTool==='screen')return [orbit,['Shift + drag','Depth']]
+      return [orbit,['Shift + 拖动','深度'],['Ctrl + 点击','切换点'],['Alt + 点击','固定']]
+    if(ctx.tab==='Face'&&ctx.sub==='Transform'&&ctx.faceTool==='screen')return [orbit,['Shift + 拖动','深度']]
     if(ctx.sub==='Blend'&&['Body','Face'].includes(ctx.tab))
-      return [orbit,['Shift',ctx.tab==='Face'?'Whole face':'Whole body'],['Ctrl + Shift','Face + body']]
+      return [orbit,['Shift',ctx.tab==='Face'?'整个面部':'整个身体'],['Ctrl + Shift','面部 + 身体']]
     if(ctx.tab==='Pose'&&ctx.poseMirror&&['Preview','Skeleton','Posture'].includes(ctx.sub))
-      return [orbit,['Shift','Skip mirror']]
+      return [orbit,['Shift','跳过镜像']]
   }
-  if(ctx.tab==='Hair')return [orbit,['Wheel','Zoom']]
-  if(canvas.parentNode.dataset.garmentTool)return [orbit,['Shift / Ctrl','Pan']]
-  return [['Drag','Pan'],orbit,['Wheel','Zoom']]
+  if(ctx.tab==='Hair')return [orbit,['滚轮','缩放']]
+  if(canvas.parentNode.dataset.garmentTool)return [orbit,['Shift / Ctrl','平移']]
+  return [['拖动','平移'],orbit,['滚轮','缩放']]
 }
 
 // This only observes input. A tool can consume a press in capture phase,
@@ -67,7 +68,7 @@ export function viewportCursor(controls,ctx=null){
     const keys=shortcuts(ctx,canvas)
     const paired=ctrl&&e.shiftKey&&keys.some(([key])=>key==='Ctrl + Shift')
     function active(key,label){
-      if(drag)return mode===label.toLowerCase()
+      if(drag)return {rotate:'旋转',pan:'平移',zoom:'缩放'}[mode]===label
       if(paired||key==='Ctrl + Shift')return paired&&key==='Ctrl + Shift'
       return e.altKey&&key.startsWith('Alt')||e.shiftKey&&key.includes('Shift')||ctrl&&key.includes('Ctrl')
     }

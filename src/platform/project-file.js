@@ -3,7 +3,7 @@ import {unzipSync} from 'fflate'
 const limit=256e6
 const extensions=/\.(humanoit|ultrahuman|forma)$/i
 const problem=(status,message)=>Object.assign(Error(message),{status})
-const conflict=()=>problem(409,'The project changed on disk. Reopen it or save a copy with a different name.')
+const conflict=()=>problem(409,'磁盘上的项目已变更。请重新打开，或以其他名称另存副本。')
 function filename(file,suffix){
   return typeof file==='string'&&suffix.test(file)&&file.trim()===file&&!file.startsWith('.')&&
     !/[\x00-\x1f\x7f<>:"/\\|?*]/.test(file)&&new TextEncoder().encode(file).length<=255&&
@@ -13,17 +13,17 @@ const valid=file=>filename(file,extensions)
 export const validAsset=file=>filename(file,/\.(glb|obj)$/i)
 export function validateGlb(file,bytes){
   if(!validAsset(file)||!file.endsWith('.glb')||!(bytes instanceof Uint8Array)||bytes.byteLength<20)
-    throw problem(400,'Choose a valid GLB export.')
-  if(bytes.byteLength>limit)throw problem(413,'GLB exceeds the 256 MB limit. Reduce texture size.')
+    throw problem(400,'请选择有效的 GLB 导出文件。')
+  if(bytes.byteLength>limit)throw problem(413,'GLB 超过 256 MB 上限。请缩小纹理尺寸。')
   const data=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
   if(data.getUint32(0,true)!==0x46546c67||data.getUint32(4,true)!==2||
     data.getUint32(8,true)!==bytes.byteLength||data.getUint32(12,true)>bytes.byteLength-20||
-    data.getUint32(16,true)!==0x4e4f534a)throw problem(400,'Incomplete GLB export.')
+    data.getUint32(16,true)!==0x4e4f534a)throw problem(400,'GLB 导出文件不完整。')
 }
 
 function thumbnail(bytes){
   const jpg=bytes['thumbnail.jpg']
-  if(jpg&&(jpg.length>512000||jpg[0]!==255||jpg[1]!==216))throw problem(400,'Invalid project thumbnail.')
+  if(jpg&&(jpg.length>512000||jpg[0]!==255||jpg[1]!==216))throw problem(400,'无效的项目缩略图。')
   return jpg
 }
 
@@ -52,7 +52,7 @@ async function validate(bytes,digest){
       if(!/^[0-9a-f]{64}$/.test(id)||await digest(files['assets/'+id])!==id)throw Error()
     }
     return !!thumbnail(files)
-  }catch{throw problem(400,'The project bundle is incomplete or invalid. Nothing was saved.')}
+  }catch{throw problem(400,'项目包不完整或无效，未保存任何内容。')}
 }
 
 export {valid,validate,thumbnail,limit,extensions,problem,conflict}

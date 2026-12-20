@@ -66,7 +66,7 @@ export function pleatedMesh(pattern,{body,frame,item,layer=0}){
   const cutWaist=seated?waistHeight(originFrame):waist
   const {at}=sections(body,originFrame,cutWaist,extra)
   const width=cols+1
-  if(width*(rows*2+1)*pattern.panels.length>64000)throw Error('Increase particle spacing for this cut.')
+  if(width*(rows*2+1)*pattern.panels.length>64000)throw Error('请增大此剪裁的粒子间距。')
   const positions=[],indices=[],groups=[],panelIds=[],rest=[],uv=[],grain=[],pins=new Set(),elastic=[],pinnedElastic=new Set(),creases=[]
   const chains=new Map(),vertices=new Map()
   const tackPoints=(pattern.tacks??[]).flatMap(({a,b})=>[a,b])

@@ -75,7 +75,7 @@ function framePalette(rest){
       if(active!==rest)upload(rest)
       return
     }
-    if(delta.length!==twist.length*4||fan&&fan.length!==twist.length)throw Error('Lock count changed. Rebuild Dynamic.')
+    if(delta.length!==twist.length*4||fan&&fan.length!==twist.length)throw Error('发束数量已变化，请重建动力学。')
     for(let i=0,j=0;i<twist.length;i++,j+=3){
       for(let k=0;k<3;k++)centers[j+k]=rest.centers[j+k]+delta[4*i+k]
       twist[i]=delta[4*i+3]
@@ -92,7 +92,7 @@ export function hybridHair(bake,fibers,scalp,contact,wispStart){
   const count=rig.parent.length
   if(!count||!cards.cards.length||bake.fiberLocks.length!==fibers.ids.length||
     rig.frames.centers.length!==count*N*3||optics.visibility.length!==count*N*4)
-    throw Error('The fitted hairstyle and lock bake disagree.')
+    throw Error('贴合后的发型与发束烘焙结果不一致。')
   const mesh=new T.Group()
   mesh.name='Hair Studio locks'
   const palette=framePalette(rig.frames)
@@ -194,7 +194,7 @@ export function hybridHair(bake,fibers,scalp,contact,wispStart){
       return
     }
     if(a.length!==supportBytes||b&&b.length!==supportBytes||!Number.isFinite(t)||t<0||t>1)
-      throw Error('Invalid moving hair support. Rebuild Dynamic.')
+      throw Error('无效的移动毛发支撑。请重建动力学。')
     // The decoder recycles and transfers frame buffers. Keep our own
     // snapshot through subsequent orbit frames and WebGL context restores.
     textures.supportA.image.data.set(a)

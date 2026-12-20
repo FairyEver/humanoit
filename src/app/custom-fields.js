@@ -32,65 +32,65 @@ function color(label,value,change){
   input.oninput=()=>change(input.value)
   return h('label','scan-tint',input,span('',label))
 }
-const schedules={icp:'Surface',icpTol:'Match threshold',normalCompat:'Normal match',keypoint:'Landmarks',regGlobal:'Global shape',regLocal:'Local shape',regProportions:'Proportions',regPose:'Pose',modelRegularization:'Face model',patchSmoothness:'Patch smoothness'}
-const curves=[['0','Fixed'],['1','Linear'],['2','Quadratic'],['3','Log']]
-const refineLabels={iterations:'Iterations',vertexWeight:'Surface weight',keypoint:'Landmark weight',laplacian:'Laplacian smoothing',strain:'Strain',bending:'Bending',vertexReg:'Vertex regularization',icpTol:'Match threshold'}
+const schedules={icp:'表面',icpTol:'匹配阈值',normalCompat:'法线匹配',keypoint:'特征点',regGlobal:'全局形状',regLocal:'局部形状',regProportions:'比例',regPose:'姿势',modelRegularization:'面部模型',patchSmoothness:'面片平滑度'}
+const curves=[['0','固定'],['1','线性'],['2','二次'],['3','对数']]
+const refineLabels={iterations:'迭代次数',vertexWeight:'表面权重',keypoint:'特征点权重',laplacian:'拉普拉斯平滑',strain:'拉伸',bending:'弯曲',vertexReg:'顶点正则化',icpTol:'匹配阈值'}
 const int={integer:true,max:100,step:1}
 const iteration=(label,model,key,changed,opts)=>line(label,numeric(label,model[key],v=>{model[key]=v;changed()},opts))
 export const fold=(name,...children)=>h('details','scan-fold',h('summary','',name),div('scan-stack',children))
 function weights(settings,keys,changed,prefix=''){
-  const table=div('scan-table',span('','Weight'),span('','Start'),span('','End'),span('','Curve'))
+  const table=div('scan-table',span('','权重'),span('','起始'),span('','结束'),span('','曲线'))
   for(const key of keys){
     const max=key==='normalCompat'?1:10000,name=prefix+schedules[key]
     const num=(suffix,label)=>numeric(name+' '+label,settings[key+suffix],v=>{settings[key+suffix]=v;changed()},{max})
-    const end=num('End','end')
-    const curve=select(name+' curve',curves,settings[key+'Curve'],value=>{
+    const end=num('End','结束')
+    const curve=select(name+' 曲线',curves,settings[key+'Curve'],value=>{
       settings[key+'Curve']=+value;end.disabled=!+value;changed()
     },'slim')
     end.disabled=!settings[key+'Curve']
-    table.append(span('',schedules[key]),num('','start'),end,curve)
+    table.append(span('',schedules[key]),num('','起始'),end,curve)
   }
   return table
 }
 export function faceFields(store,changed,redraw){
   const f=store.faceSettings
-  return fold('Face solver',
-    iteration('Face iterations',f,'iterations',changed,int),
-    iteration('Damping',f,'lmDamping',changed,{max:100}),
-    weights(f,faceScheduleKeys,changed,'Face '),
-    button('Reset face settings',()=>{store.faceSettings={...faceDefaults};changed();redraw()},'RotateCcw','link'))
+  return fold('面部求解器',
+    iteration('面部迭代次数',f,'iterations',changed,int),
+    iteration('阻尼',f,'lmDamping',changed,{max:100}),
+    weights(f,faceScheduleKeys,changed,'面部·'),
+    button('重置面部设置',()=>{store.faceSettings={...faceDefaults};changed();redraw()},'RotateCcw','link'))
 }
 export function manualFields(store,changed,redraw){
   const settings=store.settings
   const table=weights(settings,scheduleKeys,changed)
   const field=(label,key,opts)=>iteration(label,settings,key,changed,opts)
-  return div('scan-stack',field('Body iterations','iterations',int),field('Pose chain','poseChain',{max:100}),
-    toggle('Symmetric solution',settings.symmetry,on=>{settings.symmetry=on;changed()}),
+  return div('scan-stack',field('身体迭代次数','iterations',int),field('姿势链','poseChain',{max:100}),
+    toggle('对称求解',settings.symmetry,on=>{settings.symmetry=on;changed()}),
     table,
-    fold('Neck seam',toggle('Smooth neck seam',settings.applyNeckSeamSmoothing,v=>{settings.applyNeckSeamSmoothing=v;changed()}),
-      field('Seam iterations','seamIterations',int),field('Smoothing strength','seamLaplacian',{max:2}),field('Seam rings','seamRings',int)),
-    button('Reset manual settings',()=>{store.settings={...customDefaults};changed();redraw()},'RotateCcw','link'))
+    fold('颈部接缝',toggle('平滑颈部接缝',settings.applyNeckSeamSmoothing,v=>{settings.applyNeckSeamSmoothing=v;changed()}),
+      field('接缝迭代次数','seamIterations',int),field('平滑强度','seamLaplacian',{max:2}),field('接缝环数','seamRings',int)),
+    button('重置手动设置',()=>{store.settings={...customDefaults};changed();redraw()},'RotateCcw','link'))
 }
 export function refinementFields(store,changed,redraw){
-  return fold(store.auto?'Refine vertices settings':'Vertex refinement',
-    store.auto&&info('These settings control Refine vertices only. Run fit uses the automatic schedule.'),
+  return fold(store.auto?'优化顶点设置':'顶点优化',
+    store.auto&&info('这些设置仅控制“优化顶点”。“运行贴合”使用自动调度方案。'),
     Object.keys(refineLabels).map(k=>iteration(refineLabels[k],store.refinement,k,changed,k==='iterations'?int:{})),
-    info('Refine keeps the current shape and pose controls. It recomputes surface offsets from the scan.'),
-    button('Reset refinement',()=>{store.refinement={...refinementDefaults};changed();redraw()},'RotateCcw','link'))
+    info('“优化顶点”会保留当前形状和姿势控制，并基于扫描重新计算表面偏移。'),
+    button('重置优化设置',()=>{store.refinement={...refinementDefaults};changed();redraw()},'RotateCcw','link'))
 }
 export function viewFields(store,invalidate){
   const setter=key=>v=>{store[key]=v;invalidate()}
-  return fold('Viewport display',
-    line('Draw order',select('Draw order',[['depth','Surface depth'],['scan','Scan on top'],['guide','Model on top']],store.style,setter('style'),'slim')),
-    div('scan-colors',color('Scan',store.scanColor,setter('scanColor')),color('Model',store.guideColor,setter('guideColor'))),
-    range('Scan opacity',store.opacity,setter('opacity')),range('Model opacity',store.guideOpacity,setter('guideOpacity')),
-    toggle('Show topology',store.wire,setter('wire')))
+  return fold('视口显示',
+    line('绘制顺序',select('绘制顺序',[['depth','表面深度'],['scan','扫描置顶'],['guide','模型置顶']],store.style,setter('style'),'slim')),
+    div('scan-colors',color('扫描',store.scanColor,setter('scanColor')),color('模型',store.guideColor,setter('guideColor'))),
+    range('扫描不透明度',store.opacity,setter('opacity')),range('模型不透明度',store.guideOpacity,setter('guideOpacity')),
+    toggle('显示拓扑',store.wire,setter('wire')))
 }
 export function pointFields(store,invalidate){
   const setter=key=>v=>{store[key]=v;invalidate()}
   return div('scan-stack',
-    toggle('Show all preset points',store.showAll,setter('showAll')),
-    toggle('Show connecting lines',store.lines,setter('lines')),
-    range('Marker size',store.pointSize,setter('pointSize'),{min:.1,max:5,step:.1,unit:'×'}),
-    div('scan-colors',color('Scan points',store.pinColor,setter('pinColor')),color('Model points',store.markerColor,setter('markerColor'))))
+    toggle('显示全部预设点',store.showAll,setter('showAll')),
+    toggle('显示连接线',store.lines,setter('lines')),
+    range('标记大小',store.pointSize,setter('pointSize'),{min:.1,max:5,step:.1,unit:'×'}),
+    div('scan-colors',color('扫描点',store.pinColor,setter('pinColor')),color('模型点',store.markerColor,setter('markerColor'))))
 }

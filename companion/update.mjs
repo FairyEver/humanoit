@@ -16,23 +16,23 @@ export function releaseItem(manifest,expected){
      typeof expected!=='string'||!/^[a-f0-9]{64}$/.test(expected)||item.sha256!==expected||
      item.file!=='humanoit-companion-cli-'+expected.slice(0,16)+'.zip'||
      typeof item.installerSha256!=='string'||!/^[a-f0-9]{64}$/.test(item.installerSha256))
-    throw Error('Unrecognized Companion release.')
+    throw Error('无法识别的伴侣服务发布包。')
   return item
 }
 
 async function localFile(path,max){
   const meta=await lstat(path)
-  if(!meta.isFile()||meta.size>max||await realpath(path)!==path)throw Error('Invalid local release file.')
+  if(!meta.isFile()||meta.size>max||await realpath(path)!==path)throw Error('无效的本地发布文件。')
   return readFile(path)
 }
 
 async function hostedManifest(signal){
   const response=await fetch(production+'/companion/manifest.json',{cache:'no-store',redirect:'error',signal})
-  if(!response.ok)throw Error('Companion manifest unavailable.')
+  if(!response.ok)throw Error('伴侣服务清单不可用。')
   let length=0
   const parts=[]
   for await(const bytes of response.body){
-    if((length+=bytes.length)>8192)throw Error('Oversized Companion manifest.')
+    if((length+=bytes.length)>8192)throw Error('伴侣服务清单过大。')
     parts.push(bytes)
   }
   return JSON.parse(Buffer.concat(parts))
@@ -71,7 +71,7 @@ export async function managedServer(release,create,{port=5868,grantFile=humanoit
       release:basename(dir),channel,
       async prepare(expected,signal){
         const next=await prepareRelease(root,channel,expected,signal)
-        if(await channelFor(next)!==channel)throw Error('Companion channel changed.')
+        if(await channelFor(next)!==channel)throw Error('伴侣服务更新通道已变更。')
         const {companionServer}=await import(pathToFileURL(join(next,'companion/main.mjs')))
         return ()=>{
           const previous=live
@@ -79,7 +79,7 @@ export async function managedServer(release,create,{port=5868,grantFile=humanoit
           process.chdir(next)
           live=replacement
           previous.emit('close')
-          console.log('Humanoit Companion updated to '+basename(next))
+          console.log('Humanoit 伴侣服务已更新至 '+basename(next))
         }
       }
     }

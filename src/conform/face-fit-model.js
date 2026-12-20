@@ -12,11 +12,11 @@ async function load(){
     (await import('fflate')).gunzipSync(packed).buffer
   const hash=await crypto.subtle.digest('SHA-256',raw)
   if(Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')!==digest)
-    throw Error('Incorrect face fitting model revision.')
+    throw Error('面部贴合模型版本不正确。')
   const header=new DataView(raw)
   const count=header.getUint32(4,true),regions=header.getUint32(8,true)
   if(header.getUint32(0)!==0x55464831||count!==JOINTS+LIDS||regions!==22)
-    throw Error('Invalid face fitting model.')
+    throw Error('面部贴合模型无效。')
   let cursor=12
   function read(Type,n){
     const values=new Type(raw,cursor,n)
@@ -27,7 +27,7 @@ async function load(){
   const patches=[],decoder=new TextDecoder()
   for(let index=0;index<regions;index++){
     const [n,modes,bytes]=read(Uint32Array,3)
-    if(!n||n>count||!modes||modes>128||!bytes||bytes>128)throw Error('Invalid face region dimensions.')
+    if(!n||n>count||!modes||modes>128||!bytes||bytes>128)throw Error('面部区域尺寸无效。')
     const id=decoder.decode(read(Uint8Array,bytes))
     cursor=(cursor+3)&~3
     const ids=read(Uint32Array,n),weights=read(Float32Array,n)
@@ -35,12 +35,12 @@ async function load(){
     const origin=[0,0,0]
     for(let i=0;i<n;i++){
       const vertex=ids[i]
-      if(vertex>=count||i&&vertex<=ids[i-1])throw Error('Invalid face region correspondence.')
+      if(vertex>=count||i&&vertex<=ids[i-1])throw Error('面部区域对应关系无效。')
       for(let c=0;c<3;c++)origin[c]+=mean[3*vertex+c]/n
     }
     patches.push({id,index,ids,weights,pca,modes,origin})
   }
-  if(cursor!==raw.byteLength)throw Error('Incorrect face fitting model revision.')
+  if(cursor!==raw.byteLength)throw Error('面部贴合模型版本不正确。')
   return {mean,mask,patches}
 }
 

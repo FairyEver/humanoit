@@ -13,7 +13,7 @@ function open(){
     request.onerror=()=>reject(request.error)
     request.onblocked=()=>{
       blocked=true
-      reject(Error('Hair cache is blocked'))
+      reject(Error('发型缓存已被阻止'))
     }
     request.onsuccess=()=>blocked?request.result.close():resolve(request.result)
   })
@@ -24,7 +24,7 @@ async function transaction(run){
   try{
     return await new Promise((resolve,reject)=>{
       const tx=db.transaction(['usage','geometry'],'readwrite')
-      tx.onabort=()=>reject(tx.error||Error('Hair cache write failed'))
+      tx.onabort=()=>reject(tx.error||Error('发型缓存写入失败'))
       try{
         const result=run(tx.objectStore('usage'),tx.objectStore('geometry'))
         tx.oncomplete=()=>resolve(result?.result)
@@ -84,7 +84,7 @@ export function expiredLocks(rows,key,bytes){
 }
 
 export async function saveLocks(key,bake,bytes){
-  if(bytes>capacity)throw Error('Hairstyle exceeds the lock cache budget')
+  if(bytes>capacity)throw Error('发型超出画束缓存容量上限')
   await transaction((usage,geometry)=>{
     const rows=usage.getAll()
     rows.onsuccess=()=>{

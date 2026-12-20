@@ -8,8 +8,9 @@ import {sculptOffsets} from './body-panel.js'
 import {surfaceRegion,regionControls} from './control-regions.js'
 import {$,attr,button,clamp,div,icon,pressed,span} from './ui.js'
 import './control-finder.css'
+import {tTab,tSub} from '../i18n/zh-CN.js'
 
-const hint='Hover to find controls · Click to hold · Esc to exit'
+const hint='悬停查找控件 · 点击固定 · Esc 退出'
 const catalog={
   breasts:breastControls,glutes:gluteControls,digits:digitControls,sizes:overallSizes,
   offsets:{...sculptOffsets,...Object.fromEntries(localControls.map(([id,...spec])=>[id,spec]))}
@@ -25,22 +26,22 @@ function reveal(ctx,{tab,sub,id,region}){
   ctx.switchTab(tab,true,sub)
   const scope=region?$('.torso-controls[data-region="'+region+'"]',editor):editor
   const row=scope&&$('.param[data-control="'+id+'"]',scope)
-  if(!row)return ctx.notify('This control is unavailable on the current model.')
+  if(!row)return ctx.notify('当前模型上此控件不可用。')
   for(let p=row.parentElement;p&&p!==editor;p=p.parentElement)if(p.matches('details'))p.open=true
   row.inspect?.()
   row.classList.add('found-control')
   row.scrollIntoView({block:'center',behavior:'instant'})
   const input=$('.track',row)||$('input',row)
   input.focus({preventScroll:true})
-  if(input.readOnly)ctx.notify('Fixed body · Choose Fit parametric body to edit measurements.')
+  if(input.readOnly)ctx.notify('固定体形 · 请选择“贴合参数化体形”以编辑测量项。')
   setTimeout(()=>row.classList.remove('found-control'),2600)
 }
 
 export function controlFinder(ctx,viewport,surface){
   const ray=new Raycaster()
   const dot=div('finder-dot'),menu=attr(div('finder-menu'),{role:'group'})
-  const toggle=pressed(attr(button('Find controls',change,'MousePointer2','finder-toggle',
-    'Find controls (I) · Hover or tap the model'),{'aria-label':'Find controls','aria-keyshortcuts':'I'}),false)
+  const toggle=pressed(attr(button('查找控件',change,'MousePointer2','finder-toggle',
+    '查找控件 (I) · 悬停或点按模型'),{'aria-label':'查找控件','aria-keyshortcuts':'I'}),false)
   let active=false,held=false,timer,down,origin
   function close(){
     clearTimeout(timer)
@@ -84,11 +85,11 @@ export function controlFinder(ctx,viewport,surface){
     hideHint()
     origin={x,y};held=lock
     menu.dataset.key=key
-    menu.setAttribute('aria-label',title+' controls')
+    menu.setAttribute('aria-label',title+' 控件')
     menu.replaceChildren(div('finder-title',icon(lock?'Pin':'Focus'),title))
     for(const item of items){
       const row=button(item.label,()=>reveal(ctx,item),'','finder-item')
-      row.append(span('finder-source',item.region==='glutes'?'Glutes':item.region==='breasts'?'Breasts':item.tab==='Body'?item.sub:item.tab))
+      row.append(span('finder-source',item.region==='glutes'?'臀部':item.region==='breasts'?'胸部':item.tab==='Body'?tSub(item.sub):tTab(item.tab)))
       menu.append(row)
     }
     menu.hidden=dot.hidden=false

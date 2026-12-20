@@ -66,7 +66,7 @@ export function motionMetric(rig,m,basis){
   const diff=new Float64Array(column*cap),target=new Float64Array(column)
   const G=new Float64Array(cap*cap),w=new Float64Array(cap)
   function add(idx,row,n,matrix,factor=1){
-    if(n>cap)throw Error('Too many independent skin influences.')
+    if(n>cap)throw Error('独立蒙皮影响过多。')
     const x=m.positions[idx*3],y=m.positions[idx*3+1],z=m.positions[idx*3+2]
     const start=s.offsets[idx],end=s.offsets[idx+1]
     if(end-start===1&&row.every(r=>parent[r[0]]===s.jointIds[start]))return false
@@ -113,7 +113,7 @@ export function motionMetric(rig,m,basis){
     bestFour(G,n,w)
     const out=[]
     for(let j=0;j<n;j++)if(w[j]>0)out.push([row[j][0],w[j]])
-    if(out.length<1||out.length>4)throw Error('Could not reduce this body vertex.')
+    if(out.length<1||out.length>4)throw Error('无法简化此身体顶点。')
     return out.sort((a,b)=>b[1]-a[1])
   }
   async function body(progress){

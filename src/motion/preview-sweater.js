@@ -25,10 +25,10 @@ function trajectory(frames){
   const size=frames[0].length
   const data=new Int16Array(size*frames.length)
   for(const [k,p] of frames.entries()){
-    if(p.length!==size)throw Error('Sweater layout changed during motion.')
+    if(p.length!==size)throw Error('运动过程中毛衣布局发生变化。')
     for(let i=0;i<size;i++){
       const value=Math.round((p[i]-(i%3===1?1:0))*20000)
-      if(!Number.isFinite(value)||Math.abs(value)>32767)throw Error('Sweater motion outside the fitting range.')
+      if(!Number.isFinite(value)||Math.abs(value)>32767)throw Error('毛衣运动超出拟合范围。')
       data[k*size+i]=value
     }
   }
@@ -42,7 +42,7 @@ export function movingSupports(items,item,samples,layouts){
   for(const layer of items.slice(items.indexOf(item)+1).reverse()){
     if(!supportsPullover(layer.type))continue
     const slots=layouts.map(l=>l.meshes.findIndex(m=>m.id===layer.id))
-    if(slots.includes(-1))throw Error('Missing lower layer during motion.')
+    if(slots.includes(-1))throw Error('运动过程中缺少下层衣物。')
     const mesh=layouts[0].meshes[slots[0]]
     const panels=contactPanels(layer.type,mesh.index,panelGroups(mesh))
     const frames=samples.map(s=>panels.sample(s.positions[6+slots[s.id]]))
@@ -53,7 +53,7 @@ export function movingSupports(items,item,samples,layouts){
 
 export async function previewSweater({body,rebuild,items},item,samples,layouts,progress){
   const slots=layouts.map(l=>l.meshes.findIndex(m=>m.id===item.id))
-  if(slots.includes(-1))throw Error('Missing sweater mesh during motion.')
+  if(slots.includes(-1))throw Error('运动过程中缺少毛衣网格。')
   const mesh=layouts[0].meshes[slots[0]]
   const poses=samples.map(s=>s.positions[6+slots[s.id]])
   const input={
@@ -71,7 +71,7 @@ export async function previewSweater({body,rebuild,items},item,samples,layouts,p
   const {xyz,stats}=await requestBake('/api/clothing/bake',input,undefined,progress,rebuild,msg=>{
     const xyz=decodeMotion(msg.result)
     if(xyz.length!==poses.length*stride||!xyz.every(Number.isFinite))
-      throw Error('Invalid sweater trajectory.')
+      throw Error('毛衣轨迹无效。')
     return {xyz,stats:msg.stats}
   })
   poses.forEach((p,i)=>p.set(xyz.subarray(i*stride,(i+1)*stride)))

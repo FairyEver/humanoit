@@ -14,16 +14,16 @@ import {damageRegions,supportsContact,isTop,garmentSlot,usesPulloverGrid} from '
 import './panel.css'
 
 function visible(s){s.look.clothing=true;s.look.shade='studio'}
-const testNote='Test changes · excluded from saves and exports'
+const testNote='测试改动 · 不计入保存和导出'
 
 function imports(ctx){
   const ui=ctx.clothing
   const file=div('garment-files',
-    button('Garment or 2D block (.zmod)',()=>ui.importGarment(),'FileJson2','link'),
-    selectedGarment(ctx.s.wardrobe)?.type==='custom'?button('Add block to pattern',()=>ui.importGarment(true),'Plus','link'):null,
-    button('Fit GLB',()=>ctx.addGarment('outer'),'FileBox','link'))
+    button('服装或 2D 版块 (.zmod)',()=>ui.importGarment(),'FileJson2','link'),
+    selectedGarment(ctx.s.wardrobe)?.type==='custom'?button('向版型添加版块',()=>ui.importGarment(true),'Plus','link'):null,
+    button('贴合 GLB',()=>ctx.addGarment('outer'),'FileBox','link'))
   file.hidden=true
-  const load=attr(button('Import',()=>{
+  const load=attr(button('导入',()=>{
     file.hidden=!file.hidden
     load.setAttribute('aria-expanded',String(!file.hidden))
   },'Upload','secondary small'),{'aria-expanded':'false'})
@@ -39,7 +39,7 @@ export function garmentLibrary(ctx){
   function card(preset){
     const {id,name,type,accessory}=preset
     const image=type==='accessory'?accessoryThumbnail(accessory.design):attr(h('img'),{src:'./thumbs/garments/'+(preset.slot?id:type)+'.webp',alt:''})
-    const pick=button('',()=>add(s=>accessory?addAccessory(s,preset):addGarmentPreset(s,id)),'','garment-template','Add '+name)
+    const pick=button('',()=>add(s=>accessory?addAccessory(s,preset):addGarmentPreset(s,id)),'','garment-template','添加 '+name)
     pick.append(image,span('',name,icon('Plus',14)))
     if(preset.slot){
       pick.classList.add('garment-product')
@@ -50,11 +50,11 @@ export function garmentLibrary(ctx){
         return state.wardrobe
       })
     }
-    return attr(pick,{'aria-label':'Add '+name})
+    return attr(pick,{'aria-label':'添加 '+name})
   }
   function collection(pack){
     const n=pack.designs.length
-    const all=n>1&&button(n===4?'Add all four':'Add all '+n,()=>add(s=>wearAccessorySet(s,pack)),'Plus','secondary small')
+    const all=n>1&&button(n===4?'添加全部四款':'添加全部 '+n+' 款',()=>add(s=>wearAccessorySet(s,pack)),'Plus','secondary small')
     return [titleRow(pack.title,all),div('garment-library',accessoryPresets(pack).map(card))]
   }
   const remote=div('stack')
@@ -73,29 +73,30 @@ export function garmentLibrary(ctx){
   const pieces=div('garment-library',builtIn.map(card))
   const categories={All:[],Tops:['coat','base','top'],Bottoms:['bottom','stocking'],Dresses:['dress'],
     Shoes:['feet'],Accessories:['hat','eyes','collar','neck','belt','ribbon']}
-  const filter=select('Garment category',Object.keys(categories),'All',value=>{
+  const categoryLabels={All:'全部',Tops:'上装',Bottoms:'下装',Dresses:'连衣裙',Shoes:'鞋履',Accessories:'配饰'}
+  const filter=select('服装分类',Object.keys(categories).map(key=>[key,categoryLabels[key]]),'All',value=>{
     const slots=categories[value]
     const rows=builtIn.filter(p=>!slots.length||slots.includes(garmentSlot(p.type)??p.type))
     pieces.replaceChildren(...rows.map(card))
   })
   return div('param-body garment-inspector',div('garment-header stack',
-    featuredLooks(ctx),titleRow('Add garment',filter),pieces,
-    div('garment-sources',button('New accessory',()=>accessoryEditor(ctx),'Plus','secondary small'),
-      button('Packages',()=>ctx.preferences('packages'),'Box','secondary small')),
+    featuredLooks(ctx),titleRow('添加服装',filter),pieces,
+    div('garment-sources',button('新建配饰',()=>accessoryEditor(ctx),'Plus','secondary small'),
+      button('资源包',()=>ctx.preferences('packages'),'Box','secondary small')),
     browserAccessories().active().map(collection),remote,
-    div('garment-sources',load,button('New pattern',custom,'Plus','secondary small')),file,
+    div('garment-sources',load,button('新建版型',custom,'Plus','secondary small')),file,
     outfitLibrary(ctx)))
 }
 
 function header(ctx,items){
   const {load,file}=imports(ctx)
-  const open=button('Add garment',()=>ctx.switchSub('Library'),'Plus','primary small')
-  const box=div('garment-header stack',titleRow('Layers',div('garment-actions',load,open)),file)
+  const open=button('添加服装',()=>ctx.switchSub('Library'),'Plus','primary small')
+  const box=div('garment-header stack',titleRow('图层',div('garment-actions',load,open)),file)
   if(items.length){
     box.append(div('garment-layers',items.map((item,i)=>layer(ctx,item,i,items))))
-  }else box.append(info('No layers yet. Add a garment from the library or import your own.'))
+  }else box.append(info('暂无图层。请从服装库添加服装，或导入自己的服装。'))
   if(hasClothing(ctx.s)&&(ctx.s.look.clothing===false||ctx.s.look.shade!=='studio')){
-    box.append(button(ctx.s.look.clothing===false?'Show clothing':'View materials',
+    box.append(button(ctx.s.look.clothing===false?'显示服装':'查看材质',
       ()=>ctx.edit(visible,'commit',{panel:true}),'Eye','secondary fill'))
   }
   return box
@@ -103,8 +104,8 @@ function header(ctx,items){
 
 function targetLabel(item){
   const hand=digitNames('Hands').includes(item.digit)
-  const label=item.digit?digitLabel(hand?'Hands':'Feet',item.digit):'Ankle'
-  return (item.side==='both'?'L + R':item.side[0].toUpperCase())+' · '+label
+  const label=item.digit?digitLabel(hand?'Hands':'Feet',item.digit):'脚踝'
+  return (item.side==='both'?'左 + 右':item.side==='left'?'左':'右')+' · '+label
 }
 // The stack reads outside to inside. A drag previews the destination only.
 // The actual move is a single undoable edit on release, including on touch.
@@ -115,27 +116,27 @@ function layer(ctx,item,index,items){
   ctx.watch(()=>{patch.style.backgroundColor=item.regions.whole.material.color})
   const choice=pressed(button('',()=>ctx.clothing.select(item.id,item.region),'','garment-pick',item.name),isActive)
   const fabric=item.regions.whole.zfab?.name||fabrics[item.regions.whole.fabric]?.name
-  const type=span('garment-type',templates[item.type].surface==='jewelry'?targetLabel(item):item.side==='both'&&templates[item.type].side?'Linked pair':fabric)
+  const type=span('garment-type',templates[item.type].surface==='jewelry'?targetLabel(item):item.side==='both'&&templates[item.type].side?'成对联动':fabric)
   choice.append(patch,span('garment-title',item.name),type)
   choice.setAttribute('aria-label',item.name)
   if(!isActive&&damageRegions(item).length){
     const label=type.textContent
     ctx.watch(()=>{
       const dirty=ctx.clothing.hasDraft(item.id)
-      type.textContent=dirty?'Test changes':label
+      type.textContent=dirty?'测试改动':label
       type.classList.toggle('garment-test-note',dirty)
       choice.title=dirty?item.name+' · '+testNote:item.name
     })
   }
   const update=fn=>ctx.edit(s=>fn(s.wardrobe,s),'commit',{panel:true})
-  const eye=tool(isShown?'Eye':'EyeOff',(isShown?'Hide ':'Show ')+item.name,()=>update((wardrobe,s)=>{
+  const eye=tool(isShown?'Eye':'EyeOff',(isShown?'隐藏 ':'显示 ')+item.name,()=>update((wardrobe,s)=>{
     const target=wardrobe.items.find(x=>x.id===item.id)
     target.visible=!isShown
     if(target.visible)visible(s)
   }))
   const swap=!isShown&&isTop(item)&&items.some(i=>isTop(i)&&i.visible)?
-    tool('ArrowRightLeft','Wear '+item.name+' instead',()=>switchTop(ctx,item.id)):null
-  const grip=attr(h('button','garment-grip'),{'aria-label':'Move '+item.name,title:'Drag or press ↑ / ↓ to reorder'})
+    tool('ArrowRightLeft','改穿 '+item.name,()=>switchTop(ctx,item.id)):null
+  const grip=attr(h('button','garment-grip'),{'aria-label':'移动 '+item.name,title:'拖动或按 ↑ / ↓ 调整顺序'})
   grip.disabled=items.length<2
   const row=div('garment-layer',grip,choice,swap,eye)
   row.classList.toggle('invisible-garment',!isShown)
@@ -194,7 +195,7 @@ function replaceSettings(ctx,item,change){
 function garmentHeader(ctx,item,key){
   const ui=ctx.clothing
   const edit=fn=>ctx.edit(s=>fn(s.wardrobe,s),'commit',{panel:true})
-  const name=attr(h('input','garment-name'),{'aria-label':'Garment name',maxlength:80,spellcheck:false,title:'Rename garment'})
+  const name=attr(h('input','garment-name'),{'aria-label':'服装名称',maxlength:80,spellcheck:false,title:'重命名服装'})
   name.value=item.name
   name.onkeydown=e=>{
     if(e.key==='Enter')name.blur()
@@ -205,50 +206,50 @@ function garmentHeader(ctx,item,key){
     if(value&&value!==item.name)ctx.edit(s=>{selectedGarment(s.wardrobe).name=value},'commit',{scene:false,panel:true})
     else name.value=item.name
   }
-  const save=tool('Download','Save garment',()=>ui.saveGarment())
-  const duplicate=tool('Copy','Duplicate garment',()=>edit(wardrobe=>{
+  const save=tool('Download','保存服装',()=>ui.saveGarment())
+  const duplicate=tool('Copy','复制服装',()=>edit(wardrobe=>{
     duplicateGarment(wardrobe,item.id)
     ui.draftSelection=null
   }))
-  const remove=tool('Trash2','Remove garment',()=>replaceSettings(ctx,item,wardrobe=>{
+  const remove=tool('Trash2','移除服装',()=>replaceSettings(ctx,item,wardrobe=>{
     removeGarment(wardrobe,item.id)
     ui.draftSelection=null
   }),'garment-remove')
-  const pattern=item.pattern?pressed(button('Pattern',()=>ui.togglePattern(),'Columns2','secondary small'),ui.pattern):null
+  const pattern=item.pattern?pressed(button('版型',()=>ui.togglePattern(),'Columns2','secondary small'),ui.pattern):null
   const metal=templates[item.type].surface==='jewelry'
-  const side=metal||!templates[item.type].side?null:select('Wear on',[['both','Both legs'],['left','Left leg'],['right','Right leg']],item.side,
+  const side=metal||!templates[item.type].side?null:select('穿着位置',[['both','双腿'],['left','左腿'],['right','右腿']],item.side,
     value=>edit(wardrobe=>{selectedGarment(wardrobe).side=value}),'garment-side')
   const region=item.regions[key]
   const list=Object.entries(item.regions).map(([k,r])=>[k,r.name])
   const pick=value=>ui.select(item.id,value)
   const regions=list.length>5||list.some(([,n])=>n.length>12)?
-    select('Garment region',list,key,pick):
-    choose('Garment region',list,key,pick,'garment-regions')
+    select('服装区域',list,key,pick):
+    choose('服装区域',list,key,pick,'garment-regions')
   const presets=region.zfab?{imported:region.zfab.name,...fabrics}:fabrics
-  const preset=select('Fabric preset',presets,region.zfab?'imported':region.fabric,id=>{
+  const preset=select('面料预设',presets,region.zfab?'imported':region.fabric,id=>{
     if(id!=='imported')edit(wardrobe=>setFabric(selectedGarment(wardrobe),key,id))
   })
-  preset.title='Replace fabric and shader settings, keeping the dye'
-  const load=item.pattern?tool('Upload','Import fabric (.zfab)',async()=>{
+  preset.title='替换面料与着色器设置，保留染色'
+  const load=item.pattern?tool('Upload','导入面料 (.zfab)',async()=>{
     const file=await readFile('.zfab')
     if(!file||!load.isConnected)return
-    if(file.size>32000000)return ctx.notify('Choose a .zfab smaller than 32 MB.',true)
+    if(file.size>32000000)return ctx.notify('请选择小于 32 MB 的 .zfab 文件。',true)
     try{
       const data=await file.arrayBuffer()
       if(load.isConnected)edit(wardrobe=>applyZfab(selectedGarment(wardrobe),key,data))
-    }catch(e){ctx.notify(e.message||'Could not read that fabric.',true)}
+    }catch(e){ctx.notify(e.message||'无法读取该面料。',true)}
   }):null
-  const scope=key==='whole'&&list.length>1?'All regions':region.name
+  const scope=key==='whole'&&list.length>1?'全部区域':region.name
   const header=div('stack garment-controls',
     div('split',name,div('garment-actions',pattern,side,save,duplicate,remove)),
     !metal&&regions,!metal&&div('split',span('garment-title',scope),div('garment-actions garment-fabric',icon('SwatchBook'),preset,load)))
   if(metal){
     const digits=['Hands','Feet'].flatMap(area=>digitNames(area).map(d=>[d,digitLabel(area,d)]))
-    const target=item.digit?select('Finger or toe',digits,item.digit,
-      value=>edit(w=>{selectedGarment(w).digit=value})):span('garment-title','Ankle')
-    const sides=select('Wear on',[['right','Right'],['left','Left'],['both','Both sides']],item.side,
+    const target=item.digit?select('手指或脚趾',digits,item.digit,
+      value=>edit(w=>{selectedGarment(w).digit=value})):span('garment-title','脚踝')
+    const sides=select('佩戴侧',[['right','右'],['left','左'],['both','双侧']],item.side,
       value=>edit(w=>{selectedGarment(w).side=value}))
-    const focus=tool('Focus','Frame jewelry',()=>{
+    const focus=tool('Focus','聚焦饰品',()=>{
       const hand=digitNames('Hands').includes(item.digit)
       const crop=hand?(item.side==='both'?'handPair':'hands'):'feet'
       ctx.side=item.side
@@ -263,11 +264,11 @@ function garmentHeader(ctx,item,key){
       ctx.view.detail([-extent,extent].map(dx=>[target.x+dx,target.y,target.z]))
     })
     header.append(div('split jewelry-target',target,sides,focus),
-      button('Save variation to library',()=>accessoryEditor(ctx,item),'Copy','link'))
+      button('将变体保存到服装库',()=>accessoryEditor(ctx,item),'Copy','link'))
   }
   if((templates[item.type].fitted||item.pattern)&&item.visible&&ctx.s.look.clothing!==false)header.append(drapeControls(ctx,item))
-  if(region.zfab)header.append(info('Physical controls approximate this fabric. The original coefficients are saved with it.'))
-  if(item.visible===false)header.append(button('Show '+item.name,()=>edit((wardrobe,s)=>{
+  if(region.zfab)header.append(info('物理参数为近似值，原始系数会随面料一并保存。'))
+  if(item.visible===false)header.append(button('显示 '+item.name,()=>edit((wardrobe,s)=>{
     selectedGarment(wardrobe).visible=true;visible(s)
   }),'Eye','secondary'))
   return header
@@ -276,19 +277,19 @@ function garmentHeader(ctx,item,key){
 function drapeControls(ctx,item){
   const ui=ctx.clothing,busy=ui.baking===item.id
   const status=attr(span('garment-title'),{'aria-live':'polite'})
-  const start=button(busy?'Cancel':item.drape?'Rebake':'Bake drape',
+  const start=button(busy?'取消':item.drape?'重新烘焙':'烘焙垂坠',
     busy?ui.cancelBake:ui.bakeDrape,busy?'X':'Layers','secondary small',
-    busy?'Cancel this NeDO bake':'Settle this garment against the current pose with NeDO and save its shape')
+    busy?'取消此次 NeDO 烘焙':'使用 NeDO 在当前姿势下定型该服装并保存形状')
   start.disabled=!!ui.baking&&!busy
-  const remove=item.drape&&!busy?tool('Trash2','Clear baked drape',()=>ctx.edit(s=>{
+  const remove=item.drape&&!busy?tool('Trash2','清除已烘焙垂坠',()=>ctx.edit(s=>{
     ui.clearRest(item.id)
     delete selectedGarment(s.wardrobe).drape
   },'commit',{panel:true})):null
   ctx.watch(()=>{
     const optimizer=usesPulloverGrid(item.type)?pulloverOptimizer():'cpu'
-    const device=item.pattern?garmentDevice():optimizer==='metal'?'Metal + CPU':optimizer==='cpu'?'CPU':'Automatic'
+    const device=item.pattern?garmentDevice():optimizer==='metal'?'Metal + CPU':optimizer==='cpu'?'CPU':'自动'
     status.title=ui.restError(item.id)||('NeDO · '+device)
-    status.textContent=busy?'Settling…':ui.restStatus(item.id)??(item.drape?ui.baked(item.id)?'Baked':'Fit changed':device)
+    status.textContent=busy?'定型中…':ui.restStatus(item.id)??(item.drape?ui.baked(item.id)?'已烘焙':'贴合已变化':device)
   })
   return div('split garment-bake',div('garment-actions',span('','NeDO'),status),div('garment-actions',start,remove))
 }
@@ -301,12 +302,12 @@ function damageControls(ctx,item,active){
   const changes=info(testNote)
   changes.classList.add('garment-test-note')
   const reason=info('')
-  const bake=button('Bake damage',()=>ui.bakeDamage(),'Layers','primary small',
-    'Save all tears and repairs on this garment, across both sides')
-  const reset=button('Reset test',()=>ui.resetTest(),'RotateCcw','secondary small',
-    'Discard this test and release its pins. Keep baked damage.')
-  const restore=button('Restore intact',()=>ui.restoreIntact(),'','link',
-    'Remove baked damage from this garment. Undo to restore it.')
+  const bake=button('烘焙破损',()=>ui.bakeDamage(),'Layers','primary small',
+    '保存该服装两侧的所有破损与修补')
+  const reset=button('重置测试',()=>ui.resetTest(),'RotateCcw','secondary small',
+    '放弃本次测试并释放固定点，保留已烘焙的破损。')
+  const restore=button('恢复完好',()=>ui.restoreIntact(),'','link',
+    '移除该服装的已烘焙破损，可通过撤销恢复。')
   const root=div('garment-test stack',div('split',status,restore),changes,
     div('garment-actions',bake,reset),reason)
   function refresh(){
@@ -314,8 +315,8 @@ function damageControls(ctx,item,active){
     root.hidden=active!=='Damage'&&!state.dirty&&!state.pins
     if(root.hidden)return
     const {openings,runs}=state
-    const counts=openings+' opening'+(openings===1?'':'s')+' · '+runs+' run'+(runs===1?'':'s')
-    const label=(state.dirty?'Test':state.baked?'Baked':'Intact')+' · '+counts
+    const counts=openings+' 处破洞 · '+runs+' 处抽丝'
+    const label=(state.dirty?'测试':state.baked?'已烘焙':'完好')+' · '+counts
     if(status.textContent!==label)status.textContent=label
     changes.hidden=!state.dirty
     bake.disabled=!state.canBake
@@ -334,38 +335,38 @@ function inspection(ctx,item,key,test){
   const legend=div('garment-legend')
   function showLegend(){
     const labels={
-      strain:['−26%','Rest','+33%'],
-      contact:['Clear','Contact','Firm'],
-      damage:['Intact','Damage','Broken']
+      strain:['−26%','静息','+33%'],
+      contact:['无接触','接触','紧压'],
+      damage:['完好','破损','断裂']
     }[ui.overlay]
     legend.hidden=!labels
     if(labels)legend.replaceChildren(span('',labels[0]),span('',labels[1]),span('',labels[2]))
   }
   showLegend()
-  const overlays=[['none','Shaded'],['strain','Strain'],['contact','Contact']]
-  if(test)overlays.push(['damage','Damage'])
-  const map=choose('Garment overlay',overlays,ui.overlay,v=>{
+  const overlays=[['none','着色'],['strain','应变'],['contact','接触']]
+  if(test)overlays.push(['damage','破损'])
+  const map=choose('服装叠加层',overlays,ui.overlay,v=>{
     ui.overlay=v
     showLegend()
     for(const b of map.children)pressed(b,b.dataset.id===v)
   })
-  for(const button of map.children)button.setAttribute('aria-label',button.textContent+' overlay')
+  for(const button of map.children)button.setAttribute('aria-label',button.textContent+'叠加层')
   const stretch=span(''),damage=span('')
   const stats=div('split garment-stats',stretch,damage)
   const refresh=()=>{
     if(!stats.isConnected)return
     const value=ui.diagnostics(item.id)
     const display=v=>Number.isFinite(v)?Math.round(v*100)+'%':'—'
-    stretch.textContent='Peak stretch　'+display(value?.strain)
-    damage.textContent=test?'Damage　'+display(value?.damage):'Contact　'+display(value?.contact)
+    stretch.textContent='最大拉伸　'+display(value?.strain)
+    damage.textContent=test?'破损　'+display(value?.damage):'接触　'+display(value?.contact)
     test?.refresh()
     setTimeout(refresh,220)
   }
   queueMicrotask(refresh)
-  const reset=button('Reset '+(key==='whole'?'garment':item.regions[key].name.toLowerCase()),()=>replaceSettings(ctx,item,wardrobe=>{
+  const reset=button('重置'+(key==='whole'?'服装':item.regions[key].name),()=>replaceSettings(ctx,item,wardrobe=>{
     resetRegion(selectedGarment(wardrobe),key,presetRegions(item))
-  }),'RotateCcw','link','Restore original settings for this region')
-  return div('stack garment-inspection',div('split',h('h3','','Inspect'),reset),map,legend,stats)
+  }),'RotateCcw','link','恢复该区域的原始设置')
+  return div('stack garment-inspection',div('split',h('h3','','检查'),reset),map,legend,stats)
 }
 
 export function clothingPanel(ctx,legacyPanel){
@@ -382,20 +383,21 @@ export function clothingPanel(ctx,legacyPanel){
     const eligible=damageRegions(item)
     if(eligible.includes(key))sections.push('Damage')
     const active=sections.includes(ui.section)?ui.section:sections[0]
+    const sectionLabels={Fit:'贴合',Material:'材质',Contact:'接触',Damage:'破损'}
     const controls=garmentHeader(ctx,item,key)
-    if(sections.length>1)controls.append(choose('Garment properties',sections,active,v=>{
+    if(sections.length>1)controls.append(choose('服装属性',sections.map(id=>[id,sectionLabels[id]]),active,v=>{
       ui.section=v
       ctx.panel(true)
     }))
     const test=eligible.length?damageControls(ctx,item,active):null
     if(test)controls.append(test.root)
     const metal=templates[item.type].surface==='jewelry'
-    const reset=metal?div('garment-inspection',button('Reset jewelry',()=>replaceSettings(ctx,item,w=>{
+    const reset=metal?div('garment-inspection',button('重置饰品',()=>replaceSettings(ctx,item,w=>{
       resetRegion(selectedGarment(w),'whole')
     }),'RotateCcw','link')):inspection(ctx,item,key,test)
     area.append(controls,...garmentFields(ctx,item,key,active),reset)
   }
-  const base=section(ctx,'Imported meshes & fabric',[legacyPanel],false,null,'garment')
+  const base=section(ctx,'导入的网格与面料',[legacyPanel],false,null,'garment')
   base.classList.add('garment-legacy')
   area.append(base)
   return area

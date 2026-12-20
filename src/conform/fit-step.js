@@ -54,7 +54,7 @@ function solve(matrix,rhs,active,twins,state,penalty,damping){
       let sum=matrix[row*N+ids[j]]
       for(let k=0;k<j;k++)sum-=a[base+k]*a[j*n+k]
       if(j===i){
-        if(!(sum>0))throw Error('The scan constraints do not determine a stable fit.')
+        if(!(sum>0))throw Error('扫描约束无法确定稳定的贴合结果。')
         a[base+i]=Math.sqrt(sum)
       }else{
         a[base+j]=sum/a[n*j+j]
@@ -176,7 +176,7 @@ export function optimizer(b){
       }
     }
     constraints(add)
-    if(!row)throw Error('No matching samples. Check scan alignment, winding and landmark positions.')
+    if(!row)throw Error('没有匹配的采样点。请检查扫描对齐、绕序和标志点位置。')
     // A pose derivative may occur on multiple skin branches. The order of
     // those branches differs between vertices, so combine both triangles.
     for(let i=0;i<N;i++)for(let j=0;j<i;j++)a[j*N+i]=a[i*N+j]+=a[j*N+i]

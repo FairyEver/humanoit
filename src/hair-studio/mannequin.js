@@ -36,7 +36,7 @@ export function mannequin(mat){
 // or camera settings are stored in a library entry.
 export function hairThumbnail(renderer,studio,color){
   const view=studio.view
-  if(!view?.mesh)throw Error('Show the hairstyle first to create a thumbnail.')
+  if(!view?.mesh)throw Error('请先显示发型以创建缩略图。')
   // A Hybrid preview retains the fitted fibers but releases the full draw
   // buffers. Borrow them only while rendering this neutral portrait.
   const temporary=view.resume()

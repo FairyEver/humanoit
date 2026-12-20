@@ -77,7 +77,7 @@ export function nativeRuntime({platform=process.platform,arch=process.arch,env=p
     command.args.push('--probe')
     const result=await probe(command,timeout)
     const report=JSON.parse(result.toString().trim().split('\n').at(-1))
-    if(!allowed.includes(report.backend))throw Error('Unexpected cloth backend')
+    if(!allowed.includes(report.backend))throw Error('意外的布料后端')
     return report.backend
   }
 
@@ -88,7 +88,7 @@ export function nativeRuntime({platform=process.platform,arch=process.arch,env=p
         catch{/* A CPU-only install can still fit every tailored cut. */}
       }
       return checkBake(null,15000,['cpu'])
-    },'The local NeDO cloth solver is missing or failed its self-test.'),
+    },'本地 NeDO 布料求解器缺失或未通过自检。'),
     garment:cachedProbe(async()=>{
       if(platform==='darwin'){
         try{return await checkBake('metal',12000,['metal'])}
@@ -96,16 +96,16 @@ export function nativeRuntime({platform=process.platform,arch=process.arch,env=p
       }
       // The portable probe tries CUDA first and exercises the CPU if needed.
       return checkBake('auto',35000,['cuda','cpu'])
-    },'No working pattern solver was found on this machine.'),
+    },'此机器上未找到可用的版型求解器。'),
     voice:cachedProbe(async()=>{
       // Test the actual encoder, decoder and face mapping with 200 ms of silence.
       const frames=3200
       const result=await probe(voiceCommand,15000,Buffer.alloc(frames*4))
       if(result.length<16||result.toString('ascii',0,4)!=='UHV1'||result.readUInt32LE(4)!==frames||
         result.length!==16+result.readUInt32LE(8)+result.readUInt32LE(12)*2*(frames/320))
-        throw Error('Invalid speech result')
+        throw Error('无效的语音结果')
       return 'cpu'
-    },'The local MetaHuman speech models or Python environment are missing or failed their self-test.')
+    },'本地 MetaHuman 语音模型或 Python 环境缺失，或未通过自检。')
   }
 
   async function nativeCapabilities(key){

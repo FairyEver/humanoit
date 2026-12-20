@@ -11,7 +11,7 @@ export function packFetch(url,init){
   if(!local)return fetch(url,init)
   const file=new URL(url,location.href)
   if(file.origin!==location.origin||file.username||file.password||file.search||file.hash||
-    (init?.method&&init.method!=='GET'))throw Error('Expected a local package file.')
+    (init?.method&&init.method!=='GET'))throw Error('需要本地扩展包文件。')
   return local.read(file.pathname.slice(1),init?.signal)
 }
 export function packImage(path,url){
@@ -54,7 +54,7 @@ function fromPage(path,signal){
     signal?.addEventListener('abort',abort,{once:true})
     port1.onmessage=({data})=>{
       done()
-      if(!data)return reject(Error('Cannot read the local character package.'))
+      if(!data)return reject(Error('无法读取本地角色扩展包。'))
       resolve(new Response(data.bytes,{status:data.status,headers:data.headers}))
     }
     self.postMessage({type:request,path},[port2])

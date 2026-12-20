@@ -2,6 +2,7 @@ import {attr,button,div,h,pressed} from './ui.js'
 import {propertyInspector} from './inspector.js'
 import {handle} from './nixie/panels.js'
 import {pref} from './preferences.js'
+import {tTab} from '../i18n/zh-CN.js'
 
 export const tabs=[['Body','UserRound'],['Face','ScanFace'],['Eyes','Eye'],['Hair','Scissors'],['Hands','Hand'],['Feet','Footprints'],['Style','Palette'],['Clothing','Shirt'],['Pose','PersonStanding'],['Dynamics','Activity'],['Animation','Play']]
 
@@ -9,9 +10,9 @@ export function sections(nav,engine,select){
   nav.replaceChildren()
   for(const [tab,ico] of [['Presets','Library'],...tabs]){
     if(engine!=='epic'&&!['Presets','Body','Style','Clothing','Pose'].includes(tab))continue
-    const btn=button(tab,select?()=>select(tab):null,ico,'library-entry mode',tab)
+    const btn=button(tTab(tab),select?()=>select(tab):null,ico,'library-entry mode',tTab(tab))
     btn.dataset.id=tab
-    btn.setAttribute('aria-label',tab)
+    btn.setAttribute('aria-label',tTab(tab))
     if(!select){
       btn.disabled=true
       pressed(btn,tab==='Body')
@@ -42,11 +43,11 @@ function createFrame(){
   const root=document.querySelector('#app')
   root.classList.add('pg-editor-shell')
   const header=h('header','topbar')
-  const nav=attr(h('nav','library-rail mode-tabs'),{'aria-label':'Editor sections'})
-  const editor=attr(div('tool-panel'),{'aria-label':'Tool controls',role:'region'})
+  const nav=attr(h('nav','library-rail mode-tabs'),{'aria-label':'编辑器分区'})
+  const editor=attr(div('tool-panel'),{'aria-label':'工具控件',role:'region'})
   const presets=div('library-content')
   const presetPane=div('library-pane',presets)
-  const gallery=attr(h('aside','gallery pg-particle-panel',nav,presetPane,editor),{'aria-label':'Character editor'})
+  const gallery=attr(h('aside','gallery pg-particle-panel',nav,presetPane,editor),{'aria-label':'角色编辑器'})
   gallery.classList.toggle('collapsed',pref('toolsCollapsed',false))
   const inspector=propertyInspector()
   const stage=h('section','stage pg-scene')
